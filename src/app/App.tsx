@@ -2,9 +2,9 @@ import { useEffect } from 'react'
 
 import { initInteractions } from '../interactions'
 
-import Header from '../components/Header'
-import Hero from '../components/Hero'
-import Marquee from '../components/Marquee'
+import Header from '../components/layout/Header'
+import Hero from '../sections/Hero'
+import Marquee from '../sections/Marquee'
 import Game from '../components/Game'
 import Services from '../components/Services'
 import About from '../components/About'

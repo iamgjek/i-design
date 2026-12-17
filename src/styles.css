@@ -232,3 +232,4 @@ main .offers article .poster{width:100%;border:0}
 #letter .count { float: right; font-size: 14px; font-variant-numeric: tabular-nums; }
 #letter button:disabled { cursor: wait; opacity: .7; }
 #letter #status { color: var(--honey); line-height: 1.6; }
+#beanSays{animation:enter .28s ease-out}@keyframes enter{from{opacity:0;translate:0 8px}}
