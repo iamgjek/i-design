@@ -1,3 +1,4 @@
+import styles from './CoffeeGame.module.css'
 import { poses } from '../lazy-bean/poses'
 import { finalScene } from './gameReducer'
 import { useCoffeeGame } from './useCoffeeGame'
@@ -6,10 +7,15 @@ import { Pictogram } from './Pictogram'
 
 function Stamps({ earned }: { earned: number[] }) {
   return (
-    <div className="stamps" aria-label="親手完成任務集章">
+    <div className={styles.stamps} aria-label="親手完成任務集章">
       {scenes.slice(0, finalScene).map(({ tab }, i) =>
         earned.includes(i) ? (
-          <span key={tab} className="inked" aria-label={'第' + (i + 1) + '枚已取得'}>
+          <span
+            key={tab}
+            className={styles.inked}
+            data-testid="inked"
+            aria-label={'第' + (i + 1) + '枚已取得'}
+          >
             ✳
           </span>
         ) : (
@@ -39,31 +45,31 @@ export default function CoffeeGame() {
   }
   return (
     <section id="work" aria-labelledby="gameTitle">
-      <div className="counter">
+      <div className={styles.counter}>
         <div>
           <small>01　/　懶豆的一天　·　THE COFFEE SHIFT</small>
           <h2 id="gameTitle">趁咖啡還沒涼</h2>
-          <div className="set" data-scene={scene}>
-            <div className="sun" />
+          <div className={styles.set} data-scene={scene}>
+            <div className={styles.sun} />
             <img id="starBean" key={actor.pose} src={actor.image} alt={'懶豆・' + actor.pose} />
             <b id="quote">{quote}</b>
           </div>
-          <div className="collect">
+          <div className={styles.collect}>
             <Stamps earned={earned} />
             <button id="resetGame" onClick={() => dispatch({ type: 'reset' })}>
               重新集章
             </button>
           </div>
         </div>
-        <div className="board" ref={board} {...swipe}>
-          <div className="chapters">
+        <div className={styles.board} data-testid="board" ref={board} {...swipe}>
+          <div className={styles.chapters}>
             {scenes.map(({ tab }, i) => (
               <button key={tab} aria-pressed={i === scene} onClick={() => go(i)}>
                 {tab}
               </button>
             ))}
           </div>
-          <div className="transport">
+          <div className={styles.transport}>
             <small id="clock">
               {current.time}　/　{auto ? '示範中' : last ? '終幕' : '親手集章'}
             </small>
@@ -80,7 +86,7 @@ export default function CoffeeGame() {
               </a>
             ) : solved ? (
               current.tickets.map(([label, value]) => (
-                <div className="ticket" key={label}>
+                <div className={styles.ticket} data-testid="ticket" key={label}>
                   {label}
                   <b>{value}</b>
                 </div>
@@ -89,12 +95,14 @@ export default function CoffeeGame() {
               current.answers.map((label, k) => (
                 <button
                   key={label}
+                  data-testid="option"
+                  aria-invalid={wrong === k}
                   className={
-                    'option' +
+                    styles.option +
                     (wrong === k
-                      ? ' miss'
+                      ? ' ' + styles.miss
                       : phase === 'highlight' && current.correct === k
-                        ? ' picked'
+                        ? ' ' + styles.picked
                         : '')
                   }
                   onClick={() => dispatch({ type: 'answer', choice: k })}
@@ -105,10 +113,10 @@ export default function CoffeeGame() {
               ))
             )}
           </div>
-          <div id="reply" role="status" className={solved ? 'good' : undefined}>
+          <div id="reply" role="status" className={solved ? styles.good : undefined}>
             {feedback()}
           </div>
-          <div className="foot">
+          <div className={styles.foot}>
             <button id="prev" onClick={() => go(scene - 1)}>
               上一幕
             </button>

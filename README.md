@@ -1,25 +1,33 @@
-# i-design V8 React 修正版
+# i-design
 
-在本目錄執行 `npm ci` 再執行 `npm run dev`。正式建置用 `npm run build`，預覽用 `npm run preview`。建議使用 Node.js 22.12+ 或 24。dist 已包含本次測試的建置結果，需透過 HTTP 伺服器開啟。
+台灣中小企業與工作室的網站設計、流程自動化與客製系統開發服務。首頁使用 React 19、TypeScript 與 Vite。正式網址為 https://www.i-design.app/ 。
 
-本包是獨立的 V8 首頁，不含舊站的 /portfolio、多語系及 Git 歷史。若已使用前次 V8 React 原始碼，排版修正只需套用 src/components/Pricing.jsx。原版省略結束標籤，在轉換時產生巢狀表格列。修正後共七列，每列兩格。動畫和遊戲沿用 src/interactions.js。聯絡表單透過 /api/send-email 呼叫 Resend，另提供複製內容和電子郵件連結。
+## 開發
 
-## 05 聯絡表單
+使用 Node.js 24 與 npm。執行 `npm ci` 後以 `npm run dev` 開啟本機網站。Vite 開發伺服器掛載同一份 Vercel 聯絡 API。`npm run preview` 只提供已建置的靜態檔案。
 
-在 Vercel 設定 RESEND_API_KEY 和 RESEND_TO_EMAIL（單一收件地址）。建議設定 RESEND_FROM_EMAIL 為已驗證網域的寄件人。未設定時沿用 onboarding@resend.dev 測試寄件人，僅供寄到 Resend 帳號信箱。請勿使用 VITE_ 前綴或提交金鑰。
+- `src/app/App.tsx` 組合首頁各區塊。導覽使用原生錨點。
+- `src/content` 存放服務、價格與常見問題。`src/sections` 負責排版。
+- `src/features/lazy-bean` 管理姿態與播放。`public/lazy-bean` 存放向量素材。
+- `src/features/coffee-game` 包含關卡資料、圖示與 reducer。自動示範不計入集章。
+- `src/styles` 存放全域樣式與共用變數。互動元件和內容區塊使用 CSS Modules。
+- `src/features/contact` 呼叫 `api/send-email.js`。前後端共用 `shared/contact.js`，以 JSDoc 檢查欄位型別。
 
-本機可在 .env.local 設定後重啟 npm run dev。未提供金鑰或收件人時回傳 503，畫面保留內容。npm run preview 僅供檢視靜態畫面。設定真實金鑰後，開發伺服器的有效送出也會寄信。
+## 聯絡表單
 
-執行 node --test tests/contact.test.js 驗證 API，寄信服務使用模擬回應。執行下方 Playwright 測試會攔截表單請求，驗證成功、失敗保留、重複送出與欄位限制。因本版更新 05 區塊，與 V8 的像素比對僅涵蓋 05 之前的內容。
+在 Vercel 設定 RESEND_API_KEY 與 RESEND_TO_EMAIL（單一收件地址）。建議設定 RESEND_FROM_EMAIL 為已驗證網域的寄件人。未設定時沿用 onboarding@resend.dev 測試寄件人。不得把金鑰放入前端或提交到版本庫。
 
-每個執行個體對同一 IP 每分鐘最多處理 5 次有效送出，無法跨執行個體統計。相同信件內容使用相同的 Resend 冪等鍵，24 小時內再次送出會視為重試。
+若要在本機實際寄信，可在 .env.local 設定後重啟開發伺服器。缺少金鑰或收件人時回傳 503。伺服器限制單一執行個體同一 IP 每分鐘 5 次有效請求，並對同一封信使用相同的 Resend 冪等鍵。這項頻率限制無法跨執行個體統計。
 
-## 2026-12-17 原始 V8 驗收
+## 建置與測試
 
-Node 24.24.0、React 19.3.1、Vite 7.3.8、Chromium 158。npm ci 後重新建置，JS 與 CSS 雜湊與受測版本相同。
+1. `npm run check` 依序執行型別檢查、Oxlint、Node 測試、前後端建置與靜態 SEO 驗證。
+2. 在 Python 虛擬環境執行 `python3 -m pip install -r tests/requirements.txt` 和 `python3 -m playwright install chromium`。
+3. `npm run test:e2e` 讀取 dist，以 Playwright 執行互動、RWD 與無 JavaScript 檢查。寄信請求由測試攔截。V8 截圖比較範圍到聯絡區之前，使用同一台機器的系統字型，輸出在 test-results。
+4. `npm run format` 可統一格式。
 
-五種尺寸的整頁 RGB 差異均為零，無頁面水平捲動、未處理例外或 console.error。截圖採用減少動態效果及系統替代字型，不涵蓋 Google Fonts 載入後、Safari 或實體手機的呈現。另以桌機正常動態模式確認懶豆與遊戲自動播放。互動涵蓋導覽、八個動作、三關答錯再答對、集章及重設、FAQ、必填驗證、模擬剪貼簿成功與拒絕。未寄信。
+## 搜尋與發佈
 
-## 重跑測試
+`npm run build` 先建置瀏覽器資源，再用 React renderToString 預渲染首頁。HTML、robots.txt 和 sitemap.xml 輸出到 dist。瀏覽器用 hydrateRoot 接手互動。只有首頁有獨立網址，頁內錨點不列入 sitemap。網域變更時請同步更新 index.html 內的 canonical、Open Graph 與結構化資料。
 
-在本目錄安裝 Python 的 playwright、pillow 並執行 python -m playwright install chromium。建置後執行 python tests/check.py。腳本會直接載入 dist 檔案進行測試。tests/shots 內是本次 React 截圖，重跑時會產生兩套截圖。
+以 PR 的 Vercel Preview 驗收。合併至 main 後 Vercel 發佈正式站。Google Search Console 應使用正式網域，提交 https://www.i-design.app/sitemap.xml 。

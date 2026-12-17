@@ -1,3 +1,4 @@
+import styles from './Contact.module.css'
 import { limits } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
 export default function Contact() {
@@ -25,6 +26,7 @@ export default function Contact() {
       <form
         ref={form}
         id="letter"
+        className={styles.form}
         method="post"
         onSubmit={submit}
         aria-busy={pending}
@@ -58,7 +60,7 @@ export default function Contact() {
         </label>
         <label>
           哪件事最讓你頭痛？
-          <span className="count">
+          <span className={styles.count}>
             {length} / {limits.message}
           </span>
           <textarea
