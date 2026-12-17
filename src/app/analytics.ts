@@ -1,0 +1,56 @@
+import { guides } from '../content/pages'
+
+type EventName =
+  | 'view_service'
+  | 'view_pricing'
+  | 'click_consultation'
+  | 'consultation_start'
+  | 'generate_lead'
+  | 'form_error'
+  | 'click_email'
+  | 'game_start'
+  | 'game_complete'
+type Reason = 'invalid' | 'rate_limited' | 'delivery'
+declare global {
+  interface Window {
+    gtag?: (command: 'event', name: EventName, fields: Record<string, string>) => void
+  }
+}
+
+// Only allow known page slugs and error categories, never form data or raw URLs.
+export function track(name: EventName, reason?: Reason) {
+  const page = guides.find((g) => g.path === location.pathname)?.path ?? '/'
+  try {
+    window.gtag?.('event', name, { service_path: page, ...(reason ? { reason } : {}) })
+  } catch {
+    // A blocked analytics library must not interrupt the contact or game flow.
+  }
+}
+
+export function startAnalytics(path: string) {
+  if (!window.gtag) return
+  if (path === '/pricing') track('view_pricing')
+  else if (guides.some((g) => g.path === path)) track('view_service')
+  else if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            track(entry.target.id === 'price' ? 'view_pricing' : 'view_service')
+            observer.unobserve(entry.target)
+          }
+      },
+      { rootMargin: '0px 0px -20% 0px' },
+    )
+    document.querySelectorAll('#price,#services').forEach((node) => observer.observe(node))
+  }
+  document.addEventListener(
+    'click',
+    (e) => {
+      const href = e.target instanceof Element ? e.target.closest('a')?.getAttribute('href') : null
+      if (href === '#contact') track('click_consultation')
+      if (href?.startsWith('mailto:')) track('click_email')
+    },
+    true,
+  )
+}

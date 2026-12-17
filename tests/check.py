@@ -1,3 +1,4 @@
+from pages import check_pages
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 from PIL import Image,ImageChops
@@ -13,6 +14,7 @@ def serve(route):
  else:route.fulfill(body='',content_type='text/css')
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
+ check_pages(b)
  # Exercise built HTML on simulated hosts. No requests leave the browser.
  for host in ['www.i-design.app', 'preview.vercel.app', 'localhost']:
   page = b.new_page()

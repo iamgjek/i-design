@@ -78,3 +78,58 @@ test('social previews and site icons reference deployed assets', () => {
     assert.ok(readFileSync('dist' + url.pathname).length > 0)
   }
 })
+
+test('every public route has unique metadata, working links, GA4 and rendered answers', () => {
+  const paths = [
+    '/',
+    '/web-design',
+    '/one-page-website',
+    '/ai-automation',
+    '/custom-development',
+    '/technical-consulting',
+    '/pricing',
+  ]
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
+  const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1])
+  assert.deepEqual(locations.sort(), paths.map((p) => new URL(p, site).href).sort())
+  const titles = new Set(),
+    descriptions = new Set()
+  for (const path of paths) {
+    const doc = path === '/' ? html : readFileSync('dist' + path + '.html', 'utf8')
+    const url = new URL(path, site).href
+    assert.equal(doc.match(/<h1[ >]/g)?.length, 1)
+    assert.equal(doc.match(/rel="canonical"/g)?.length, 1)
+    assert.ok(doc.includes('href="' + url + '" rel="canonical"'))
+    assert.ok(doc.includes('content="' + url + '" property="og:url"'))
+    assert.equal(
+      doc.match(/<script id="ga4">[\s\S]*?<\/script>/)?.[0],
+      html.match(/<script id="ga4">[\s\S]*?<\/script>/)[0],
+    )
+    assert.ok(doc.includes('id="letter"') && doc.includes('id="contact"'))
+    assert.doesNotMatch(doc, /RESEND_API_KEY|api\.resend\.com|開啟郵件草稿|<!--page-head-->/)
+    titles.add(doc.match(/<title>(.+?)<\/title>/)[1])
+    descriptions.add(doc.match(/content="([^"]+)" name="description"/)[1])
+    for (const [, href] of doc.matchAll(/<a [^>]*href="([^"]+)"/g)) {
+      if (href.startsWith('mailto:')) continue
+      const target = new URL(href, url)
+      assert.ok(paths.includes(target.pathname), href)
+      if (target.hash)
+        assert.ok(
+          (target.pathname === '/' ? html : doc).includes('id="' + target.hash.slice(1) + '"'),
+          href,
+        )
+    }
+    if (path === '/') continue
+    assert.ok(html.includes('href="' + path + '"'))
+    assert.ok(doc.includes('常見問題') && doc.includes('<details>'))
+    const graph = JSON.parse(doc.match(/application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
+    assert.equal(
+      graph.find((item) => item['@type'] === 'BreadcrumbList').itemListElement[1].item,
+      url,
+    )
+    if (path !== '/pricing')
+      assert.equal(graph.find((item) => item['@type'] === 'Service').url, url)
+  }
+  assert.equal(titles.size, paths.length)
+  assert.equal(descriptions.size, paths.length)
+})

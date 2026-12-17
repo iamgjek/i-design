@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 
-export default function Header() {
+export default function Header({ inner }: { inner: boolean }) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -16,7 +16,7 @@ export default function Header() {
   }, [open])
   return (
     <header id="top">
-      <a className="logo" href="#top" onClick={() => setOpen(false)}>
+      <a className="logo" href={inner ? '/' : '#top'} onClick={() => setOpen(false)}>
         i-design<span>✳</span>
       </a>
       <button
@@ -35,7 +35,7 @@ export default function Header() {
           ['about', '關於我們'],
           ['price', '費用與問答'],
         ].map(([id, label]) => (
-          <a key={id} href={'#' + id} onClick={() => setOpen(false)}>
+          <a key={id} href={(inner ? '/' : '') + '#' + id} onClick={() => setOpen(false)}>
             {label}
           </a>
         ))}

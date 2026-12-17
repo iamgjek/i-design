@@ -1,7 +1,12 @@
+import { useRef } from 'react'
+import { track } from '../../app/analytics'
 import styles from './Contact.module.css'
 import { limits } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
 export default function Contact() {
+  // Separate from GA4 enhanced measurement's automatic form_start.
+  const started = useRef(false)
+  const invalid = useRef(false)
   const {
     form,
     pending,
@@ -30,7 +35,19 @@ export default function Contact() {
         method="post"
         onSubmit={submit}
         aria-busy={pending}
+        onInvalid={() => {
+          if (invalid.current) return
+          invalid.current = true
+          track('form_error', 'invalid')
+          queueMicrotask(() => {
+            invalid.current = false
+          })
+        }}
         onInput={() => {
+          if (!started.current) {
+            started.current = true
+            track('consultation_start')
+          }
           setStatus('')
           setFallback('')
         }}

@@ -24,7 +24,9 @@ export default function Pricing() {
         </div>
         <div className={styles.bill}>
           <small>i-design ✳　/　SERVICE MENU</small>
-          <h3>想交給 i-design 動手做？</h3>
+          <h3>
+            <a href="/pricing">想交給 i-design 動手做？</a>
+          </h3>
           <table aria-label="服務參考起價">
             <tbody>
               {prices.map(([name, price]) => (
