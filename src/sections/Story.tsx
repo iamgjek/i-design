@@ -1,6 +1,17 @@
+import { CheckoutExample, PassportExample } from './TravelExamples'
 import { WarehouseExample, RiskExample } from './CaseExamples'
 import { useState } from 'react'
-import { articles, insights, shop, voice, warehouse, risk, type Story } from '../content/stories'
+import {
+  articles,
+  insights,
+  shop,
+  voice,
+  warehouse,
+  risk,
+  checkout,
+  tourism,
+  type Story,
+} from '../content/stories'
 import guide from './Guide.module.css'
 import styles from './Story.module.css'
 
@@ -62,7 +73,11 @@ function Example({ story }: { story: Story }) {
   const [count, setCount] = useState(120)
   return (
     <div className={styles.demo}>
-      {story === warehouse ? (
+      {story === checkout ? (
+        <CheckoutExample />
+      ) : story === tourism ? (
+        <PassportExample />
+      ) : story === warehouse ? (
         <WarehouseExample />
       ) : story === risk ? (
         <RiskExample />

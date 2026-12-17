@@ -4,7 +4,7 @@ from pathlib import Path
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
 ROUTES = ['web-design', 'one-page-website', 'ai-automation',
-          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','insights','insights/automation-checklist']
+          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','insights','insights/automation-checklist']
 
 
 def serve_page(route):
@@ -63,6 +63,31 @@ def check_pages(browser):
                     result = page.locator('#example').inner_text()
                     assert '保留待查' in result
                     assert ('0 筆年份相符' if year=='1995' else year+' 年相符') in result
+            if slug=='cases/ecommerce-checkout':
+                demo = page.locator('#example')
+                demo.locator('#cup').select_option(label='杏桃')
+                demo.get_by_role('button',name='直接加入購物車').click()
+                assert '商品小計 ¥2100' in demo.inner_text()
+                demo.get_by_role('button',name='模擬下單').click()
+                assert '付款結果待確認' in demo.inner_text()
+                demo.get_by_role('button',name='查看付款結果').click()
+                assert '模擬付款成功' in demo.inner_text()
+                demo.get_by_role('button',name='換另一種方式試試').click()
+                demo.get_by_role('button',name='前往代購網站').click()
+                demo.get_by_role('button',name='選擇海藍').click()
+                assert '款式不同' in demo.inner_text()
+                demo.get_by_role('button',name='選擇杏桃').click()
+                assert '商品小計 ¥2100' in demo.inner_text()
+            if slug=='cases/tourism-membership':
+                demo = page.locator('#example')
+                for i, name in enumerate(['老街咖啡','港邊燈塔','山頂郵局'],1):
+                    stop = demo.get_by_role('button', name=name)
+                    stop.click()
+                    assert stop.is_disabled() and f'已集 {i} / 3' in demo.inner_text()
+                assert '老街咖啡 → 港邊燈塔 → 山頂郵局' in demo.inner_text()
+                demo.get_by_role('button',name='重新集章').click()
+                assert '已集 0 / 3' in demo.inner_text() and '小島全程紀念卡' not in demo.inner_text()
+            assert page.evaluate('document.documentElement.scrollWidth') == width, (width, slug)
             if slug=='insights/automation-checklist':
                 assert '6 小時' in page.locator('#example').inner_text()
                 page.locator('#volume').press('Home')
