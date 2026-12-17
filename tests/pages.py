@@ -97,7 +97,7 @@ def check_pages(browser):
         for i, count in enumerate([6,2,2]):
             toggle = page.locator('nav summary').nth(i)
             toggle.click()
-            assert page.locator('nav details[open]').count() == 1
+            assert page.locator('nav details[open]').count() == 1 and toggle.evaluate('s=>s.parentElement.open'), (width,i)
             links = page.locator('nav details[open] a')
             assert links.count() == count
             assert links.evaluate_all('els=>els.every(e=>e.offsetHeight>=44 && e.getBoundingClientRect().right<=innerWidth && e.getBoundingClientRect().left>=0)')

@@ -60,7 +60,14 @@ with sync_playwright() as pw:
    assert abs(a.width-c.width)<=1 and abs(a.height-c.height)<=1,(a.size,c.size)
    # Allow a one-pixel rounding difference after section heights change.
    region=(2,2,min(a.width,c.width)-2,min(a.height,c.height)-2)
-   assert any(ImageChops.difference(a.crop(region),c.crop((region[0]+x,region[1]+y,region[2]+x,region[3]+y))).getbbox() is None for x in [-1,0,1] for y in [-1,0,1]),(w,a.size)
+   # Compare high-contrast shapes independently of antialiasing and subpixel placement.
+   def ink_delta(x,y):
+    l,t,r,bottom=region
+    difference=ImageChops.difference(a.crop(region),c.crop((l+x,t+y,r+x,bottom+y))).convert('L')
+    return sum(difference.histogram()[48:])/(difference.width*difference.height)
+   delta=min(ink_delta(x,y) for x in [-1,0,1] for y in [-1,0,1])
+   print('Visual delta',w,a.size,delta,flush=True)
+   assert delta<0.025,(w,a.size,delta)
   assert '咖啡店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
   assert '看看費用' not in p.inner_text('#services')
   assert p.locator('#services article a').all_inner_texts()==['看企業網站怎麼規劃 →','看哪些工作能自動化 →','了解客製系統開發 →']

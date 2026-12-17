@@ -35,14 +35,7 @@ export default function Header({ path }: { path: string }) {
   }
   function group(label: string, items: { path: string; name: string }[]) {
     return (
-      <details
-        className={styles.group}
-        name="site-navigation"
-        onBlur={(e) => {
-          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
-            e.currentTarget.open = false
-        }}
-      >
+      <details className={styles.group} name="site-navigation">
         <summary>{label}</summary>
         <div className={styles.panel}>{items.map((item) => link(item.path, item.name))}</div>
       </details>
@@ -53,6 +46,14 @@ export default function Header({ path }: { path: string }) {
       id="top"
       ref={root}
       onKeyDown={(e) => {
+        if (e.key === 'Tab') {
+          const group = root.current?.querySelector<HTMLDetailsElement>('details[open]')
+          if (group)
+            requestAnimationFrame(() => {
+              if (!group.contains(document.activeElement)) group.open = false
+            })
+          return
+        }
         if (e.key !== 'Escape') return
         const expanded = root.current?.querySelector<HTMLDetailsElement>('details[open]')
         if (expanded) {
