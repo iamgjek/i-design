@@ -1,0 +1,100 @@
+import styles from './Contact.module.css'
+import { limits } from '../../../shared/contact.js'
+import { useContactForm } from './useContactForm'
+export default function Contact() {
+  const {
+    form,
+    pending,
+    status,
+    fallback,
+    length,
+    setLength,
+    setStatus,
+    setFallback,
+    submit,
+    copy,
+  } = useContactForm()
+  return (
+    <section id="contact">
+      <small>05　/　COFFEE TIME</small>
+      <h2>
+        有預算，我們聊合作
+        <br />
+        沒預算，我們交朋友
+      </h2>
+      <p>最近有哪件工作，讓你忍不住想說「難道沒有更簡單的做法嗎？」</p>
+      <form
+        ref={form}
+        id="letter"
+        className={styles.form}
+        method="post"
+        onSubmit={submit}
+        aria-busy={pending}
+        onInput={() => {
+          setStatus('')
+          setFallback('')
+        }}
+      >
+        <label>
+          怎麼稱呼你？
+          <input
+            name="nickname"
+            autoComplete="name"
+            maxLength={limits.nickname}
+            placeholder="小林"
+            required
+            readOnly={pending}
+          />
+        </label>
+        <label>
+          回覆信箱
+          <input
+            type="email"
+            name="reply"
+            autoComplete="email"
+            maxLength={limits.reply}
+            placeholder="hello@example.com"
+            required
+            readOnly={pending}
+          />
+        </label>
+        <label>
+          哪件事最讓你頭痛？
+          <span className={styles.count}>
+            {length} / {limits.message}
+          </span>
+          <textarea
+            name="message"
+            maxLength={limits.message}
+            required
+            readOnly={pending}
+            onChange={(event) => setLength(event.target.value.length)}
+            placeholder="每次改價都要更新好幾份資料，有沒有更快的做法？"
+          />
+        </label>
+        <p>送出後，我們會用電子郵件回覆。請勿填寫密碼或付款資訊。</p>
+        <button type="submit" className="cta" disabled={pending}>
+          {pending ? '送出中…' : '送出諮詢　↗'}
+        </button>
+        <button type="button" id="copy" onClick={copy} disabled={pending}>
+          複製信件內容
+        </button>
+        <div role="status" id="status">
+          {status}
+        </div>
+        <textarea
+          hidden={!fallback}
+          value={fallback}
+          readOnly
+          aria-label="手動複製信件"
+          id="fallback"
+          onFocus={(event) => event.target.select()}
+        />
+      </form>
+      <a href="mailto:service@i-design.app">service@i-design.app ↗</a>
+      <footer>
+        © i-design　讓複雜的事情，簡單一點<a href="#top">回到頂端 ↑</a>
+      </footer>
+    </section>
+  )
+}

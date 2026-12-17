@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { contactText, validateContact } from '../src/contact.js'
+import { contactText, validateContact } from '../shared/contact.js'
 
 const maxBytes = 4096
 const attempts = new Map()
@@ -35,7 +35,7 @@ async function readBody(req) {
 export default async function sendEmail(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
   res.setHeader('Cache-Control', 'no-store')
-  const finish = status => {
+  const finish = (status) => {
     res.statusCode = status
     res.end(JSON.stringify({ success: status === 200 }))
   }
@@ -45,9 +45,12 @@ export default async function sendEmail(req, res) {
   }
   const headers = req.headers
   if (!/^application\/json(?:\s*;|$)/i.test(headers['content-type'] || '')) return finish(415)
-  const scheme = process.env.VERCEL ? 'https' : (req.socket.encrypted ? 'https' : 'http')
-  if (headers.origin !== scheme + '://' + headers.host ||
-      (headers['sec-fetch-site'] && headers['sec-fetch-site'] !== 'same-origin')) return finish(403)
+  const scheme = process.env.VERCEL ? 'https' : req.socket.encrypted ? 'https' : 'http'
+  if (
+    headers.origin !== scheme + '://' + headers.host ||
+    (headers['sec-fetch-site'] && headers['sec-fetch-site'] !== 'same-origin')
+  )
+    return finish(403)
   if (Number(headers['content-length']) > maxBytes) return finish(413)
   let body
   try {
@@ -60,7 +63,9 @@ export default async function sendEmail(req, res) {
   if (!value) return finish(400)
   const { RESEND_API_KEY: key, RESEND_TO_EMAIL: to, RESEND_FROM_EMAIL: from } = process.env
   if (!key || !to) return finish(503)
-  const ip = process.env.VERCEL ? headers['x-vercel-forwarded-for'] || headers['x-real-ip'] : req.socket.remoteAddress
+  const ip = process.env.VERCEL
+    ? headers['x-vercel-forwarded-for'] || headers['x-real-ip']
+    : req.socket.remoteAddress
   if (rateLimited(ip)) {
     res.setHeader('Retry-After', '60')
     return finish(429)
