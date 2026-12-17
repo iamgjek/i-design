@@ -89,6 +89,9 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/technical-consulting',
     '/pricing',
     '/cases/insurance-automation',
+    '/cases',
+    '/about',
+    '/faq',
   ]
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1])
@@ -125,10 +128,24 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     assert.ok(doc.includes('常見問題') && doc.includes('<details>'))
     const graph = JSON.parse(doc.match(/application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
     assert.equal(
-      graph.find((item) => item['@type'] === 'BreadcrumbList').itemListElement[1].item,
+      graph.find((item) => item['@type'] === 'BreadcrumbList').itemListElement.at(-1).item,
       url,
     )
-    if (path === '/cases/insurance-automation') {
+    const type = { '/cases': 'CollectionPage', '/about': 'AboutPage', '/faq': 'FAQPage' }[path]
+    if (type) {
+      const entity = graph.find((x) => x['@type'] === type).mainEntity
+      if (path === '/faq') {
+        assert.equal(entity.length, 9)
+        for (const question of entity)
+          assert.ok(
+            doc.includes('<summary>' + question.name + '</summary>') &&
+              doc.includes('<p>' + question.acceptedAnswer.text + '</p>'),
+          )
+      }
+      if (path === '/cases')
+        assert.equal(entity.itemListElement[0].url, site + 'cases/insurance-automation')
+      if (path === '/about') assert.equal(entity.name, 'Ian')
+    } else if (path === '/cases/insurance-automation') {
       assert.equal(graph.find((item) => item['@type'] === 'Article').url, url)
       assert.ok(doc.includes('虛構資料') && doc.includes('原型'))
       assert.doesNotMatch(doc, /href="[^"]*\.pdf|src="[^"]*\.pdf/i)
@@ -137,4 +154,35 @@ test('every public route has unique metadata, working links, GA4 and rendered an
   }
   assert.equal(titles.size, paths.length)
   assert.equal(descriptions.size, paths.length)
+})
+
+test('site navigation reaches all pages and service cards describe destinations', () => {
+  const nav = html.match(/<nav [^>]*>([\s\S]*?)<\/nav>/)[1]
+  for (const [, slug] of readFileSync('dist/sitemap.xml', 'utf8').matchAll(
+    /<loc>https:\/\/www\.i-design\.app(\/[^<]+)<\/loc>/g,
+  )) {
+    assert.ok(nav.includes('href="' + slug + '"'), slug)
+  }
+  assert.doesNotMatch(html, /看看費用|aria-label="網站導覽"/)
+  for (const [path, label] of [
+    ['/web-design', '看企業網站怎麼規劃'],
+    ['/ai-automation', '看哪些工作能自動化'],
+    ['/custom-development', '了解客製系統開發'],
+  ]) {
+    assert.ok(html.includes('href="' + path + '">' + label))
+  }
+})
+
+test('Ian’s introduction, Lazy Bean aside and consultation link are prerendered on About', () => {
+  const about = readFileSync('dist/about.html', 'utf8')
+  for (const phrase of [
+    '討厭的「厭」',
+    '為了偷懶，我努力了二十年',
+    '他可以花三天寫程式',
+    '跟 Ian 聊聊',
+    '搞不好我也討厭',
+  ])
+    assert.ok(about.split('<body>')[1].includes(phrase), phrase)
+  assert.match(about, /<a[^>]*href="#contact"[^>]*>跟 Ian 聊聊/)
+  assert.ok(!html.includes('搞不好我也討厭'))
 })

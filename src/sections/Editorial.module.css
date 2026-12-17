@@ -388,3 +388,24 @@ main .bill:after {
     margin-bottom: 32px;
   }
 }
+.related {
+  display: flex;
+  gap: 4px 24px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.related a,
+.edit .more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  line-height: 1.6;
+  font-weight: bold;
+}
+.related a:hover,
+.edit .more:hover {
+  color: var(--ink);
+  text-decoration-thickness: 3px;
+}

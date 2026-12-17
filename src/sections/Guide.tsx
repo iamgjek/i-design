@@ -1,22 +1,7 @@
 import { insurance } from '../content/insurance'
-import { guides, type Guide } from '../content/pages'
+import type { Guide } from '../content/pages'
 import { prices } from '../content/pricing'
 import styles from './Guide.module.css'
-
-export function Directory({ current }: { current?: string }) {
-  return (
-    <div className={styles.directory} role="navigation" aria-label="服務與費用指南">
-      {guides
-        .filter((g) => g.path !== current)
-        .map((g) => (
-          <a key={g.path} href={g.path}>
-            {g.name} ↗
-          </a>
-        ))}
-      {current !== insurance.path && <a href={insurance.path}>投保文件自動化案例 ↗</a>}
-    </div>
-  )
-}
 
 export default function GuidePage({ guide: g }: { guide: Guide }) {
   const pricing = g.path === '/pricing'
@@ -32,9 +17,9 @@ export default function GuidePage({ guide: g }: { guide: Guide }) {
             <p>{g.intro}</p>
             <div className={styles.actions}>
               <a className="cta" href="#contact">
-                免費諮詢 ↘
+                免費諮詢 ↓
               </a>
-              {!pricing && <a href="/pricing">比較服務費用 ↗</a>}
+              {!pricing && <a href="/pricing">比較服務費用 →</a>}
             </div>
           </div>
           <div className={styles.ticket}>
@@ -63,7 +48,7 @@ export default function GuidePage({ guide: g }: { guide: Guide }) {
           <p>{g.example}</p>
           {['/ai-automation', '/custom-development'].includes(g.path) && (
             <a className={styles.caseLink} href={insurance.path}>
-              看實作案例　一次填寫兩份投保表單 ↗
+              看實作案例　一次填寫兩份投保表單 →
             </a>
           )}
         </div>
@@ -90,7 +75,6 @@ export default function GuidePage({ guide: g }: { guide: Guide }) {
           </div>
         </div>
       </div>
-      <Directory current={g.path} />
     </>
   )
 }

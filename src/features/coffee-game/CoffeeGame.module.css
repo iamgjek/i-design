@@ -451,3 +451,26 @@
 :global(#starBean) {
   animation: enter 0.35s ease-out;
 }
+.counter .intro {
+  margin: 8px 0;
+  max-width: 32em;
+  line-height: 1.65;
+  font-size: clamp(16px, 1.2vw, 20px);
+}
+.skip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--honey);
+  font-weight: bold;
+  margin-bottom: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.skip:hover {
+  color: var(--cream);
+}
+.transport,
+.foot {
+  flex-wrap: wrap;
+}

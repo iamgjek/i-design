@@ -1,0 +1,29 @@
+h1 .pun {
+  background: linear-gradient(transparent 68%, var(--honey) 68% 92%, transparent 92%);
+  font-size: 0.82em;
+}
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+  border-left: 4px solid var(--orange);
+}
+.list li {
+  font-size: clamp(16px, 1.28vw, 20px);
+  line-height: 1.65;
+  padding: 4px 0 4px 18px;
+}
+.quote {
+  border-top: 2px dashed;
+  margin: 0;
+  padding: 18px 0 0;
+  font-size: clamp(17px, 1.45vw, 21px);
+  font-weight: bold;
+  line-height: 1.65;
+  text-align: left;
+}
+@media (max-width: 380px) {
+  h1 .pun {
+    white-space: normal;
+  }
+}

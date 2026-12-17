@@ -20,13 +20,11 @@ export default function Pricing() {
             AI 列出重點和待辦，讓你下次自己就會做
           </p>
           <p>分享經驗、推薦工具和初次示範都免費，聊完不用急著決定合作</p>
-          <a href="#contact">一起聊聊　↗</a>
+          <a href="#contact">填寫諮詢表單 ↓</a>
         </div>
         <div className={styles.bill}>
           <small>i-design ✳　/　SERVICE MENU</small>
-          <h3>
-            <a href="/pricing">想交給 i-design 動手做？</a>
-          </h3>
+          <h3>想交給 i-design 動手做？</h3>
           <table aria-label="服務參考起價">
             <tbody>
               {prices.map(([name, price]) => (
@@ -37,7 +35,10 @@ export default function Pricing() {
               ))}
             </tbody>
           </table>
-          <p>以上為參考起價，確認範圍和報價後再開始</p>
+          <p>以上為參考起價，確認範圍和報價後再開始。</p>
+          <a className={styles.more} href="/pricing">
+            比較費用與報價項目 →
+          </a>
         </div>
       </div>
       <div className={styles.questions}>
@@ -49,6 +50,9 @@ export default function Pricing() {
               {answer}
             </details>
           ))}
+          <a className={styles.more} href="/faq">
+            查看完整常見問題 →
+          </a>
         </div>
       </div>
     </section>

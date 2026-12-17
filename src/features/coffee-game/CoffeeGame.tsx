@@ -39,7 +39,7 @@ export default function CoffeeGame() {
     if (last)
       return earned.length === finalScene
         ? '三枚章集滿！今天換你準時下班。'
-        : '親手' + progress + '　·　點選任一幕就能補章。'
+        : '親手' + progress + '　·　選還沒完成的關卡補章。'
     if (solved) return (manualWin ? progress + ' · ' : '') + current.result
     return wrong !== null ? '再試一次，這次我幫你看。' : ''
   }
@@ -48,7 +48,16 @@ export default function CoffeeGame() {
       <div className={styles.counter}>
         <div>
           <small>01　/　懶豆的一天　·　THE COFFEE SHIFT</small>
-          <h2 id="gameTitle">趁咖啡還沒涼</h2>
+          <h2 id="gameTitle">幫懶豆喝到一口熱咖啡</h2>
+          <p className={styles.intro}>
+            懶豆是咖啡店店長。每天忙著抄訂單、改菜單、接電話，等到能坐下來，咖啡早就涼了。
+          </p>
+          <p className={styles.intro}>
+            換你來幫忙！試試哪些工作只要做一次，哪些可以交給 AI。每關親手答對就能集一枚章。
+          </p>
+          <a className={styles.skip} href="#services">
+            直接看服務項目 ↓
+          </a>
           <div className={styles.set} data-scene={scene}>
             <div className={styles.sun} />
             <img id="starBean" key={actor.pose} src={actor.image} alt={'懶豆・' + actor.pose} />
@@ -71,10 +80,10 @@ export default function CoffeeGame() {
           </div>
           <div className={styles.transport}>
             <small id="clock">
-              {current.time}　/　{auto ? '示範中' : last ? '終幕' : '親手集章'}
+              {current.time}　/　{auto ? '示範中，不計章' : last ? '打烊' : '選答案集章'}
             </small>
             <button id="auto" onClick={() => dispatch({ type: 'toggle' })}>
-              {auto ? '暫停演出' : '自動播放'}
+              {auto ? '暫停示範' : '觀看示範'}
             </button>
           </div>
           <h3 id="task">{current.title}</h3>
@@ -118,17 +127,13 @@ export default function CoffeeGame() {
           </div>
           <div className={styles.foot}>
             <button id="prev" onClick={() => go(scene - 1)}>
-              上一幕
+              上一關
             </button>
-            <button
-              id="take"
-              hidden={!last && (!auto || solved)}
-              onClick={() => go(last ? 0 : scene)}
-            >
-              {last ? '再玩一次' : '換我玩'}
+            <button id="take" hidden={last || (!auto && !solved)} onClick={() => go(scene)}>
+              {solved && manualWin ? '再答一次' : '自己答題'}
             </button>
             <button id="next" onClick={() => go(scene + 1)}>
-              {last ? '回到早晨' : '下一幕'}
+              {last ? '回到第一關' : scene === finalScene - 1 ? '看結果' : '下一關'}
             </button>
           </div>
         </div>

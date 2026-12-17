@@ -1,0 +1,80 @@
+import Profile from './Profile'
+import { questions, type CompanyPage } from '../content/company'
+import { insurance } from '../content/insurance'
+
+import styles from './Guide.module.css'
+
+function Cases() {
+  return (
+    <div className={styles.example}>
+      <small>01　/　人力仲介　✳　文件自動化</small>
+      <h2 className={styles.feature}>{insurance.name}</h2>
+      <p>
+        雇主姓名改了一個字，確認表和要保書就得跟著改。把兩張表共用的資料放在一起，承辦人只需要修改一次。
+      </p>
+      <p>
+        進入案例頁就能試著改一次姓名，看看兩份表單如何同步更新。文中也說明為什麼 OCR
+        辨識原型還要保留人工複核。
+      </p>
+      <a className={styles.caseLink} href={insurance.path}>
+        閱讀案例，試試看同步更新 →
+      </a>
+    </div>
+  )
+}
+
+export default function Company({ page }: { page: CompanyPage }) {
+  const groups = questions[page.path]
+  return (
+    <>
+      <div className={styles.guide}>
+        {page.path === '/about' ? (
+          <Profile headline={page.headline} />
+        ) : (
+          <div className={styles.cover}>
+            <div>
+              <div className={styles.crumb}>
+                <a href="/">首頁</a>　/　{page.name}
+              </div>
+              <h1>{page.headline}</h1>
+              <p>{page.description}</p>
+              <div className={styles.actions}>
+                <a href="#contact" className="cta">
+                  免費諮詢 ↓
+                </a>
+                {page.path === '/faq' ? (
+                  <a href="/pricing">服務費用 →</a>
+                ) : (
+                  <a href="/faq">合作前常見問題 →</a>
+                )}
+              </div>
+            </div>
+            <div className={styles.ticket}>
+              <small>I-DESIGN　✳　{page.label}</small>
+              <img src={'/lazy-bean/' + page.pose + '.svg'} alt="" width="260" height="230" />
+              <strong>{page.name}</strong>
+            </div>
+          </div>
+        )}
+        {page.path === '/cases' && <Cases />}
+
+        {groups.map((group) => (
+          <div className={styles.split} key={group.title}>
+            <h2>{group.title}</h2>
+            <div>
+              {group.items.map(([q, a]) => (
+                <details key={q}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+              <a className={styles.more} href={group.link}>
+                {group.label} →
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  )
+}

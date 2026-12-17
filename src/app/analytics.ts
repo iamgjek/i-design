@@ -1,7 +1,9 @@
+import { companyPages } from '../content/company'
 import { insurance } from '../content/insurance'
 import { guides } from '../content/pages'
 
 type EventName =
+  | (typeof companyPages)[number]['event']
   | 'view_case'
   | 'view_service'
   | 'view_pricing'
@@ -24,7 +26,7 @@ export function track(name: EventName, reason?: Reason) {
   const page =
     location.pathname === insurance.path
       ? insurance.path
-      : (guides.find((g) => g.path === location.pathname)?.path ?? '/')
+      : ([...guides, ...companyPages].find((g) => g.path === location.pathname)?.path ?? '/')
   try {
     window.gtag?.('event', name, { service_path: page, ...(reason ? { reason } : {}) })
   } catch {
@@ -34,7 +36,9 @@ export function track(name: EventName, reason?: Reason) {
 
 export function startAnalytics(path: string) {
   if (!window.gtag) return
-  if (path === insurance.path) track('view_case')
+  const info = companyPages.find((p) => p.path === path)
+  if (info) track(info.event)
+  else if (path === insurance.path) track('view_case')
   else if (path === '/pricing') track('view_pricing')
   else if (guides.some((g) => g.path === path)) track('view_service')
   else if ('IntersectionObserver' in window) {
