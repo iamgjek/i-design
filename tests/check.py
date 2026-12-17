@@ -12,6 +12,23 @@ def serve(route):
   file=url.split('localhost/')[1] or 'index.html'
   route.fulfill(path='i-design-v8.html' if file=='original.html' else dist/file)
  else:route.fulfill(body='',content_type='text/css')
+def check_contact_spacing(page):
+ # Compare both sides of the slash with the preceding pricing label.
+ gaps = page.evaluate("""() => ['#price', '#contact'].map(id => {
+   const label = document.querySelector(id + ' > small')
+   const text = label.firstChild
+   const rect = i => {
+     const range = document.createRange()
+     range.setStart(text, i)
+     range.setEnd(text, i + 1)
+     return range.getBoundingClientRect()
+   }
+   const slash = rect(text.data.indexOf('/'))
+   const title = rect(text.data.search(/[A-Z]/))
+   return [slash.left - rect(1).right, title.left - slash.right, title.top - slash.top]
+ })""")
+ assert all(abs(a-b)<1 for a,b in zip(*gaps)) and gaps[1][2]==0, gaps
+
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
  check_pages(b)
@@ -54,6 +71,7 @@ with sync_playwright() as pw:
    assert p.evaluate('document.documentElement.scrollWidth')==w
    assert p.locator('tbody > tr > td:nth-child(2)').count()==7
    assert ''.join(p.locator('h1').text_content().split())=='有些事情真的不用這麼累'
+   if not name: check_contact_spacing(p)
    tables.append(p.locator('#price td').evaluate_all('cells=>cells.map(c=>[c.innerText,c.offsetWidth,c.offsetHeight,getComputedStyle(c).textAlign])'))
    captures.append([item.screenshot(animations='disabled') for item in p.locator('h1, #price tr').all()])
    p.screenshot(path=f"../test-results/{name or 'react'}-{w}.png",full_page=True,animations='disabled')

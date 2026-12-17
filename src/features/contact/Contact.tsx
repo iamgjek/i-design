@@ -21,7 +21,11 @@ export default function Contact({ path }: { path: string }) {
   } = useContactForm(path)
   return (
     <section id="contact">
-      <small>{path === '/' ? '05　/　' : ''}COFFEE TIME</small>
+      {path === '/' ? (
+        <small className={styles.homeLabel}>05　 /　 COFFEE TIME</small>
+      ) : (
+        <small>COFFEE TIME</small>
+      )}
       {path === '/about' ? (
         <>
           <h2>最近，有什麼讓你很討厭的事嗎？</h2>
