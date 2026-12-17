@@ -15,6 +15,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Check current public domain redirects
+        if: github.event_name == 'pull_request'
+        run: node --test --test-name-pattern='^https?://(www[.])?i-design[.]app/$' tests/redirects.mjs
       - run: npm ci
       - run: npm run check
       - uses: actions/setup-python@v5

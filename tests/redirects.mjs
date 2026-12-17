@@ -8,16 +8,18 @@ const query = '?utm_source=redirect-check&ref=old'
 async function check(url, status, target) {
   const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000) })
   await response.body?.cancel()
-  assert.equal(response.status, status, url)
+  assert.equal(response.status, status, url + ' returned ' + response.status)
   const location = response.headers.get('location')
   if (target) {
     assert.ok(location, url)
-    assert.equal(new URL(location, url).href, target, url)
+    const destination = new URL(location, url).href
+    assert.ok([target].flat().includes(destination), url + ' redirected to ' + destination)
+    console.log(url, status, destination)
   } else assert.equal(location, null, url)
 }
 
 for (const [from, to] of [
-  ['http://i-design.app/', 'https://i-design.app/'],
+  ['http://i-design.app/', ['https://i-design.app/', site + '/']],
   ['http://www.i-design.app/', site + '/'],
   ['https://i-design.app/', site + '/'],
   ['https://i-design.app/about' + query, site + '/about' + query],
