@@ -13,7 +13,7 @@ export function ReadingList({ items }: { items: Story[] }) {
             <small>{item.label}</small>
             <h2>{item.headline}</h2>
             <p>{item.description}</p>
-            <strong>閱讀{item.name} →</strong>
+            <strong>閱讀　{item.name} →</strong>
           </div>
         </a>
       ))}

@@ -53,6 +53,11 @@ def check_pages(browser):
                 assert '6 小時' in page.locator('#example').inner_text()
                 page.locator('#volume').press('Home')
                 assert '多花 2 小時' in page.locator('#example').inner_text()
+                for _ in range(3):
+                    page.locator('#volume').press('ArrowRight')
+                assert '剛好抵銷維護時間' in page.locator('#example').inner_text()
+                page.locator('#volume').press('End')
+                assert '省下 38 小時' in page.locator('#example').inner_text()
             event = {'cases/shopee2multi':'view_case','cases/ai-customer-service':'view_case','insights':'view_insights','insights/automation-checklist':'view_article','cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing', 'cases/insurance-automation':'view_case'}.get(slug, 'view_service')
             assert events(page) == [['event', event,
                                      {'service_path': '/' + slug}]]
