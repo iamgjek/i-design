@@ -13,6 +13,28 @@ def serve(route):
  else:route.fulfill(body='',content_type='text/css')
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
+ # Exercise built HTML on simulated hosts. No requests leave the browser.
+ for host in ['www.i-design.app', 'preview.vercel.app', 'localhost']:
+  page = b.new_page()
+  origin = 'https://' + host + '/'
+  trackers = []
+  def analytics_route(route):
+   url = route.request.url
+   if url.startswith(origin):
+    route.fulfill(path=dist / (url[len(origin):] or 'index.html'))
+   elif 'googletagmanager.com' in url or 'google-analytics.com' in url:
+    trackers.append(url)
+    route.fulfill(body='', content_type='application/javascript')
+   else:
+    route.abort()
+  page.route('**/*', analytics_route)
+  page.goto(origin)
+  page.wait_for_selector('#play [data-testid="option"]', timeout=5000)
+  production = host == 'www.i-design.app'
+  assert trackers == (['https://www.googletagmanager.com/gtag/js?id=G-NP5C3BRW97'] if production else []), trackers
+  configs = page.evaluate("Array.from(window.dataLayer || [], item => Array.from(item)).filter(row => row[0] === 'config')")
+  assert configs == ([['config', 'G-NP5C3BRW97']] if production else []), configs
+  page.close()
  for w,h in [(375,812),(390,844),(768,1024),(1280,800),(1440,900)]:
   p=b.new_page(viewport=dict(width=w,height=h),reduced_motion='reduce',locale='zh-TW')
   p.set_default_timeout(3500)
