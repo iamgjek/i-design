@@ -1,4 +1,4 @@
-import styles from './Guide.module.css'
+import styles from './Privacy.module.css'
 
 const sections = [
   [
@@ -24,25 +24,21 @@ const sections = [
 ]
 export default function Privacy() {
   return (
-    <div className={styles.guide}>
-      <div className={styles.split}>
-        <div>
-          <a className={styles.more} href="/">
-            首頁
-          </a>
-          <h1>隱私權說明</h1>
-        </div>
-        <p>
-          這裡說明你瀏覽 i-design 或填寫免費諮詢表單時，哪些資料會被使用。聯絡窗口為{' '}
-          <a className={styles.more} href="mailto:service@i-design.app">
-            service@i-design.app
-          </a>
-          。
-        </p>
-      </div>
-      {sections.map(([q, a]) => (
-        <div key={q} className={styles.split}>
-          <h2>{q}</h2>
+    <div className={styles.policy}>
+      <a className={styles.back} href="/">
+        ← 回到首頁
+      </a>
+      <h1>隱私權說明</h1>
+      <p>這裡說明你瀏覽 i-design 或填寫免費諮詢表單時，哪些資料會被使用。</p>
+      <p>
+        聯絡窗口為 <a href="mailto:service@i-design.app">service@i-design.app</a>。
+      </p>
+      {sections.map(([q, a], index) => (
+        <div key={q} className={styles.topic}>
+          <h2>
+            <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            {q}
+          </h2>
           <p>{a}</p>
         </div>
       ))}

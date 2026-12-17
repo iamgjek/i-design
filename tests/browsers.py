@@ -36,6 +36,13 @@ def check(browser, width):
     page.wait_for_url(ORIGIN + 'privacy')
     page.wait_for_function("window.dataLayer.some(e=>e[1]==='view_privacy')")
     expect(page.locator('main')).to_contain_text('六個月')
+    paragraphs = page.locator('main > div:first-child h2 + p')
+    assert paragraphs.count() == 5
+    assert paragraphs.evaluate_all('''items => items.every(el => {
+        const style = getComputedStyle(el)
+        return style.fontSize === '16px' && parseFloat(style.lineHeight) >= 26 &&
+            el.clientWidth <= 736 && el.scrollWidth <= el.clientWidth
+    })''')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.goto(ORIGIN + 'ai-automation?utm_source=test')
     page.wait_for_function("window.dataLayer.some(e=>e[1]==='view_service')")
