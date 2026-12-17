@@ -81,27 +81,6 @@ function swipe(el,fn){
 swipe(art,d=>pose(d,true))
 pose()
 q('.strip').append(q('.strip div').cloneNode(true));q('.strip div+div').setAttribute('aria-hidden',true)
-const letter=q('#letter'),statusBox=q('#status'),fallback=q('#fallback')
-function draft(){
- if(!letter.reportValidity())return
- const data=new FormData(letter)
- const name=data.get('nickname').trim(),msg=data.get('message').trim()
- if(!name||!msg){statusBox.textContent='請填寫稱呼與問題';return}
- fallback.hidden=true
- return '你好，i-design\r\n我是 '+name+'\r\n回覆信箱：'+data.get('reply').trim()+'\r\n\r\n'+msg
-}
-letter.onsubmit=e=>{
- e.preventDefault()
- const body=draft();if(!body)return
- statusBox.textContent='若沒有開啟郵件程式，請複製內容後寄到 service@i-design.app'
- location.href='mailto:service@i-design.app?subject='+encodeURIComponent('想和 i-design 聊聊')+'&body='+encodeURIComponent(body)
-}
-q('#copy').onclick=async()=>{
- const body=draft();if(!body)return
- try{await navigator.clipboard.writeText(body);statusBox.textContent='已複製，請貼到信件並寄給 service@i-design.app'}
- catch{fallback.hidden=false;fallback.value=body;fallback.select();statusBox.textContent='請手動複製下方內容'}
-}
-
 // Inline pictograms share the café palette. The button text is the accessible name.
 function pictogram(scene,key){
  const ice='<g fill="#c6e8fa" stroke-width="1.6"><rect x="33" y="23" width="12" height="11" rx="2" transform="rotate(-16 39 28)"/><rect x="49" y="25" width="11" height="11" rx="2" transform="rotate(18 54 30)"/><rect x="42" y="34" width="11" height="10" rx="2" transform="rotate(24 47 39)"/></g>'
