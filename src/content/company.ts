@@ -22,7 +22,7 @@ export const companyPages = [
     label: 'BEHIND THE CUP',
     headline: '你好，我是 Ian。',
     description:
-      '我從設計師做起，後來寫前端、做產品管理。現在透過 i-design，陪工作室和中小企業整理需求，把難用的網站和費時的流程改得更順手。',
+      '你好，我是 Ian，討厭的「厭」。從設計師、前端工程師到產品經理，我用網站設計、實用工具和 AI 自動化，幫工作室與中小企業省下重複工作。',
   },
   {
     path: '/faq',

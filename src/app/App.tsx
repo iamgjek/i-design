@@ -36,7 +36,7 @@ export default function App({ path }: { path: string }) {
             <Pricing />
           </>
         )}
-        <Contact home={path === '/'} />
+        <Contact path={path} />
       </main>
     </>
   )

@@ -172,3 +172,17 @@ test('site navigation reaches all pages and service cards describe destinations'
     assert.ok(html.includes('href="' + path + '">' + label))
   }
 })
+
+test('Ian’s introduction, Lazy Bean aside and consultation link are prerendered on About', () => {
+  const about = readFileSync('dist/about.html', 'utf8')
+  for (const phrase of [
+    '討厭的「厭」',
+    '為了偷懶，我努力了二十年',
+    '他可以花三天寫程式',
+    '跟 Ian 聊聊',
+    '搞不好我也討厭',
+  ])
+    assert.ok(about.split('<body>')[1].includes(phrase), phrase)
+  assert.match(about, /<a[^>]*href="#contact"[^>]*>跟 Ian 聊聊/)
+  assert.ok(!html.includes('搞不好我也討厭'))
+})

@@ -3,7 +3,7 @@ import { track } from '../../app/analytics'
 import styles from './Contact.module.css'
 import { limits } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
-export default function Contact({ home }: { home: boolean }) {
+export default function Contact({ path }: { path: string }) {
   // Separate from GA4 enhanced measurement's automatic form_start.
   const started = useRef(false)
   const invalid = useRef(false)
@@ -21,13 +21,26 @@ export default function Contact({ home }: { home: boolean }) {
   } = useContactForm()
   return (
     <section id="contact">
-      <small>{home ? '05　/　' : ''}COFFEE TIME</small>
-      <h2>
-        有預算，我們聊合作
-        <br />
-        沒預算，我們交朋友
-      </h2>
-      <p>最近有哪件工作，讓你忍不住想說「難道沒有更簡單的做法嗎？」</p>
+      <small>{path === '/' ? '05　/　' : ''}COFFEE TIME</small>
+      {path === '/about' ? (
+        <>
+          <h2>最近，有什麼讓你很討厭的事嗎？</h2>
+          <p>
+            說來聽聽，搞不好我也討厭。
+            <br />
+            而且，剛好知道怎麼解決。
+          </p>
+        </>
+      ) : (
+        <>
+          <h2>
+            有預算，我們聊合作
+            <br />
+            沒預算，我們交朋友
+          </h2>
+          <p>最近有哪件工作，讓你忍不住想說「難道沒有更簡單的做法嗎？」</p>
+        </>
+      )}
       <form
         ref={form}
         id="letter"

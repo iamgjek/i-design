@@ -1,0 +1,81 @@
+import { insurance } from '../content/insurance'
+import styles from './Guide.module.css'
+import profile from './Profile.module.css'
+
+export default function Profile({ headline }: { headline: string }) {
+  return (
+    <>
+      <div className={styles.cover}>
+        <div>
+          <div className={styles.crumb}>
+            <a href="/">首頁</a>　/　關於我
+          </div>
+          <h1>
+            {headline}
+            <br />
+            <span className={profile.pun}>討厭的「厭」。</span>
+          </h1>
+          <p>
+            我討厭日復一日的重複工作，討厭繁瑣的流程，尤其討厭明明電腦就能做的事情，卻還要人來做。
+          </p>
+          <ul className={profile.list}>
+            <li>同一份資料，為什麼要填三次？</li>
+            <li>改一個價格，為什麼要更新五個地方？</li>
+            <li>每天花兩個小時整理報表，就只為了讓主管看五分鐘？</li>
+          </ul>
+          <p>每當遇到這些事情，我總會忍不住想……</p>
+          <p>
+            <strong>「難道沒有更簡單的做法嗎？」</strong>
+          </p>
+        </div>
+        <aside className={styles.ticket} aria-label="懶豆的悄悄話">
+          <small>LAZY BEAN　✳　懶豆偷偷說</small>
+          <img src="/lazy-bean/coffee.svg" width="260" height="230" alt="懶豆端著咖啡" />
+          <blockquote className={profile.quote}>
+            「他說他很懶，但為了每天少做五分鐘的工作，他可以花三天寫程式。」
+          </blockquote>
+        </aside>
+      </div>
+      <div className={styles.example}>
+        <small>✳　從設計師、前端工程師，到產品經理</small>
+        <h2 className={styles.feature}>為了偷懶，我努力了二十年。</h2>
+        <p>做設計時，我在想，怎麼讓人一看就懂。</p>
+        <p>寫程式時，我在想，怎麼讓電腦多做一點。</p>
+        <p>做產品時，我開始思考，這件事情真的有必要做嗎？</p>
+        <p>後來 AI 出現了，我又多了一個偷懶的好幫手。</p>
+      </div>
+      <div className={styles.split}>
+        <h2>有時候，你只需要少做一點。</h2>
+        <div>
+          <p>你可能需要一個網站、一套管理系統，或是一個幫你處理日常工作的 AI 助手。</p>
+          <p>也可能只是改一張 Excel、調整一個流程，就能解決困擾你好幾年的問題。</p>
+          <p>如果一行公式就能搞定，我也不想花三個月幫你開發一套系統。</p>
+          <p>
+            <strong>畢竟，我很懶。</strong>
+          </p>
+          <a className={styles.more} href={insurance.path}>
+            看我怎麼處理重複填表 →
+          </a>
+        </div>
+      </div>
+      <div className={styles.split}>
+        <h2>所以，我成立了 i-design。</h2>
+        <div>
+          <p>我想把這些年累積的設計、開發與產品經驗，拿來幫助那些每天忙得不可開交的人。</p>
+          <p>
+            讓老闆有時間想想生意，讓員工可以準時下班，也讓一個人創業的你，不必活得像一整間公司。
+          </p>
+          <p>
+            <strong>工作可以認真，但有些事情，真的不用這麼累。</strong>
+          </p>
+          <div className={styles.actions}>
+            <a className="cta" href="#contact">
+              跟 Ian 聊聊 ↓
+            </a>
+            <a href="/faq">合作前常見問題 →</a>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
