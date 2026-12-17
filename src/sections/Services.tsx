@@ -75,14 +75,14 @@ export default function Services() {
         到一個網站<span>✳</span>
       </h2>
       <div className={styles.offers}>
-        {services.map(({ label, title, description }, i) => (
+        {services.map(({ label, title, description, path }, i) => (
           <article key={label}>
             <div className={styles.poster}>{posters[i]}</div>
             <div className={styles.info}>
               <small>{label}</small>
               <h3>{title}</h3>
               <p>{description}</p>
-              <a href="#price" aria-label={title + '費用'}>
+              <a href={path} aria-label={title + '費用'}>
                 看看費用　↘
               </a>
             </div>

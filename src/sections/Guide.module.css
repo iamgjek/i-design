@@ -1,0 +1,155 @@
+.guide {
+  width: min(86%, 1180px);
+  margin: auto;
+}
+.cover,
+.split {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: center;
+  gap: 7%;
+  padding: clamp(48px, 6vw, 96px) 0;
+}
+.crumb {
+  font-size: 15px;
+  font-weight: bold;
+}
+.crumb a,
+.actions a + a {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.guide h1 {
+  font-size: clamp(38px, 5vw, 76px);
+  margin: 26px 0 20px;
+  text-wrap: balance;
+}
+.guide h2 {
+  font-size: clamp(30px, 3.2vw, 48px);
+  margin: 0;
+  text-wrap: balance;
+}
+.guide p {
+  font-size: clamp(17px, 1.45vw, 21px);
+  margin: 12px 0 0;
+}
+.actions,
+.directory {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  font-weight: bold;
+}
+.actions {
+  margin-top: 32px;
+}
+.actions a + a,
+.directory a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.ticket {
+  background: var(--honey);
+  border: 2px solid;
+  border-radius: 24px;
+  box-shadow: 6px 7px var(--ink);
+  text-align: center;
+  padding: 24px;
+  transform: rotate(2deg);
+  justify-self: center;
+  width: min(100%, 390px);
+}
+.ticket img {
+  display: block;
+  object-fit: contain;
+  width: 100%;
+  margin: 12px 0;
+}
+.ticket strong {
+  display: block;
+  border-top: 2px dashed;
+  padding-top: 18px;
+  font:
+    bold clamp(22px, 2.2vw, 32px) 'Space Grotesk',
+    sans-serif;
+}
+.example {
+  background: var(--navy);
+  color: var(--cream);
+  border-radius: var(--radius-lg);
+  padding: clamp(24px, 5vw, 62px);
+}
+.example small {
+  color: var(--honey);
+  font-size: 15px;
+}
+.split {
+  align-items: start;
+  grid-template-columns: 1fr 1.65fr;
+  border-bottom: 1px solid;
+}
+.split ol {
+  margin: 0;
+  padding-left: 1.8rem;
+}
+.split li::marker {
+  font:
+    bold 20px 'Space Grotesk',
+    sans-serif;
+}
+.split li + li {
+  margin-top: 30px;
+}
+.split h3 {
+  margin: 0;
+  font-size: 24px;
+}
+.split details:first-child {
+  padding-top: 0;
+  border: 0;
+}
+.split summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.menu {
+  margin-bottom: 56px;
+}
+.menu table {
+  font-size: clamp(16px, 1.5vw, 21px);
+  margin-top: 22px;
+  line-height: 2.8;
+}
+.directory {
+  padding: 32px 7%;
+  justify-content: center;
+  background: var(--honey);
+  color: var(--ink);
+  border-bottom: 1px solid;
+}
+.directory a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 800px) {
+  .cover,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .ticket {
+    padding: 16px;
+    transform: none;
+  }
+  .ticket img {
+    height: 140px;
+  }
+  .directory {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(144px, 1fr));
+    gap: 6px 12px;
+  }
+}

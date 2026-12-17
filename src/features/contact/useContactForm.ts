@@ -1,3 +1,4 @@
+import { track } from '../../app/analytics'
 import { useRef, useState } from 'react'
 import { contactText, validateContact } from '../../../shared/contact.js'
 
@@ -20,7 +21,7 @@ export function useContactForm() {
     event.preventDefault()
     if (sending.current) return
     const data = read()
-    if (!data) return
+    if (!data) return track('form_error', 'invalid')
     sending.current = true
     setPending(true)
     setFallback('')
@@ -33,14 +34,17 @@ export function useContactForm() {
         signal: AbortSignal.timeout(12000),
       })
       if (response.status === 429) {
+        track('form_error', 'rate_limited')
         setStatus('送出次數過多，請稍後再試。')
         return
       }
       if (!response.ok || (await response.json()).success !== true) throw new Error()
+      track('generate_lead')
       form.current?.reset()
       setLength(0)
       setStatus('諮詢已送出，謝謝你！我們會透過你留下的信箱回覆。')
     } catch {
+      track('form_error', 'delivery')
       setStatus('無法確認是否送出，內容已保留。請稍後再試，或複製內容直接寄信。')
     } finally {
       sending.current = false

@@ -1,0 +1,82 @@
+"""Exercise static routes with no real analytics traffic or mail."""
+from pathlib import Path
+
+DIST = Path(__file__).resolve().parents[1] / 'dist'
+ORIGIN = 'https://www.i-design.app/'
+ROUTES = ['web-design', 'one-page-website', 'ai-automation',
+          'custom-development', 'technical-consulting', 'pricing']
+
+
+def serve_page(route):
+    url = route.request.url
+    if not url.startswith(ORIGIN):
+        route.fulfill(body='', content_type='application/javascript' if 'gtag' in url else 'text/css')
+        return
+    name = url[len(ORIGIN):] or 'index.html'
+    route.fulfill(path=DIST / (name + '.html' if name in ROUTES else name))
+
+
+def events(page):
+    return page.evaluate("""Array.from(window.dataLayer, row=>Array.from(row))
+        .filter(row=>row[0]==='event')""")
+
+
+def check_pages(browser):
+    for width in [320, 768, 1440]:
+        page = browser.new_page(viewport={'width': width, 'height': 900}, reduced_motion='reduce')
+        page.set_default_timeout(5000)
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)
+        page.route('**/*', serve_page)
+        for slug in ROUTES:
+            page.goto(ORIGIN + slug)
+            page.wait_for_function("window.dataLayer.some(row=>row[0]==='event')")
+            assert page.locator('h1').count() == 1
+            assert page.locator('link[rel=canonical]').get_attribute('href') == page.url
+            assert page.evaluate('document.documentElement.scrollWidth') == width, (width, slug)
+            page.evaluate('Promise.all(Array.from(document.images,img=>img.decode()))')
+            assert events(page) == [['event', 'view_pricing' if slug == 'pricing' else 'view_service',
+                                     {'service_path': '/' + slug}]]
+            page.locator('summary').first.click()
+            assert page.locator('details[open]').count() == 1
+            page.click('main a.cta')
+            assert page.url.endswith('#contact')
+            assert events(page)[-1][1] == 'click_consultation'
+        assert not errors, errors
+        print('Guides PASS', width)
+        page.close()
+
+    page = browser.new_page(reduced_motion='reduce')
+    page.set_default_timeout(5000)
+    page.route('**/*', serve_page)
+    page.goto(ORIGIN)
+    for _ in range(3):
+        page.click('#play button:nth-child(2)')
+        page.click('#next')
+    page.wait_for_function("window.dataLayer.some(row=>row[1]==='game_complete')")
+    names = [row[1] for row in events(page)]
+    assert names.count('game_start') == names.count('game_complete') == 1
+    page.click('#services a[href="/web-design"]')
+    page.wait_for_url(ORIGIN + 'web-design')
+    responses = iter([False, True])
+    page.route('**/api/send-email', lambda route: route.fulfill(json={'success': next(responses)}))
+    page.fill('[name=nickname]', '測試')
+    page.fill('[name=reply]', 'private@example.com')
+    page.fill('[name=message]', '測試內容不應進入分析事件')
+    for expected in ['內容已保留', '諮詢已送出']:
+        page.click('#letter button[type=submit]')
+        page.locator('#status', has_text=expected).wait_for()
+        if expected == '內容已保留':
+            assert 'generate_lead' not in str(events(page))
+    rows = events(page)
+    assert [row[1] for row in rows] == ['view_service', 'consultation_start', 'form_error', 'generate_lead'], rows
+    assert not any(value in str(rows) for value in ['測試', 'private@example.com'])
+    page.close()
+    page = browser.new_page(java_script_enabled=False)
+    page.route('**/*', serve_page)
+    for slug in ROUTES:
+        page.goto(ORIGIN + slug)
+        assert page.locator('h1').is_visible() and page.locator('details').count() >= 2
+    page.close()
+    print('Static HTML and analytics PASS')
