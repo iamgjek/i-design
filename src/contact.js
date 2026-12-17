@@ -10,6 +10,7 @@ export function validateContact(data) {
     const raw = data[key]
     if (typeof raw !== 'string' || raw.length > max ||
         !raw.replace(/[\s\p{Cf}]/gu, '') ||
+        // oxlint-disable-next-line no-control-regex -- explicitly reject mail control characters
         /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\p{Cs}]/u.test(raw) ||
         (key !== 'message' && /[\r\n\t\u2028\u2029]/.test(raw))) {
       return { error: '請確認每個欄位都已填寫，且沒有超長或無效字元。' }
