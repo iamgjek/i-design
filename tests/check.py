@@ -20,14 +20,19 @@ with sync_playwright() as pw:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+  # The contact section has a new submission flow. Compare unchanged sections only.
+  heights=[]
   for name in ['original.html','']:
    p.goto('https://localhost/'+name)
    p.wait_for_selector('#play .option')
    p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>i.decode()))}')
    assert p.evaluate('document.documentElement.scrollWidth')==w
    assert p.locator('tbody > tr > td:nth-child(2)').count()==7
+   heights.append(int(p.locator('#contact').bounding_box()['y']))
    p.screenshot(path=f"shots/{name or 'react'}-{w}.png",full_page=True,animations='disabled')
   a,c=[Image.open(f'shots/{s}-{w}.png').convert('RGB') for s in ['original.html','react']]
+  assert heights[0]==heights[1]
+  a,c=[im.crop((0,0,w,heights[0])) for im in (a,c)]
   print(w,a.size,c.size,ImageChops.difference(a,c).getbbox(),errors,flush=True)
   assert a.size==c.size and ImageChops.difference(a,c).getbbox() is None
   click=p.click
@@ -49,12 +54,39 @@ with sync_playwright() as pw:
   for item in p.locator('summary').all():
    item.click();assert item.evaluate('e=>e.parentElement.open');item.click()
   assert not p.evaluate('document.querySelector("#letter").checkValidity()')
+  requests=[]
+  def contact(route):
+   requests.append(route.request.post_data_json)
+   code=[502,429,200][len(requests)-1]
+   route.fulfill(status=code,json={'success':code==200})
+  p.route('https://localhost/api/send-email',contact)
+  submit='#letter [type=submit]'
+  click(submit)
+  assert not requests
   for k,v in zip(['nickname','reply','message'],['測試','test@example.com','網站調整']):p.fill('[name='+k+']',v)
   p.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.draft=t}})")
   click('#copy');assert 'test@example.com' in p.evaluate('window.draft')
   p.evaluate("navigator.clipboard.writeText=async()=>{throw Error()};void 0")
   click('#copy');assert '網站調整' in p.input_value('#fallback')
+  p.fill('[name=message]','   ')
+  click(submit)
+  p.locator('#status',has_text='請確認').wait_for();assert not requests
+  p.fill('[name=message]','字'*401)
+  assert len(p.input_value('[name=message]'))==400
+  p.fill('[name=reply]','test@localhost')
+  click(submit)
+  p.locator('#status',has_text='信箱').wait_for();assert not requests
+  p.fill('[name=reply]','test@example.com')
   assert not errors,errors
+  # Chromium logs the two intentional failed HTTP responses.
+  errors.clear()
+  for expected in ['內容已保留','次數過多','諮詢已送出']:
+   p.eval_on_selector('#letter','f=>{f.requestSubmit();f.requestSubmit()}')
+   p.locator('#status',has_text=expected).wait_for()
+   if expected!='諮詢已送出':assert p.input_value('[name=message]')=='字'*400
+  assert len(requests)==3 and all(r==dict(nickname='測試',reply='test@example.com',message='字'*400) for r in requests)
+  assert not p.input_value('[name=message]') and not p.input_value('[name=reply]')
+  assert all('Failed to load resource' in e and ('502' in e or '429' in e) for e in errors),errors
   print(w,'PASS',flush=True);p.close()
  # Extra breakpoints have intentionally different layouts from the V8 reference.
  for w,h in [(320,568),(360,740),(568,320),(800,600),(801,600)]:
