@@ -211,3 +211,17 @@ test('Ian’s introduction, Lazy Bean aside and consultation link are prerendere
   assert.match(about, /<a[^>]*href="#contact"[^>]*>跟 Ian 聊聊/)
   assert.ok(!html.includes('搞不好我也討厭'))
 })
+
+test('the indexed portfolio URL permanently redirects to the canonical profile', () => {
+  const config = JSON.parse(readFileSync('vercel.json', 'utf8'))
+  assert.equal(config.cleanUrls, true)
+  assert.equal(config.trailingSlash, false)
+  assert.deepEqual(config.redirects.find((r) => r.source === '/portfolio'), {
+    source: '/portfolio',
+    destination: '/about',
+    permanent: true,
+  })
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
+  assert.ok(sitemap.includes('<loc>' + site + 'about</loc>'))
+  assert.ok(!sitemap.includes('/portfolio'))
+})
