@@ -1,10 +1,13 @@
 import { companyPages } from '../content/company'
-import { insurance } from '../content/insurance'
+import { caseStudies, insights, articles } from '../content/stories'
+import { sourceName } from '../../shared/sources.js'
 import { guides } from '../content/pages'
 
 type EventName =
   | (typeof companyPages)[number]['event']
   | 'view_case'
+  | 'view_insights'
+  | 'view_article'
   | 'view_privacy'
   | 'view_service'
   | 'view_pricing'
@@ -24,12 +27,7 @@ declare global {
 
 // Only allow known page slugs and error categories, never form data or raw URLs.
 export function track(name: EventName, reason?: Reason, placement?: 'floating') {
-  const page =
-    location.pathname === '/privacy'
-      ? '/privacy'
-      : location.pathname === insurance.path
-        ? insurance.path
-        : ([...guides, ...companyPages].find((g) => g.path === location.pathname)?.path ?? '/')
+  const page = sourceName(location.pathname) ? location.pathname : '/'
   try {
     window.gtag?.('event', name, {
       service_path: page,
@@ -46,7 +44,9 @@ export function startAnalytics(path: string) {
   const info = companyPages.find((p) => p.path === path)
   if (path === '/privacy') track('view_privacy')
   else if (info) track(info.event)
-  else if (path === insurance.path) track('view_case')
+  else if (caseStudies.some((s) => s.path === path)) track('view_case')
+  else if (path === insights.path) track('view_insights')
+  else if (articles.some((s) => s.path === path)) track('view_article')
   else if (path === '/pricing') track('view_pricing')
   else if (guides.some((g) => g.path === path)) track('view_service')
   else if ('IntersectionObserver' in window) {

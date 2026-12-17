@@ -1,0 +1,97 @@
+.intro {
+  padding: clamp(40px, 6vw, 84px) 0;
+  max-width: 44rem;
+}
+.intro > a {
+  text-decoration: underline;
+}
+.list a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4%;
+  align-items: center;
+  padding: clamp(24px, 4vw, 52px) 0;
+  border-bottom: 1px solid;
+}
+.list img {
+  object-fit: contain;
+  background: var(--honey);
+  border-radius: 50%;
+}
+.list a h2,
+.reading div h2 {
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1.45;
+  letter-spacing: 0;
+  margin: 12px 0;
+}
+.list strong {
+  display: block;
+  margin-top: 16px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.reading {
+  max-width: 46rem;
+  margin: auto;
+}
+.reading > div {
+  margin-bottom: 40px;
+}
+.reading div p,
+.list a p {
+  font-size: 1.0625rem;
+  line-height: 1.9;
+}
+.demo {
+  padding: clamp(20px, 4vw, 42px);
+  background: var(--navy);
+  color: var(--cream);
+  border-radius: 24px;
+  line-height: 1.8;
+}
+.demo small {
+  color: var(--honey);
+}
+.demo button {
+  border-radius: 24px;
+  background: var(--honey);
+  color: var(--ink);
+  padding: 10px 20px;
+  margin-top: 16px;
+  font-weight: bold;
+  min-height: 48px;
+}
+.demo button:hover {
+  background: var(--cream);
+  color: var(--ink);
+}
+.demo input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--honey);
+}
+.demo ul {
+  padding: 0;
+  list-style: none;
+  margin-bottom: 0;
+  font-variant-numeric: tabular-nums;
+}
+.demo li {
+  border-top: 1px solid #fff4;
+  padding: 8px 0;
+}
+@media (max-width: 600px) {
+  .list a {
+    display: block;
+  }
+  .list img {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 12px;
+  }
+  .reading div p,
+  .list a p {
+    font-size: 1rem;
+  }
+}

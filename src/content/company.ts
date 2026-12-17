@@ -4,13 +4,14 @@ export const companyPages = [
   {
     path: '/cases',
     name: '實作案例',
-    title: '中小企業流程自動化案例｜表單整理與系統開發',
+    title: '流程自動化實作案例｜投保文件、商品轉檔與 AI 語音訪談',
     type: 'CollectionPage',
     event: 'view_cases',
     pose: 'coding',
     label: 'FIELD NOTES',
     headline: '工作流程，怎麼改？',
-    description: '從人力仲介的投保文件開始，看一份資料如何帶入兩張表，以及哪些步驟仍需要人來判斷。',
+    description:
+      '同一個姓名要填兩次、換個賣場就要重排商品、電話掛了還得補紀錄。從三個工作現場，看看哪些步驟能交給系統，哪些仍要自己把關。',
   },
   {
     path: '/about',

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { guides } from '../../content/pages'
-import { insurance } from '../../content/insurance'
+import { caseStudies, insights, checklist } from '../../content/stories'
 import styles from './Header.module.css'
 
 export default function Header({ path }: { path: string }) {
@@ -82,10 +82,12 @@ export default function Header({ path }: { path: string }) {
           { path: home + '#services', name: '服務總覽' },
           ...guides.filter((g) => g.path !== '/pricing'),
         ])}
-        {group('實作案例', [{ path: '/cases', name: '全部案例' }, insurance])}
-        {group('費用與問答', [
+        {group('實作案例', [{ path: '/cases', name: '全部案例' }, ...caseStudies])}
+        {group('費用與資源', [
           { path: '/pricing', name: '服務費用' },
           { path: '/faq', name: '常見問題' },
+          insights,
+          checklist,
         ])}
         {link('/about', '關於我')}
         {link(home + '#work', '懶豆的一天')}

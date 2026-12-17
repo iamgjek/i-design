@@ -1,5 +1,5 @@
+import { articles, caseStudies, insights } from './content/stories'
 import { companyPages, questions } from './content/company'
-import { insurance } from './content/insurance'
 import { renderToString, renderToStaticMarkup } from 'react-dom/server'
 import App from './app/App'
 import { guides, pageTitle } from './content/pages'
@@ -9,7 +9,9 @@ export const paths = [
   '/',
   '/privacy',
   ...[...guides, ...companyPages].map((g) => g.path),
-  insurance.path,
+  ...caseStudies.map((s) => s.path),
+  insights.path,
+  ...articles.map((s) => s.path),
 ]
 const organization = {
   '@type': 'Organization',
@@ -25,7 +27,9 @@ const organization = {
 }
 export function render(path: string) {
   const info = companyPages.find((p) => p.path === path)
-  const isCase = path === insurance.path
+  const story = [...caseStudies, ...articles].find((s) => s.path === path)
+  const column = path === insights.path
+  const isArticle = articles.some((s) => s.path === path)
   const guide = guides.find((g) => g.path === path)
   const url = new URL(path, site).href
   const title = pageTitle(path)
@@ -34,24 +38,33 @@ export function render(path: string) {
       ? '了解 i-design 如何使用詢價資料、保留詢價信、使用網站分析及處理資料相關要求。'
       : info
         ? info.description
-        : isCase
-          ? insurance.description
-          : guide
-            ? guide.price + '。' + guide.intro
-            : 'i-design 協助台灣中小企業與工作室建立一頁式網站、企業形象網站與客製管理系統，透過 AI 簡化表單、訂單與客戶追蹤。查看服務費用，預約免費諮詢與 AI 工具示範。'
+        : column
+          ? insights.description
+          : story
+            ? story.description
+            : guide
+              ? guide.price + '。' + guide.intro
+              : 'i-design 協助台灣中小企業與工作室建立一頁式網站、企業形象網站與客製管理系統，透過 AI 簡化表單、訂單與客戶追蹤。查看服務費用，預約免費諮詢與 AI 工具示範。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,
     { '@type': 'WebSite', url: site, name: 'i-design', inLanguage: 'zh-TW', publisher },
   ]
-  if (info || guide || isCase || path === '/privacy') {
+  if (info || guide || story || column || path === '/privacy') {
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
         { name: '首頁', item: site },
-        ...(isCase ? [{ name: '實作案例', item: site + 'cases' }] : []),
+        ...(isArticle
+          ? [{ name: insights.name, item: site + 'insights' }]
+          : story
+            ? [{ name: '實作案例', item: site + 'cases' }]
+            : []),
         {
-          name: path === '/privacy' ? '隱私權說明' : (info?.name ?? guide?.name ?? insurance.name),
+          name:
+            path === '/privacy'
+              ? '隱私權說明'
+              : (info?.name ?? guide?.name ?? story?.name ?? insights.name),
           item: url,
         },
       ].map(({ name, item }, i) => ({
@@ -71,15 +84,34 @@ export function render(path: string) {
         areaServed: 'TW',
       })
   }
-  if (isCase)
+  if (story)
     graph.push({
       '@type': 'Article',
-      headline: insurance.title,
+      headline: story.title,
       description,
       url,
       mainEntityOfPage: url,
       author: publisher,
       publisher,
+      inLanguage: 'zh-TW',
+    })
+  const list = (entries: { name: string; path: string }[]) => ({
+    '@type': 'ItemList',
+    itemListElement: entries.map((entry, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: entry.name,
+      url: new URL(entry.path, site).href,
+    })),
+  })
+  if (column)
+    graph.push({
+      '@type': 'CollectionPage',
+      name: insights.name,
+      url,
+      description,
+      publisher,
+      mainEntity: list(articles),
       inLanguage: 'zh-TW',
     })
   if (info) {
@@ -99,17 +131,7 @@ export function render(path: string) {
               url,
               knowsAbout: ['網站設計', '前端開發', '產品管理'],
             }
-          : {
-              '@type': 'ItemList',
-              itemListElement: [
-                {
-                  '@type': 'ListItem',
-                  position: 1,
-                  name: insurance.name,
-                  url: new URL(insurance.path, site).href,
-                },
-              ],
-            }
+          : list(caseStudies)
     graph.push({
       '@type': info.type,
       name: info.name,
@@ -141,7 +163,7 @@ export function render(path: string) {
       <title>{title}</title>
       <meta content={description} name="description" />
       <link href={url} rel="canonical" />
-      <meta content={isCase ? 'article' : 'website'} property="og:type" />
+      <meta content={story ? 'article' : 'website'} property="og:type" />
       <meta content="zh_TW" property="og:locale" />
       <meta content="i-design" property="og:site_name" />
       <meta content={title} property="og:title" />

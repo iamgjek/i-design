@@ -1,3 +1,5 @@
+import { shop, voice } from '../content/stories'
+import { ReadingList } from './Story'
 import Profile from './Profile'
 import { questions, type CompanyPage } from '../content/company'
 import { insurance } from '../content/insurance'
@@ -56,7 +58,12 @@ export default function Company({ page }: { page: CompanyPage }) {
             </div>
           </div>
         )}
-        {page.path === '/cases' && <Cases />}
+        {page.path === '/cases' && (
+          <>
+            <Cases />
+            <ReadingList items={[shop, voice]} />
+          </>
+        )}
 
         {groups.map((group) => (
           <div className={styles.split} key={group.title}>

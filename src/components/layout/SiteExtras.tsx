@@ -34,6 +34,7 @@ export function Footer() {
             {g.name}
           </a>
         ))}
+        <a href="/insights">知識專欄</a>
         <a href="/pricing">服務費用</a>
         <a href="/privacy">隱私權說明</a>
       </div>
