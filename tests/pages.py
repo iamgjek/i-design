@@ -4,7 +4,7 @@ from pathlib import Path
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
 ROUTES = ['web-design', 'one-page-website', 'ai-automation',
-          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq']
+          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/shopee2multi','cases/ai-customer-service','insights','insights/automation-checklist']
 
 
 def serve_page(route):
@@ -38,12 +38,27 @@ def check_pages(browser):
             page.evaluate('Promise.all(Array.from(document.images,img=>img.decode()))')
             assert page.locator('nav a[aria-current=page]').get_attribute('href') == '/' + slug
             assert not page.locator('main #contact small').inner_text().startswith('05')
-            if slug.startswith('cases/'):
+            if slug=='cases/insurance-automation':
                 page.get_by_role('button', name='試著改一次姓名').click()
                 assert page.get_by_text('示範乙', exact=True).count() == 3
                 page.get_by_role('button', name='還原示範資料').click()
                 assert page.get_by_text('示範甲', exact=True).count() == 3
-            event = {'cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing', 'cases/insurance-automation':'view_case'}.get(slug, 'view_service')
+            if slug=='cases/shopee2multi':
+                page.get_by_role('button',name='移除深藍 500 ml').click()
+                assert '3 列' in page.locator('#example').inner_text()
+            if slug=='cases/ai-customer-service':
+                page.get_by_role('button',name='對照原話').click()
+                assert '避開 14:00' in page.locator('#example').inner_text()
+            if slug=='insights/automation-checklist':
+                assert '6 小時' in page.locator('#example').inner_text()
+                page.locator('#volume').press('Home')
+                assert '多花 2 小時' in page.locator('#example').inner_text()
+                for _ in range(3):
+                    page.locator('#volume').press('ArrowRight')
+                assert '剛好抵銷維護時間' in page.locator('#example').inner_text()
+                page.locator('#volume').press('End')
+                assert '省下 38 小時' in page.locator('#example').inner_text()
+            event = {'cases/shopee2multi':'view_case','cases/ai-customer-service':'view_case','insights':'view_insights','insights/automation-checklist':'view_article','cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing', 'cases/insurance-automation':'view_case'}.get(slug, 'view_service')
             assert events(page) == [['event', event,
                                      {'service_path': '/' + slug}]]
             page.locator('main summary').first.click()
@@ -94,7 +109,7 @@ def check_pages(browser):
         page.goto(ORIGIN)
         if width<=800:
             page.click('#menu')
-        for i, count in enumerate([6,2,2]):
+        for i, count in enumerate([6,4,4]):
             toggle = page.locator('nav summary').nth(i)
             toggle.click()
             assert page.locator('nav details[open]').count() == 1 and toggle.evaluate('s=>s.parentElement.open'), (width,i)

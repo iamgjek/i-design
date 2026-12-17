@@ -1,3 +1,5 @@
+import { shop, voice } from '../content/stories'
+import { ReadingList } from './Story'
 import Profile from './Profile'
 import { questions, type CompanyPage } from '../content/company'
 import { insurance } from '../content/insurance'
@@ -7,7 +9,7 @@ import styles from './Guide.module.css'
 function Cases() {
   return (
     <div className={styles.example}>
-      <small>01　/　人力仲介　✳　文件自動化</small>
+      <small>精選案例　/　人力仲介　✳　文件自動化</small>
       <h2 className={styles.feature}>{insurance.name}</h2>
       <p>
         雇主姓名改了一個字，確認表和要保書就得跟著改。把兩張表共用的資料放在一起，承辦人只需要修改一次。
@@ -56,7 +58,12 @@ export default function Company({ page }: { page: CompanyPage }) {
             </div>
           </div>
         )}
-        {page.path === '/cases' && <Cases />}
+        {page.path === '/cases' && (
+          <>
+            <Cases />
+            <ReadingList items={[shop, voice]} />
+          </>
+        )}
 
         {groups.map((group) => (
           <div className={styles.split} key={group.title}>

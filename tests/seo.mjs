@@ -100,6 +100,10 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/about',
     '/faq',
     '/privacy',
+    '/cases/shopee2multi',
+    '/cases/ai-customer-service',
+    '/insights',
+    '/insights/automation-checklist',
   ]
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1])
@@ -151,7 +155,12 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       continue
     }
     assert.ok(doc.split('<main>')[1].includes('<details>'))
-    const type = { '/cases': 'CollectionPage', '/about': 'AboutPage', '/faq': 'FAQPage' }[path]
+    const type = {
+      '/insights': 'CollectionPage',
+      '/cases': 'CollectionPage',
+      '/about': 'AboutPage',
+      '/faq': 'FAQPage',
+    }[path]
     if (type) {
       const entity = graph.find((x) => x['@type'] === type).mainEntity
       if (path === '/faq') {
@@ -162,12 +171,16 @@ test('every public route has unique metadata, working links, GA4 and rendered an
               doc.includes('<p>' + question.acceptedAnswer.text + '</p>'),
           )
       }
-      if (path === '/cases')
-        assert.equal(entity.itemListElement[0].url, site + 'cases/insurance-automation')
+      if (type === 'CollectionPage')
+        assert.deepEqual(
+          entity.itemListElement.map((item) => item.url),
+          paths.filter((p) => p.startsWith(path + '/')).map((p) => new URL(p, site).href),
+        )
       if (path === '/about') assert.equal(entity.name, 'Ian')
-    } else if (path === '/cases/insurance-automation') {
+    } else if (path.startsWith('/cases/') || path.startsWith('/insights/')) {
       assert.equal(graph.find((item) => item['@type'] === 'Article').url, url)
-      assert.ok(doc.includes('虛構資料') && doc.includes('原型'))
+      if (path === '/cases/insurance-automation')
+        assert.ok(doc.includes('虛構資料') && doc.includes('原型'))
       assert.doesNotMatch(doc, /href="[^"]*\.pdf|src="[^"]*\.pdf/i)
     } else if (path !== '/pricing')
       assert.equal(graph.find((item) => item['@type'] === 'Service').url, url)
@@ -216,11 +229,14 @@ test('the indexed portfolio URL permanently redirects to the canonical profile',
   const config = JSON.parse(readFileSync('vercel.json', 'utf8'))
   assert.equal(config.cleanUrls, true)
   assert.equal(config.trailingSlash, false)
-  assert.deepEqual(config.redirects.find((r) => r.source === '/portfolio'), {
-    source: '/portfolio',
-    destination: '/about',
-    permanent: true,
-  })
+  assert.deepEqual(
+    config.redirects.find((r) => r.source === '/portfolio'),
+    {
+      source: '/portfolio',
+      destination: '/about',
+      permanent: true,
+    },
+  )
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   assert.ok(sitemap.includes('<loc>' + site + 'about</loc>'))
   assert.ok(!sitemap.includes('/portfolio'))
