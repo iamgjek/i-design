@@ -56,6 +56,26 @@ with sync_playwright() as pw:
   click('#copy');assert '網站調整' in p.input_value('#fallback')
   assert not errors,errors
   print(w,'PASS',flush=True);p.close()
+ # Extra breakpoints have intentionally different layouts from the V8 reference.
+ for w,h in [(320,568),(360,740),(568,320),(800,600),(801,600)]:
+  p=b.new_page(viewport=dict(width=w,height=h),reduced_motion='reduce',locale='zh-TW')
+  p.route('**/*',serve)
+  p.goto('https://localhost/')
+  p.wait_for_selector('#play .option')
+  assert p.evaluate('document.documentElement.scrollWidth')==w
+  assert p.locator('.logo').evaluate('e=>e.offsetHeight <= parseFloat(getComputedStyle(e).lineHeight)+1')
+  assert p.locator('.pager button').evaluate_all('els=>els.length===3 && els.every(e=>e.offsetWidth>=44 && e.offsetHeight>=44)')
+  if w<=800:
+   assert p.locator('#menu').evaluate('e=>e.offsetHeight>=44')
+   p.click('#menu')
+   assert p.locator('nav a').evaluate_all('els=>els.length===4 && els.every(e=>e.offsetHeight>=44)')
+   assert p.locator('nav').evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight')
+   p.click('nav a[href="#price"]')
+   assert p.url.endswith('#price') and not p.is_visible('nav')
+  else:
+   assert p.is_visible('nav') and not p.is_visible('#menu')
+  print(w,h,'RWD PASS',flush=True)
+  p.close()
  b.close()
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
