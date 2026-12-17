@@ -46,27 +46,30 @@ with sync_playwright() as pw:
   p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
   # Compare unchanged content independently of the new navigation, copy and vertical offsets.
   captures=[]
+  tables=[]
   for name in ['original.html','']:
    p.goto('https://localhost/'+name)
    p.wait_for_selector('#play [data-testid="option"]' if name!='original.html' else '#play .option')
    p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>i.decode()))}')
    assert p.evaluate('document.documentElement.scrollWidth')==w
    assert p.locator('tbody > tr > td:nth-child(2)').count()==7
-   captures.append([p.locator(sel).screenshot(animations='disabled') for sel in ['h1','#price table']])
+   tables.append(p.locator('#price td').evaluate_all('cells=>cells.map(c=>[c.innerText,c.offsetWidth,c.offsetHeight,getComputedStyle(c).textAlign])'))
+   captures.append([item.screenshot(animations='disabled') for item in p.locator('h1, #price tr').all()])
    p.screenshot(path=f"../test-results/{name or 'react'}-{w}.png",full_page=True,animations='disabled')
+  assert tables[0]==tables[1],(w,tables)
   from io import BytesIO
-  for old,new in zip(*captures):
+  for row,(old,new) in enumerate(zip(*captures)):
    a,c=[Image.open(BytesIO(data)).convert('RGB') for data in (old,new)]
    assert abs(a.width-c.width)<=1 and abs(a.height-c.height)<=1,(a.size,c.size)
    # Allow a one-pixel rounding difference after section heights change.
-   region=(2,2,min(a.width,c.width)-2,min(a.height,c.height)-2)
+   region=(2,3,min(a.width,c.width)-2,min(a.height,c.height)-3)
    # Compare high-contrast shapes independently of antialiasing and subpixel placement.
    def ink_delta(x,y):
     l,t,r,bottom=region
     difference=ImageChops.difference(a.crop(region),c.crop((l+x,t+y,r+x,bottom+y))).convert('L')
     return sum(difference.histogram()[48:])/(difference.width*difference.height)
    delta=min(ink_delta(x,y) for x in [-1,0,1] for y in [-1,0,1])
-   print('Visual delta',w,a.size,delta,flush=True)
+   print('Visual delta',w,row,a.size,delta,flush=True)
    assert delta<0.025,(w,a.size,delta)
   assert '咖啡店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
   assert '看看費用' not in p.inner_text('#services')
