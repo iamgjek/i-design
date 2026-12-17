@@ -1,3 +1,4 @@
+import { insurance } from './insurance'
 import { prices } from './pricing'
 
 export type Guide = {
@@ -172,6 +173,7 @@ export const guides: Guide[] = [
 ]
 
 export function pageTitle(path: string) {
+  if (path === insurance.path) return insurance.title + '｜i-design'
   return (
     (guides.find((g) => g.path === path)?.title ??
       '中小企業網站設計、AI 流程自動化與客製系統開發') + '｜i-design'

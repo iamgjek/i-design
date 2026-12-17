@@ -88,6 +88,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/custom-development',
     '/technical-consulting',
     '/pricing',
+    '/cases/insurance-automation',
   ]
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1])
@@ -127,7 +128,11 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       graph.find((item) => item['@type'] === 'BreadcrumbList').itemListElement[1].item,
       url,
     )
-    if (path !== '/pricing')
+    if (path === '/cases/insurance-automation') {
+      assert.equal(graph.find((item) => item['@type'] === 'Article').url, url)
+      assert.ok(doc.includes('虛構資料') && doc.includes('原型'))
+      assert.doesNotMatch(doc, /href="[^"]*\.pdf|src="[^"]*\.pdf/i)
+    } else if (path !== '/pricing')
       assert.equal(graph.find((item) => item['@type'] === 'Service').url, url)
   }
   assert.equal(titles.size, paths.length)

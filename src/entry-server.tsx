@@ -1,9 +1,10 @@
+import { insurance } from './content/insurance'
 import { renderToString, renderToStaticMarkup } from 'react-dom/server'
 import App from './app/App'
 import { guides, pageTitle } from './content/pages'
 
 export const site = 'https://www.i-design.app/'
-export const paths = ['/', ...guides.map((g) => g.path)]
+export const paths = ['/', ...guides.map((g) => g.path), insurance.path]
 const organization = {
   '@type': 'Organization',
   '@id': site + '#organization',
@@ -17,28 +18,31 @@ const organization = {
   knowsAbout: ['網站設計', '流程自動化', '客製化系統開發'],
 }
 export function render(path: string) {
+  const isCase = path === insurance.path
   const guide = guides.find((g) => g.path === path)
   const url = new URL(path, site).href
   const title = pageTitle(path)
-  const description = guide
-    ? guide.price + '。' + guide.intro
-    : 'i-design 協助台灣中小企業與工作室建立一頁式網站、企業形象網站與客製管理系統，透過 AI 簡化表單、訂單與客戶追蹤。查看服務費用，預約免費諮詢與 AI 工具示範。'
+  const description = isCase
+    ? insurance.description
+    : guide
+      ? guide.price + '。' + guide.intro
+      : 'i-design 協助台灣中小企業與工作室建立一頁式網站、企業形象網站與客製管理系統，透過 AI 簡化表單、訂單與客戶追蹤。查看服務費用，預約免費諮詢與 AI 工具示範。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,
     { '@type': 'WebSite', url: site, name: 'i-design', inLanguage: 'zh-TW', publisher },
   ]
-  if (guide) {
+  if (guide || isCase) {
     graph.push({
       '@type': 'BreadcrumbList',
-      itemListElement: ['首頁', guide.name].map((name, i) => ({
+      itemListElement: ['首頁', guide?.name ?? insurance.name].map((name, i) => ({
         '@type': 'ListItem',
         position: i + 1,
         name,
         item: i ? url : site,
       })),
     })
-    if (path !== '/pricing')
+    if (guide && path !== '/pricing')
       graph.push({
         '@type': 'Service',
         name: guide.name,
@@ -48,6 +52,17 @@ export function render(path: string) {
         areaServed: 'TW',
       })
   }
+  if (isCase)
+    graph.push({
+      '@type': 'Article',
+      headline: insurance.title,
+      description,
+      url,
+      mainEntityOfPage: url,
+      author: publisher,
+      publisher,
+      inLanguage: 'zh-TW',
+    })
   const data = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(
     /</g,
     '\\u003c',
@@ -57,7 +72,7 @@ export function render(path: string) {
       <title>{title}</title>
       <meta content={description} name="description" />
       <link href={url} rel="canonical" />
-      <meta content="website" property="og:type" />
+      <meta content={isCase ? 'article' : 'website'} property="og:type" />
       <meta content="zh_TW" property="og:locale" />
       <meta content="i-design" property="og:site_name" />
       <meta content={title} property="og:title" />

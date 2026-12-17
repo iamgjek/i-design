@@ -1,3 +1,5 @@
+import { insurance } from '../content/insurance'
+import InsuranceCase from '../sections/InsuranceCase'
 import Header from '../components/layout/Header'
 import Hero from '../sections/Hero'
 import Marquee from '../sections/Marquee'
@@ -9,12 +11,15 @@ import Contact from '../features/contact/Contact'
 import GuidePage, { Directory } from '../sections/Guide'
 import { guides } from '../content/pages'
 export default function App({ path }: { path: string }) {
+  const isCase = path === insurance.path
   const guide = guides.find((g) => g.path === path)
   return (
     <>
-      <Header inner={!!guide} />
+      <Header inner={isCase || !!guide} />
       <main>
-        {guide ? (
+        {isCase ? (
+          <InsuranceCase />
+        ) : guide ? (
           <GuidePage guide={guide} />
         ) : (
           <>
@@ -28,7 +33,7 @@ export default function App({ path }: { path: string }) {
         )}
         <Contact />
       </main>
-      {!guide && <Directory />}
+      {!guide && !isCase && <Directory />}
     </>
   )
 }

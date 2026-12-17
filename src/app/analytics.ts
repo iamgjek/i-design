@@ -1,6 +1,8 @@
+import { insurance } from '../content/insurance'
 import { guides } from '../content/pages'
 
 type EventName =
+  | 'view_case'
   | 'view_service'
   | 'view_pricing'
   | 'click_consultation'
@@ -19,7 +21,10 @@ declare global {
 
 // Only allow known page slugs and error categories, never form data or raw URLs.
 export function track(name: EventName, reason?: Reason) {
-  const page = guides.find((g) => g.path === location.pathname)?.path ?? '/'
+  const page =
+    location.pathname === insurance.path
+      ? insurance.path
+      : (guides.find((g) => g.path === location.pathname)?.path ?? '/')
   try {
     window.gtag?.('event', name, { service_path: page, ...(reason ? { reason } : {}) })
   } catch {
@@ -29,7 +34,8 @@ export function track(name: EventName, reason?: Reason) {
 
 export function startAnalytics(path: string) {
   if (!window.gtag) return
-  if (path === '/pricing') track('view_pricing')
+  if (path === insurance.path) track('view_case')
+  else if (path === '/pricing') track('view_pricing')
   else if (guides.some((g) => g.path === path)) track('view_service')
   else if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(

@@ -4,7 +4,7 @@ from pathlib import Path
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
 ROUTES = ['web-design', 'one-page-website', 'ai-automation',
-          'custom-development', 'technical-consulting', 'pricing']
+          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation']
 
 
 def serve_page(route):
@@ -36,7 +36,13 @@ def check_pages(browser):
             assert page.locator('link[rel=canonical]').get_attribute('href') == page.url
             assert page.evaluate('document.documentElement.scrollWidth') == width, (width, slug)
             page.evaluate('Promise.all(Array.from(document.images,img=>img.decode()))')
-            assert events(page) == [['event', 'view_pricing' if slug == 'pricing' else 'view_service',
+            if slug.startswith('cases/'):
+                page.get_by_role('button', name='試著改一次姓名').click()
+                assert page.get_by_text('示範乙', exact=True).count() == 3
+                page.get_by_role('button', name='還原示範資料').click()
+                assert page.get_by_text('示範甲', exact=True).count() == 3
+            event = {'pricing':'view_pricing', 'cases/insurance-automation':'view_case'}.get(slug, 'view_service')
+            assert events(page) == [['event', event,
                                      {'service_path': '/' + slug}]]
             page.locator('summary').first.click()
             assert page.locator('details[open]').count() == 1
