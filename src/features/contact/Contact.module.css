@@ -1,3 +1,7 @@
+.homeLabel {
+  font: 700 13px 'Space Grotesk', sans-serif;
+  letter-spacing: 0.09em;
+}
 .form label {
   font-size: 17px;
   line-height: 1.9;
@@ -77,4 +81,10 @@
 :global(#letter) :global(#status) {
   color: var(--honey);
   line-height: 1.6;
+}
+.privacy {
+  display: inline-block;
+  color: var(--honey);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

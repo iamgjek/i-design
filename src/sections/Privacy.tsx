@@ -1,0 +1,47 @@
+import styles from './Privacy.module.css'
+
+const sections = [
+  [
+    '詢價時會收到哪些資料？',
+    'i-design（Ian）在你送出表單時，會收到稱呼、回覆信箱、訊息，以及送出表單的頁面名稱，用於回覆、了解需求與討論報價。你可以使用暱稱。若不提供必要欄位，表單無法送出，仍可直接來信。請不要提供證件、密碼或客戶機密。',
+  ],
+  [
+    '誰會處理資料？',
+    '網站由 Vercel 提供主機和表單處理服務，Resend 負責寄信，Ian 透過電子信箱接收及回覆。上述服務及郵件服務商可能在台灣以外的地區傳輸、處理或儲存資料。',
+  ],
+  [
+    '詢價信會保存多久？',
+    '詢價處理完畢後，Ian 會保留詢價信六個月，期滿後手動刪除。這項期限適用於 Ian 管理的詢價信箱。服務商的系統紀錄與備份依各自政策保存。',
+  ],
+  [
+    '網站如何使用 Cookie？',
+    '正式站使用 Google Analytics 4（GA4）了解瀏覽頁面、裝置、遊戲互動和諮詢流程。Google 可能使用 Cookie 和裝置識別碼，在境外處理分析資料。我們的自訂分析事件不含表單中的稱呼、信箱與留言。網站也會向 Google Fonts 請求字型。你可透過瀏覽器管理 Cookie 或封鎖分析工具，仍可使用諮詢表單。',
+  ],
+  [
+    '如何管理自己的資料？',
+    '如要查詢、閱覽、取得複本、補充或更正資料，或要求停止蒐集、處理、利用或刪除，請寄信給 Ian，註明原詢價日期與需求。我會在確認身分後回覆。',
+  ],
+]
+export default function Privacy() {
+  return (
+    <div className={styles.policy}>
+      <a className={styles.back} href="/">
+        ← 回到首頁
+      </a>
+      <h1>隱私權說明</h1>
+      <p>這裡說明你瀏覽 i-design 或填寫免費諮詢表單時，哪些資料會被使用。</p>
+      <p>
+        聯絡窗口為 <a href="mailto:service@i-design.app">service@i-design.app</a>。
+      </p>
+      {sections.map(([q, a], index) => (
+        <div key={q} className={styles.topic}>
+          <h2>
+            <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            {q}
+          </h2>
+          <p>{a}</p>
+        </div>
+      ))}
+    </div>
+  )
+}

@@ -1,3 +1,4 @@
+import { sourceName } from '../shared/sources.js'
 import { createHash } from 'node:crypto'
 import { contactText, validateContact } from '../shared/contact.js'
 
@@ -59,7 +60,11 @@ export default async function sendEmail(req, res) {
     return finish(400)
   }
   if (!body) return finish(413)
-  const { value } = validateContact(body.data)
+  if (!body.data || typeof body.data !== 'object' || Array.isArray(body.data)) return finish(400)
+  const { source, ...fields } = body.data
+  const label = source === undefined ? '未指定頁面' : sourceName(source)
+  if (!label) return finish(400)
+  const { value } = validateContact(fields)
   if (!value) return finish(400)
   const { RESEND_API_KEY: key, RESEND_TO_EMAIL: to, RESEND_FROM_EMAIL: from } = process.env
   if (!key || !to) return finish(503)
@@ -73,9 +78,9 @@ export default async function sendEmail(req, res) {
   const payload = JSON.stringify({
     from: from || 'i-design <onboarding@resend.dev>',
     to: [to],
-    subject: 'i-design｜網站諮詢',
+    subject: '【i-design】新諮詢｜' + label,
     reply_to: value.reply,
-    text: contactText(value),
+    text: '來源頁面：' + label + '\n\n' + contactText(value),
   })
   try {
     const response = await fetch('https://api.resend.com/emails', {

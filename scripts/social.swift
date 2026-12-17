@@ -1,0 +1,44 @@
+// Run from the repository root on macOS with swift scripts/social.swift
+import AppKit
+let cards = [
+ ("home","有些事情，","真的不用這麼累","網站設計  /  流程自動化  /  客製開發","coffee"),
+ ("web-design","企業形象網站","怎麼規劃？","從客戶最常問的問題開始","coding"),
+ ("one-page-website","一頁式網站","要準備什麼？","服務介紹、費用與詢價入口","wave"),
+ ("ai-automation","每天重複的事，","哪些交給 AI？","文件整理  /  流程自動化","think"),
+ ("custom-development","從 Excel 到","多人管理系統","客製開發  /  協作與權限","coding"),
+ ("technical-consulting","先聊聊，","再決定怎麼做","技術顧問  /  系統選型與評估","coffee"),
+ ("pricing","做一個網站，","要花多少錢？","服務費用與報價比較","think"),
+ ("cases","實作案例","工作怎麼省？","從一份資料到兩張表單","cheer"),
+ ("cases-insurance-automation","看護工投保","一次填兩張表","實作案例  /  PDF 文件自動化","coding"),
+ ("about","你好，我是 Ian","討厭的「厭」","設計師  /  前端工程師  /  產品經理","coffee"),
+ ("faq","第一次合作，","想先問什麼？","費用  /  時程  /  合作方式","wave"),
+ ("privacy","隱私權說明","資料怎麼用？","諮詢信件與網站分析","think")
+]
+func color(_ hex:Int)->NSColor {
+ NSColor(srgbRed:CGFloat(hex>>16)/255,green:CGFloat((hex>>8)&255)/255,blue:CGFloat(hex&255)/255,alpha:1)
+}
+for (file,line1,line2,caption,pose) in cards {
+ let bitmap = NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:1200,pixelsHigh:630,bitsPerSample:8,samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.deviceRGB,bytesPerRow:0,bitsPerPixel:0)!
+ NSGraphicsContext.saveGraphicsState()
+ NSGraphicsContext.current=NSGraphicsContext(bitmapImageRep:bitmap)
+ color(0xfff6e3).setFill()
+ NSRect(x:0,y:0,width:1200,height:630).fill()
+ color(0xffbf51).setFill()
+ NSBezierPath(ovalIn:NSRect(x:710,y:90,width:445,height:445)).fill()
+ let bean=NSImage(contentsOfFile:"public/lazy-bean/"+pose+".svg")!
+ bean.draw(in:NSRect(x:695,y:82,width:475,height:475))
+ func label(_ s:String,_ y:CGFloat,_ size:CGFloat,_ ink:Int){
+ let font=NSFont(name:"PingFangTC-Semibold",size:size) ?? NSFont.boldSystemFont(ofSize:size)
+ let a:[NSAttributedString.Key:Any]=[.font:font,.foregroundColor:color(ink)]
+ assert((s as NSString).size(withAttributes:a).width<660)
+ (s as NSString).draw(at:NSPoint(x:68,y:y),withAttributes:a)
+ }
+ label("i-design  ✳",495,48,0x203454)
+ label(line1,308,77,0x291d16)
+ label(line2,203,77,0x291d16)
+ color(0xfb5a26).setFill()
+ NSRect(x:70,y:162,width:90,height:10).fill()
+ label(caption,70,30,0x203454)
+ NSGraphicsContext.restoreGraphicsState()
+ try bitmap.representation(using:.jpeg,properties:[.compressionFactor:0.89])!.write(to:URL(fileURLWithPath:"public/social/"+file+".jpg"))
+}

@@ -1,6 +1,13 @@
 import { runInNewContext } from 'node:vm'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { sourceName } from '../shared/sources.js'
+test('missing page is branded and excluded from search', () => {
+  const doc = readFileSync('dist/404.html', 'utf8')
+  assert.match(doc, /data-not-found/)
+  assert.match(doc, /懶豆/)
+  assert.match(doc, /content="noindex"/)
+})
 import test from 'node:test'
 
 const html = readFileSync('dist/index.html', 'utf8')
@@ -92,10 +99,12 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/cases',
     '/about',
     '/faq',
+    '/privacy',
   ]
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1])
   assert.deepEqual(locations.sort(), paths.map((p) => new URL(p, site).href).sort())
+  const images = new Set()
   const titles = new Set(),
     descriptions = new Set()
   for (const path of paths) {
@@ -111,6 +120,12 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     )
     assert.ok(doc.includes('id="letter"') && doc.includes('id="contact"'))
     assert.doesNotMatch(doc, /RESEND_API_KEY|api\.resend\.com|開啟郵件草稿|<!--page-head-->/)
+    const image = doc.match(/content="([^"]+)" property="og:image"/)[1]
+    assert.equal(doc.match(/property="og:image:alt"/g)?.length, 1)
+    assert.ok(doc.includes('content="' + image + '" name="twitter:image"'))
+    assert.equal(readFileSync('dist' + new URL(image).pathname).readUInt16BE(), 0xffd8)
+    images.add(image)
+    assert.ok(sourceName(path))
     titles.add(doc.match(/<title>(.+?)<\/title>/)[1])
     descriptions.add(doc.match(/content="([^"]+)" name="description"/)[1])
     for (const [, href] of doc.matchAll(/<a [^>]*href="([^"]+)"/g)) {
@@ -125,12 +140,17 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     }
     if (path === '/') continue
     assert.ok(html.includes('href="' + path + '"'))
-    assert.ok(doc.includes('常見問題') && doc.includes('<details>'))
+
     const graph = JSON.parse(doc.match(/application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
     assert.equal(
       graph.find((item) => item['@type'] === 'BreadcrumbList').itemListElement.at(-1).item,
       url,
     )
+    if (path === '/privacy') {
+      assert.match(doc, /處理完畢後，Ian 會保留詢價信六個月，期滿後手動刪除/)
+      continue
+    }
+    assert.ok(doc.split('<main>')[1].includes('<details>'))
     const type = { '/cases': 'CollectionPage', '/about': 'AboutPage', '/faq': 'FAQPage' }[path]
     if (type) {
       const entity = graph.find((x) => x['@type'] === type).mainEntity
@@ -152,6 +172,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     } else if (path !== '/pricing')
       assert.equal(graph.find((item) => item['@type'] === 'Service').url, url)
   }
+  assert.equal(images.size, paths.length)
   assert.equal(titles.size, paths.length)
   assert.equal(descriptions.size, paths.length)
 })
@@ -161,6 +182,10 @@ test('site navigation reaches all pages and service cards describe destinations'
   for (const [, slug] of readFileSync('dist/sitemap.xml', 'utf8').matchAll(
     /<loc>https:\/\/www\.i-design\.app(\/[^<]+)<\/loc>/g,
   )) {
+    if (slug === '/privacy') {
+      assert.ok(html.split('<footer')[1].includes('href="/privacy"'))
+      continue
+    }
     assert.ok(nav.includes('href="' + slug + '"'), slug)
   }
   assert.doesNotMatch(html, /看看費用|aria-label="網站導覽"/)

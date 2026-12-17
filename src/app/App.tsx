@@ -1,3 +1,5 @@
+import Privacy from '../sections/Privacy'
+import { Footer, FloatingContact, NotFound } from '../components/layout/SiteExtras'
 import { companyPages } from '../content/company'
 import { insurance } from '../content/insurance'
 import InsuranceCase from '../sections/InsuranceCase'
@@ -13,6 +15,7 @@ import Contact from '../features/contact/Contact'
 import GuidePage from '../sections/Guide'
 import { guides } from '../content/pages'
 export default function App({ path }: { path: string }) {
+  if (path === '/404') return <NotFound />
   const info = companyPages.find((p) => p.path === path)
   const isCase = path === insurance.path
   const guide = guides.find((g) => g.path === path)
@@ -20,7 +23,9 @@ export default function App({ path }: { path: string }) {
     <>
       <Header path={path} />
       <main>
-        {info ? (
+        {path === '/privacy' ? (
+          <Privacy />
+        ) : info ? (
           <Company page={info} />
         ) : isCase ? (
           <InsuranceCase />
@@ -38,6 +43,8 @@ export default function App({ path }: { path: string }) {
         )}
         <Contact path={path} />
       </main>
+      <FloatingContact />
+      <Footer />
     </>
   )
 }

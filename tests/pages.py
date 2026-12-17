@@ -12,8 +12,8 @@ def serve_page(route):
     if not url.startswith(ORIGIN):
         route.fulfill(body='', content_type='application/javascript' if 'gtag' in url else 'text/css')
         return
-    name = url[len(ORIGIN):] or 'index.html'
-    route.fulfill(path=DIST / (name + '.html' if name in ROUTES else name))
+    name = url[len(ORIGIN):].split('?')[0] or 'index.html'
+    route.fulfill(path=DIST / (name + '.html' if name in ROUTES + ['privacy'] else name))
 
 
 def events(page):
