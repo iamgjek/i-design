@@ -6,7 +6,7 @@ const template = await readFile('dist/index.html', 'utf8')
 const slot = '<div id="root"></div>'
 if (!template.includes(slot) || !template.includes('<!--page-head-->'))
   throw new Error('Missing prerender slot')
-for (const path of paths) {
+for (const path of [...paths, '/404']) {
   const { head, markup } = render(path)
   const html = template
     .replace('<!--page-head-->', () => head)

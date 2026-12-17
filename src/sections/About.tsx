@@ -38,6 +38,20 @@ export default function About() {
           </div>
         </div>
       </div>
+      <ul className={styles.experience}>
+        <li>
+          <strong>10+ 年</strong>網站開發
+        </li>
+        <li>
+          <strong>10+ 年</strong>產品管理
+        </li>
+        <li>
+          <strong>跨職能</strong>設計、開發與產品規劃
+        </li>
+        <li>
+          <strong>產業經驗</strong>電商、金融科技、企業軟體與 AI
+        </li>
+      </ul>
       <div className={styles.steps}>
         <b>合作怎麼開始？</b>
         <span>聊聊困擾</span>

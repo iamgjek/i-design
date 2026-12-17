@@ -1,0 +1,20 @@
+export const sources = Object.freeze({
+  '/': '首頁',
+  '/about': '關於 Ian',
+  '/faq': '常見問題',
+  '/cases': '實作案例',
+  '/cases/insurance-automation': '看護工投保文件自動化',
+  '/web-design': '企業形象網站設計',
+  '/one-page-website': '一頁式網站設計',
+  '/ai-automation': 'AI 流程自動化',
+  '/technical-consulting': '技術顧問',
+  '/custom-development': '客製化系統開發',
+  '/pricing': '服務費用',
+  '/privacy': '隱私權說明',
+})
+/** @param {unknown} path */
+export function sourceName(path) {
+  return typeof path === 'string' && Object.hasOwn(sources, path)
+    ? sources[/** @type {keyof typeof sources} */ (path)]
+    : null
+}

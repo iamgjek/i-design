@@ -2,7 +2,7 @@ import { track } from '../../app/analytics'
 import { useRef, useState } from 'react'
 import { contactText, validateContact } from '../../../shared/contact.js'
 
-export function useContactForm() {
+export function useContactForm(path: string) {
   const form = useRef<HTMLFormElement>(null)
   const sending = useRef(false)
   const [pending, setPending] = useState(false)
@@ -30,7 +30,7 @@ export function useContactForm() {
       const response = await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, source: path }),
         signal: AbortSignal.timeout(12000),
       })
       if (response.status === 429) {

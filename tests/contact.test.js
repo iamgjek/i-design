@@ -80,6 +80,12 @@ test('contact API with no real mail', async (t) => {
         { reply: ['a@example.com'] },
         { to: 'other@example.com' },
         { subject: 'other' },
+        { source: '/unknown' },
+        { source: '/about?email=example' },
+        { source: '/faq\r\nBcc: test@example.com' },
+        { source: '__proto__' },
+        { source: ['/'] },
+        { source: null },
       ].map((fields) => ({ ...valid, ...fields })),
     ]) {
       assert.equal(await request(input, { parsed: true }), 400)
@@ -110,6 +116,13 @@ test('contact API with no real mail', async (t) => {
       assert.equal(await request(valid, { ip: 'same' }), i < 5 ? 200 : 429)
     }
     assert.equal(mail.mock.callCount(), 7)
+  })
+
+  await t.test('email label comes from the approved source list', async () => {
+    assert.equal(await request({ ...valid, source: '/ai-automation' }), 200)
+    const payload = JSON.parse(calls.at(-1).body)
+    assert.match(payload.subject, /AI 流程自動化/)
+    assert.match(payload.text, /AI 流程自動化/)
   })
 
   await t.test('configuration, upstream errors and timeouts never expose diagnostics', async () => {

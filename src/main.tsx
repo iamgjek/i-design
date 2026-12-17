@@ -5,7 +5,10 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { startAnalytics } from './app/analytics'
 import App from './app/App'
 
-const path = location.pathname.replace(/(?:\.html|\/)$/, '') || '/'
+import { sourceName } from '../shared/sources.js'
+const normalized = location.pathname.replace(/(?:\.html|\/)$/, '') || '/'
+const path =
+  document.querySelector('[data-not-found]') || !sourceName(normalized) ? '/404' : normalized
 if (import.meta.env.DEV) {
   document.title = pageTitle(path)
 }

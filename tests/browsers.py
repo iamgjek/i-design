@@ -1,0 +1,58 @@
+"""Run against the static build. Intercept all mail, analytics and asset requests."""
+from playwright.sync_api import sync_playwright, expect
+from pages import DIST, ORIGIN, events, serve_page
+
+
+def check(browser, width):
+    page = browser.new_page(viewport={'width': width, 'height': 820}, reduced_motion='reduce')
+    page.set_default_timeout(7000)
+    errors, sent = [], []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.route('**/*', serve_page)
+    page.route('**/missing/test', lambda r: r.fulfill(path=DIST / '404.html', status=404))
+
+    def deliver(route):
+        sent.append(route.request.post_data_json)
+        route.fulfill(json={'ok': True, 'success': True})
+
+    page.route('**/api/send-email', deliver)
+    assert page.goto(ORIGIN + 'missing/test').status == 404
+    expect(page.locator('[data-not-found] h1')).to_contain_text('懶豆')
+    page.click('main a[href="/"]')
+    page.wait_for_url(ORIGIN)
+    cta = page.locator('[data-placement="floating"]')
+    page.locator('#work').evaluate("el=>el.scrollIntoView()")
+    expect(cta).to_be_hidden()
+    page.locator('#about').evaluate("el=>el.scrollIntoView()")
+    if width == 390:
+        expect(cta).to_be_visible()
+        cta.click()
+        expect(page.locator('#contact')).to_be_in_viewport()
+        expect(cta).to_be_hidden()
+        assert any(e[1]=='click_consultation' and e[2].get('placement')=='floating' for e in events(page))
+    else:
+        expect(cta).to_be_hidden()
+    page.click('footer a[href="/privacy"]')
+    page.wait_for_url(ORIGIN + 'privacy')
+    page.wait_for_function("window.dataLayer.some(e=>e[1]==='view_privacy')")
+    expect(page.locator('main')).to_contain_text('六個月')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.goto(ORIGIN + 'ai-automation?utm_source=test')
+    page.wait_for_function("window.dataLayer.some(e=>e[1]==='view_service')")
+    for name, value in [('nickname','測試'), ('reply','test@example.com'), ('message','詢問文件自動化')]:
+        page.fill('[name='+name+']', value)
+    page.click('#letter button[type=submit]')
+    page.wait_for_function("window.dataLayer.some(e=>e[1]==='generate_lead')")
+    assert len(sent)==1 and sent[0]['source']=='/ai-automation'
+    assert not any(v in str(events(page)) for v in ['測試','test@example.com','詢問文件自動化','utm_source'])
+    assert not errors, errors
+    page.close()
+
+
+with sync_playwright() as pw:
+    for engine in [pw.chromium, pw.firefox, pw.webkit]:
+        browser = engine.launch()
+        for width in [390, 1440]:
+            check(browser, width)
+            print(engine.name, width, 'PASS', flush=True)
+        browser.close()

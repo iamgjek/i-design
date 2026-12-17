@@ -78,3 +78,9 @@
   color: var(--honey);
   line-height: 1.6;
 }
+.privacy {
+  display: inline-block;
+  color: var(--honey);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

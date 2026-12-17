@@ -1,0 +1,94 @@
+import { useEffect, useState } from 'react'
+import { guides } from '../../content/pages'
+import { companyPages } from '../../content/company'
+import styles from './SiteExtras.module.css'
+
+export function Footer() {
+  return (
+    <footer className={styles.footer}>
+      <div className={styles.brand}>
+        <a href="/" className="logo">
+          i-design<span>✳</span>
+        </a>
+        <p>
+          今天就先忙到這裡吧。
+          <br />
+          剩下的，看看能不能交給電腦。
+        </p>
+        <a href="mailto:service@i-design.app">service@i-design.app</a>
+      </div>
+      <div>
+        <strong>服務項目</strong>
+        {guides
+          .filter((g) => g.path !== '/pricing')
+          .map((g) => (
+            <a href={g.path} key={g.path}>
+              {g.name}
+            </a>
+          ))}
+      </div>
+      <div>
+        <strong>認識 i-design</strong>
+        {companyPages.map((g) => (
+          <a href={g.path} key={g.path}>
+            {g.name}
+          </a>
+        ))}
+        <a href="/pricing">服務費用</a>
+        <a href="/privacy">隱私權說明</a>
+      </div>
+      <div className={styles.bottom}>
+        <span>© i-design　/　Taiwan</span>
+        <a href="#top">回到頂端 ↑</a>
+      </div>
+    </footer>
+  )
+}
+
+export function FloatingContact() {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const hero = document.querySelector('.hero') ?? document.querySelector('h1')
+    const contact = document.getElementById('contact')
+    const game = document.getElementById('work')
+    if (!hero || !contact) return
+    const update = () => {
+      const gameBox = game?.getBoundingClientRect()
+      setShow(
+        hero.getBoundingClientRect().bottom <= 0 &&
+          contact.getBoundingClientRect().top > window.innerHeight &&
+          !(gameBox && gameBox.top < window.innerHeight && gameBox.bottom > 0),
+      )
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    const observer = new ResizeObserver(update)
+    observer.observe(document.body)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+  return show ? (
+    <a className={styles.float} data-placement="floating" href="#contact">
+      免費聊聊 ↓
+    </a>
+  ) : null
+}
+
+export function NotFound() {
+  return (
+    <main data-not-found="" id="top" className={styles.missing}>
+      <img width="230" height="230" src="/lazy-bean/sleep.svg" alt="睡著的懶豆" />
+      <small>404　/　PAGE NOT FOUND</small>
+      <h1>糟糕，懶豆把這一頁藏起來了。</h1>
+      <p>可能是網址打錯，也可能是牠又偷懶了。</p>
+      <a className="cta" href="/">
+        回到首頁 →
+      </a>
+      <a href="/#contact">找 Ian 幫忙 →</a>
+    </main>
+  )
+}

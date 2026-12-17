@@ -128,7 +128,7 @@ with sync_playwright() as pw:
    p.eval_on_selector('#letter','f=>{f.requestSubmit();f.requestSubmit()}')
    p.locator('#status',has_text=expected).wait_for()
    if expected!='諮詢已送出':assert p.input_value('[name=message]')=='字'*400
-  assert len(requests)==3 and all(r==dict(nickname='測試',reply='test@example.com',message='字'*400) for r in requests)
+  assert len(requests)==3 and all(r==dict(nickname='測試',reply='test@example.com',message='字'*400,source='/') for r in requests)
   assert not p.input_value('[name=message]') and not p.input_value('[name=reply]')
   assert all('Failed to load resource' in e and ('502' in e or '429' in e) for e in errors),errors
   print(w,'PASS',flush=True);p.close()

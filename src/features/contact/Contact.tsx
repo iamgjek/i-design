@@ -18,7 +18,7 @@ export default function Contact({ path }: { path: string }) {
     setFallback,
     submit,
     copy,
-  } = useContactForm()
+  } = useContactForm(path)
   return (
     <section id="contact">
       <small>{path === '/' ? '05　/　' : ''}COFFEE TIME</small>
@@ -102,7 +102,12 @@ export default function Contact({ path }: { path: string }) {
             placeholder="每次改價都要更新好幾份資料，有沒有更快的做法？"
           />
         </label>
-        <p>送出後，我們會用電子郵件回覆。請勿填寫密碼或付款資訊。</p>
+        <p>
+          送出後，我們會用電子郵件回覆。請勿填寫密碼或付款資訊。
+          <a className={styles.privacy} href="/privacy" target="_blank" rel="noopener">
+            隱私權說明（另開視窗）
+          </a>
+        </p>
         <button type="submit" className="cta" disabled={pending}>
           {pending ? '送出中…' : '送出諮詢'}
         </button>
@@ -122,9 +127,6 @@ export default function Contact({ path }: { path: string }) {
         />
       </form>
       <a href="mailto:service@i-design.app">service@i-design.app ↗</a>
-      <footer>
-        © i-design　讓複雜的事情，簡單一點<a href="#top">回到頂端 ↑</a>
-      </footer>
     </section>
   )
 }

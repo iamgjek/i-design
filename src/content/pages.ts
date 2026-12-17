@@ -174,6 +174,8 @@ export const guides: Guide[] = [
 ]
 
 export function pageTitle(path: string) {
+  if (path === '/privacy') return '隱私權說明｜i-design'
+  if (path === '/404') return '找不到頁面｜i-design'
   const info = companyPages.find((p) => p.path === path)
   if (info) return info.title + '｜i-design'
   if (path === insurance.path) return insurance.title + '｜i-design'
