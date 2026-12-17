@@ -1,23 +1,17 @@
-import path from 'path';
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import { defineConfig, loadEnv } from 'vite'
+import react from '@vitejs/plugin-react'
+import sendEmail from './api/send-email.js'
 
 export default defineConfig({
-  appType: 'spa',
-  server: {
-    port: 3000,
-    host: '0.0.0.0',
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3001',
-        changeOrigin: true,
+  plugins: [
+    react(),
+    {
+      name: 'local-contact-api',
+      configureServer(server) {
+        const env = loadEnv(server.config.mode, server.config.envDir, 'RESEND_')
+        for (const [key, value] of Object.entries(env)) process.env[key] ??= value
+        server.middlewares.use('/api/send-email', sendEmail)
       },
     },
-  },
-  plugins: [react()],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, '.'),
-    }
-  }
-});
+  ],
+})
