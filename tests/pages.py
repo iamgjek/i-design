@@ -4,7 +4,7 @@ from pathlib import Path
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
 ROUTES = ['web-design', 'one-page-website', 'ai-automation',
-          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation']
+          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq']
 
 
 def serve_page(route):
@@ -41,11 +41,17 @@ def check_pages(browser):
                 assert page.get_by_text('示範乙', exact=True).count() == 3
                 page.get_by_role('button', name='還原示範資料').click()
                 assert page.get_by_text('示範甲', exact=True).count() == 3
-            event = {'pricing':'view_pricing', 'cases/insurance-automation':'view_case'}.get(slug, 'view_service')
+            event = {'cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing', 'cases/insurance-automation':'view_case'}.get(slug, 'view_service')
             assert events(page) == [['event', event,
                                      {'service_path': '/' + slug}]]
             page.locator('summary').first.click()
             assert page.locator('details[open]').count() == 1
+            if slug == 'faq':
+                assert page.locator('summary').count() == 9
+                for summary in page.locator('summary').all()[1:]:
+                    summary.click()
+                assert page.locator('details[open]').count() == 9
+                assert page.evaluate('document.documentElement.scrollWidth') == width
             page.click('main a.cta')
             assert page.url.endswith('#contact')
             assert events(page)[-1][1] == 'click_consultation'

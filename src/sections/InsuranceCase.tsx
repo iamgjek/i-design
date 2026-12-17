@@ -38,7 +38,7 @@ export default function InsuranceCase() {
         <div className={layout.cover}>
           <div>
             <div className={layout.crumb}>
-              <a href="/">首頁</a>　/　流程自動化案例
+              <a href="/">首頁</a>　/　<a href="/cases">實作案例</a>　/　投保文件
             </div>
             <h1>
               外籍看護工投保，

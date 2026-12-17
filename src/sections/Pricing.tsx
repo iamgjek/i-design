@@ -41,7 +41,9 @@ export default function Pricing() {
         </div>
       </div>
       <div className={styles.questions}>
-        <h3>你可能想問</h3>
+        <h3>
+          <a href="/faq">你可能想問</a>
+        </h3>
         <div>
           {faq.map(([question, answer]) => (
             <details key={question}>

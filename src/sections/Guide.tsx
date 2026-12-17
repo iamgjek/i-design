@@ -1,3 +1,4 @@
+import { companyPages } from '../content/company'
 import { insurance } from '../content/insurance'
 import { guides, type Guide } from '../content/pages'
 import { prices } from '../content/pricing'
@@ -5,8 +6,8 @@ import styles from './Guide.module.css'
 
 export function Directory({ current }: { current?: string }) {
   return (
-    <div className={styles.directory} role="navigation" aria-label="服務與費用指南">
-      {guides
+    <div className={styles.directory} role="navigation" aria-label="網站導覽">
+      {[...companyPages, ...guides]
         .filter((g) => g.path !== current)
         .map((g) => (
           <a key={g.path} href={g.path}>

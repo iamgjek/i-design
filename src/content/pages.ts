@@ -1,3 +1,4 @@
+import { companyPages } from './company'
 import { insurance } from './insurance'
 import { prices } from './pricing'
 
@@ -173,6 +174,8 @@ export const guides: Guide[] = [
 ]
 
 export function pageTitle(path: string) {
+  const info = companyPages.find((p) => p.path === path)
+  if (info) return info.title + '｜i-design'
   if (path === insurance.path) return insurance.title + '｜i-design'
   return (
     (guides.find((g) => g.path === path)?.title ??

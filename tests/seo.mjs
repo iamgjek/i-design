@@ -89,6 +89,9 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/technical-consulting',
     '/pricing',
     '/cases/insurance-automation',
+    '/cases',
+    '/about',
+    '/faq',
   ]
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1])
@@ -125,10 +128,24 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     assert.ok(doc.includes('常見問題') && doc.includes('<details>'))
     const graph = JSON.parse(doc.match(/application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
     assert.equal(
-      graph.find((item) => item['@type'] === 'BreadcrumbList').itemListElement[1].item,
+      graph.find((item) => item['@type'] === 'BreadcrumbList').itemListElement.at(-1).item,
       url,
     )
-    if (path === '/cases/insurance-automation') {
+    const type = { '/cases': 'CollectionPage', '/about': 'AboutPage', '/faq': 'FAQPage' }[path]
+    if (type) {
+      const entity = graph.find((x) => x['@type'] === type).mainEntity
+      if (path === '/faq') {
+        assert.equal(entity.length, 9)
+        for (const question of entity)
+          assert.ok(
+            doc.includes('<summary>' + question.name + '</summary>') &&
+              doc.includes('<p>' + question.acceptedAnswer.text + '</p>'),
+          )
+      }
+      if (path === '/cases')
+        assert.equal(entity.itemListElement[0].url, site + 'cases/insurance-automation')
+      if (path === '/about') assert.equal(entity.name, 'Ian')
+    } else if (path === '/cases/insurance-automation') {
       assert.equal(graph.find((item) => item['@type'] === 'Article').url, url)
       assert.ok(doc.includes('虛構資料') && doc.includes('原型'))
       assert.doesNotMatch(doc, /href="[^"]*\.pdf|src="[^"]*\.pdf/i)
