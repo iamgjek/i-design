@@ -4,7 +4,7 @@ from pathlib import Path
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
 ROUTES = ['web-design', 'one-page-website', 'ai-automation',
-          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/shopee2multi','cases/ai-customer-service','insights','insights/automation-checklist']
+          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','insights','insights/automation-checklist']
 
 
 def serve_page(route):
@@ -49,6 +49,20 @@ def check_pages(browser):
             if slug=='cases/ai-customer-service':
                 page.get_by_role('button',name='對照原話').click()
                 assert '避開 14:00' in page.locator('#example').inner_text()
+            if slug=='cases/warehouse-automation':
+                result = page.locator('#allocation')
+                assert '剩下 30 件，占用 1 個儲位' in result.inner_text()
+                for value, expected in [('0','3 個儲位'),('20','2 個儲位'),('100','1 個儲位'),('200','0 個儲位'),('201','請輸入'),('','請輸入')]:
+                    page.locator('#quantity').fill(value)
+                    assert expected in result.inner_text()
+                page.locator('#example input[type=range]').press('End')
+                assert '剩下 0 件' in result.inner_text()
+            if slug=='cases/ai-risk-screening':
+                for year in ['1972','1995','1986']:
+                    page.select_option('#birthYear',year)
+                    result = page.locator('#example').inner_text()
+                    assert '保留待查' in result
+                    assert ('0 筆年份相符' if year=='1995' else year+' 年相符') in result
             if slug=='insights/automation-checklist':
                 assert '6 小時' in page.locator('#example').inner_text()
                 page.locator('#volume').press('Home')
@@ -58,7 +72,7 @@ def check_pages(browser):
                 assert '剛好抵銷維護時間' in page.locator('#example').inner_text()
                 page.locator('#volume').press('End')
                 assert '省下 38 小時' in page.locator('#example').inner_text()
-            event = {'cases/shopee2multi':'view_case','cases/ai-customer-service':'view_case','insights':'view_insights','insights/automation-checklist':'view_article','cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing', 'cases/insurance-automation':'view_case'}.get(slug, 'view_service')
+            event = 'view_case' if slug.startswith('cases/') else {'insights':'view_insights','insights/automation-checklist':'view_article','cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing'}.get(slug, 'view_service')
             assert events(page) == [['event', event,
                                      {'service_path': '/' + slug}]]
             page.locator('main summary').first.click()

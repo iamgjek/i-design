@@ -1,4 +1,4 @@
-import { shop, voice } from '../content/stories'
+import { caseStories } from '../content/stories'
 import { ReadingList } from './Story'
 import Profile from './Profile'
 import { questions, type CompanyPage } from '../content/company'
@@ -61,7 +61,7 @@ export default function Company({ page }: { page: CompanyPage }) {
         {page.path === '/cases' && (
           <>
             <Cases />
-            <ReadingList items={[shop, voice]} />
+            <ReadingList items={caseStories} />
           </>
         )}
 
