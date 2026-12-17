@@ -8,7 +8,9 @@ let cards = [
  ("custom-development","從 Excel 到","多人管理系統","客製開發  /  協作與權限","coding"),
  ("technical-consulting","先聊聊，","再決定怎麼做","技術顧問  /  系統選型與評估","coffee"),
  ("pricing","做一個網站，","要花多少錢？","服務費用與報價比較","think"),
- ("cases","實作案例","工作怎麼省？","投保文件  /  電商轉檔  /  語音訪談","cheer"),
+ ("cases","實作案例","工作怎麼省？","文件自動化  /  智慧倉儲  /  AI 審查","cheer"),
+ ("cases-warehouse-automation","要出貨 170 件，","先拆哪一板？","智慧倉儲  /  零數優先出庫試算","cheer"),
+ ("cases-ai-risk-screening","名字一樣，","就是同一人嗎？","AI 風險審查  /  同名人物比對","think"),
  ("cases-shopee2multi","換個賣場，","商品重填一次？","Shopee2Multi  /  商品規格轉檔","coding"),
  ("cases-ai-customer-service","電話掛了，","下一步誰接手？","AI 語音訪談  /  客服平台整合","wave"),
  ("insights","知識專欄","從哪裡開始？","工作流程  /  自動化評估","coffee"),
@@ -21,7 +23,7 @@ let cards = [
 func color(_ hex:Int)->NSColor {
  NSColor(srgbRed:CGFloat(hex>>16)/255,green:CGFloat((hex>>8)&255)/255,blue:CGFloat(hex&255)/255,alpha:1)
 }
-for (file,line1,line2,caption,pose) in cards {
+for (file,line1,line2,caption,pose) in cards where CommandLine.arguments.count == 1 || CommandLine.arguments.dropFirst().contains(file) {
  let bitmap = NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:1200,pixelsHigh:630,bitsPerSample:8,samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.deviceRGB,bytesPerRow:0,bitsPerPixel:0)!
  NSGraphicsContext.saveGraphicsState()
  NSGraphicsContext.current=NSGraphicsContext(bitmapImageRep:bitmap)

@@ -102,6 +102,8 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/privacy',
     '/cases/shopee2multi',
     '/cases/ai-customer-service',
+    '/cases/warehouse-automation',
+    '/cases/ai-risk-screening',
     '/insights',
     '/insights/automation-checklist',
   ]

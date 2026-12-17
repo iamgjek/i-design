@@ -2,6 +2,8 @@ export const sources = Object.freeze({
   '/': '首頁',
   '/about': '關於 Ian',
   '/faq': '常見問題',
+  '/cases/warehouse-automation': '智慧倉儲自動化',
+  '/cases/ai-risk-screening': 'AI 風險審查',
   '/cases/shopee2multi': '電商商品轉檔',
   '/cases/ai-customer-service': 'AI 語音與客服整合',
   '/insights': '知識專欄',

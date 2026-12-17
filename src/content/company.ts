@@ -4,14 +4,14 @@ export const companyPages = [
   {
     path: '/cases',
     name: '實作案例',
-    title: '流程自動化實作案例｜投保文件、商品轉檔與 AI 語音訪談',
+    title: '流程自動化實作案例｜文件處理、智慧倉儲與 AI 風險審查',
     type: 'CollectionPage',
     event: 'view_cases',
     pose: 'coding',
     label: 'FIELD NOTES',
     headline: '工作流程，怎麼改？',
     description:
-      '同一個姓名要填兩次、換個賣場就要重排商品、電話掛了還得補紀錄。從三個工作現場，看看哪些步驟能交給系統，哪些仍要自己把關。',
+      '從填投保單、轉商品規格、整理通話紀錄，到倉庫出貨與同名人物比對，看看哪些步驟能交給系統，哪些仍要自己把關。',
   },
   {
     path: '/about',
