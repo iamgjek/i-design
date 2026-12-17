@@ -1,0 +1,73 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from PIL import Image,ImageChops
+import os
+os.chdir(Path(__file__).resolve().parent)
+Path('shots').mkdir(exist_ok=True)
+dist=Path('../dist')
+def serve(route):
+ url=route.request.url
+ if url.startswith('https://localhost/'):
+  file=url.split('localhost/')[1] or 'index.html'
+  route.fulfill(path='i-design-v8.html' if file=='original.html' else dist/file)
+ else:route.fulfill(body='',content_type='text/css')
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
+ for w,h in [(375,812),(390,844),(768,1024),(1280,800),(1440,900)]:
+  p=b.new_page(viewport=dict(width=w,height=h),reduced_motion='reduce',locale='zh-TW')
+  p.set_default_timeout(3500)
+  p.route('**/*',serve)
+  errors=[]
+  p.on('pageerror',lambda e:errors.append(str(e)))
+  p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+  for name in ['original.html','']:
+   p.goto('https://localhost/'+name)
+   p.wait_for_selector('#play .option')
+   p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>i.decode()))}')
+   assert p.evaluate('document.documentElement.scrollWidth')==w
+   assert p.locator('tbody > tr > td:nth-child(2)').count()==7
+   p.screenshot(path=f"shots/{name or 'react'}-{w}.png",full_page=True,animations='disabled')
+  a,c=[Image.open(f'shots/{s}-{w}.png').convert('RGB') for s in ['original.html','react']]
+  print(w,a.size,c.size,ImageChops.difference(a,c).getbbox(),errors,flush=True)
+  assert a.size==c.size and ImageChops.difference(a,c).getbbox() is None
+  click=p.click
+  if w<=800:
+   click('#menu');assert p.is_visible('nav');p.keyboard.press('Escape');assert not p.is_visible('nav');click('#menu')
+  click('nav a[href="#work"]');assert p.url.endswith('#work')
+  for n in range(1,9):
+   click('#forwardPose');assert p.get_attribute('#poseNo','aria-label').startswith(f'第 {n%8+1} 個')
+   p.eval_on_selector('#pose','e=>e.decode()')
+  click('#backPose');assert '第 8 ' in p.get_attribute('#poseNo','aria-label')
+  click('#cycle');assert p.get_attribute('#cycle','title')=='暫停';click('#cycle')
+  click('#next');click('#prev')
+  for i in range(3):
+   click('#play button:first-child');assert p.is_visible('.miss')
+   click('#play button:nth-child(2)');assert p.locator('.inked').count()==i+1
+   click('#next')
+  assert '三枚章集滿' in p.inner_text('#reply')
+  click('#resetGame');assert p.locator('.inked').count()==0
+  for item in p.locator('summary').all():
+   item.click();assert item.evaluate('e=>e.parentElement.open');item.click()
+  assert not p.evaluate('document.querySelector("#letter").checkValidity()')
+  for k,v in zip(['nickname','reply','message'],['測試','test@example.com','網站調整']):p.fill('[name='+k+']',v)
+  p.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.draft=t}})")
+  click('#copy');assert 'test@example.com' in p.evaluate('window.draft')
+  p.evaluate("navigator.clipboard.writeText=async()=>{throw Error()};void 0")
+  click('#copy');assert '網站調整' in p.input_value('#fallback')
+  assert not errors,errors
+  print(w,'PASS',flush=True);p.close()
+ b.close()
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
+ p=b.new_page(viewport={'width':1440,'height':900})
+ p.route('**/*',serve)
+ p.goto('https://localhost/')
+ p.wait_for_selector('#play .option')
+ p.wait_for_selector('#poseNo i:nth-child(2).current',timeout=8500)
+ p.click('#cycle')
+ p.locator('.board').scroll_into_view_if_needed()
+ p.wait_for_selector('#play .ticket',timeout=10000)
+ assert p.locator('.inked').count()==0
+ p.click('#auto')
+ print('Autoplay PASS')
+ b.close()

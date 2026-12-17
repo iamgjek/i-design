@@ -1,84 +1,15 @@
-# i-design Website
+# i-design V8 React 修正版
 
-i-design 官方網站與作品頁，使用 React + Vite 建置，並提供表單寄信 API（Resend）。
+在本目錄執行 `npm ci` 再執行 `npm run dev`。正式建置用 `npm run build`，預覽用 `npm run preview`。建議使用 Node.js 22.12+ 或 24。dist 已包含本次測試的建置結果，需透過 HTTP 伺服器開啟。
 
-## 專案重點
+本包是獨立的 V8 首頁，不含舊站的 /portfolio、多語系及 Git 歷史。若已使用前次 V8 React 原始碼，排版修正只需套用 src/components/Pricing.jsx。原版省略結束標籤，在轉換時產生巢狀表格列。修正後共七列，每列兩格。動畫和遊戲沿用 src/interactions.js。聯絡表單使用 mailto 和剪貼簿。
 
-- 雙頁面入口：
-  - 首頁：`/`
-  - Portfolio（關於我）：`/portfolio`
-- 多語系支援：`zh-TW` / `en` / `zh-CN`
-- SEO 動態更新：依目前頁面自動切換 title、description、OG、Twitter metadata
-- 聯絡表單整合 Resend（透過 `server/api.js`）
+## 2026-12-17 驗收
 
-## 技術棧
+Node 24.24.0、React 19.3.1、Vite 7.3.8、Chromium 158。npm ci 後重新建置，JS 與 CSS 雜湊與受測版本相同。
 
-- Frontend: React 19, Vite, TypeScript
-- i18n: i18next, react-i18next
-- Backend API: Express, CORS, dotenv
-- Email Service: Resend
+五種尺寸的整頁 RGB 差異均為零，無頁面水平捲動、未處理例外或 console.error。截圖採用減少動態效果及系統替代字型，不涵蓋 Google Fonts 載入後、Safari 或實體手機的呈現。另以桌機正常動態模式確認懶豆與遊戲自動播放。互動涵蓋導覽、八個動作、三關答錯再答對、集章及重設、FAQ、必填驗證、模擬剪貼簿成功與拒絕。未寄信。
 
-## 快速開始
+## 重跑測試
 
-### 1) 安裝依賴
-
-```bash
-npm install
-```
-
-### 2) 設定環境變數
-
-在專案根目錄建立 `.env`：
-
-```env
-RESEND_API_KEY=re_xxxxxxxxx
-PORT=3001
-VITE_API_URL=http://localhost:3001
-```
-
-> `RESEND_API_KEY` 可在 [Resend API Keys](https://resend.com/api-keys) 取得。
-
-### 3) 啟動專案
-
-**推薦：前後端一起啟動**
-
-```bash
-npm run dev:all
-```
-
-或分開啟動：
-
-```bash
-# terminal 1
-npm run dev
-
-# terminal 2
-npm run server
-```
-
-### 4) 本機網址
-
-- Frontend: `http://localhost:3000`
-- API Server: `http://localhost:3001`
-
-## 可用指令
-
-- `npm run dev`：啟動前端開發模式
-- `npm run server`：啟動 API 伺服器
-- `npm run dev:all`：同時啟動前端 + API
-- `npm run build`：打包生產版本
-- `npm run preview`：預覽 production build
-
-## 寄信功能說明
-
-- 表單會將姓名、Email、服務項目、專案描述送到 API
-- API 透過 Resend 寄信到 `service@i-design.app`
-- 若寄送失敗，請先檢查：
-  - `.env` 的 `RESEND_API_KEY`
-  - API 伺服器是否有啟動
-  - Resend 帳戶額度與設定
-
-## 相關文件
-
-- `SETUP.md`：Resend 與環境變數完整設定
-- `QUICKSTART.md`：常見連線錯誤快速排查
+在本目錄安裝 Python 的 playwright、pillow 並執行 python -m playwright install chromium。建置後執行 python tests/check.py。腳本會直接載入 dist 檔案進行測試。tests/shots 內是本次 React 截圖，重跑時會產生兩套截圖。
