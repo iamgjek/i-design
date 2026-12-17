@@ -1,3 +1,4 @@
+import { insurance } from '../content/insurance'
 import { guides, type Guide } from '../content/pages'
 import { prices } from '../content/pricing'
 import styles from './Guide.module.css'
@@ -12,6 +13,7 @@ export function Directory({ current }: { current?: string }) {
             {g.name} ↗
           </a>
         ))}
+      {current !== insurance.path && <a href={insurance.path}>投保文件自動化案例 ↗</a>}
     </div>
   )
 }
@@ -59,6 +61,11 @@ export default function GuidePage({ guide: g }: { guide: Guide }) {
         <div className={styles.example}>
           <small>✳　舉個例子</small>
           <p>{g.example}</p>
+          {['/ai-automation', '/custom-development'].includes(g.path) && (
+            <a className={styles.caseLink} href={insurance.path}>
+              看實作案例　一次填寫兩份投保表單 ↗
+            </a>
+          )}
         </div>
         <div className={styles.split}>
           <h2>{pricing ? '報價怎麼比？' : '從哪裡開始？'}</h2>

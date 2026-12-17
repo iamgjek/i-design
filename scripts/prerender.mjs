@@ -1,4 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { render, paths, site } from '../dist-ssr/entry-server.js'
 
 const template = await readFile('dist/index.html', 'utf8')
@@ -10,7 +11,9 @@ for (const path of paths) {
   const html = template
     .replace('<!--page-head-->', () => head)
     .replace(slot, () => '<div id="root">' + markup + '</div>')
-  await writeFile(path === '/' ? 'dist/index.html' : 'dist' + path + '.html', html)
+  const file = path === '/' ? 'dist/index.html' : 'dist' + path + '.html'
+  await mkdir(dirname(file), { recursive: true })
+  await writeFile(file, html)
 }
 const urls = paths.map((path) => '  <url><loc>' + new URL(path, site).href + '</loc></url>')
 await writeFile(
