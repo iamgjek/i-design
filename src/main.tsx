@@ -1,4 +1,11 @@
-import { createRoot } from 'react-dom/client'
+import './styles/tokens.css'
+import './styles/global.css'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import App from './app/App'
-import './styles.css'
-createRoot(document.getElementById('root')!).render(<App />)
+
+const root = document.getElementById('root')!
+if (root.hasChildNodes()) {
+  hydrateRoot(root, <App />)
+} else {
+  createRoot(root).render(<App />)
+}
