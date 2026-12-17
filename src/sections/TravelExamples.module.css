@@ -1,0 +1,121 @@
+.modes,
+.stamps,
+.product,
+.postcard {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.modes button[aria-pressed='false'] {
+  color: var(--cream);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.paper {
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: clamp(16px, 4vw, 30px);
+  margin-top: 20px;
+}
+.paper label {
+  display: block;
+  margin-top: 12px;
+}
+.paper select {
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  padding: 8px;
+  width: 100%;
+  border-radius: 8px;
+}
+.paper button {
+  margin-right: 6px;
+  max-width: 100%;
+}
+.paper button:disabled,
+.paper + button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.product,
+.postcard {
+  border-top: 1px dashed;
+  margin-top: 12px;
+  padding-top: 12px;
+  gap: 20px;
+}
+.product {
+  margin-bottom: 12px;
+}
+.postcard div {
+  flex: 1 1 150px;
+}
+.stamps button {
+  flex: 1 1 130px;
+  display: grid;
+  justify-items: center;
+  padding: 18px 8px;
+  background: var(--cream);
+  border-radius: 12px;
+}
+.stamps span {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border: 2px dashed;
+  border-radius: 50%;
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+.stamps em {
+  font-weight: 400;
+  font-style: normal;
+  font-size: 14px;
+}
+.stamps img,
+.postcard img {
+  object-fit: contain;
+}
+.stamps button:disabled {
+  background: var(--honey);
+  color: var(--ink);
+  cursor: default;
+  opacity: 1;
+}
+.stamps button:disabled span {
+  transform: rotate(-9deg);
+  border: 4px double;
+}
+@media (max-width: 540px) {
+  .stamps {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .stamps button {
+    grid-template-columns: auto 1fr auto;
+    width: 100%;
+    margin: 0;
+    align-items: center;
+    padding: 10px;
+    font-size: 16px;
+  }
+  .stamps span,
+  .stamps img {
+    width: 46px;
+    height: 46px;
+    font-size: 17px;
+    margin: 0;
+  }
+  .stamps img {
+    width: 36px;
+    height: 36px;
+  }
+  .stamps em {
+    font-size: 13px;
+  }
+}

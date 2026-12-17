@@ -4,14 +4,14 @@ export const companyPages = [
   {
     path: '/cases',
     name: '實作案例',
-    title: '流程自動化實作案例｜文件處理、智慧倉儲與 AI 風險審查',
+    title: '網站與流程自動化實作案例｜跨境電商、會員集章與企業系統',
     type: 'CollectionPage',
     event: 'view_cases',
     pose: 'coding',
     label: 'FIELD NOTES',
     headline: '工作流程，怎麼改？',
     description:
-      '從填投保單、轉商品規格、整理通話紀錄，到倉庫出貨與同名人物比對，看看哪些步驟能交給系統，哪些仍要自己把關。',
+      '從海外購物、旅行集章，到投保填單、倉庫出貨與 AI 審查，挑一個和你工作相近的案例，親手試試流程怎麼改。',
   },
   {
     path: '/about',
