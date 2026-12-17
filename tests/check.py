@@ -1,7 +1,7 @@
 from pages import check_pages
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-from PIL import Image,ImageChops
+from PIL import Image,ImageChops,ImageFilter
 import os
 os.chdir(Path(__file__).resolve().parent)
 Path('../test-results').mkdir(exist_ok=True)
@@ -53,6 +53,7 @@ with sync_playwright() as pw:
    p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>i.decode()))}')
    assert p.evaluate('document.documentElement.scrollWidth')==w
    assert p.locator('tbody > tr > td:nth-child(2)').count()==7
+   assert ''.join(p.locator('h1').text_content().split())=='有些事情真的不用這麼累'
    tables.append(p.locator('#price td').evaluate_all('cells=>cells.map(c=>[c.innerText,c.offsetWidth,c.offsetHeight,getComputedStyle(c).textAlign])'))
    captures.append([item.screenshot(animations='disabled') for item in p.locator('h1, #price tr').all()])
    p.screenshot(path=f"../test-results/{name or 'react'}-{w}.png",full_page=True,animations='disabled')
@@ -61,16 +62,19 @@ with sync_playwright() as pw:
   for row,(old,new) in enumerate(zip(*captures)):
    a,c=[Image.open(BytesIO(data)).convert('RGB') for data in (old,new)]
    assert abs(a.width-c.width)<=1 and abs(a.height-c.height)<=1,(a.size,c.size)
-   # Allow a one-pixel rounding difference after section heights change.
-   region=(2,3,min(a.width,c.width)-2,min(a.height,c.height)-3)
-   # Compare high-contrast shapes independently of antialiasing and subpixel placement.
-   def ink_delta(x,y):
-    l,t,r,bottom=region
-    difference=ImageChops.difference(a.crop(region),c.crop((l+x,t+y,r+x,bottom+y))).convert('L')
-    return sum(difference.histogram()[48:])/(difference.width*difference.height)
-   delta=min(ink_delta(x,y) for x in [-1,0,1] for y in [-1,0,1])
+   # Each line can round to a different baseline. Compare both directions
+   # against the local one-pixel color range, keeping the text and dimensions exact.
+   region=(2,2,min(a.width,c.width)-2,min(a.height,c.height)-2)
+   def outside_range(actual,reference):
+    lower=reference.filter(ImageFilter.MinFilter(3))
+    upper=reference.filter(ImageFilter.MaxFilter(3))
+    error=ImageChops.add(ImageChops.subtract(lower,actual),ImageChops.subtract(actual,upper))
+    pixels=error.crop((1,1,error.width-1,error.height-1)).convert('L')
+    return sum(pixels.histogram()[48:])/(pixels.width*pixels.height)
+   a,c=a.crop(region),c.crop(region)
+   delta=max(outside_range(a,c),outside_range(c,a))
    print('Visual delta',w,row,a.size,delta,flush=True)
-   assert delta<0.025,(w,a.size,delta)
+   assert delta<0.005,(w,a.size,delta)
   assert '咖啡店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
   assert '看看費用' not in p.inner_text('#services')
   assert p.locator('#services article a').all_inner_texts()==['看企業網站怎麼規劃 →','看哪些工作能自動化 →','了解客製系統開發 →']
