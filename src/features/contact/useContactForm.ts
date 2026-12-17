@@ -1,0 +1,77 @@
+import { useRef, useState } from 'react'
+import { contactText, validateContact } from '../../../shared/contact.js'
+
+export function useContactForm() {
+  const form = useRef<HTMLFormElement>(null)
+  const sending = useRef(false)
+  const [pending, setPending] = useState(false)
+  const [status, setStatus] = useState('')
+  const [fallback, setFallback] = useState('')
+  const [length, setLength] = useState(0)
+
+  function read() {
+    if (!form.current?.reportValidity()) return
+    const { value, error } = validateContact(Object.fromEntries(new FormData(form.current)))
+    if (error) setStatus(error)
+    return value
+  }
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (sending.current) return
+    const data = read()
+    if (!data) return
+    sending.current = true
+    setPending(true)
+    setFallback('')
+    setStatus('正在送出，請稍候。')
+    try {
+      const response = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(12000),
+      })
+      if (response.status === 429) {
+        setStatus('送出次數過多，請稍後再試。')
+        return
+      }
+      if (!response.ok || (await response.json()).success !== true) throw new Error()
+      form.current?.reset()
+      setLength(0)
+      setStatus('諮詢已送出，謝謝你！我們會透過你留下的信箱回覆。')
+    } catch {
+      setStatus('無法確認是否送出，內容已保留。請稍後再試，或複製內容直接寄信。')
+    } finally {
+      sending.current = false
+      setPending(false)
+    }
+  }
+
+  async function copy() {
+    const data = read()
+    if (!data) return
+    const text = contactText(data)
+    try {
+      await navigator.clipboard.writeText(text)
+      setFallback('')
+      setStatus('已複製，請貼到信件並寄給 service@i-design.app')
+    } catch {
+      setFallback(text)
+      setStatus('請手動複製下方內容。')
+    }
+  }
+
+  return {
+    form,
+    pending,
+    status,
+    fallback,
+    length,
+    setLength,
+    setStatus,
+    setFallback,
+    submit,
+    copy,
+  }
+}

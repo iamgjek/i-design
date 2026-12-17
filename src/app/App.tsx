@@ -1,17 +1,12 @@
-import { useEffect } from 'react'
-
-import { initInteractions } from '../interactions'
-
 import Header from '../components/layout/Header'
 import Hero from '../sections/Hero'
 import Marquee from '../sections/Marquee'
-import Game from '../components/Game'
-import Services from '../components/Services'
-import About from '../components/About'
-import Pricing from '../components/Pricing'
-import Contact from '../components/Contact'
+import Game from '../features/coffee-game/CoffeeGame'
+import Services from '../sections/Services'
+import About from '../sections/About'
+import Pricing from '../sections/Pricing'
+import Contact from '../features/contact/Contact'
 export default function App() {
-  useEffect(() => initInteractions(), [])
   return (
     <>
       <Header />

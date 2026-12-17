@@ -1,3 +1,4 @@
+import styles from './LazyBean.module.css'
 export function BeanIllustration() {
   return (
     <svg
@@ -46,7 +47,7 @@ export function BeanIllustration() {
       <use href={'#star'} x={'490'} y={'74'} fill={'#ff612c'}></use>
       <use href={'#star'} x={'554'} y={'342'} fill={'#291d16'}></use>
       {'\n'}
-      <g className={'walk'}>
+      <g className={styles.walk}>
         <path d={'M271 345Q219 442 146 395M331 343Q351 410 424 443'} strokeWidth={'33'}></path>
         {'\n'}
         <use href={'#shoe'} transform={'translate(135 368) rotate(59)'}></use>
@@ -70,13 +71,13 @@ export function BeanIllustration() {
           {'\n'}
           <path d={'M228 175q28 -17 72 -14m12 1h12'} stroke={'#f7bd78'}></path>
           {'\n'}
-          <g className={'steam'} strokeWidth={'7'}>
+          <g className={styles.steam} strokeWidth={'7'}>
             <path
               d={'M263 110C222 76 290 76 258 40M315 105C266 62 353 57 310 12M361 103Q343 91 367 65'}
             ></path>
           </g>
           {'\n'}
-          <g fill={'#291d16'} className={'eyes'}>
+          <g fill={'#291d16'} className={styles.eyes}>
             <ellipse cx={'319'} cy={'251'} rx={'8'} ry={'22'}></ellipse>
             <ellipse cx={'373'} cy={'248'} rx={'8'} ry={'22'}></ellipse>
           </g>
@@ -88,7 +89,7 @@ export function BeanIllustration() {
         {'\n'}
         <path d={'M211 246Q158 254 117 320M428 235Q483 282 517 187'} strokeWidth={'21'}></path>
         {'\n'}
-        <g className={'file'}>
+        <g className={styles.file}>
           <path d={'M85 272L191 301L152 410L49 379Z'} fill={'#ffa88b'}></path>
           <path d={'M64 264L180 280L163 392L46 378Z'} fill={'#fff7df'}></path>
           <path d={'M85 293l67 10m-70 9l66 10m-68 10l37 6'} strokeWidth={'4'}></path>

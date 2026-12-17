@@ -8,10 +8,11 @@
     "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node --test tests/seo.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings src api",
-    "format": "prettier --write src api tests/*.js vite.config.ts",
+    "lint": "oxlint --deny-warnings src api shared",
+    "format": "prettier --write src api shared scripts tests/*.js tests/*.mjs vite.config.ts",
     "test": "node --test tests/*.test.js",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "test:e2e": "python3 tests/check.py"
   },
   "dependencies": {
     "react": "^19.0.0",

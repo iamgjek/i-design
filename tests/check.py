@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image,ImageChops
 import os
 os.chdir(Path(__file__).resolve().parent)
-Path('shots').mkdir(exist_ok=True)
+Path('../test-results').mkdir(exist_ok=True)
 dist=Path('../dist')
 def serve(route):
  url=route.request.url
@@ -24,13 +24,13 @@ with sync_playwright() as pw:
   heights=[]
   for name in ['original.html','']:
    p.goto('https://localhost/'+name)
-   p.wait_for_selector('#play .option')
+   p.wait_for_selector('#play [data-testid="option"]' if name!='original.html' else '#play .option')
    p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>i.decode()))}')
    assert p.evaluate('document.documentElement.scrollWidth')==w
    assert p.locator('tbody > tr > td:nth-child(2)').count()==7
    heights.append(int(p.locator('#contact').bounding_box()['y']))
-   p.screenshot(path=f"shots/{name or 'react'}-{w}.png",full_page=True,animations='disabled')
-  a,c=[Image.open(f'shots/{s}-{w}.png').convert('RGB') for s in ['original.html','react']]
+   p.screenshot(path=f"../test-results/{name or 'react'}-{w}.png",full_page=True,animations='disabled')
+  a,c=[Image.open(f'../test-results/{s}-{w}.png').convert('RGB') for s in ['original.html','react']]
   assert heights[0]==heights[1]
   a,c=[im.crop((0,0,w,heights[0])) for im in (a,c)]
   print(w,a.size,c.size,ImageChops.difference(a,c).getbbox(),errors,flush=True)
@@ -46,11 +46,11 @@ with sync_playwright() as pw:
   click('#cycle');assert p.get_attribute('#cycle','title')=='暫停';click('#cycle')
   click('#next');click('#prev')
   for i in range(3):
-   click('#play button:first-child');assert p.is_visible('.miss')
-   click('#play button:nth-child(2)');assert p.locator('.inked').count()==i+1
+   click('#play button:first-child');assert p.is_visible('[aria-invalid="true"]')
+   click('#play button:nth-child(2)');assert p.locator('[data-testid="inked"]').count()==i+1
    click('#next')
   assert '三枚章集滿' in p.inner_text('#reply')
-  click('#resetGame');assert p.locator('.inked').count()==0
+  click('#resetGame');assert p.locator('[data-testid="inked"]').count()==0
   for item in p.locator('summary').all():
    item.click();assert item.evaluate('e=>e.parentElement.open');item.click()
   assert not p.evaluate('document.querySelector("#letter").checkValidity()')
@@ -89,14 +89,14 @@ with sync_playwright() as pw:
   assert all('Failed to load resource' in e and ('502' in e or '429' in e) for e in errors),errors
   print(w,'PASS',flush=True);p.close()
  # Extra breakpoints have intentionally different layouts from the V8 reference.
- for w,h in [(320,568),(360,740),(568,320),(800,600),(801,600)]:
+ for w,h in [(320,568),(360,740),(568,320),(800,600),(801,600),(1024,768),(1920,1080)]:
   p=b.new_page(viewport=dict(width=w,height=h),reduced_motion='reduce',locale='zh-TW')
   p.route('**/*',serve)
   p.goto('https://localhost/')
-  p.wait_for_selector('#play .option')
+  p.wait_for_selector('#play [data-testid="option"]')
   assert p.evaluate('document.documentElement.scrollWidth')==w
   assert p.locator('.logo').evaluate('e=>e.offsetHeight <= parseFloat(getComputedStyle(e).lineHeight)+1')
-  assert p.locator('.pager button').evaluate_all('els=>els.length===3 && els.every(e=>e.offsetWidth>=44 && e.offsetHeight>=44)')
+  assert p.locator('[data-testid="pager"] button').evaluate_all('els=>els.length===3 && els.every(e=>e.offsetWidth>=44 && e.offsetHeight>=44)')
   if w<=800:
    assert p.locator('#menu').evaluate('e=>e.offsetHeight>=44')
    p.click('#menu')
@@ -106,20 +106,35 @@ with sync_playwright() as pw:
    assert p.url.endswith('#price') and not p.is_visible('nav')
   else:
    assert p.is_visible('nav') and not p.is_visible('#menu')
+  if w==360:
+   def swipe(target):
+    for kind,x in [('touchstart',250),('touchend',50)]:
+     point=dict(identifier=1,clientX=x,clientY=50)
+     p.dispatch_event(target,kind,dict(touches=[point] if kind=='touchstart' else [],changedTouches=[point]))
+   swipe('button[aria-label^="懶豆"]')
+   p.locator('#poseNo i:nth-child(2)[aria-current="true"]').wait_for()
+   swipe('[data-testid="board"]')
+   p.get_by_role('button',name='改價',pressed=True).wait_for()
   print(w,h,'RWD PASS',flush=True)
   p.close()
+ p=b.new_page(java_script_enabled=False)
+ p.route('**/*',serve)
+ p.goto('https://localhost/')
+ assert p.locator('h1').is_visible() and p.locator('#price tr').count()==7
+ assert p.locator('#services article').count()==3 and p.locator('#contact a[href^="mailto:"]').is_visible()
+ print('No-JS content PASS')
  b.close()
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
  p=b.new_page(viewport={'width':1440,'height':900})
  p.route('**/*',serve)
  p.goto('https://localhost/')
- p.wait_for_selector('#play .option')
- p.wait_for_selector('#poseNo i:nth-child(2).current',timeout=8500)
+ p.wait_for_selector('#play [data-testid="option"]')
+ p.wait_for_selector('#poseNo i:nth-child(2)[aria-current="true"]',timeout=8500)
  p.click('#cycle')
- p.locator('.board').scroll_into_view_if_needed()
- p.wait_for_selector('#play .ticket',timeout=10000)
- assert p.locator('.inked').count()==0
+ p.locator('[data-testid="board"]').scroll_into_view_if_needed()
+ p.wait_for_selector('#play [data-testid="ticket"]',timeout=10000)
+ assert p.locator('[data-testid="inked"]').count()==0
  p.click('#auto')
  print('Autoplay PASS')
  b.close()

@@ -1,0 +1,18 @@
+:root {
+  --ink: #291d16;
+  --orange: #fb5a26;
+  --cream: #fff6e3;
+  --green: #203454;
+  --blue: #4a6b82;
+  --sage: #8a9a86;
+  --honey: #ffbf51;
+  --navy: #203454;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --tap-size: 44px;
+  --shadow-button: 4px 5px var(--ink);
+}
