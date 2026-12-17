@@ -3,6 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <script id="ga4">
+      // Keep Preview and local visits out of production reports.
+      ;(() => {
+        if (!['www.i-design.app', 'i-design.app'].includes(location.hostname)) return
+        const id = 'G-NP5C3BRW97'
+        window.dataLayer = window.dataLayer || []
+        window.gtag = function () {
+          window.dataLayer.push(arguments)
+        }
+        window.gtag('js', new Date())
+        window.gtag('config', id)
+        const tag = document.createElement('script')
+        tag.async = true
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id
+        document.head.appendChild(tag)
+      })()
+    </script>
     <title>中小企業網站設計、AI 流程自動化與客製系統開發｜i-design</title>
     <meta
       content="i-design 協助台灣中小企業與工作室建立一頁式網站、企業形象網站與客製管理系統，透過 AI 簡化表單、訂單與客戶追蹤。查看服務費用，預約免費諮詢與 AI 工具示範。"
