@@ -38,6 +38,15 @@ def check(browser, width):
     expect(page.locator('main')).to_contain_text('六個月')
     paragraphs = page.locator('main > div:first-child h2 + p')
     assert paragraphs.count() == 5
+    # Keep the final privacy paragraph clear of the dark contact section.
+    for viewport, expected in [(width, 48 if width == 390 else 80), (768, 53.76)]:
+        page.set_viewport_size({'width': viewport, 'height': 820})
+        gap = paragraphs.last.evaluate('''el =>
+            document.querySelector('#contact').getBoundingClientRect().top -
+            el.getBoundingClientRect().bottom''')
+        assert abs(gap - expected) < 1, (viewport, gap)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.set_viewport_size({'width': width, 'height': 820})
     assert paragraphs.evaluate_all('''items => items.every(el => {
         const style = getComputedStyle(el)
         return style.fontSize === '16px' && parseFloat(style.lineHeight) >= 26 &&

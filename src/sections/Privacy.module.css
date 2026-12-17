@@ -1,7 +1,7 @@
 .policy {
   width: min(88%, 46rem);
   margin: 0 auto;
-  padding: clamp(20px, 4vw, 52px) 0 0;
+  padding: clamp(20px, 4vw, 52px) 0 clamp(48px, 7vw, 80px);
   overflow-wrap: anywhere;
 }
 .back {
