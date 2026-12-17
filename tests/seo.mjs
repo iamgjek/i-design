@@ -155,3 +155,20 @@ test('every public route has unique metadata, working links, GA4 and rendered an
   assert.equal(titles.size, paths.length)
   assert.equal(descriptions.size, paths.length)
 })
+
+test('site navigation reaches all pages and service cards describe destinations', () => {
+  const nav = html.match(/<nav [^>]*>([\s\S]*?)<\/nav>/)[1]
+  for (const [, slug] of readFileSync('dist/sitemap.xml', 'utf8').matchAll(
+    /<loc>https:\/\/www\.i-design\.app(\/[^<]+)<\/loc>/g,
+  )) {
+    assert.ok(nav.includes('href="' + slug + '"'), slug)
+  }
+  assert.doesNotMatch(html, /看看費用|aria-label="網站導覽"/)
+  for (const [path, label] of [
+    ['/web-design', '看企業網站怎麼規劃'],
+    ['/ai-automation', '看哪些工作能自動化'],
+    ['/custom-development', '了解客製系統開發'],
+  ]) {
+    assert.ok(html.includes('href="' + path + '">' + label))
+  }
+})

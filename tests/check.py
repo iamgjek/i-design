@@ -44,21 +44,27 @@ with sync_playwright() as pw:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
-  # The contact section has a new submission flow. Compare unchanged sections only.
-  heights=[]
+  # Compare unchanged content independently of the new navigation, copy and vertical offsets.
+  captures=[]
   for name in ['original.html','']:
    p.goto('https://localhost/'+name)
    p.wait_for_selector('#play [data-testid="option"]' if name!='original.html' else '#play .option')
    p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>i.decode()))}')
    assert p.evaluate('document.documentElement.scrollWidth')==w
    assert p.locator('tbody > tr > td:nth-child(2)').count()==7
-   heights.append(int(p.locator('#contact').bounding_box()['y']))
+   captures.append([p.locator(sel).screenshot(animations='disabled') for sel in ['h1','#price table']])
    p.screenshot(path=f"../test-results/{name or 'react'}-{w}.png",full_page=True,animations='disabled')
-  a,c=[Image.open(f'../test-results/{s}-{w}.png').convert('RGB') for s in ['original.html','react']]
-  assert heights[0]==heights[1]
-  a,c=[im.crop((0,0,w,heights[0])) for im in (a,c)]
-  print(w,a.size,c.size,ImageChops.difference(a,c).getbbox(),errors,flush=True)
-  assert a.size==c.size and ImageChops.difference(a,c).getbbox() is None
+  from io import BytesIO
+  for old,new in zip(*captures):
+   a,c=[Image.open(BytesIO(data)).convert('RGB') for data in (old,new)]
+   assert abs(a.width-c.width)<=1 and abs(a.height-c.height)<=1,(a.size,c.size)
+   # Allow a one-pixel rounding difference after section heights change.
+   region=(2,2,min(a.width,c.width)-2,min(a.height,c.height)-2)
+   assert any(ImageChops.difference(a.crop(region),c.crop((region[0]+x,region[1]+y,region[2]+x,region[3]+y))).getbbox() is None for x in [-1,0,1] for y in [-1,0,1]),(w,a.size)
+  assert '咖啡店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
+  assert '看看費用' not in p.inner_text('#services')
+  assert p.locator('#services article a').all_inner_texts()==['看企業網站怎麼規劃 →','看哪些工作能自動化 →','了解客製系統開發 →']
+  p.evaluate('window.scrollTo({top:0,behavior:"instant"})')
   click=p.click
   if w<=800:
    click('#menu');assert p.is_visible('nav');p.keyboard.press('Escape');assert not p.is_visible('nav');click('#menu')
@@ -75,7 +81,7 @@ with sync_playwright() as pw:
    click('#next')
   assert '三枚章集滿' in p.inner_text('#reply')
   click('#resetGame');assert p.locator('[data-testid="inked"]').count()==0
-  for item in p.locator('summary').all():
+  for item in p.locator('main summary').all():
    item.click();assert item.evaluate('e=>e.parentElement.open');item.click()
   assert not p.evaluate('document.querySelector("#letter").checkValidity()')
   requests=[]
@@ -124,10 +130,11 @@ with sync_playwright() as pw:
   if w<=800:
    assert p.locator('#menu').evaluate('e=>e.offsetHeight>=44')
    p.click('#menu')
-   assert p.locator('nav a').evaluate_all('els=>els.length===4 && els.every(e=>e.offsetHeight>=44)')
+   assert p.locator('nav summary,nav > a').evaluate_all('els=>els.length===5 && els.every(e=>e.offsetHeight>=44)')
    assert p.locator('nav').evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight')
-   p.click('nav a[href="#price"]')
-   assert p.url.endswith('#price') and not p.is_visible('nav')
+   p.locator('nav summary').first.click()
+   p.click('nav a[href="#services"]')
+   assert p.url.endswith('#services') and not p.is_visible('nav')
   else:
    assert p.is_visible('nav') and not p.is_visible('#menu')
   if w==360:

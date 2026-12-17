@@ -1,47 +1,96 @@
-import { useState, useRef, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { guides } from '../../content/pages'
+import { insurance } from '../../content/insurance'
+import styles from './Header.module.css'
 
-export default function Header({ inner }: { inner: boolean }) {
+export default function Header({ path }: { path: string }) {
   const [open, setOpen] = useState(false)
-  const button = useRef<HTMLButtonElement>(null)
+  const root = useRef<HTMLElement>(null)
+  const menu = useRef<HTMLButtonElement>(null)
+  const home = path === '/' ? '' : '/'
+  function close() {
+    root.current?.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'))
+    setOpen(false)
+  }
   useEffect(() => {
-    if (!open) return
-    function close(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        setOpen(false)
-        button.current?.focus()
-      }
+    function outside(e: Event) {
+      if (!root.current?.contains(e.target as Node)) close()
     }
-    document.addEventListener('keydown', close)
-    return () => document.removeEventListener('keydown', close)
-  }, [open])
+    const media = window.matchMedia('(max-width: 800px)')
+    media.addEventListener('change', close)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    return () => {
+      media.removeEventListener('change', close)
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+    }
+  }, [])
+  function link(href: string, label: string) {
+    return (
+      <a key={href} href={href} aria-current={href === path ? 'page' : undefined} onClick={close}>
+        {label}
+      </a>
+    )
+  }
+  function group(label: string, items: { path: string; name: string }[]) {
+    return (
+      <details
+        className={styles.group}
+        name="site-navigation"
+        onBlur={(e) => {
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+            e.currentTarget.open = false
+        }}
+      >
+        <summary>{label}</summary>
+        <div className={styles.panel}>{items.map((item) => link(item.path, item.name))}</div>
+      </details>
+    )
+  }
   return (
-    <header id="top">
-      <a className="logo" href={inner ? '/' : '#top'} onClick={() => setOpen(false)}>
+    <header
+      id="top"
+      ref={root}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return
+        const expanded = root.current?.querySelector<HTMLDetailsElement>('details[open]')
+        if (expanded) {
+          expanded.open = false
+          expanded.querySelector('summary')?.focus()
+        } else if (open) {
+          close()
+          menu.current?.focus()
+        }
+      }}
+    >
+      <a className="logo" href={home || '#top'} onClick={close}>
         i-design<span>✳</span>
       </a>
       <button
-        ref={button}
+        ref={menu}
         id="menu"
         aria-expanded={open}
         aria-controls="navigation"
-        onClick={() => setOpen(!open)}
+        onClick={() => (open ? close() : setOpen(true))}
       >
         {open ? '關閉 ×' : '選單 ＋'}
       </button>
-      <nav id="navigation" className={open ? 'open' : ''} aria-label="主要選單">
-        {[
-          ['work', '懶豆的一天'],
-          ['services', '服務項目'],
-          ['about', '關於我們'],
-          ['price', '費用與問答'],
-        ].map(([id, label]) => (
-          <a key={id} href={(inner ? '/' : '') + '#' + id} onClick={() => setOpen(false)}>
-            {label}
-          </a>
-        ))}
+      <nav id="navigation" className={(open ? 'open ' : '') + styles.nav} aria-label="主要選單">
+        {group('服務項目', [
+          { path: home + '#services', name: '服務總覽' },
+          ...guides.filter((g) => g.path !== '/pricing'),
+        ])}
+        {group('實作案例', [{ path: '/cases', name: '全部案例' }, insurance])}
+        {group('費用與問答', [
+          { path: '/pricing', name: '服務費用' },
+          { path: '/faq', name: '常見問題' },
+        ])}
+        {link('/about', '關於我')}
+        {link(home + '#work', '懶豆的一天')}
       </nav>
-      <a className="talk" href="#contact" onClick={() => setOpen(false)}>
-        一起聊聊　↗
+      <a className="talk" href="#contact" onClick={close}>
+        免費諮詢 ↓
       </a>
     </header>
   )

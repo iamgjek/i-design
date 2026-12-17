@@ -36,6 +36,8 @@ def check_pages(browser):
             assert page.locator('link[rel=canonical]').get_attribute('href') == page.url
             assert page.evaluate('document.documentElement.scrollWidth') == width, (width, slug)
             page.evaluate('Promise.all(Array.from(document.images,img=>img.decode()))')
+            assert page.locator('nav a[aria-current=page]').get_attribute('href') == '/' + slug
+            assert not page.locator('main #contact small').inner_text().startswith('05')
             if slug.startswith('cases/'):
                 page.get_by_role('button', name='試著改一次姓名').click()
                 assert page.get_by_text('示範乙', exact=True).count() == 3
@@ -44,13 +46,13 @@ def check_pages(browser):
             event = {'cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing', 'cases/insurance-automation':'view_case'}.get(slug, 'view_service')
             assert events(page) == [['event', event,
                                      {'service_path': '/' + slug}]]
-            page.locator('summary').first.click()
-            assert page.locator('details[open]').count() == 1
+            page.locator('main summary').first.click()
+            assert page.locator('main details[open]').count() == 1
             if slug == 'faq':
-                assert page.locator('summary').count() == 9
-                for summary in page.locator('summary').all()[1:]:
+                assert page.locator('main summary').count() == 9
+                for summary in page.locator('main summary').all()[1:]:
                     summary.click()
-                assert page.locator('details[open]').count() == 9
+                assert page.locator('main details[open]').count() == 9
                 assert page.evaluate('document.documentElement.scrollWidth') == width
             page.click('main a.cta')
             assert page.url.endswith('#contact')
@@ -85,10 +87,34 @@ def check_pages(browser):
     assert [row[1] for row in rows] == ['view_service', 'consultation_start', 'form_error', 'generate_lead'], rows
     assert not any(value in str(rows) for value in ['測試', 'private@example.com'])
     page.close()
+    for width in [320, 768, 801, 1024, 1440]:
+        page = browser.new_page(viewport={'width':width,'height':560}, reduced_motion='reduce')
+        page.set_default_timeout(4000)
+        page.route('**/*',serve_page)
+        page.goto(ORIGIN)
+        if width<=800:
+            page.click('#menu')
+        for i, count in enumerate([6,2,2]):
+            toggle = page.locator('nav summary').nth(i)
+            toggle.click()
+            assert page.locator('nav details[open]').count() == 1
+            links = page.locator('nav details[open] a')
+            assert links.count() == count
+            assert links.evaluate_all('els=>els.every(e=>e.offsetHeight>=44 && e.getBoundingClientRect().right<=innerWidth && e.getBoundingClientRect().left>=0)')
+        page.keyboard.press('Escape')
+        assert not page.locator('nav details[open]').count()
+        page.locator('nav summary').nth(1).click()
+        page.click('nav a[href="/cases"]')
+        page.wait_for_url(ORIGIN+'cases')
+        page.click('main a[href="/cases/insurance-automation"]')
+        page.wait_for_url(ORIGIN+'cases/insurance-automation')
+        assert page.locator('main h1').is_visible()
+        page.close()
+    print('Navigation PASS')
     page = browser.new_page(java_script_enabled=False)
     page.route('**/*', serve_page)
     for slug in ROUTES:
         page.goto(ORIGIN + slug)
-        assert page.locator('h1').is_visible() and page.locator('details').count() >= 2
+        assert page.locator('h1').is_visible() and page.locator('main details').count() >= 2
     page.close()
     print('Static HTML and analytics PASS')

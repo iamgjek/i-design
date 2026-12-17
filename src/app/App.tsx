@@ -10,7 +10,7 @@ import Services from '../sections/Services'
 import About from '../sections/About'
 import Pricing from '../sections/Pricing'
 import Contact from '../features/contact/Contact'
-import GuidePage, { Directory } from '../sections/Guide'
+import GuidePage from '../sections/Guide'
 import { guides } from '../content/pages'
 export default function App({ path }: { path: string }) {
   const info = companyPages.find((p) => p.path === path)
@@ -18,7 +18,7 @@ export default function App({ path }: { path: string }) {
   const guide = guides.find((g) => g.path === path)
   return (
     <>
-      <Header inner={!!info || isCase || !!guide} />
+      <Header path={path} />
       <main>
         {info ? (
           <Company page={info} />
@@ -36,9 +36,8 @@ export default function App({ path }: { path: string }) {
             <Pricing />
           </>
         )}
-        <Contact />
+        <Contact home={path === '/'} />
       </main>
-      {!info && !guide && !isCase && <Directory />}
     </>
   )
 }

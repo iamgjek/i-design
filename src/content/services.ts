@@ -1,6 +1,7 @@
 export const services = [
   {
     path: '/web-design',
+    action: '看企業網站怎麼規劃',
     label: '01 / WEB DESIGN',
     title: '網站設計',
     description:
@@ -8,6 +9,7 @@ export const services = [
   },
   {
     path: '/ai-automation',
+    action: '看哪些工作能自動化',
     label: '02 / AUTOMATION',
     title: 'AI 與流程自動化',
     description:
@@ -15,6 +17,7 @@ export const services = [
   },
   {
     path: '/custom-development',
+    action: '了解客製系統開發',
     label: '03 / PRODUCT',
     title: '客製工具與產品規劃',
     description:

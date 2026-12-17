@@ -1,6 +1,6 @@
 import { questions, type CompanyPage } from '../content/company'
 import { insurance } from '../content/insurance'
-import { Directory } from './Guide'
+
 import styles from './Guide.module.css'
 
 function Cases() {
@@ -12,11 +12,11 @@ function Cases() {
         雇主姓名改了一個字，確認表和要保書就得跟著改。把兩張表共用的資料放在一起，承辦人只需要修改一次。
       </p>
       <p>
-        你可以點一下按鈕，看看兩份表單如何同步更新，也說明 PDF 套版已做到哪裡，以及為什麼 OCR
+        進入案例頁就能試著改一次姓名，看看兩份表單如何同步更新。文中也說明為什麼 OCR
         辨識原型還要保留人工複核。
       </p>
       <a className={styles.caseLink} href={insurance.path}>
-        閱讀案例，試試看同步更新 ↗
+        閱讀案例，試試看同步更新 →
       </a>
     </div>
   )
@@ -53,8 +53,8 @@ function Profile() {
               從電商、企業軟體到 AI
               應用，我常在使用者、業務和工程團隊之間確認需求。以文件自動化為例，先做好一次輸入、多處套用，就能讓大家試用，再決定哪些欄位值得加入辨識功能。
             </p>
-            <a className={styles.more} href="/cases">
-              看我怎麼處理重複填表 ↗
+            <a className={styles.more} href={insurance.path}>
+              看我怎麼處理重複填表 →
             </a>
           </li>
         </ol>
@@ -77,12 +77,12 @@ export default function Company({ page }: { page: CompanyPage }) {
             <p>{page.description}</p>
             <div className={styles.actions}>
               <a href="#contact" className="cta">
-                免費諮詢 ↘
+                免費諮詢 ↓
               </a>
               {page.path === '/faq' ? (
-                <a href="/pricing">服務費用 ↗</a>
+                <a href="/pricing">服務費用 →</a>
               ) : (
-                <a href="/faq">合作前常見問題 ↗</a>
+                <a href="/faq">合作前常見問題 →</a>
               )}
             </div>
           </div>
@@ -105,13 +105,12 @@ export default function Company({ page }: { page: CompanyPage }) {
                 </details>
               ))}
               <a className={styles.more} href={group.link}>
-                {group.label} ↗
+                {group.label} →
               </a>
             </div>
           </div>
         ))}
       </div>
-      <Directory current={page.path} />
     </>
   )
 }

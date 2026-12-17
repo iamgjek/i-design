@@ -44,12 +44,12 @@ export default function Hero() {
                 strokeWidth={'1.8'}
               ></path>
             </svg>
-            {'請我喝杯咖啡，我們聊聊 '}
-            <b>{'↗'}</b>
+            {'免費聊聊你的需求 '}
+            <b>{'↓'}</b>
           </a>
-          <a href={'#work'}>{'看懶豆演一齣 ↓'}</a>
+          <a href={'#work'}>{'玩懶豆的咖啡店小遊戲 ↓'}</a>
         </div>
-        <aside>{'首次交流 0 元，線上也可以，咖啡各自準備就好'}</aside>
+        <aside>{'首次諮詢免費，線上聊也可以。'}</aside>
       </div>
       {'\n'}
       <LazyBean />

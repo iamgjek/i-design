@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { insurance } from '../content/insurance'
-import { Directory } from './Guide'
+
 import layout from './Guide.module.css'
 import styles from './InsuranceCase.module.css'
 
@@ -54,7 +53,7 @@ export default function InsuranceCase() {
             </p>
             <div className={layout.actions}>
               <a className="cta" href="#contact">
-                聊聊你的表單 ↘
+                聊聊你的表單 ↓
               </a>
             </div>
           </div>
@@ -128,13 +127,12 @@ export default function InsuranceCase() {
               </p>
             </details>
             <div className={styles.links}>
-              <a href="/ai-automation">了解 AI 流程自動化 ↗</a>
-              <a href="/custom-development">了解客製化系統開發 ↗</a>
+              <a href="/ai-automation">了解 AI 流程自動化 →</a>
+              <a href="/custom-development">了解客製化系統開發 →</a>
             </div>
           </div>
         </div>
       </div>
-      <Directory current={insurance.path} />
     </>
   )
 }
