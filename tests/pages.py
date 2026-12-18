@@ -125,7 +125,7 @@ def check_pages(browser):
                 page.locator('#volume').press('End')
                 assert '省下 38 小時' in page.locator('#example').inner_text()
             event = 'view_case' if slug.startswith('cases/') else 'view_article' if slug.startswith('insights/') else {'insights':'view_insights','cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing'}.get(slug, 'view_service')
-            assert events(page) == [['event', event,
+            assert [e for e in events(page) if e[1]!="estimate_view"] == [['event', event,
                                      {'service_path': '/' + slug}]]
             if slug=='cases':
                 listing = page.locator('#case-list')
@@ -151,7 +151,7 @@ def check_pages(browser):
                 assert page.evaluate('document.documentElement.scrollWidth') == width
             page.click('main a.cta')
             assert page.url.endswith('#contact')
-            assert events(page)[-1][1] == 'click_consultation'
+            assert [e for e in events(page) if e[1]!='estimate_view'][-1][1] == 'click_consultation'
         assert not errors, errors
         print('Guides PASS', width)
         page.close()
@@ -211,6 +211,35 @@ def check_pages(browser):
         page.click('main a[href="/cases/insurance-automation"]')
         page.wait_for_url(ORIGIN+'cases/insurance-automation')
         assert page.locator('main h1').is_visible()
+        page.close()
+    for slug,width in [('',320),('pricing',768),('pricing',1440)]:
+        page = browser.new_page(viewport={'width':width,'height':800}, reduced_motion='reduce')
+        page.set_default_timeout(5000)
+        page.route('**/*',serve_page)
+        page.goto(ORIGIN+slug)
+        box=page.locator('#estimate')
+        box.scroll_into_view_if_needed()
+        page.wait_for_function("window.dataLayer.some(e=>e[1]==='estimate_view')")
+        for goal, amounts in [('網站接單',['8,000','18,000','3,000']),('減少重工',['5,000','15,000']),('管理訂單',['20,000','35,000'])]:
+            box.get_by_role('button',name=goal).click()
+            for index,amount in enumerate(amounts):
+                box.get_by_role('radio').nth(index).check()
+                assert box.locator('strong').inner_text()=='NT$'+amount+' 起'
+                assert page.evaluate('document.documentElement.scrollWidth')==width
+        box.get_by_role('checkbox').check()
+        assert 'NT$40,000 起' in box.inner_text()
+        box.locator('[data-placement=estimate]').click()
+        page.get_by_role('button',name='將試算結果加入需求').click()
+        field=page.locator('[name=message]')
+        assert '40,000' in field.input_value()
+        field.fill('請保留草稿')
+        box.get_by_role('checkbox').uncheck()
+        box.locator('[data-placement=estimate]').click()
+        assert field.input_value()=='請保留草稿'
+        assert [e[1] for e in events(page) if e[1] in ['estimate_view','assessment_start','estimate_complete','click_consultation','consultation_start']]==['estimate_view','assessment_start','estimate_complete','click_consultation','consultation_start','click_consultation']
+        assert '請保留草稿' not in str(events(page))
+        box.get_by_role('button',name='重新評估').click()
+        assert box.get_by_role('radio').count()==0
         page.close()
     print('Navigation PASS')
     page = browser.new_page(java_script_enabled=False)

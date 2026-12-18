@@ -27,9 +27,9 @@ export default function Hero() {
         </h1>
         {'\n'}
         <p>
-          {'i-design 幫小公司和工作室設計網站、開發實用工具，'}
+          {'幫小公司與工作室做能接到詢問的網站，'}
           <br className={'wide'} />
-          {'也教你用 AI 把重複的工作交給電腦'}
+          {'也教你用 AI 整理訂單、少填幾次表。'}
         </p>
         {'\n'}
         <div className={'actions'}>
@@ -47,9 +47,14 @@ export default function Hero() {
             {'免費聊聊你的需求 '}
             <b>{'↓'}</b>
           </a>
-          <a href={'#work'}>{'玩懶豆的咖啡店小遊戲 ↓'}</a>
+          <a href={'#estimate'}>{'先試算專案費用 ↓'}</a>
         </div>
-        <aside>{'首次諮詢免費，線上聊也可以。'}</aside>
+        <aside>
+          首次線上諮詢免費。
+          <a href="#work">
+            <u>玩懶豆的咖啡店小遊戲 ↓</u>
+          </a>
+        </aside>
       </div>
       {'\n'}
       <LazyBean />
