@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import sendEmail from './api/send-email.js'
 
 export default defineConfig({
+  build: { manifest: true },
   plugins: [
     react(),
     {

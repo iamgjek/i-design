@@ -12,10 +12,12 @@ const path =
 if (import.meta.env.DEV) {
   document.title = pageTitle(path)
 }
-startAnalytics(path)
-const root = document.getElementById('root')!
-if (root.hasChildNodes()) {
-  hydrateRoot(root, <App path={path} />)
-} else {
-  createRoot(root).render(<App path={path} />)
+async function mount() {
+  const { default: Page } = await (path === '/' ? import('./app/Home') : import('./app/Inner'))
+  startAnalytics(path)
+  const root = document.getElementById('root')!
+  const app = <App path={path} Page={Page} />
+  if (root.hasChildNodes()) hydrateRoot(root, app)
+  else createRoot(root).render(app)
 }
+void mount()
