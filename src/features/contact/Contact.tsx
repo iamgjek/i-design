@@ -78,6 +78,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
         </>
       )}
       <form
+        data-clarity-mask="true"
         ref={form}
         id="letter"
         className={styles.form}
