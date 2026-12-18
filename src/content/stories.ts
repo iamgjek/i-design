@@ -1,4 +1,4 @@
-import { excel, support, brief } from './guidesForTeams'
+import { excel, support, brief, lineOrders, formAutofill } from './guidesForTeams'
 import { insurance } from './insurance'
 
 export const insights = {
@@ -6,7 +6,7 @@ export const insights = {
   name: '知識專欄',
   title: '中小企業知識專欄｜網站詢價、AI 客服與流程自動化',
   description:
-    '從 Excel 改單、AI 客服試辦到網站設計詢價，跟著清單整理需求，或試算每個月能省下多少工時。',
+    '從 LINE 漏單、重複填表到 Excel 改單、AI 客服與網站詢價，跟著清單整理需求，或試算每個月能省下多少工時。',
 }
 
 export const shop = {
@@ -384,12 +384,14 @@ export const caseStories = [
   assistant,
 ]
 export const caseStudies = [insurance, ...caseStories]
-export const articles = [checklist, excel, support, brief]
+export const articles = [checklist, excel, support, brief, lineOrders, formAutofill]
 export const readingPairs = [
   { article: checklist, cases: [insurance, shop] },
   { article: excel, cases: [warehouse, members, land] },
   { article: support, cases: [voice, risk, assistant] },
   { article: brief, cases: [tourism, checkout] },
+  { article: lineOrders, cases: [warehouse, voice] },
+  { article: formAutofill, cases: [insurance, shop] },
 ]
 export const stories = [...caseStories, ...articles]
 export type Story = (typeof stories)[number] | typeof excel

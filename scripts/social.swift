@@ -22,6 +22,8 @@ let cards = [
  ("insights-excel-to-system","Excel 還能用，","要換系統嗎？","多人協作  /  訂單管理","coding"),
  ("insights-ai-customer-service","AI 客服，","先試哪一段？","導入評估  /  人工複核","think"),
  ("insights-website-brief","做網站前，","先準備什麼？","網站詢價  /  需求清單","wave"),
+ ("insights-line-orders","LINE 接單，","又漏了一筆？","接單確認  /  改單交接","think"),
+ ("insights-form-autofill","同一份資料，","要填幾次？","表單自動帶入  /  人工核對","coding"),
  ("insights-automation-checklist","值得寫一支","程式嗎？","試算每月能省下多少工時","think"),
  ("cases-insurance-automation","看護工投保","一次填兩張表","實作案例  /  PDF 文件自動化","coding"),
  ("about","你好，我是 Ian","討厭的「厭」","設計師  /  前端工程師  /  產品經理","coffee"),
