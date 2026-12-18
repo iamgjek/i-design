@@ -60,7 +60,14 @@ export default function Featured() {
         {featured.map(([item, label, title, action, pose]) => (
           <a key={item.path} href={item.path}>
             <small>{label}</small>
-            <img src={'/lazy-bean/' + pose + '.svg'} width="132" height="112" alt="" />
+            <img
+              loading="lazy"
+              decoding="async"
+              src={'/lazy-bean/' + pose + '.svg'}
+              width="132"
+              height="112"
+              alt=""
+            />
             <h3>{title}</h3>
             <strong>{action} →</strong>
           </a>

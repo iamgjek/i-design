@@ -5,7 +5,6 @@ import styles from './Contact.module.css'
 import { limits } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
 export default function Contact({ path }: { path: string }) {
-  // Separate from GA4 enhanced measurement's automatic form_start.
   const source = caseStudies.find((item) => item.path === path)
   const started = useRef(false)
   const invalid = useRef(false)
@@ -58,6 +57,9 @@ export default function Contact({ path }: { path: string }) {
         className={styles.form}
         method="post"
         onSubmit={submit}
+        onReset={() => {
+          started.current = false
+        }}
         aria-busy={pending}
         onInvalid={() => {
           if (invalid.current) return

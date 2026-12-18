@@ -35,7 +35,7 @@ def check_pages(browser):
             assert page.locator('h1').count() == 1
             assert page.locator('link[rel=canonical]').get_attribute('href') == page.url
             assert page.evaluate('document.documentElement.scrollWidth') == width, (width, slug)
-            page.evaluate('Promise.all(Array.from(document.images,img=>img.decode()))')
+            page.evaluate('Promise.all(Array.from(document.images,img=>{img.loading="eager";return img.decode()}))')
             assert page.locator('nav a[aria-current=page]').get_attribute('href') == '/' + slug
             assert not page.locator('main #contact small').inner_text().startswith('05')
             if slug=='cases/insurance-automation':
@@ -180,12 +180,19 @@ def check_pages(browser):
             assert 'generate_lead' not in str(events(page))
     rows = events(page)
     assert [row[1] for row in rows] == ['view_service', 'consultation_start', 'form_error', 'generate_lead'], rows
+    page.fill('[name=nickname]', '第二次')
+    assert [row[1] for row in events(page)].count('consultation_start') == 2
     assert not any(value in str(rows) for value in ['測試', 'private@example.com'])
     page.close()
     for width in [320, 768, 801, 1024, 1440]:
         page = browser.new_page(viewport={'width':width,'height':560}, reduced_motion='reduce')
         page.set_default_timeout(4000)
         page.route('**/*',serve_page)
+        page.goto(ORIGIN)
+        page.keyboard.press('Tab')
+        assert page.locator('.skip-main').evaluate('el=>el===document.activeElement')
+        page.keyboard.press('Enter')
+        page.wait_for_function("document.activeElement.id==='main-content'")
         page.goto(ORIGIN)
         if width<=800:
             page.click('#menu')

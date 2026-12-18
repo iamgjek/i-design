@@ -25,7 +25,14 @@ export function ReadingList({ items }: { items: Story[] }) {
     <div className={styles.list}>
       {items.map((item) => (
         <a href={item.path} key={item.path}>
-          <img src={'/lazy-bean/' + item.pose + '.svg'} alt="" width="112" height="112" />
+          <img
+            loading="lazy"
+            decoding="async"
+            src={'/lazy-bean/' + item.pose + '.svg'}
+            alt=""
+            width="112"
+            height="112"
+          />
           <div>
             <small>{item.label}</small>
             <h2>{item.headline}</h2>

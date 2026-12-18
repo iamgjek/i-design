@@ -72,3 +72,35 @@ with sync_playwright() as pw:
             check(browser, width)
             print(engine.name, width, 'PASS', flush=True)
         browser.close()
+
+# Synthetic local build only. These observations are not field percentiles.
+def performance_sample(browser, width):
+    page = browser.new_page(viewport={'width': width, 'height': 820}, reduced_motion='reduce')
+    page.route('**/*', serve_page)
+    page.add_init_script("""
+      window.sample = {lcpMs: null, layoutShiftSum: 0, longestEventMs: null}
+      for (const type of ['largest-contentful-paint','layout-shift','event']) {
+        new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) {
+            if (type === 'largest-contentful-paint') sample.lcpMs = Math.round(entry.startTime)
+            if (type === 'layout-shift' && !entry.hadRecentInput) sample.layoutShiftSum += entry.value
+            if (type === 'event' && entry.interactionId)
+              sample.longestEventMs = Math.max(sample.longestEventMs || 0, entry.duration)
+          }
+        }).observe({type, buffered:true, durationThreshold:16})
+      }
+    """)
+    for slug, selector in [('', '#forwardPose'), ('cases', '#case-list button:nth-child(2)'), ('insights/website-brief', '#example input')]:
+        page.goto(ORIGIN + slug)
+        page.wait_for_function("document.readyState==='complete' && document.fonts.status==='loaded'")
+        page.wait_for_timeout(600)
+        page.locator(selector).first.click()
+        page.wait_for_timeout(500)
+        print('Lab sample', width, slug or '/', page.evaluate('window.sample'), flush=True)
+    page.close()
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    for width in [390, 1440]:
+        performance_sample(browser, width)
+    browser.close()

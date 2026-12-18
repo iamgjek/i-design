@@ -25,8 +25,11 @@ export default function App({ path }: { path: string }) {
   const guide = guides.find((g) => g.path === path)
   return (
     <>
+      <a className="skip-main" href="#main-content">
+        跳至主要內容
+      </a>
       <Header path={path} />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {story ? (
           <StoryPage story={story} />
         ) : path === insights.path ? (

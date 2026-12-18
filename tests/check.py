@@ -67,7 +67,7 @@ with sync_playwright() as pw:
   for name in ['original.html','']:
    p.goto('https://localhost/'+name)
    p.wait_for_selector('#play [data-testid="option"]' if name!='original.html' else '#play .option')
-   p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>i.decode()))}')
+   p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>{i.loading="eager";return i.decode()}))}')
    assert p.evaluate('document.documentElement.scrollWidth')==w
    assert p.locator('tbody > tr > td:nth-child(2)').count()==7
    assert ''.join(p.locator('h1').text_content().split())=='有些事情真的不用這麼累'

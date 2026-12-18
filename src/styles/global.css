@@ -547,3 +547,32 @@ main #price {
     white-space: nowrap;
   }
 }
+
+.skip-main {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-160%);
+  z-index: 20;
+  background: var(--navy);
+  color: var(--cream);
+  padding: 12px 18px;
+  border-radius: 8px;
+}
+.skip-main:focus {
+  transform: none;
+  color: var(--cream);
+}
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px var(--cream);
+}
+@media (max-width: 800px) {
+  html {
+    scroll-padding-bottom: 84px;
+  }
+  main summary {
+    min-height: 44px;
+  }
+}

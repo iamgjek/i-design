@@ -27,7 +27,8 @@ declare global {
 
 // Only allow known page slugs and error categories, never form data or raw URLs.
 export function track(name: EventName, reason?: Reason, placement?: 'floating') {
-  const page = sourceName(location.pathname) ? location.pathname : '/'
+  const normalized = location.pathname.replace(/(?:\.html|\/)$/, '') || '/'
+  const page = sourceName(normalized) ? normalized : '/'
   try {
     window.gtag?.('event', name, {
       service_path: page,

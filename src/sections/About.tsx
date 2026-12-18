@@ -15,7 +15,14 @@ export default function About() {
               </textPath>
             </text>
           </svg>
-          <img width="500" height="500" src="/lazy-bean/badge.svg" alt="懶豆 Lazy Bean" />
+          <img
+            loading="lazy"
+            decoding="async"
+            width="500"
+            height="500"
+            src="/lazy-bean/badge.svg"
+            alt="懶豆 Lazy Bean"
+          />
           <span className={styles.badgeTitle}>懶豆 Lazy Bean　／　首席偷懶研究員</span>
         </div>
         <div>
