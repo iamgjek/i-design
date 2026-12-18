@@ -185,6 +185,11 @@ export default function StoryPage({ story }: { story: Story }) {
         ))}
         <div id="example">
           <Example story={story} />
+          {!column && (
+            <a className={guide.more} href="#contact">
+              我的流程也類似，免費諮詢 ↓
+            </a>
+          )}
         </div>
       </div>
       <div className={guide.split}>

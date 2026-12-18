@@ -1,5 +1,4 @@
-import { caseStories } from '../content/stories'
-import { ReadingList } from './Story'
+import { CaseFilter } from './CaseDiscovery'
 import Profile from './Profile'
 import { questions, type CompanyPage } from '../content/company'
 import { insurance } from '../content/insurance'
@@ -59,10 +58,9 @@ export default function Company({ page }: { page: CompanyPage }) {
           </div>
         )}
         {page.path === '/cases' && (
-          <>
+          <CaseFilter>
             <Cases />
-            <ReadingList items={caseStories} />
-          </>
+          </CaseFilter>
         )}
 
         {groups.map((group) => (

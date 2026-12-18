@@ -118,6 +118,20 @@ def check_pages(browser):
             event = 'view_case' if slug.startswith('cases/') else {'insights':'view_insights','insights/automation-checklist':'view_article','cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing'}.get(slug, 'view_service')
             assert events(page) == [['event', event,
                                      {'service_path': '/' + slug}]]
+            if slug=='cases':
+                listing = page.locator('#case-list')
+                for name, count in [('AI 應用',3),('網站與電商',3),('企業系統',2),('流程自動化',2),('全部',10)]:
+                    listing.get_by_role('button',name=name).click()
+                    assert listing.locator('a').count()==count
+                    assert page.evaluate('document.documentElement.scrollWidth')==width
+            if slug=='cases/land-search':
+                page.get_by_role('button',name='用這個案例開頭').click()
+                message = page.locator('[name=message]')
+                assert '土地情資搜尋' in message.input_value()
+                assert message.evaluate('e=>document.activeElement===e')
+                message.fill('自己的需求')
+                assert page.get_by_role('button',name='用這個案例開頭').count()==0
+                assert events(page)[-1][1]=='consultation_start'
             page.locator('main summary').first.click()
             assert page.locator('main details[open]').count() == 1
             if slug == 'faq':
