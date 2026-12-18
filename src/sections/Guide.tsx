@@ -4,7 +4,13 @@ import type { Guide } from '../content/pages'
 import { prices } from '../content/pricing'
 import styles from './Guide.module.css'
 
-export default function GuidePage({ guide: g }: { guide: Guide }) {
+export default function GuidePage({
+  guide: g,
+  estimate,
+}: {
+  guide: Guide
+  estimate: React.ReactNode
+}) {
   const pricing = g.path === '/pricing'
   return (
     <>
@@ -29,6 +35,7 @@ export default function GuidePage({ guide: g }: { guide: Guide }) {
             <strong>{g.price}</strong>
           </div>
         </div>
+        {pricing && estimate}
         {pricing && (
           <div className={styles.menu}>
             <h2>服務參考起價</h2>

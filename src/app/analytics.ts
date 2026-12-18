@@ -9,6 +9,9 @@ type EventName =
   | 'view_insights'
   | 'view_article'
   | 'view_privacy'
+  | 'assessment_start'
+  | 'estimate_complete'
+  | 'estimate_view'
   | 'view_service'
   | 'view_pricing'
   | 'click_consultation'
@@ -26,7 +29,7 @@ declare global {
 }
 
 // Only allow known page slugs and error categories, never form data or raw URLs.
-export function track(name: EventName, reason?: Reason, placement?: 'floating') {
+export function track(name: EventName, reason?: Reason, placement?: 'floating' | 'estimate') {
   const normalized = location.pathname.replace(/(?:\.html|\/)$/, '') || '/'
   const page = sourceName(normalized) ? normalized : '/'
   try {
@@ -72,7 +75,11 @@ export function startAnalytics(path: string) {
         track(
           'click_consultation',
           undefined,
-          link?.dataset.placement === 'floating' ? 'floating' : undefined,
+          link?.dataset.placement === 'floating'
+            ? 'floating'
+            : link?.dataset.placement === 'estimate'
+              ? 'estimate'
+              : undefined,
         )
       if (href?.startsWith('mailto:')) track('click_email')
     },

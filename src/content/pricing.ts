@@ -1,12 +1,14 @@
-export const prices = [
-  ['網站調整', 'NT$3,000 起'],
-  ['實用小工具', 'NT$5,000 起'],
-  ['一頁式網站', 'NT$8,000 起'],
-  ['流程自動化', 'NT$15,000 起'],
-  ['企業形象網站', 'NT$18,000 起'],
-  ['產品原型', 'NT$20,000 起'],
-  ['客製管理系統', 'NT$35,000 起'],
-]
+export const rates = {
+  網站調整: 3000,
+  實用小工具: 5000,
+  一頁式網站: 8000,
+  流程自動化: 15000,
+  企業形象網站: 18000,
+  產品原型: 20000,
+  客製管理系統: 35000,
+}
+export const money = (n: number) => 'NT$' + n.toLocaleString('en-US')
+export const prices = Object.entries(rates).map(([name, amount]) => [name, money(amount) + ' 起'])
 export const faq = [
   [
     '完全不懂技術，需要先準備需求文件嗎？',

@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import Estimate from '../sections/Estimate'
 import { stories, insights } from '../content/stories'
 import StoryPage, { Insights } from '../sections/Story'
 import Privacy from '../sections/Privacy'
@@ -18,6 +20,8 @@ import Contact from '../features/contact/Contact'
 import GuidePage from '../sections/Guide'
 import { guides } from '../content/pages'
 export default function App({ path }: { path: string }) {
+  const [summary, setSummary] = useState('')
+  const estimate = <Estimate onSelect={setSummary} />
   if (path === '/404') return <NotFound />
   const story = stories.find((s) => s.path === path)
   const info = companyPages.find((p) => p.path === path)
@@ -41,7 +45,7 @@ export default function App({ path }: { path: string }) {
         ) : isCase ? (
           <InsuranceCase />
         ) : guide ? (
-          <GuidePage guide={guide} />
+          <GuidePage guide={guide} estimate={estimate} />
         ) : (
           <>
             <Hero />
@@ -50,10 +54,10 @@ export default function App({ path }: { path: string }) {
             <Services />
             <Featured />
             <About />
-            <Pricing />
+            <Pricing estimate={estimate} />
           </>
         )}
-        <Contact path={path} />
+        <Contact path={path} summary={summary} />
       </main>
       <FloatingContact />
       <Footer />

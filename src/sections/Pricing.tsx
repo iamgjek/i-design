@@ -1,6 +1,6 @@
 import styles from './Editorial.module.css'
 import { prices, faq } from '../content/pricing'
-export default function Pricing() {
+export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
   return (
     <section id="price" className={styles.edit}>
       <small>04　 /　 PRICING & FAQ</small>
@@ -9,6 +9,7 @@ export default function Pricing() {
         <wbr />
         先交個朋友
       </h2>
+      {estimate}
       <div className={styles.prices}>
         <div className={styles.coupon}>
           <small>FIRST COFFEE　 /　 初次交流</small>

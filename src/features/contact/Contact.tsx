@@ -4,7 +4,7 @@ import { track } from '../../app/analytics'
 import styles from './Contact.module.css'
 import { limits } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
-export default function Contact({ path }: { path: string }) {
+export default function Contact({ path, summary }: { path: string; summary: string }) {
   const source = caseStudies.find((item) => item.path === path)
   const started = useRef(false)
   const invalid = useRef(false)
@@ -27,7 +27,17 @@ export default function Contact({ path }: { path: string }) {
       ) : (
         <small>COFFEE TIME</small>
       )}
-      {source ? (
+      {summary ? (
+        <>
+          <h2>免費諮詢</h2>
+          <p>{summary}</p>
+          <p>
+            {length
+              ? '送出前請確認下方需求欄位，只有欄位內的文字會寄出。'
+              : '點選下方按鈕，將試算結果加入需求欄位。'}
+          </p>
+        </>
+      ) : source ? (
         <>
           <h2>想聊聊類似的需求？</h2>
           <p>正在看「{source.name}」。免費諮詢時，先說說目前怎麼做、哪一步最花時間就好。</p>
@@ -101,7 +111,7 @@ export default function Contact({ path }: { path: string }) {
             readOnly={pending}
           />
         </label>
-        {source && !length && (
+        {(source || summary) && !length && (
           <button
             type="button"
             className={styles.starter}
@@ -113,7 +123,7 @@ export default function Contact({ path }: { path: string }) {
               if (!field || field.value) return
               field.focus()
               field.setRangeText(
-                '我想了解「' + source.name + '」的做法。我們目前的流程是',
+                summary || '我想了解「' + source?.name + '」的做法。我們目前的流程是',
                 0,
                 0,
                 'end',
@@ -122,7 +132,7 @@ export default function Contact({ path }: { path: string }) {
               setLength(field.value.length)
             }}
           >
-            用這個案例開頭，接著寫需求 ↓
+            {summary ? '將試算結果加入需求 ↓' : '用這個案例開頭，接著寫需求 ↓'}
           </button>
         )}
         <label>
