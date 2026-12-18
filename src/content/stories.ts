@@ -1,3 +1,4 @@
+import { workGuides, dailyReport, replies, quotes, handover, inbox } from './workGuides'
 import { excel, support, brief, lineOrders, formAutofill } from './guidesForTeams'
 import { insurance } from './insurance'
 
@@ -6,7 +7,7 @@ export const insights = {
   name: '知識專欄',
   title: '中小企業知識專欄｜網站詢價、AI 客服與流程自動化',
   description:
-    '從 LINE 漏單、重複填表到 Excel 改單、AI 客服與網站詢價，跟著清單整理需求，或試算每個月能省下多少工時。',
+    '挑一件今天又做了一遍的事。從整理報表、回覆客人到訂單核對，每篇都有能直接試的例子和檢查清單。',
 }
 
 export const shop = {
@@ -384,8 +385,13 @@ export const caseStories = [
   assistant,
 ]
 export const caseStudies = [insurance, ...caseStories]
-export const articles = [checklist, excel, support, brief, lineOrders, formAutofill]
+export const articles = [checklist, excel, support, brief, lineOrders, formAutofill, ...workGuides]
 export const readingPairs = [
+  { article: dailyReport, cases: [shop, warehouse] },
+  { article: replies, cases: [voice, checkout] },
+  { article: quotes, cases: [insurance, shop] },
+  { article: handover, cases: [voice, members] },
+  { article: inbox, cases: [warehouse, checkout] },
   { article: checklist, cases: [insurance, shop] },
   { article: excel, cases: [warehouse, members, land] },
   { article: support, cases: [voice, risk, assistant] },
