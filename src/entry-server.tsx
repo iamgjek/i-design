@@ -32,6 +32,8 @@ export function render(path: string) {
   const isArticle = articles.some((s) => s.path === path)
   const guide = guides.find((g) => g.path === path)
   const url = new URL(path, site).href
+  const image =
+    site + 'social/' + (path === '/' ? 'home' : path.slice(1).replaceAll('/', '-')) + '.jpg'
   const title = pageTitle(path)
   const description =
     path === '/privacy'
@@ -88,6 +90,7 @@ export function render(path: string) {
     graph.push({
       '@type': 'Article',
       headline: story.title,
+      image,
       description,
       url,
       mainEntityOfPage: url,
@@ -156,8 +159,6 @@ export function render(path: string) {
       ),
       markup: renderToString(<App path={path} />),
     }
-  const image =
-    site + 'social/' + (path === '/' ? 'home' : path.slice(1).replaceAll('/', '-')) + '.jpg'
   const head = renderToStaticMarkup(
     <>
       <title>{title}</title>

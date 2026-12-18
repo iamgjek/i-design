@@ -164,7 +164,10 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       assert.match(doc, /處理完畢後，Ian 會保留詢價信六個月，期滿後手動刪除/)
       continue
     }
-    assert.ok(doc.split('<main>')[1].includes('<details>'))
+    assert.ok(
+      doc.includes('href="#main-content"') &&
+        /<main [^>]*id="main-content"[^>]*>[\s\S]*?<details>/.test(doc),
+    )
     const type = {
       '/insights': 'CollectionPage',
       '/cases': 'CollectionPage',
@@ -188,7 +191,9 @@ test('every public route has unique metadata, working links, GA4 and rendered an
         )
       if (path === '/about') assert.equal(entity.name, 'Ian')
     } else if (path.startsWith('/cases/') || path.startsWith('/insights/')) {
-      assert.equal(graph.find((item) => item['@type'] === 'Article').url, url)
+      const article = graph.find((item) => item['@type'] === 'Article')
+      assert.equal(article.url, url)
+      assert.equal(article.image, image)
       if (path === '/cases/insurance-automation')
         assert.ok(doc.includes('虛構資料') && doc.includes('原型'))
       assert.doesNotMatch(doc, /href="[^"]*\.pdf|src="[^"]*\.pdf/i)

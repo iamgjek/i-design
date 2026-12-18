@@ -61,15 +61,39 @@ export function FloatingContact() {
           !(gameBox && gameBox.top < window.innerHeight && gameBox.bottom > 0),
       )
     }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    const observer = new ResizeObserver(update)
-    observer.observe(document.body)
-    return () => {
+    const mobile = window.matchMedia('(max-width: 800px)')
+    let frame = 0
+    const schedule = () => {
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0
+          update()
+        })
+    }
+    const observer = new ResizeObserver(schedule)
+    function stop() {
       observer.disconnect()
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
+    function sync() {
+      stop()
+      if (!mobile.matches) {
+        setShow(false)
+        return
+      }
+      update()
+      window.addEventListener('scroll', schedule, { passive: true })
+      window.addEventListener('resize', schedule)
+      observer.observe(document.body)
+    }
+    sync()
+    mobile.addEventListener('change', sync)
+    return () => {
+      mobile.removeEventListener('change', sync)
+      stop()
     }
   }, [])
   return show ? (
