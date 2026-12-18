@@ -241,6 +241,27 @@ def check_pages(browser):
         box.get_by_role('button',name='重新評估').click()
         assert box.get_by_role('radio').count()==0
         page.close()
+    for width in [320,1440]:
+        page=browser.new_page(viewport={'width':width,'height':820},reduced_motion='reduce')
+        page.set_default_timeout(5000)
+        page.route('**/*',serve_page)
+        page.goto(ORIGIN)
+        page.click('.hero a[href="#daily"]')
+        daily=page.locator('#daily')
+        daily.locator('button').first.click()
+        daily.locator('button').nth(1).click()
+        assert daily.locator('a[href^="/cases/"]').count()==2
+        daily.locator('summary').click()
+        assert 'NT$61,600' in daily.inner_text()
+        daily.locator('input[type=range]').press('Home')
+        assert '每年約省 0 小時' in daily.inner_text()
+        daily.locator('input[type=number]').first.fill('')
+        assert '正整數' in daily.inner_text()
+        assert page.evaluate('document.documentElement.scrollWidth')==width
+        daily.locator('a[href="#contact"]').click()
+        page.get_by_role('button',name='帶入選好的工作困擾').click()
+        assert '同一份資料' in page.input_value('[name=message]')
+        page.close()
     print('Navigation PASS')
     page = browser.new_page(java_script_enabled=False)
     page.route('**/*', serve_page)

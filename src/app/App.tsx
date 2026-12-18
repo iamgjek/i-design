@@ -1,3 +1,4 @@
+import Discovery from '../sections/Discovery'
 import { useState } from 'react'
 import Estimate from '../sections/Estimate'
 import { stories, insights } from '../content/stories'
@@ -48,13 +49,14 @@ export default function App({ path }: { path: string }) {
           <GuidePage guide={guide} estimate={estimate} />
         ) : (
           <>
-            <Hero />
+            <Hero onReview={() => setSummary('')} />
             <Marquee />
-            <Game />
+            <Discovery onSelect={setSummary} />
             <Services />
             <Featured />
             <About />
             <Pricing estimate={estimate} />
+            <Game />
           </>
         )}
         <Contact path={path} summary={summary} />

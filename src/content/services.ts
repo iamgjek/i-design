@@ -19,7 +19,7 @@ export const services = [
     path: '/custom-development',
     action: '了解客製系統開發',
     label: '03 / PRODUCT',
-    title: '客製工具與產品規劃',
+    title: '客製系統開發',
     description:
       '從訂單追蹤、客戶管理到新產品原型，先做出最常用的一段流程，讓實際操作的同事試用，再決定下一步',
   },

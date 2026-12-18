@@ -46,7 +46,7 @@ export function render(path: string) {
             ? story.description
             : guide
               ? guide.price + '。' + guide.intro
-              : 'i-design 協助台灣中小企業與工作室建立一頁式網站、企業形象網站與客製管理系統，透過 AI 簡化表單、訂單與客戶追蹤。查看服務費用，預約免費諮詢與 AI 工具示範。'
+              : 'i-design 協助台灣中小企業與工作室建立一頁式網站、企業形象網站與客製管理系統，透過 AI 簡化表單、訂單與客戶追蹤。不懂 AI 也能從日常工作找出改善機會，預約免費工作流程健檢。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,

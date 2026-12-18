@@ -5,6 +5,7 @@ import styles from './Contact.module.css'
 import { limits } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
 export default function Contact({ path, summary }: { path: string; summary: string }) {
+  const review = path === '/' && (!summary || summary.startsWith('我想預約免費工作流程健檢'))
   const source = caseStudies.find((item) => item.path === path)
   const started = useRef(false)
   const invalid = useRef(false)
@@ -27,7 +28,22 @@ export default function Contact({ path, summary }: { path: string; summary: stri
       ) : (
         <small>COFFEE TIME</small>
       )}
-      {summary ? (
+      {review ? (
+        <>
+          <h2>免費工作流程健檢</h2>
+          <p>
+            用 30
+            分鐘聊一件最耗時間的工作。我會和你找出卡住的步驟，建議可以先試的工具，再一起評估是否值得開發系統。
+          </p>
+          <p>不用準備規格書。留下需求後，我會用 Email 和你約時間，初次交流免費。</p>
+          {summary && (
+            <p>
+              {summary}　
+              {length ? '請核對下方需求，只有欄位內的文字會寄出。' : '可用下方按鈕帶入需求。'}
+            </p>
+          )}
+        </>
+      ) : summary ? (
         <>
           <h2>免費諮詢</h2>
           <p>{summary}</p>
@@ -132,7 +148,11 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               setLength(field.value.length)
             }}
           >
-            {summary ? '將試算結果加入需求 ↓' : '用這個案例開頭，接著寫需求 ↓'}
+            {review
+              ? '帶入選好的工作困擾 ↓'
+              : summary
+                ? '將試算結果加入需求 ↓'
+                : '用這個案例開頭，接著寫需求 ↓'}
           </button>
         )}
         <label>

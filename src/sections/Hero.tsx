@@ -1,12 +1,12 @@
 import { LazyBean } from '../features/lazy-bean/LazyBean'
-export default function Hero() {
+export default function Hero({ onReview }: { onReview: () => void }) {
   return (
     <section className={'hero'}>
       {'\n'}
       <div className={'copy'}>
         <small>
           <i></i>
-          {' WEB DESIGN & AUTOMATION　 /　 TAIWAN'}
+          {' 中小企業與工作室的外部技術顧問'}
         </small>
         {'\n'}
         <h1>
@@ -27,13 +27,13 @@ export default function Hero() {
         </h1>
         {'\n'}
         <p>
-          {'幫小公司與工作室做能接到詢問的網站，'}
+          {'我是 Ian，幫你做網站、開發訂單管理系統，'}
           <br className={'wide'} />
-          {'也教你用 AI 整理訂單、少填幾次表。'}
+          {'也教你用 AI 整理報表、回覆客戶。'}
         </p>
         {'\n'}
         <div className={'actions'}>
-          <a className={'cta'} href={'#contact'}>
+          <a className={'cta'} href={'#daily'}>
             <svg viewBox={'0 0 26 26'}>
               <path
                 d={
@@ -44,15 +44,17 @@ export default function Hero() {
                 strokeWidth={'1.8'}
               ></path>
             </svg>
-            {'免費聊聊你的需求 '}
+            {'找出能省力的工作 '}
             <b>{'↓'}</b>
           </a>
-          <a href={'#estimate'}>{'先試算專案費用 ↓'}</a>
+          <a onClick={onReview} href={'#contact'}>
+            {'免費工作流程健檢 ↓'}
+          </a>
         </div>
         <aside>
-          首次線上諮詢免費。
-          <a href="#work">
-            <u>玩懶豆的咖啡店小遊戲 ↓</u>
+          不懂 AI 也沒關係，先聊聊你每天怎麼工作。
+          <a href="#estimate">
+            <u>試算專案費用 ↓</u>
           </a>
         </aside>
       </div>
