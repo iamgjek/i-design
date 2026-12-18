@@ -190,10 +190,10 @@ function Example({ story }: { story: Story }) {
 
 export default function StoryPage({ story }: { story: Story }) {
   const column = articles.includes(story)
-  const pair = readingPairs.find(
+  const pairs = readingPairs.filter(
     (p) => p.article.path === story.path || p.cases.some((c) => c.path === story.path),
   )
-  const related = column ? pair?.cases : pair ? [pair.article] : []
+  const related = column ? pairs[0]?.cases : pairs.map((pair) => pair.article)
   const parent = column ? insights : { path: '/cases', name: '實作案例' }
   return (
     <div className={guide.guide}>
@@ -204,6 +204,15 @@ export default function StoryPage({ story }: { story: Story }) {
           </div>
           <h1>{story.headline}</h1>
           <p>{story.description}</p>
+          {column && (
+            <p>
+              作者　
+              <a className={guide.more} href="/about">
+                Ian
+              </a>
+              　／　產品經理、前端工程師
+            </p>
+          )}
           <div className={guide.actions}>
             <a className="cta" href="#contact">
               跟 Ian 聊聊 ↓

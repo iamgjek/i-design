@@ -45,6 +45,20 @@ export default function Profile({ headline }: { headline: string }) {
         <p>後來 AI 出現了，我又多了一個偷懶的好幫手。</p>
       </div>
       <div className={styles.split}>
+        <h2>我怎麼找出可以省掉的步驟？</h2>
+        <div>
+          <p>
+            我做過十多年的網站開發，也有十多年的產品管理經驗。碰到一個新問題，我習慣先請對方帶我走一遍最近處理的案子，尤其想看中途出了狀況，大家怎麼補救。
+          </p>
+          <p>
+            以前做客服系統整合，我得把電話接通、掛斷、回電這些動作，對應到客服人員在畫面上看到的狀態。只記下「客戶要回電」還不夠，下一班同事也得看得出來，誰要在什麼時候打回去。
+          </p>
+          <a className={styles.more} href="/cases/ai-customer-service">
+            看看客服交接怎麼做 →
+          </a>
+        </div>
+      </div>
+      <div className={styles.split}>
         <h2>有時候，你只需要少做一點。</h2>
         <div>
           <p>你可能需要一個網站、一套管理系統，或是一個幫你處理日常工作的 AI 助手。</p>

@@ -25,6 +25,13 @@ const organization = {
   areaServed: 'TW',
   knowsAbout: ['網站設計', '流程自動化', '客製化系統開發'],
 }
+const author = {
+  '@type': 'Person',
+  '@id': site + 'about#ian',
+  name: 'Ian',
+  url: site + 'about',
+  knowsAbout: ['網站設計', '前端開發', '產品管理', '流程自動化', '客服系統整合'],
+}
 export function render(path: string) {
   const info = companyPages.find((p) => p.path === path)
   const story = [...caseStudies, ...articles].find((s) => s.path === path)
@@ -50,8 +57,25 @@ export function render(path: string) {
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,
-    { '@type': 'WebSite', url: site, name: 'i-design', inLanguage: 'zh-TW', publisher },
+    {
+      '@type': 'WebSite',
+      '@id': site + '#website',
+      url: site,
+      name: 'i-design',
+      inLanguage: 'zh-TW',
+      publisher,
+    },
   ]
+  if (!column && !info)
+    graph.push({
+      '@type': 'WebPage',
+      '@id': url,
+      url,
+      name: title,
+      description,
+      isPartOf: { '@id': site + '#website' },
+      inLanguage: 'zh-TW',
+    })
   if (info || guide || story || column || path === '/privacy') {
     graph.push({
       '@type': 'BreadcrumbList',
@@ -83,18 +107,20 @@ export function render(path: string) {
         url,
         description,
         provider: publisher,
+        mainEntityOfPage: url,
         areaServed: 'TW',
       })
   }
   if (story)
     graph.push({
       '@type': 'Article',
-      headline: story.title,
+      headline: 'headline' in story ? story.headline : story.title,
+      articleSection: isArticle ? insights.name : '實作案例',
       image,
       description,
       url,
       mainEntityOfPage: url,
-      author: publisher,
+      author: isArticle ? author : publisher,
       publisher,
       inLanguage: 'zh-TW',
     })
@@ -110,6 +136,8 @@ export function render(path: string) {
   if (column)
     graph.push({
       '@type': 'CollectionPage',
+      '@id': url,
+      isPartOf: { '@id': site + '#website' },
       name: insights.name,
       url,
       description,
@@ -128,15 +156,12 @@ export function render(path: string) {
             })),
           )
         : info.path === '/about'
-          ? {
-              '@type': 'Person',
-              name: 'Ian',
-              url,
-              knowsAbout: ['網站設計', '前端開發', '產品管理'],
-            }
+          ? author
           : list(caseStudies)
     graph.push({
       '@type': info.type,
+      '@id': url,
+      isPartOf: { '@id': site + '#website' },
       name: info.name,
       url,
       description,

@@ -114,6 +114,8 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/insights/excel-to-system',
     '/insights/ai-customer-service',
     '/insights/website-brief',
+    '/insights/line-orders',
+    '/insights/form-autofill',
   ]
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1])
@@ -193,6 +195,13 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     } else if (path.startsWith('/cases/') || path.startsWith('/insights/')) {
       const article = graph.find((item) => item['@type'] === 'Article')
       assert.equal(article.url, url)
+      if (path.startsWith('/insights/')) {
+        assert.equal(article.author['@id'], site + 'about#ian')
+        assert.equal(article.author.url, site + 'about')
+        assert.ok(doc.includes('href="/about">Ian</a>'))
+        assert.ok(doc.includes('<h1>' + article.headline + '</h1>'))
+        assert.equal(article.articleSection, '知識專欄')
+      }
       assert.equal(article.image, image)
       if (path === '/cases/insurance-automation')
         assert.ok(doc.includes('虛構資料') && doc.includes('原型'))

@@ -14,6 +14,8 @@ export const sources = Object.freeze({
   '/insights/excel-to-system': 'Excel 升級評估',
   '/insights/ai-customer-service': 'AI 客服導入',
   '/insights/website-brief': '網站詢價準備',
+  '/insights/line-orders': 'LINE 接單防漏單',
+  '/insights/form-autofill': '多份表單自動帶入',
   '/insights': '知識專欄',
   '/insights/automation-checklist': '自動化評估清單',
   '/cases': '實作案例',
