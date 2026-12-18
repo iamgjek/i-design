@@ -1,0 +1,62 @@
+name: IndexNow
+on:
+  deployment_status:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: indexnow-production
+jobs:
+  notify:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/cache@v4
+        with:
+          path: hashes.json
+          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-v1-
+      - name: Submit changed and removed public pages
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, urllib.request, xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          host = 'www.i-design.app'
+          root = 'https://' + host + '/'
+          key = '63a0e386ce7084a5c32c2e7e4b6cd27c'
+          def read(url):
+              with urllib.request.urlopen(url, timeout=15) as response:
+                  if response.url != url or response.status != 200:
+                      raise ValueError(url)
+                  return response.read()
+
+          if read(root + key + '.txt').decode().strip() != key:
+              raise ValueError('IndexNow key unavailable')
+          sitemap = ET.fromstring(read(root + 'sitemap.xml'))
+          state = Path('hashes.json')
+          previous = json.loads(state.read_text()) if state.exists() else {}
+          current = {}
+          for loc in sitemap.findall('{*}url/{*}loc'):
+              url = loc.text
+              if not url.startswith(root):
+                  raise ValueError(url)
+              html = read(url)
+              current[url] = hashlib.sha256(html).hexdigest()
+          if root not in current:
+              raise ValueError('Incomplete sitemap')
+          changed = sorted(u for u in current.keys() | previous.keys()
+                           if current.get(u) != previous.get(u))
+          print('IndexNow', changed)
+          if changed:
+              payload = json.dumps(dict(host=host, key=key, urlList=changed)).encode()
+              req = urllib.request.Request('https://api.indexnow.org/indexnow', payload,
+                                           {'Content-Type': 'application/json'})
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  print(response.status)
+                  if response.status not in (200, 202):
+                      raise ValueError(response.status)
+          state.write_text(json.dumps(current))
+          PY
