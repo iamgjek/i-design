@@ -13,7 +13,8 @@ if (import.meta.env.DEV) {
   document.title = pageTitle(path)
 }
 async function mount() {
-  const { default: Page } = await (path === '/' ? import('./app/Home') : import('./app/Inner'))
+  // Await each branch separately so Vite keeps each route's preload list with its import.
+  const { default: Page } = path === '/' ? await import('./app/Home') : await import('./app/Inner')
   startAnalytics(path)
   const root = document.getElementById('root')!
   const app = <App path={path} Page={Page} />

@@ -159,6 +159,8 @@ def check_pages(browser):
     page = browser.new_page(reduced_motion='reduce')
     page.set_default_timeout(5000)
     page.route('**/*', serve_page)
+    assets = []
+    page.on('request', lambda req: assets.append(req.url) if req.url.startswith(ORIGIN+'assets/') else None)
     page.goto(ORIGIN, referer='https://chatgpt.com/c/private-thread')
     page.wait_for_function("window.dataLayer.some(row=>row[1]==='ai_referral')")
     assert [e[2]['ai_source'] for e in events(page) if e[1]=='ai_referral']==['chatgpt']
@@ -168,8 +170,12 @@ def check_pages(browser):
     page.wait_for_function("window.dataLayer.some(row=>row[1]==='game_complete')")
     names = [row[1] for row in events(page)]
     assert names.count('game_start') == names.count('game_complete') == 1
+    assert any('/Home-' in url for url in assets) and not any('/Inner-' in url for url in assets), assets
+    assets.clear()
     page.click('#services a[href="/web-design"]')
     page.wait_for_url(ORIGIN + 'web-design')
+    page.wait_for_function("window.dataLayer.some(row=>row[1]==='view_service')")
+    assert any('/Inner-' in url for url in assets) and not any('/Home-' in url for url in assets), assets
     responses = iter([False, True])
     page.route('**/api/send-email', lambda route: route.fulfill(json={'success': next(responses)}))
     page.fill('[name=nickname]', '測試')
