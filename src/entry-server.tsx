@@ -2,6 +2,8 @@ import { articles, caseStudies, insights } from './content/stories'
 import { companyPages, questions } from './content/company'
 import { renderToString, renderToStaticMarkup } from 'react-dom/server'
 import App from './app/App'
+import Home from './app/Home'
+import Inner from './app/Inner'
 import { guides, pageTitle } from './content/pages'
 
 export const site = 'https://www.i-design.app/'
@@ -182,7 +184,7 @@ export function render(path: string) {
           <meta name="robots" content="noindex" />
         </>,
       ),
-      markup: renderToString(<App path={path} />),
+      markup: renderToString(<App path={path} Page={Inner} />),
     }
   const head = renderToStaticMarkup(
     <>
@@ -204,5 +206,5 @@ export function render(path: string) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: data }} />
     </>,
   )
-  return { head, markup: renderToString(<App path={path} />) }
+  return { head, markup: renderToString(<App path={path} Page={path === '/' ? Home : Inner} />) }
 }

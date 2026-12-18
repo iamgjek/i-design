@@ -286,3 +286,22 @@ test('work guides are reachable from the question list and lead to another guide
     assert.ok(main.includes('href="#contact"'))
   }
 })
+
+test('each page preloads only its own route and includes CSS for static rendering', () => {
+  const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
+  const home = manifest['src/app/Home.tsx']
+  const inner = manifest['src/app/Inner.tsx']
+  for (const [doc, expected, unused] of [
+    [html, home, inner],
+    [readFileSync('dist/insights/line-orders.html', 'utf8'), inner, home],
+    [readFileSync('dist/404.html', 'utf8'), inner, home],
+  ]) {
+    const head = doc.split('</head>')[0]
+    assert.ok(head.includes('rel="modulepreload" crossorigin href="/' + expected.file + '"'))
+    assert.ok(!head.includes(unused.file))
+    for (const file of expected.css) {
+      assert.ok(head.includes('rel="stylesheet" crossorigin href="/' + file + '"'))
+      assert.ok(readFileSync('dist/' + file).length)
+    }
+  }
+})
