@@ -70,10 +70,14 @@ export default function Services() {
     <section id="services" className={styles.edit}>
       <small>02　 /　 WHAT WE DO</small>
       <h2>
-        從一張表，
+        你想自己學，
         <wbr />
-        到一個網站<span>✳</span>
+        還是交給我做？<span>✳</span>
       </h2>
+      <p>
+        想自己學，我可以拿日常工作示範 AI
+        工具。想和團隊一起做，我可以當外部技術顧問，協助整理流程、挑工具。沒有工程師，也可以把規劃和開發交給我。
+      </p>
       <div className={styles.offers}>
         {services.map(({ label, title, description, path, action }, i) => (
           <article key={label}>
