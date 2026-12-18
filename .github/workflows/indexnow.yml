@@ -13,6 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
       - uses: actions/cache@v4
         with:
           path: hashes.json
@@ -27,15 +36,10 @@ jobs:
           host = 'www.i-design.app'
           root = 'https://' + host + '/'
           key = '63a0e386ce7084a5c32c2e7e4b6cd27c'
-          def read(url):
-              with urllib.request.urlopen(url, timeout=15) as response:
-                  if response.url != url or response.status != 200:
-                      raise ValueError(url)
-                  return response.read()
-
-          if read(root + key + '.txt').decode().strip() != key:
+          dist = Path('dist')
+          if (dist / (key + '.txt')).read_text().strip() != key:
               raise ValueError('IndexNow key unavailable')
-          sitemap = ET.fromstring(read(root + 'sitemap.xml'))
+          sitemap = ET.parse(dist / 'sitemap.xml')
           state = Path('hashes.json')
           previous = json.loads(state.read_text()) if state.exists() else {}
           current = {}
@@ -43,7 +47,8 @@ jobs:
               url = loc.text
               if not url.startswith(root):
                   raise ValueError(url)
-              html = read(url)
+              page = url.removeprefix(root) or 'index'
+              html = (dist / (page + '.html')).read_bytes()
               current[url] = hashlib.sha256(html).hexdigest()
           if root not in current:
               raise ValueError('Incomplete sitemap')
