@@ -1,3 +1,4 @@
+import { caseStudies } from '../../content/stories'
 import { useRef } from 'react'
 import { track } from '../../app/analytics'
 import styles from './Contact.module.css'
@@ -5,6 +6,7 @@ import { limits } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
 export default function Contact({ path }: { path: string }) {
   // Separate from GA4 enhanced measurement's automatic form_start.
+  const source = caseStudies.find((item) => item.path === path)
   const started = useRef(false)
   const invalid = useRef(false)
   const {
@@ -26,7 +28,12 @@ export default function Contact({ path }: { path: string }) {
       ) : (
         <small>COFFEE TIME</small>
       )}
-      {path === '/about' ? (
+      {source ? (
+        <>
+          <h2>想聊聊類似的需求？</h2>
+          <p>正在看「{source.name}」。免費諮詢時，先說說目前怎麼做、哪一步最花時間就好。</p>
+        </>
+      ) : path === '/about' ? (
         <>
           <h2>最近，有什麼讓你很討厭的事嗎？</h2>
           <p>
@@ -92,6 +99,30 @@ export default function Contact({ path }: { path: string }) {
             readOnly={pending}
           />
         </label>
+        {source && !length && (
+          <button
+            type="button"
+            className={styles.starter}
+            disabled={pending}
+            onClick={() => {
+              const field = form.current?.querySelector<HTMLTextAreaElement>(
+                'textarea[name="message"]',
+              )
+              if (!field || field.value) return
+              field.focus()
+              field.setRangeText(
+                '我想了解「' + source.name + '」的做法。我們目前的流程是',
+                0,
+                0,
+                'end',
+              )
+              field.dispatchEvent(new Event('input', { bubbles: true }))
+              setLength(field.value.length)
+            }}
+          >
+            用這個案例開頭，接著寫需求 ↓
+          </button>
+        )}
         <label>
           哪件事最讓你頭痛？
           <span className={styles.count}>

@@ -11,6 +11,7 @@ import Hero from '../sections/Hero'
 import Marquee from '../sections/Marquee'
 import Game from '../features/coffee-game/CoffeeGame'
 import Services from '../sections/Services'
+import Featured from '../sections/CaseDiscovery'
 import About from '../sections/About'
 import Pricing from '../sections/Pricing'
 import Contact from '../features/contact/Contact'
@@ -44,6 +45,7 @@ export default function App({ path }: { path: string }) {
             <Marquee />
             <Game />
             <Services />
+            <Featured />
             <About />
             <Pricing />
           </>
