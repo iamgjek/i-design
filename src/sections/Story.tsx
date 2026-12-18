@@ -4,6 +4,7 @@ import { WarehouseExample, RiskExample } from './CaseExamples'
 import { useState } from 'react'
 import {
   articles,
+  readingPairs,
   insights,
   shop,
   voice,
@@ -72,12 +73,41 @@ export function Insights() {
   )
 }
 
+function QuickCheck({ article }: { article: Extract<Story, { checks: string[] }> }) {
+  const [done, setDone] = useState<string[]>([])
+  const next = article.checks.findIndex((c) => !done.includes(c))
+  return (
+    <div className={styles.checks}>
+      <small>自我檢查　/　勾選已完成的項目</small>
+      <h2>下一步先做什麼？</h2>
+      {article.checks.map((c) => (
+        <label key={c}>
+          <input
+            type="checkbox"
+            checked={done.includes(c)}
+            onChange={(e) => setDone(e.target.checked ? [...done, c] : done.filter((v) => v !== c))}
+          />
+          {c}
+        </label>
+      ))}
+      <p role="status">
+        已完成 {done.length} / {article.checks.length}　
+        {next < 0 ? article.finish : article.tips[next]}
+      </p>
+      <button type="button" onClick={() => setDone([])}>
+        重新檢查
+      </button>
+    </div>
+  )
+}
 function Example({ story }: { story: Story }) {
   const [changed, setChanged] = useState(false)
   const [count, setCount] = useState(120)
   return (
     <div className={styles.demo}>
-      {story === land ? (
+      {'checks' in story ? (
+        <QuickCheck article={story} />
+      ) : story === land ? (
         <Land />
       ) : story === members ? (
         <Members />
@@ -153,6 +183,10 @@ function Example({ story }: { story: Story }) {
 
 export default function StoryPage({ story }: { story: Story }) {
   const column = articles.includes(story)
+  const pair = readingPairs.find(
+    (p) => p.article.path === story.path || p.cases.some((c) => c.path === story.path),
+  )
+  const related = column ? pair?.cases : pair ? [pair.article] : []
   const parent = column ? insights : { path: '/cases', name: '實作案例' }
   return (
     <div className={guide.guide}>
@@ -205,9 +239,18 @@ export default function StoryPage({ story }: { story: Story }) {
             {story.action} →
           </a>
           <br />
-          <a className={guide.more} href={column ? '/cases' : articles[0].path}>
-            {column ? '看實作案例' : '試算每月能省多少工時'} →
-          </a>
+          {related?.map((item) => (
+            <div key={item.path}>
+              <a className={guide.more} href={item.path}>
+                {column ? '試試案例' : '延伸閱讀'}　{item.name} →
+              </a>
+            </div>
+          ))}
+          {column && (
+            <a className={guide.more} href={insights.path}>
+              更多知識專欄 →
+            </a>
+          )}
         </div>
       </div>
     </div>

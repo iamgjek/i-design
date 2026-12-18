@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { guides } from '../../content/pages'
-import { caseStudies, insights, checklist } from '../../content/stories'
+import { caseStudies, insights, articles } from '../../content/stories'
 import styles from './Header.module.css'
 
 export default function Header({ path }: { path: string }) {
@@ -87,7 +87,7 @@ export default function Header({ path }: { path: string }) {
           { path: '/pricing', name: '服務費用' },
           { path: '/faq', name: '常見問題' },
           insights,
-          checklist,
+          ...articles,
         ])}
         {link('/about', '關於我')}
         {link(home + '#work', '懶豆的一天')}

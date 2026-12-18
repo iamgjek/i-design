@@ -127,6 +127,7 @@ export default function InsuranceCase() {
               </p>
             </details>
             <div className={styles.links}>
+              <a href="/insights/automation-checklist">試算每月能省多少工時 →</a>
               <a href="/ai-automation">了解 AI 流程自動化 →</a>
               <a href="/custom-development">了解客製化系統開發 →</a>
             </div>
