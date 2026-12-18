@@ -5,6 +5,7 @@ import { guides } from '../content/pages'
 
 type EventName =
   | (typeof companyPages)[number]['event']
+  | 'ai_referral'
   | 'view_case'
   | 'view_insights'
   | 'view_article'
@@ -24,7 +25,50 @@ type EventName =
 type Reason = 'invalid' | 'rate_limited' | 'delivery'
 declare global {
   interface Window {
+    clarity?: (command: 'event' | 'set', name: string, value?: string) => void
     gtag?: (command: 'event', name: EventName, fields: Record<string, string>) => void
+  }
+}
+
+const platforms = new Map([
+  ['chatgpt.com', 'chatgpt'],
+  ['chat.openai.com', 'chatgpt'],
+  ['perplexity.ai', 'perplexity'],
+  ['copilot.microsoft.com', 'copilot'],
+  ['gemini.google.com', 'gemini'],
+  ['claude.ai', 'claude'],
+  ['grok.com', 'grok'],
+])
+let aiSource = ''
+let entry = ''
+
+// Keep only a recognized label during same-tab navigation. A new external
+// referral or unrecognized campaign must not inherit the previous attribution.
+function referral() {
+  const key = 'idesign.ai'
+  const campaign = new URLSearchParams(location.search).get('utm_source')?.toLowerCase()
+  const ref = document.referrer ? new URL(document.referrer) : null
+  const host = (campaign || ref?.hostname || '').replace(/^www\./, '')
+  const label = platforms.get(host) || [...platforms.values()].find((v) => v === host) || ''
+  try {
+    if (!campaign && ref?.origin === location.origin) {
+      const saved = sessionStorage.getItem(key)
+      return [...platforms.values()].find((v) => v === saved) || ''
+    }
+    if (label) sessionStorage.setItem(key, label)
+    else sessionStorage.removeItem(key)
+  } catch {
+    /* Storage may be disabled. */
+  }
+  return label
+}
+
+function clarity(command: 'set' | 'event', name: string, value?: string) {
+  try {
+    if (command === 'set') window.clarity?.('set', name, value)
+    else window.clarity?.('event', name)
+  } catch {
+    /* Independent of GA4 and form delivery. */
   }
 }
 
@@ -32,19 +76,37 @@ declare global {
 export function track(name: EventName, reason?: Reason, placement?: 'floating' | 'estimate') {
   const normalized = location.pathname.replace(/(?:\.html|\/)$/, '') || '/'
   const page = sourceName(normalized) ? normalized : '/'
+  if (name === 'click_consultation') entry = placement || 'inline'
+  const origin = ['consultation_start', 'generate_lead', 'form_error'].includes(name) ? entry : ''
+  clarity('event', name)
+  if (name === 'click_consultation') clarity('set', 'consultation_entry', entry)
+  if (reason) clarity('set', 'form_error_reason', reason)
   try {
     window.gtag?.('event', name, {
       service_path: page,
+      ...(aiSource ? { ai_source: aiSource } : {}),
+      ...(origin ? { consultation_entry: origin } : {}),
       ...(placement ? { placement } : {}),
       ...(reason ? { reason } : {}),
     })
   } catch {
     // A blocked analytics library must not interrupt the contact or game flow.
   }
+  if (name === 'generate_lead') entry = ''
 }
 
 export function startAnalytics(path: string) {
-  if (!window.gtag) return
+  if (!window.gtag && !window.clarity) return
+  aiSource = referral()
+  if (aiSource) {
+    clarity('set', 'ai_source', aiSource)
+    if (
+      !document.referrer ||
+      new URL(document.referrer).origin !== location.origin ||
+      new URLSearchParams(location.search).has('utm_source')
+    )
+      track('ai_referral')
+  }
   const info = companyPages.find((p) => p.path === path)
   if (path === '/privacy') track('view_privacy')
   else if (info) track(info.event)

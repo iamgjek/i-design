@@ -10,7 +10,7 @@ ROUTES = ['web-design', 'one-page-website', 'ai-automation',
 def serve_page(route):
     url = route.request.url
     if not url.startswith(ORIGIN):
-        route.fulfill(body='', content_type='application/javascript' if 'gtag' in url else 'text/css')
+        route.fulfill(body='', content_type='application/javascript' if 'gtag' in url or 'clarity.ms/tag/' in url else 'text/css')
         return
     name = url[len(ORIGIN):].split('?')[0] or 'index.html'
     route.fulfill(path=DIST / (name + '.html' if name in ROUTES + ['privacy'] else name))
@@ -159,7 +159,9 @@ def check_pages(browser):
     page = browser.new_page(reduced_motion='reduce')
     page.set_default_timeout(5000)
     page.route('**/*', serve_page)
-    page.goto(ORIGIN)
+    page.goto(ORIGIN, referer='https://chatgpt.com/c/private-thread')
+    page.wait_for_function("window.dataLayer.some(row=>row[1]==='ai_referral')")
+    assert [e[2]['ai_source'] for e in events(page) if e[1]=='ai_referral']==['chatgpt']
     for _ in range(3):
         page.click('#play button:nth-child(2)')
         page.click('#next')
@@ -180,6 +182,11 @@ def check_pages(browser):
             assert 'generate_lead' not in str(events(page))
     rows = events(page)
     assert [row[1] for row in rows] == ['view_service', 'consultation_start', 'form_error', 'generate_lead'], rows
+    assert rows[-1][2]['ai_source']=='chatgpt'
+    calls = page.evaluate('window.clarity.q.map(args => Array.from(args))')
+    assert ['set','ai_source','chatgpt'] in calls
+    assert calls.count(['event','generate_lead'])==1
+    assert not any(v in str(calls)+str(rows) for v in ['private-thread','測試','private@example.com'])
     page.fill('[name=nickname]', '第二次')
     assert [row[1] for row in events(page)].count('consultation_start') == 2
     assert not any(value in str(rows) for value in ['測試', 'private@example.com'])
