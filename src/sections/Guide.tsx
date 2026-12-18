@@ -1,3 +1,4 @@
+import { articles } from '../content/stories'
 import { insurance } from '../content/insurance'
 import type { Guide } from '../content/pages'
 import { prices } from '../content/pricing'
@@ -66,6 +67,15 @@ export default function GuidePage({ guide: g }: { guide: Guide }) {
         <div className={styles.split}>
           <h2>常見問題</h2>
           <div>
+            {articles
+              .filter((a) => a.service === g.path)
+              .map((a) => (
+                <div key={a.path}>
+                  <a className={styles.more} href={a.path}>
+                    延伸閱讀　{a.headline} →
+                  </a>
+                </div>
+              ))}
             {g.questions.map(([q, a]) => (
               <details key={q}>
                 <summary>{q}</summary>

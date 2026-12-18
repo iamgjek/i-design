@@ -4,7 +4,7 @@ from pathlib import Path
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
 ROUTES = ['web-design', 'one-page-website', 'ai-automation',
-          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','cases/land-search','cases/membership-rebuild','cases/ai-site-assistant','insights','insights/automation-checklist']
+          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','cases/land-search','cases/membership-rebuild','cases/ai-site-assistant','insights','insights/automation-checklist','insights/excel-to-system','insights/ai-customer-service','insights/website-brief']
 
 
 def serve_page(route):
@@ -106,6 +106,15 @@ def check_pages(browser):
                 demo.get_by_role('button',name='重新集章').click()
                 assert '已集 0 / 3' in demo.inner_text() and '小島全程紀念卡' not in demo.inner_text()
             assert page.evaluate('document.documentElement.scrollWidth') == width, (width, slug)
+            if slug.startswith('insights/') and slug!='insights/automation-checklist':
+                boxes=demo.get_by_role('checkbox')
+                assert boxes.count()==3
+                for box in boxes.all():
+                    box.check()
+                assert '已完成 3 / 3' in demo.inner_text()
+                demo.get_by_role('button',name='重新檢查').click()
+                assert '已完成 0 / 3' in demo.inner_text()
+                assert page.locator('main a[href^="/cases/"]').count()>=2
             if slug=='insights/automation-checklist':
                 assert '6 小時' in page.locator('#example').inner_text()
                 page.locator('#volume').press('Home')
@@ -115,7 +124,7 @@ def check_pages(browser):
                 assert '剛好抵銷維護時間' in page.locator('#example').inner_text()
                 page.locator('#volume').press('End')
                 assert '省下 38 小時' in page.locator('#example').inner_text()
-            event = 'view_case' if slug.startswith('cases/') else {'insights':'view_insights','insights/automation-checklist':'view_article','cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing'}.get(slug, 'view_service')
+            event = 'view_case' if slug.startswith('cases/') else 'view_article' if slug.startswith('insights/') else {'insights':'view_insights','cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing'}.get(slug, 'view_service')
             assert events(page) == [['event', event,
                                      {'service_path': '/' + slug}]]
             if slug=='cases':
@@ -180,7 +189,7 @@ def check_pages(browser):
         page.goto(ORIGIN)
         if width<=800:
             page.click('#menu')
-        for i, count in enumerate([6, 1 + sum(slug.startswith("cases/") for slug in ROUTES), 4]):
+        for i, count in enumerate([6, 1 + sum(slug.startswith("cases/") for slug in ROUTES), 3 + sum(slug.startswith("insights/") for slug in ROUTES)]):
             toggle = page.locator('nav summary').nth(i)
             toggle.click()
             assert page.locator('nav details[open]').count() == 1 and toggle.evaluate('s=>s.parentElement.open'), (width,i)

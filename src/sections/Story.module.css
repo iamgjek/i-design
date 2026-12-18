@@ -121,3 +121,21 @@
 .track span:last-child {
   background: var(--cream);
 }
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  min-height: 56px;
+  border-bottom: 1px solid #fff4;
+  padding: 8px 0;
+}
+.demo .checks input {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  flex-shrink: 0;
+}
+.checks p {
+  color: var(--honey);
+}

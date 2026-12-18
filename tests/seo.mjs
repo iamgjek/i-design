@@ -111,6 +111,9 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/cases/ai-site-assistant',
     '/insights',
     '/insights/automation-checklist',
+    '/insights/excel-to-system',
+    '/insights/ai-customer-service',
+    '/insights/website-brief',
   ]
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1])

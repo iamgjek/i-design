@@ -1,11 +1,12 @@
+import { excel, support, brief } from './guidesForTeams'
 import { insurance } from './insurance'
 
 export const insights = {
   path: '/insights',
   name: '知識專欄',
-  title: '中小企業自動化知識專欄｜流程評估與實作方法',
+  title: '中小企業知識專欄｜網站詢價、AI 客服與流程自動化',
   description:
-    '每天都在複製貼上，值得花錢開發系統嗎？從工作現場的一個問題出發，帶你算時間、找例外，再決定下一步。',
+    '從 Excel 改單、AI 客服試辦到網站設計詢價，跟著清單整理需求，或試算每個月能省下多少工時。',
 }
 
 export const shop = {
@@ -383,6 +384,12 @@ export const caseStories = [
   assistant,
 ]
 export const caseStudies = [insurance, ...caseStories]
-export const articles = [checklist]
+export const articles = [checklist, excel, support, brief]
+export const readingPairs = [
+  { article: checklist, cases: [insurance, shop] },
+  { article: excel, cases: [warehouse, members, land] },
+  { article: support, cases: [voice, risk, assistant] },
+  { article: brief, cases: [tourism, checkout] },
+]
 export const stories = [...caseStories, ...articles]
-export type Story = (typeof stories)[number]
+export type Story = (typeof stories)[number] | typeof excel
