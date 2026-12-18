@@ -20,6 +20,19 @@
         document.head.appendChild(tag)
       })()
     </script>
+    <script id="clarity-tag">
+      ;(() => {
+        if (!['www.i-design.app', 'i-design.app'].includes(location.hostname) || window.clarity)
+          return
+        window.clarity = function () {
+          ;(window.clarity.q = window.clarity.q || []).push(arguments)
+        }
+        const tag = document.createElement('script')
+        tag.async = true
+        tag.src = 'https://www.clarity.ms/tag/zuyu9famvl'
+        document.head.appendChild(tag)
+      })()
+    </script>
     <!--page-head-->
     <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
     <link href="/avatar.png" rel="apple-touch-icon" />
