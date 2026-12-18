@@ -11,7 +11,7 @@ export const companyPages = [
     label: 'FIELD NOTES',
     headline: '工作流程，怎麼改？',
     description:
-      '從海外購物、旅行集章，到投保填單、倉庫出貨與 AI 審查，挑一個和你工作相近的案例，親手試試流程怎麼改。',
+      '從海外購物、旅行集章，到土地搜尋、會員搬家與 AI 網站管理，挑一個和你工作相近的案例，親手試試流程怎麼改。',
   },
   {
     path: '/about',

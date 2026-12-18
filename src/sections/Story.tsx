@@ -1,3 +1,4 @@
+import { Land, Members, Assistant } from './SystemExamples'
 import { CheckoutExample, PassportExample } from './TravelExamples'
 import { WarehouseExample, RiskExample } from './CaseExamples'
 import { useState } from 'react'
@@ -10,6 +11,9 @@ import {
   risk,
   checkout,
   tourism,
+  land,
+  members,
+  assistant,
   type Story,
 } from '../content/stories'
 import guide from './Guide.module.css'
@@ -73,7 +77,13 @@ function Example({ story }: { story: Story }) {
   const [count, setCount] = useState(120)
   return (
     <div className={styles.demo}>
-      {story === checkout ? (
+      {story === land ? (
+        <Land />
+      ) : story === members ? (
+        <Members />
+      ) : story === assistant ? (
+        <Assistant />
+      ) : story === checkout ? (
         <CheckoutExample />
       ) : story === tourism ? (
         <PassportExample />

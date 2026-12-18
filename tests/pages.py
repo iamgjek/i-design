@@ -4,7 +4,7 @@ from pathlib import Path
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
 ROUTES = ['web-design', 'one-page-website', 'ai-automation',
-          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','insights','insights/automation-checklist']
+          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','cases/land-search','cases/membership-rebuild','cases/ai-site-assistant','insights','insights/automation-checklist']
 
 
 def serve_page(route):
@@ -63,6 +63,24 @@ def check_pages(browser):
                     result = page.locator('#example').inner_text()
                     assert '保留待查' in result
                     assert ('0 筆年份相符' if year=='1995' else year+' 年相符') in result
+            demo = page.locator('#example')
+            if slug=='cases/land-search':
+                demo.locator('button').click()
+                assert '140 平方公尺' in demo.inner_text()
+                demo.locator('#land').fill('101')
+                assert '合計 120' in demo.inner_text()
+                demo.locator('#land').fill('999')
+                assert '找不到' in demo.inner_text()
+            if slug=='cases/membership-rebuild':
+                for expected in ['發現 2 筆','兩筆餘額都相符','先看總額']:
+                    demo.locator('button').click()
+                    assert expected in demo.inner_text()
+            if slug=='cases/ai-site-assistant':
+                demo.locator('select').select_option('test.example')
+                demo.locator('button').click()
+                assert '模擬確認完成' in demo.inner_text()
+                demo.locator('select').select_option('shop.example')
+                assert '待確認的變更' in demo.inner_text() and '6 小時' in demo.inner_text()
             if slug=='cases/ecommerce-checkout':
                 demo = page.locator('#example')
                 demo.locator('#cup').select_option(label='杏桃')
