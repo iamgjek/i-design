@@ -116,6 +116,11 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/insights/website-brief',
     '/insights/line-orders',
     '/insights/form-autofill',
+    '/insights/daily-excel-report',
+    '/insights/repeat-questions',
+    '/insights/quote-template',
+    '/insights/staff-handover',
+    '/insights/order-inbox',
   ]
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1])
@@ -264,4 +269,20 @@ test('the indexed portfolio URL permanently redirects to the canonical profile',
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   assert.ok(sitemap.includes('<loc>' + site + 'about</loc>'))
   assert.ok(!sitemap.includes('/portfolio'))
+})
+
+test('work guides are reachable from the question list and lead to another guide', () => {
+  const index = readFileSync('dist/insights.html', 'utf8')
+  const topics = index.split('id="work-topics"')[1].split('</section>')[0]
+  const links = [...topics.matchAll(/href="(\/insights\/[^"]+)"/g)].map((m) => m[1])
+  assert.equal(new Set(links).size, 5)
+  for (const path of links) {
+    const main = readFileSync('dist' + path + '.html', 'utf8')
+      .split('<main')[1]
+      .split('</main>')[0]
+    assert.equal(main.match(/type="checkbox"/g)?.length, 3)
+    assert.equal(main.match(/href="\/cases\//g)?.length, 2)
+    assert.match(main, /href="\/insights\//)
+    assert.ok(main.includes('href="#contact"'))
+  }
 })

@@ -1,3 +1,4 @@
+import { workGuides } from '../content/workGuides'
 import { Land, Members, Assistant } from './SystemExamples'
 import { CheckoutExample, PassportExample } from './TravelExamples'
 import { WarehouseExample, RiskExample } from './CaseExamples'
@@ -58,6 +59,19 @@ export function Insights() {
           <a href="/cases">實作案例 →</a>
         </div>
       </div>
+      <section className={styles.shortcuts} aria-labelledby="work-topics">
+        <h2 id="work-topics">哪件事最常耽誤你？</h2>
+        <ul>
+          {workGuides.map((item) => (
+            <li key={item.path}>
+              <a href={item.path}>
+                {item.prompt}
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
       <ReadingList items={articles} />
       <div className={guide.split}>
         <h2>讀完怎麼開始？</h2>
@@ -190,6 +204,7 @@ function Example({ story }: { story: Story }) {
 
 export default function StoryPage({ story }: { story: Story }) {
   const column = articles.includes(story)
+  const workGuide = workGuides.find((item) => item.path === story.path)
   const pairs = readingPairs.filter(
     (p) => p.article.path === story.path || p.cases.some((c) => c.path === story.path),
   )
@@ -217,7 +232,7 @@ export default function StoryPage({ story }: { story: Story }) {
             <a className="cta" href="#contact">
               跟 Ian 聊聊 ↓
             </a>
-            <a href="#example">試試看 ↓</a>
+            <a href="#example">{'checks' in story ? '做個自我檢查 ↓' : '試試看 ↓'}</a>
           </div>
         </div>
         <div className={guide.ticket}>
@@ -255,6 +270,20 @@ export default function StoryPage({ story }: { story: Story }) {
             {story.action} →
           </a>
           <br />
+          {workGuide && (
+            <div>
+              <a className={guide.more} href={workGuide.relatedPath}>
+                {workGuide.relatedName} →
+              </a>
+            </div>
+          )}
+          {story.path === '/insights/line-orders' && (
+            <div>
+              <a className={guide.more} href="/insights/order-inbox">
+                又收到採購單，怎麼避免重複出貨？ →
+              </a>
+            </div>
+          )}
           {related?.map((item) => (
             <div key={item.path}>
               <a className={guide.more} href={item.path}>
