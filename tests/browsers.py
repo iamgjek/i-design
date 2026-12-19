@@ -104,3 +104,41 @@ with sync_playwright() as pw:
     for width in [390, 1440]:
         performance_sample(browser, width)
     browser.close()
+
+# Temporary PR comparison. Keep real analytics traffic off.
+def diagnose(browser, variant):
+    page = browser.new_page(viewport={'width':412,'height':823},is_mobile=True,device_scale_factor=1.75,has_touch=True)
+    cdp=page.context.new_cdp_session(page)
+    cdp.send("Emulation.setCPUThrottlingRate", {"rate":4})
+    cdp.send('Network.enable')
+    cdp.send('Network.emulateNetworkConditions',dict(offline=False,latency=150,downloadThroughput=200000,uploadThroughput=90000))
+    def intercept(route):
+        url=route.request.url
+        if url.startswith(ORIGIN):
+            if variant=='live':
+                return route.continue_()
+            if url==ORIGIN and variant=='system':
+                import re
+                html=re.sub('<link[^>]*fonts[.]googleapis[.]com/css2[^>]*>', '',(DIST/'index.html').read_text())
+                return route.fulfill(body=html,content_type='text/html')
+            return serve_page(route)
+        if url.startswith(('https://fonts.googleapis.com/','https://fonts.gstatic.com/')):
+            return route.continue_()
+        return route.abort()
+    page.route('**/*',intercept)
+    page.add_init_script("""
+    window.shifts=[]
+    new PerformanceObserver(list=>{for(const x of list.getEntries())if(!x.hadRecentInput)
+    shifts.push([Math.round(x.startTime),x.value,x.sources.map(s=>[s.node?.tagName,s.node?.id,Math.round(s.previousRect.y),Math.round(s.currentRect.y)])])}).observe({type:'layout-shift',buffered:true})
+    """)
+    try:
+        response=page.goto(ORIGIN,wait_until='domcontentloaded',timeout=30000)
+        page.wait_for_timeout(10000)
+        print('CLS probe',variant,response.status,page.evaluate("""()=>({shifts, fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),hero:document.querySelector('h1')?.offsetHeight})"""),flush=True)
+    finally:
+        page.close()
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    for variant in ['live','local','system']:
+        diagnose(browser,variant)
+    browser.close()
