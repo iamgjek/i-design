@@ -104,3 +104,44 @@ with sync_playwright() as pw:
     for width in [390, 1440]:
         performance_sample(browser, width)
     browser.close()
+
+
+def mobile_stability(browser):
+    """Exercise first paint, hydration and the first bean change without clicks."""
+    page = browser.new_page(viewport={'width': 412, 'height': 823}, is_mobile=True,
+                            has_touch=True, device_scale_factor=1.75, reduced_motion='no-preference')
+    page.route('**/*', serve_page)
+    session = page.context.new_cdp_session(page)
+    session.send('Emulation.setCPUThrottlingRate', {'rate': 4})
+    page.add_init_script("""
+        window.shifts = []
+        new PerformanceObserver(list => {
+          for (const e of list.getEntries()) {
+            if (!e.hadRecentInput) shifts.push({
+              time: e.startTime, score: e.value,
+              nodes: e.sources.map(s => [s.node?.nodeName, s.previousRect.y, s.currentRect.y])
+            })
+          }
+        }).observe({type: 'layout-shift', buffered: true})
+    """)
+    page.goto(ORIGIN)
+    page.wait_for_function("document.querySelector('#poseNo')?.getAttribute('aria-label')?.includes('第 2 個')", timeout=15000)
+    page.wait_for_timeout(500)
+    shifts = page.evaluate('window.shifts')
+    start = last = peak = window_score = 0
+    for shift in shifts:
+        now = shift['time']
+        if not window_score or now - last >= 1000 or now - start >= 5000:
+            start, window_score = now, 0
+        window_score += shift['score']
+        peak = max(peak, window_score)
+        last = now
+    print('Mobile stability', peak, shifts, flush=True)
+    assert peak <= 0.1, shifts
+    page.close()
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    mobile_stability(browser)
+    browser.close()
