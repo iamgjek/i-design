@@ -49,8 +49,14 @@ test('production HTML loads the original GA4 property exactly once', () => {
     'www.i-design.app.example',
   ]) {
     const scripts = []
+    const ready = []
     const context = {
       location: { hostname },
+      addEventListener(name, handler, options) {
+        assert.equal(name, 'DOMContentLoaded')
+        assert.equal(options.once, true)
+        ready.push(handler)
+      },
       document: {
         createElement: (tag) => {
           assert.equal(tag, 'script')
@@ -61,11 +67,16 @@ test('production HTML loads the original GA4 property exactly once', () => {
     }
     context.window = context
     runInNewContext(loader[1], context, { timeout: 1000 })
+    assert.equal(scripts.length, 0)
     if (!['www.i-design.app', 'i-design.app'].includes(hostname)) {
       assert.equal(scripts.length, 0)
       assert.equal(context.dataLayer, undefined)
+      assert.equal(ready.length, 0)
       continue
     }
+    assert.equal(ready.length, 1)
+    assert.equal(context.dataLayer.length, 2)
+    ready[0]()
     assert.deepEqual(scripts, [
       { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=' + id },
     ])
@@ -304,4 +315,33 @@ test('each page preloads only its own route and includes CSS for static renderin
       assert.ok(readFileSync('dist/' + file).length)
     }
   }
+})
+
+test('early analytics calls remain queued until both external scripts can start', () => {
+  const scripts = []
+  const ready = []
+  const context = {
+    location: { hostname: 'www.i-design.app' },
+    document: { createElement: () => ({}), head: { appendChild: (tag) => scripts.push(tag.src) } },
+    addEventListener(name, handler, options) {
+      assert.equal(name, 'DOMContentLoaded')
+      assert.equal(options.once, true)
+      ready.push(handler)
+    },
+  }
+  context.window = context
+  for (const id of ['ga4', 'clarity-tag']) {
+    const source = html.split('<script id="' + id + '">')[1].split('</script>')[0]
+    runInNewContext(source, context, { timeout: 1000 })
+  }
+  context.gtag('event', 'view_article')
+  context.clarity('event', 'view_article')
+  assert.equal(scripts.length, 0)
+  ready.forEach((fn) => fn())
+  assert.deepEqual(scripts, [
+    'https://www.googletagmanager.com/gtag/js?id=G-NP5C3BRW97',
+    'https://www.clarity.ms/tag/zuyu9famvl',
+  ])
+  assert.deepEqual(Array.from(context.dataLayer[2]), ['event', 'view_article'])
+  assert.deepEqual(Array.from(context.clarity.q[0]), ['event', 'view_article'])
 })
