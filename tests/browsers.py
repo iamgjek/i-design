@@ -110,10 +110,20 @@ def mobile_stability(browser):
     """Exercise first paint, hydration and the first bean change without clicks."""
     page = browser.new_page(viewport={'width': 412, 'height': 823}, is_mobile=True,
                             has_touch=True, device_scale_factor=1.75, reduced_motion='no-preference')
-    page.route('**/*', serve_page)
+    def serve_mobile(route):
+        url = route.request.url
+        if url.startswith(('https://www.googletagmanager.com/gtag/js', 'https://www.clarity.ms/tag/')):
+            # Inspect actual script execution while preventing production analytics traffic.
+            return route.fulfill(content_type='application/javascript', body="""
+                window.trackerStarts.push([document.readyState, getComputedStyle(document.body).margin,
+                  document.querySelector('.hero')?.offsetHeight])
+            """)
+        return serve_page(route)
+    page.route('**/*', serve_mobile)
     session = page.context.new_cdp_session(page)
     session.send('Emulation.setCPUThrottlingRate', {'rate': 4})
     page.add_init_script("""
+        window.trackerStarts = []
         window.shifts = []
         new PerformanceObserver(list => {
           for (const e of list.getEntries()) {
@@ -127,6 +137,10 @@ def mobile_stability(browser):
     page.goto(ORIGIN)
     page.wait_for_function("document.querySelector('#poseNo')?.getAttribute('aria-label')?.includes('第 2 個')", timeout=15000)
     page.wait_for_timeout(500)
+    starts = page.evaluate('window.trackerStarts')
+    print('Tracker readiness', starts, flush=True)
+    assert len(starts) == 2 and all(state != 'loading' and margin == '0px' and height > 0
+                                    for state, margin, height in starts), starts
     shifts = page.evaluate('window.shifts')
     start = last = peak = window_score = 0
     for shift in shifts:
@@ -145,55 +159,3 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch()
     mobile_stability(browser)
     browser.close()
-import asyncio, re
-from playwright.async_api import async_playwright
-from pathlib import Path
-
-async def sample(browser, cache, mode, delay):
-    page=await browser.new_page(viewport={'width':412,'height':823},is_mobile=True,has_touch=True,device_scale_factor=1.75)
-    cdp=await page.context.new_cdp_session(page)
-    await cdp.send('Emulation.setCPUThrottlingRate',{'rate':4})
-    base='https://www.i-design.app/'
-    async def route(r):
-        url=r.request.url
-        if url==base:
-            html=Path('dist/index.html').read_text().replace('display=optional','display=swap')
-            if mode=='defer':
-                html=html.replace('document.head.appendChild(tag)',"window.addEventListener('load',()=>document.head.appendChild(tag),{once:true})").replace('display=swap','display=optional')
-            return await r.fulfill(body=html,content_type='text/html')
-        if url.startswith(base):
-            if url.endswith('.css'):
-                await asyncio.sleep(delay if 'index-' in url else delay*.6)
-            return await r.fulfill(path='dist/'+url[len(base):])
-        # Keep measurements out of production analytics.
-        if url.startswith(('https://fonts.googleapis.com/','https://fonts.gstatic.com/')):
-            return await r.continue_()
-        if r.request.resource_type=='script' and url.startswith(('https://www.googletagmanager.com/gtag/js','https://www.clarity.ms/tag/','https://scripts.clarity.ms/')):
-            if mode=='off' or (mode=='ga' and 'clarity.ms' in url) or (mode=='clarity' and 'googletagmanager' in url):
-                return await r.abort()
-            if url not in cache:
-                cache[url]=await r.fetch()
-            return await r.fulfill(response=cache[url])
-        await r.abort()
-    await page.route('**/*', route)
-    await page.add_init_script("""
-    window.logCLS=[]
-    const log=(...v)=>logCLS.push([Math.round(performance.now()),...v])
-    new PerformanceObserver(list=>{for(const e of list.getEntries()) if(!e.hadRecentInput)
-    log('shift',e.value,e.sources.map(s=>[s.node?.nodeName,s.previousRect.y,s.currentRect.y]))}).observe({type:'layout-shift', buffered:true})
-    new PerformanceObserver(list=>{for(const e of list.getEntries())if(e.name.includes('.css')||e.name.includes('gtag/js')||e.name.includes('clarity.js'))log(e.name.split('?')[0].split('/').pop())}).observe({type:'resource',buffered:true})
-    new PerformanceObserver(list=>{for(const e of list.getEntries()) log(e.name)}).observe({type:'paint',buffered:true})
-    document.addEventListener('DOMContentLoaded',()=>log('ready'))
-    """)
-    await page.goto(base,timeout=30000)
-    await page.wait_for_timeout(2000)
-    print('BodyProbe',mode,delay,await page.evaluate('logCLS'),flush=True)
-    await page.close()
-
-async def run():
-    async with async_playwright() as pw:
-        browser=await pw.chromium.launch()
-        for mode,delay in [('both',.5),('both',1.6),('ga',1.6),('clarity',1.6),('off',1.6),('defer',1.6)]:
-            await sample(browser,{},mode,delay)
-        await browser.close()
-asyncio.run(run())

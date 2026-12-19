@@ -14,10 +14,17 @@
         }
         window.gtag('js', new Date())
         window.gtag('config', id)
-        const tag = document.createElement('script')
-        tag.async = true
-        tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id
-        document.head.appendChild(tag)
+        // Queue immediately. Start external scripts after the page and its CSS are ready.
+        window.addEventListener(
+          'DOMContentLoaded',
+          () => {
+            const tag = document.createElement('script')
+            tag.async = true
+            tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id
+            document.head.appendChild(tag)
+          },
+          { once: true },
+        )
       })()
     </script>
     <script id="clarity-tag">
@@ -27,10 +34,16 @@
         window.clarity = function () {
           ;(window.clarity.q = window.clarity.q || []).push(arguments)
         }
-        const tag = document.createElement('script')
-        tag.async = true
-        tag.src = 'https://www.clarity.ms/tag/zuyu9famvl'
-        document.head.appendChild(tag)
+        window.addEventListener(
+          'DOMContentLoaded',
+          () => {
+            const tag = document.createElement('script')
+            tag.async = true
+            tag.src = 'https://www.clarity.ms/tag/zuyu9famvl'
+            document.head.appendChild(tag)
+          },
+          { once: true },
+        )
       })()
     </script>
     <!--page-head-->
@@ -42,7 +55,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800;900&amp;family=Space+Grotesk:wght@500;700&amp;display=optional"
       rel="stylesheet"
       media="print"
-      onload="this.media='all'"
+      onload="this.media = 'all'"
     />
   </head>
   <body>
