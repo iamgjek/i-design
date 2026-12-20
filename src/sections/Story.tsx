@@ -1,3 +1,4 @@
+import { siteGuides } from '../content/siteGuides'
 import LaunchChecklist from './LaunchChecklist'
 import SiteBudget from './SiteBudget'
 import { website } from '../content/website'
@@ -69,6 +70,19 @@ export function Insights() {
             <li key={item.path}>
               <a href={item.path}>
                 {item.prompt}
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className={styles.shortcuts} aria-labelledby="site-topics">
+        <h2 id="site-topics">第一次架站，從哪裡開始？</h2>
+        <ul>
+          {siteGuides.map((item) => (
+            <li key={item.path}>
+              <a href={item.path}>
+                {item.headline}
                 <span aria-hidden="true">→</span>
               </a>
             </li>
@@ -209,6 +223,7 @@ function Example({ story }: { story: Story }) {
 
 export default function StoryPage({ story }: { story: Story }) {
   const column = articles.includes(story)
+  const siteGuide = siteGuides.find((item) => item.path === story.path)
   const workGuide = workGuides.find((item) => item.path === story.path)
   const pairs = readingPairs.filter(
     (p) => p.article.path === story.path || p.cases.some((c) => c.path === story.path),
@@ -283,6 +298,34 @@ export default function StoryPage({ story }: { story: Story }) {
             {story.action} →
           </a>
           <br />
+          {siteGuide && (
+            <>
+              <div>
+                <a className={guide.more} href={siteGuide.url}>
+                  {siteGuide.source} ↗
+                </a>
+              </div>
+              <div>
+                <a className={guide.more} href={website.path + '#example'}>
+                  試算網站營運費 →
+                </a>
+              </div>
+              <div>
+                <a className={guide.more} href={website.path + '#launch'}>
+                  開啟上線檢查表 →
+                </a>
+              </div>
+              {siteGuides
+                .filter((item) => item !== siteGuide)
+                .map((item) => (
+                  <div key={item.path}>
+                    <a className={guide.more} href={item.path}>
+                      建站指南　{item.name} →
+                    </a>
+                  </div>
+                ))}
+            </>
+          )}
           {workGuide && (
             <div>
               <a className={guide.more} href={workGuide.relatedPath}>
