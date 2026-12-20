@@ -4,7 +4,7 @@ from pathlib import Path
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
 ROUTES = ['web-design', 'one-page-website', 'ai-automation',
-          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/website-from-zero','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','cases/land-search','cases/membership-rebuild','cases/ai-site-assistant','insights','insights/automation-checklist','insights/excel-to-system','insights/ai-customer-service','insights/website-brief','insights/line-orders','insights/form-autofill','insights/daily-excel-report','insights/repeat-questions','insights/quote-template','insights/staff-handover','insights/order-inbox']
+          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/website-from-zero','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','cases/land-search','cases/membership-rebuild','cases/ai-site-assistant','insights','insights/automation-checklist','insights/excel-to-system','insights/ai-customer-service','insights/website-brief','insights/line-orders','insights/form-autofill','insights/daily-excel-report','insights/repeat-questions','insights/quote-template','insights/staff-handover','insights/order-inbox','insights/website-cost','insights/domain-name','insights/website-hosting','insights/google-indexing']
 
 
 def serve_page(route):

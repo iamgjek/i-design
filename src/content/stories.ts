@@ -1,3 +1,4 @@
+import { siteGuides } from '../content/siteGuides'
 import { website } from '../content/website'
 import { workGuides, dailyReport, replies, quotes, handover, inbox } from './workGuides'
 import { excel, support, brief, lineOrders, formAutofill } from './guidesForTeams'
@@ -8,7 +9,7 @@ export const insights = {
   name: '知識專欄',
   title: '中小企業知識專欄｜網站詢價、AI 客服與流程自動化',
   description:
-    '挑一件今天又做了一遍的事。從整理報表、回覆客人到訂單核對，每篇都有能直接試的例子和檢查清單。',
+    '挑一件今天又做了一遍的事。從規劃網站、整理報表、回覆客人到訂單核對，每篇都有能直接試的例子和檢查清單。',
 }
 
 export const shop = {
@@ -387,8 +388,18 @@ export const caseStories = [
   assistant,
 ]
 export const caseStudies = [insurance, ...caseStories]
-export const articles = [checklist, excel, support, brief, lineOrders, formAutofill, ...workGuides]
+export const articles = [
+  checklist,
+  excel,
+  support,
+  brief,
+  lineOrders,
+  formAutofill,
+  ...workGuides,
+  ...siteGuides,
+]
 export const readingPairs = [
+  ...siteGuides.map((article) => ({ article, cases: [website] })),
   { article: dailyReport, cases: [shop, warehouse] },
   { article: replies, cases: [voice, checkout] },
   { article: quotes, cases: [insurance, shop] },

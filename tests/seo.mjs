@@ -133,6 +133,10 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/insights/quote-template',
     '/insights/staff-handover',
     '/insights/order-inbox',
+    '/insights/website-cost',
+    '/insights/domain-name',
+    '/insights/website-hosting',
+    '/insights/google-indexing',
   ]
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1])
@@ -171,7 +175,12 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       assert.ok(paths.includes(target.pathname), href)
       if (target.hash)
         assert.ok(
-          (target.pathname === '/' ? html : doc).includes('id="' + target.hash.slice(1) + '"'),
+          (target.pathname === '/'
+            ? html
+            : target.pathname === path
+              ? doc
+              : readFileSync('dist' + target.pathname + '.html', 'utf8')
+          ).includes('id="' + target.hash.slice(1) + '"'),
           href,
         )
     }
@@ -285,6 +294,29 @@ test('the indexed portfolio URL permanently redirects to the canonical profile',
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   assert.ok(sitemap.includes('<loc>' + site + 'about</loc>'))
   assert.ok(!sitemap.includes('/portfolio'))
+})
+
+test('website guides connect readers to each other, the calculator and launch checklist', () => {
+  const index = readFileSync('dist/insights.html', 'utf8')
+  const section = index.split('id="site-topics"')[1].split('</section>')[0]
+  const paths = [...section.matchAll(/href="(\/insights\/[^"]+)"/g)].map((m) => m[1])
+  assert.equal(new Set(paths).size, 4)
+  const page = readFileSync('dist/cases/website-from-zero.html', 'utf8')
+    .split('<main')[1]
+    .split('</main>')[0]
+  for (const path of paths) {
+    assert.ok(page.includes('href="' + path + '"'))
+    const main = readFileSync('dist' + path + '.html', 'utf8')
+      .split('<main')[1]
+      .split('</main>')[0]
+    for (const link of [
+      ...paths.filter((x) => x !== path),
+      '/cases/website-from-zero#example',
+      '/cases/website-from-zero#launch',
+      '#contact',
+    ])
+      assert.ok(main.includes('href="' + link + '"'), path + ' -> ' + link)
+  }
 })
 
 test('work guides are reachable from the question list and lead to another guide', () => {
