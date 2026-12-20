@@ -72,7 +72,7 @@ with sync_playwright() as pw:
   assert p.locator('h1, #price td, #services article').evaluate_all('items=>items.every(el=>el.scrollWidth<=el.clientWidth+1)')
   check_contact_spacing(p)
   p.screenshot(path=f"../test-results/react-{w}.png",full_page=True,animations='disabled')
-  assert '咖啡店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
+  assert '網店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
   assert '看看費用' not in p.inner_text('#services')
   assert p.locator('#services article a').all_inner_texts()==['看修復與驗收方式 →','開始八項自查 →']
   p.evaluate('window.scrollTo({top:0,behavior:"instant"})')
@@ -91,6 +91,8 @@ with sync_playwright() as pw:
    click(f'#play button:nth-child({correct})');assert p.locator('[data-testid="inked"]').count()==i+1
    click('#next')
   assert '三枚章集滿' in p.inner_text('#reply')
+  assert '已通知客人' in p.inner_text('#work')
+  assert p.locator('#play a').evaluate_all('links=>links.map(a=>a.pathname)')==['/ai-website-rescue','/ai-automation']
   click('#resetGame');assert p.locator('[data-testid="inked"]').count()==0
   for item in p.locator('main summary').all():
    item.click();assert item.evaluate('e=>e.parentElement.open');item.click()

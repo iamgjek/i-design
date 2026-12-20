@@ -38,7 +38,7 @@ export default function CoffeeGame() {
   function feedback() {
     if (last)
       return earned.length === finalScene
-        ? '三枚章集滿！找回漏信、確認收發、跟進報價。'
+        ? '三枚章集滿！找回漏單、避免重複出貨、通知客人。'
         : '親手' + progress + '　·　選還沒完成的關卡補章。'
     if (solved) return (manualWin ? progress + ' · ' : '') + current.result
     return wrong !== null ? current.miss + ' 再選一次。' : ''
@@ -47,13 +47,13 @@ export default function CoffeeGame() {
     <section id="work" aria-labelledby="gameTitle">
       <div className={styles.counter}>
         <div>
-          <small>05　/　懶豆的一天　·　THE COFFEE SHIFT</small>
-          <h2 id="gameTitle">差點漏掉的包場詢問</h2>
+          <small>05　/　懶豆的一天　·　電商出貨篇</small>
+          <h2 id="gameTitle">已經付款了，怎麼還沒出貨？</h2>
           <p className={styles.intro}>
-            咖啡店店長懶豆剛沖好第一杯咖啡，電話就響了。「昨天的包場詢問，你們收到了嗎？」
+            網店店長懶豆今天有 20 筆訂單。客人阿晴買了兩個保溫杯，錢扣了，倉庫卻找不到她的出貨單。
           </p>
           <p className={styles.intro}>
-            陪懶豆找回這封信，把報價交到阿晴手上。每關親手答對就能集一枚章。
+            跟著 A017 這筆訂單，從付款查到快遞收件。每關親手答對就能集一枚章。
           </p>
           <a className={styles.skip} href="/ai-website-rescue">
             直接看網站救援 →
@@ -80,11 +80,32 @@ export default function CoffeeGame() {
           </div>
           <div className={styles.transport}>
             <small id="clock">
-              {current.time}　/　{auto ? '示範中，不計章' : last ? '打烊' : '選答案集章'}
+              {current.time}　/　{auto ? '示範中，不計章' : last ? '收工' : '選答案集章'}
             </small>
             <button id="auto" onClick={() => dispatch({ type: 'toggle' })}>
               {auto ? '暫停示範' : '觀看示範'}
             </button>
+          </div>
+          <div className={styles.order} aria-label="模擬訂單狀態">
+            <svg
+              viewBox="0 0 52 52"
+              width="46"
+              height="46"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            >
+              <path fill="#ffbf51" d="M4 14 26 4l22 10v25L26 49 4 39Z" />
+              <path fill="#ffdf9d" d="M4 14 26 4l22 10-22 10Z" />
+              <path d="M4 14l22 10 22-10M26 24v25" />
+              <path fill="#fff6e3" d="m12 10 6-3 22 11v10l-6 3V21Z" />
+            </svg>
+            <div>
+              <strong>A017　保溫杯 × 2</strong>
+              <div>{(solved ? current.after : current.status).join('　/　')}</div>
+            </div>
           </div>
           <h3 id="task">{current.title}</h3>
           <p id="hint">{current.hint}</p>
@@ -92,10 +113,10 @@ export default function CoffeeGame() {
             {last ? (
               <>
                 <a className="cta" href="/ai-website-rescue">
-                  收不到信，找 Ian 修 →
+                  付款後漏單，找 Ian 修 →
                 </a>
-                <a className={styles.follow} href="/inquiry-follow-up">
-                  常忘了回，設定跟進提醒 →
+                <a className={styles.follow} href="/ai-automation">
+                  每天手動對單，看看怎麼省 →
                 </a>
               </>
             ) : solved ? (

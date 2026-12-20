@@ -28,7 +28,7 @@ export function useCoffeeGame() {
     const delay =
       state.scene === finalScene
         ? 8500
-        : { question: 5200, highlight: 1400, solved: 3900 }[state.phase]
+        : { question: 5200, highlight: 1400, solved: 6200 }[state.phase]
     const timer = window.setTimeout(() => dispatch({ type: 'tick' }), delay)
     return () => window.clearTimeout(timer)
   }, [state, inView, visible])

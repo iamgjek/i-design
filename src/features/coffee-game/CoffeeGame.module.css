@@ -484,3 +484,36 @@
   text-underline-offset: 4px;
   line-height: 1.5;
 }
+
+.order {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: #ffebbf;
+  padding: 12px 14px;
+  border: 1.5px dashed;
+  border-radius: 12px;
+  margin: 10px 0 16px;
+  line-height: 1.55;
+  font-size: 15px;
+}
+.order svg {
+  flex: none;
+}
+.order strong {
+  font-size: 17px;
+}
+
+@media (max-width: 480px) {
+  .order {
+    gap: 8px;
+    padding: 10px 8px;
+    font-size: 14px;
+  }
+  .order strong {
+    font-size: 15px;
+  }
+  .order svg {
+    width: 35px;
+  }
+}

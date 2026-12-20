@@ -1,24 +1,24 @@
 const icons = [
   [
     <g>
-      <rect x="15" y="9" width="65" height="48" rx="5" fill="#fff" />
-      <path d="M15 21h65M23 15h1m5 0h1M25 31h28M25 40h17" />
-      <path fill="#ffbf51" d="M43 52l3-10 25-24 8 8-25 24zM65 24l8 8" />
+      <rect x="15" y="9" width="54" height="49" rx="5" fill="#fff" />
+      <path d="M15 21h54M23 15h1m5 0h1M25 31h28M25 40h17" />
+      <circle cx="65" cy="43" r="16" fill="#ffbf51" />
+      <path d="M65 35v16m-8-8h16" />
     </g>,
     <g>
-      <rect x="10" y="12" width="61" height="42" rx="5" fill="#fff" />
-      <path d="M12 16l28 21 29-21" />
+      <path d="M12 12h36v44H12z" fill="#fff" />
+      <path d="M27 6h36v44H27z" fill="#ffdf9d" />
+      <path d="M34 16h20m-20 9h13m-13 9h8" />
       <path strokeWidth="7" d="M71 47l12 12" />
-      <circle cx="61" cy="37" r="15" fill="#ffbf51" />
-      <path d="M61 29v9l6 3" />
+      <circle cx="61" cy="37" r="15" fill="#fff" />
+      <path d="M54 37l5 5 9-11" />
     </g>,
   ],
   [
     <g>
-      <rect x="13" y="5" width="34" height="57" rx="6" fill="#fff" />
-      <path d="M26 12h8m-5 43h2" />
-      <rect x="34" y="18" width="48" height="32" rx="4" fill="#ffbf51" />
-      <path d="M36 21l22 16 22-16M66 59H45l6-5m-6 5 6 5" />
+      <rect x="27" y="19" width="42" height="32" rx="5" fill="#ffbf51" />
+      <path d="M27 30h42m-33 12h9M15 36C15 8 43 2 62 11m-2-8 4 9-10 2M81 32C81 60 53 66 34 57m2 8-4-9 10-2" />
     </g>,
     <g>
       <rect x="12" y="8" width="72" height="51" rx="5" fill="#fff" />
@@ -29,12 +29,11 @@ const icons = [
   ],
   [
     <g>
-      {[0, 1, 2].map((i) => (
-        <g key={i} transform={'translate(' + i * 13 + ' ' + i * 10 + ')'}>
-          <rect x="11" y="7" width="47" height="33" rx="3" fill={i === 2 ? '#ffbf51' : '#fff'} />
-          <path d="M12 10l22 16 23-16" />
-        </g>
-      ))}
+      <path d="M8 16h47v33H8z" fill="#ffbf51" />
+      <path d="M55 24h16l15 15v10H55z" fill="#fff" />
+      <path d="M62 25v13h21M18 25l14 9 14-9M18 25h28v17H18z" />
+      <circle cx="24" cy="50" r="8" fill="#fff" />
+      <circle cx="69" cy="50" r="8" fill="#fff" />
     </g>,
     <g>
       <rect x="14" y="8" width="54" height="52" rx="5" fill="#fff" />
