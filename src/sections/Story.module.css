@@ -181,3 +181,14 @@
     grid-template-columns: 1fr;
   }
 }
+.demo button[aria-pressed] {
+  margin: 6px 8px 6px 0;
+  border: 1px solid var(--honey);
+}
+.demo button[aria-pressed='false']:not(:hover) {
+  background: transparent;
+  color: var(--cream);
+}
+.demo [role='status'] h3 {
+  margin-top: 1rem;
+}

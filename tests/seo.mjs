@@ -111,6 +111,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/about',
     '/faq',
     '/privacy',
+    '/cases/website-from-zero',
     '/cases/shopee2multi',
     '/cases/ai-customer-service',
     '/cases/warehouse-automation',
@@ -163,6 +164,10 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     for (const [, href] of doc.matchAll(/<a [^>]*href="([^"]+)"/g)) {
       if (href.startsWith('mailto:')) continue
       const target = new URL(href, url)
+      if (target.origin !== new URL(site).origin) {
+        assert.equal(target.protocol, 'https:', href)
+        continue
+      }
       assert.ok(paths.includes(target.pathname), href)
       if (target.hash)
         assert.ok(

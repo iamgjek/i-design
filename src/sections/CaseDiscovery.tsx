@@ -1,3 +1,4 @@
+import { website } from '../content/website'
 import { useState } from 'react'
 import { insurance } from '../content/insurance'
 import {
@@ -18,7 +19,7 @@ import css from './CaseDiscovery.module.css'
 
 const topics = [
   { name: '全部', items: caseStudies },
-  { name: '網站與電商', items: [shop, checkout, tourism] },
+  { name: '網站與電商', items: [website, shop, checkout, tourism] },
   { name: '流程自動化', items: [insurance, warehouse] },
   { name: 'AI 應用', items: [voice, risk, assistant] },
   { name: '企業系統', items: [land, members] },

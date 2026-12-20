@@ -1,3 +1,4 @@
+import { website } from '../content/website'
 import { workGuides } from '../content/workGuides'
 import { Land, Members, Assistant } from './SystemExamples'
 import { CheckoutExample, PassportExample } from './TravelExamples'
@@ -121,6 +122,38 @@ function QuickCheck({ article }: { article: Extract<Story, { checks: string[] }>
     </div>
   )
 }
+function WebsiteExample() {
+  const [choice, choose] = useState(1)
+  const paths = [
+    ['只展示服務', '瀏覽器 → 靜態頁面', '把介紹和作品部署到靜態主機，加上聯絡連結就能開始。'],
+    [
+      '接收詢問',
+      '表單 → 後端 API → Resend → 信箱',
+      '這是 i-design 的做法。瀏覽器透過 Cloudflare 取得 Vercel 上的頁面，送出時才呼叫寄信 API。',
+    ],
+    [
+      '查詢進度',
+      '登入 → 權限檢查 → 案件資料庫',
+      '客戶要回來查上次的案件，就要保存紀錄。後端每次查詢都要確認這筆案件屬於登入者。',
+    ],
+  ]
+  return (
+    <>
+      <small>架構選擇　/　試著換一個需求</small>
+      <h2>你希望客戶能做什麼？</h2>
+      {paths.map(([label], i) => (
+        <button key={label} type="button" aria-pressed={i === choice} onClick={() => choose(i)}>
+          {label}
+        </button>
+      ))}
+      <div role="status">
+        <h3>{paths[choice][1]}</h3>
+        <p>{paths[choice][2]}</p>
+      </div>
+    </>
+  )
+}
+
 function Example({ story }: { story: Story }) {
   const [changed, setChanged] = useState(false)
   const [count, setCount] = useState(120)
@@ -128,6 +161,8 @@ function Example({ story }: { story: Story }) {
     <div className={styles.demo}>
       {'checks' in story ? (
         <QuickCheck article={story} />
+      ) : story === website ? (
+        <WebsiteExample />
       ) : story === land ? (
         <Land />
       ) : story === members ? (
@@ -252,7 +287,7 @@ export default function StoryPage({ story }: { story: Story }) {
           <Example story={story} />
           {!column && (
             <a className={guide.more} href="#contact">
-              我的流程也類似，免費諮詢 ↓
+              {story === website ? '聊聊我想做的網站 ↓' : '我的流程也類似，免費諮詢 ↓'}
             </a>
           )}
         </div>
@@ -260,6 +295,16 @@ export default function StoryPage({ story }: { story: Story }) {
       <div className={guide.split}>
         <h2>常見問題</h2>
         <div>
+          {story === website && (
+            <p>
+              建站資源　<a href="https://lookup.icann.org/">查詢網域</a>　
+              <a href="https://pages.cloudflare.com/">靜態部署</a>　
+              <a href="https://developers.cloudflare.com/workers/platform/pricing/">後端免費額度</a>
+              　<a href="https://resend.com/pricing">寄信方案</a>　
+              <a href="https://vercel.com/legal/terms">Vercel 條款</a>　
+              <a href="/insights/website-brief">網站詢價準備</a>
+            </p>
+          )}
           {story.faqs.map(([q, a]) => (
             <details key={q}>
               <summary>{q}</summary>

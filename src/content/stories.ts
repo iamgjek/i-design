@@ -1,3 +1,4 @@
+import { website } from '../content/website'
 import { workGuides, dailyReport, replies, quotes, handover, inbox } from './workGuides'
 import { excel, support, brief, lineOrders, formAutofill } from './guidesForTeams'
 import { insurance } from './insurance'
@@ -374,6 +375,7 @@ export const assistant = {
   action: '了解 AI 與流程自動化',
 }
 export const caseStories = [
+  website,
   shop,
   voice,
   warehouse,
