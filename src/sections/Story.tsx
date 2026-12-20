@@ -1,3 +1,4 @@
+import SiteBudget from './SiteBudget'
 import { website } from '../content/website'
 import { workGuides } from '../content/workGuides'
 import { Land, Members, Assistant } from './SystemExamples'
@@ -122,38 +123,6 @@ function QuickCheck({ article }: { article: Extract<Story, { checks: string[] }>
     </div>
   )
 }
-function WebsiteExample() {
-  const [choice, choose] = useState(1)
-  const paths = [
-    ['只展示服務', '瀏覽器 → 靜態頁面', '把介紹和作品部署到靜態主機，加上聯絡連結就能開始。'],
-    [
-      '接收詢問',
-      '表單 → 後端 API → Resend → 信箱',
-      '這是 i-design 的做法。瀏覽器透過 Cloudflare 取得 Vercel 上的頁面，送出時才呼叫寄信 API。',
-    ],
-    [
-      '查詢進度',
-      '登入 → 權限檢查 → 案件資料庫',
-      '客戶要回來查上次的案件，就要保存紀錄。後端每次查詢都要確認這筆案件屬於登入者。',
-    ],
-  ]
-  return (
-    <>
-      <small>架構選擇　/　試著換一個需求</small>
-      <h2>你希望客戶能做什麼？</h2>
-      {paths.map(([label], i) => (
-        <button key={label} type="button" aria-pressed={i === choice} onClick={() => choose(i)}>
-          {label}
-        </button>
-      ))}
-      <div role="status">
-        <h3>{paths[choice][1]}</h3>
-        <p>{paths[choice][2]}</p>
-      </div>
-    </>
-  )
-}
-
 function Example({ story }: { story: Story }) {
   const [changed, setChanged] = useState(false)
   const [count, setCount] = useState(120)
@@ -162,7 +131,7 @@ function Example({ story }: { story: Story }) {
       {'checks' in story ? (
         <QuickCheck article={story} />
       ) : story === website ? (
-        <WebsiteExample />
+        <SiteBudget />
       ) : story === land ? (
         <Land />
       ) : story === members ? (
@@ -267,7 +236,13 @@ export default function StoryPage({ story }: { story: Story }) {
             <a className="cta" href="#contact">
               跟 Ian 聊聊 ↓
             </a>
-            <a href="#example">{'checks' in story ? '做個自我檢查 ↓' : '試試看 ↓'}</a>
+            <a href="#example">
+              {story === website
+                ? '試算營運費 ↓'
+                : 'checks' in story
+                  ? '做個自我檢查 ↓'
+                  : '試試看 ↓'}
+            </a>
           </div>
         </div>
         <div className={guide.ticket}>
