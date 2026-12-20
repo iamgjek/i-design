@@ -5,7 +5,17 @@ import styles from './Estimate.module.css'
 
 const goals = [
   {
-    name: '網站接單',
+    name: '改善現有網站',
+    options: [
+      ['先找出最該修的三件事', 'AI 網站健檢', '/ai-website-checkup', '健檢費可折抵後續修正。'],
+      ['修好一個明確問題', 'AI 網站救援', '/ai-website-rescue', '確認單項範圍和驗收方式。'],
+      ['通知、建檔與追蹤', '詢價不漏接', '/inquiry-follow-up', '送出後通知負責人，到期提醒。'],
+    ],
+    extra: '流程自動化',
+    detail: '',
+  },
+  {
+    name: '從零建站',
     options: [
       [
         '單一服務，集中收詢問',
@@ -19,7 +29,6 @@ const goals = [
         '/web-design',
         '讓每項服務都有自己的案例與詢價入口。',
       ],
-      ['已有官網，只改局部', '網站調整', '/web-design', '先檢查現有網站，列出要修的版面或表單。'],
     ],
     extra: '流程自動化',
     detail: '另外把詢價資料整理成每日清單',
@@ -139,7 +148,7 @@ export default function Estimate({ onSelect }: { onSelect: (summary: string) => 
                 {label}
               </label>
             ))}
-            {option && (
+            {option && group.detail && (
               <label className={styles.extra}>
                 <input
                   type="checkbox"
@@ -182,7 +191,8 @@ export default function Estimate({ onSelect }: { onSelect: (summary: string) => 
           ) : (
             <>
               <h3>先選目標，再選使用情境</h3>
-              <p>不用留聯絡資料，就能查看建議服務和參考起價。</p>
+              <p>不用留聯絡資料，就能查看參考起價。</p>
+              <a href="/website-care">需要每月維護？了解顧問陪跑 →</a>
             </>
           )}
         </div>

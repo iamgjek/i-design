@@ -1,3 +1,4 @@
+import { rescueGuides } from '../content/rescue'
 import { siteGuides } from '../content/siteGuides'
 import LaunchChecklist from './LaunchChecklist'
 import SiteBudget from './SiteBudget'
@@ -63,6 +64,19 @@ export function Insights() {
           <a href="/cases">實作案例 →</a>
         </div>
       </div>
+      <section className={styles.shortcuts} aria-labelledby="rescue-topics">
+        <h2 id="rescue-topics">網站做好了，卡在哪一步？</h2>
+        <ul>
+          {rescueGuides.map((item) => (
+            <li key={item.path}>
+              <a href={item.path}>
+                {item.title}
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section className={styles.shortcuts} aria-labelledby="work-topics">
         <h2 id="work-topics">哪件事最常耽誤你？</h2>
         <ul>

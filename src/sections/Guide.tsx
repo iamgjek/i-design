@@ -1,6 +1,6 @@
 import { articles } from '../content/stories'
 import { insurance } from '../content/insurance'
-import type { Guide } from '../content/pages'
+import { primaryGuides, type Guide } from '../content/pages'
 import { prices } from '../content/pricing'
 import styles from './Guide.module.css'
 
@@ -54,6 +54,11 @@ export default function GuidePage({
         <div className={styles.example}>
           <small>✳　舉個例子</small>
           <p>{g.example}</p>
+          {primaryGuides.includes(g) && (
+            <a className={styles.caseLink} href="/cases/ai-website-inquiry">
+              看本站如何驗收詢價表單 →
+            </a>
+          )}
           {['/ai-automation', '/custom-development'].includes(g.path) && (
             <a className={styles.caseLink} href={insurance.path}>
               看實作案例　一次填寫兩份投保表單 →

@@ -111,6 +111,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/about',
     '/faq',
     '/privacy',
+    '/cases/ai-website-inquiry',
     '/cases/website-from-zero',
     '/cases/shopee2multi',
     '/cases/ai-customer-service',
@@ -122,6 +123,15 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/cases/membership-rebuild',
     '/cases/ai-site-assistant',
     '/insights',
+    '/ai-website-checkup',
+    '/ai-website-rescue',
+    '/inquiry-follow-up',
+    '/website-care',
+    '/insights/ai-site-google',
+    '/insights/vibe-coding-form',
+    '/insights/traffic-no-inquiries',
+    '/insights/form-spam',
+    '/insights/domain-ownership',
     '/insights/automation-checklist',
     '/insights/excel-to-system',
     '/insights/ai-customer-service',
@@ -209,7 +219,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     if (type) {
       const entity = graph.find((x) => x['@type'] === type).mainEntity
       if (path === '/faq') {
-        assert.equal(entity.length, 9)
+        assert.equal(entity.length, 12)
         for (const question of entity)
           assert.ok(
             doc.includes('<summary>' + question.name + '</summary>') &&
@@ -257,7 +267,11 @@ test('site navigation reaches all pages and service cards describe destinations'
   }
   assert.doesNotMatch(html, /看看費用|aria-label="網站導覽"/)
   for (const [path, label] of [
-    ['/web-design', '看企業網站怎麼規劃'],
+    ['/web-design', '需要從零做網站？看企業網站怎麼規劃'],
+    ['/ai-website-checkup', '看健檢清單'],
+    ['/ai-website-rescue', '看單項救援'],
+    ['/inquiry-follow-up', '看詢價流程'],
+    ['/website-care', '看陪跑內容'],
     ['/ai-automation', '看哪些工作能自動化'],
     ['/custom-development', '了解客製系統開發'],
   ]) {

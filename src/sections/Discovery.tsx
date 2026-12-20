@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { rescueGuides } from '../content/rescue'
 import { insurance } from '../content/insurance'
 import { shop, voice, warehouse, members, tourism, assistant } from '../content/stories'
 import { money } from '../content/pricing'
 import css from './Discovery.module.css'
 
 const tasks = [
+  ...rescueGuides.map((g) => [g.name, g.tips[0], g] as const),
   [
     '同一份資料填好幾次',
     '先把兩張表裡相同的欄位圈起來。只輸入一次，讓其他表單自動帶入，最後再由人核對。',
@@ -116,8 +118,8 @@ export default function Discovery({ onSelect }: { onSelect: (text: string) => vo
   return (
     <section className={css.discovery} id="daily">
       <small>01　 /　 EVERYDAY WORK</small>
-      <h2>你每天也在忙這些嗎？</h2>
-      <p>選出讓你最頭痛的事，可以複選。下方會出現改善建議和實際案例。</p>
+      <h2>網站或工作流程，哪裡卡住了？</h2>
+      <p>選出讓你最頭痛的事，可以複選。下方會出現改善建議和自查指南或案例。</p>
       <div className={css.choices} role="group" aria-label="工作困擾">
         {tasks.map(([name], i) => (
           <button
@@ -143,7 +145,9 @@ export default function Discovery({ onSelect }: { onSelect: (text: string) => vo
           <div className={css.tip} key={name}>
             <h3>{name}</h3>
             <p>{tip}</p>
-            <a href={item.path}>看相關案例　{item.name} →</a>
+            <a href={item.path}>
+              {item.path.startsWith('/insights/') ? '看自查指南' : '看相關案例'}　{item.name} →
+            </a>
           </div>
         )
       })}
@@ -155,14 +159,14 @@ export default function Discovery({ onSelect }: { onSelect: (text: string) => vo
           onClick={() =>
             onSelect(
               selected.length
-                ? '我想預約免費工作流程健檢，想改善的問題有「' +
+                ? '我想預約免費諮詢，想改善的問題有「' +
                     selected.map((i) => tasks[i][0]).join('」、「') +
                     '」。'
                 : '',
             )
           }
         >
-          預約免費工作流程健檢 ↓
+          預約免費諮詢 ↓
         </a>
         <a href="#services">看看 Ian 能怎麼幫忙 ↓</a>
       </div>

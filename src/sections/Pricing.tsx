@@ -16,11 +16,8 @@ export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
           <h3>
             NT$0 <em>一起試試看</em>
           </h3>
-          <p>
-            預算有限也沒關係，帶一件工作來聊聊，比如收到一長串客戶來信，該怎麼整理？我們可以用範例教你請
-            AI 列出重點和待辦，讓你下次自己就會做
-          </p>
-          <p>分享經驗、推薦工具和初次示範都免費，聊完不用急著決定合作</p>
+          <p>帶上網址，告訴我你原本期待客人怎麼找到你、在哪裡留下詢問，以及目前卡在哪一步。</p>
+          <p>初談免費。付費健檢會交付三項優先修正建議，健檢費可折抵後續修正。</p>
           <a href="#contact">填寫諮詢表單 ↓</a>
         </div>
         <div className={styles.bill}>

@@ -37,7 +37,7 @@ export default function About() {
           </p>
           <p>
             i-design
-            把設計、網站開發和產品規劃放在一起，從電商訂單、客服追蹤到文件處理，我習慣先看你怎麼工作，再一起找出能省下的步驟。
+            你用 AI 做好網站，我就從客人搜尋、填表到你收到詢問，一步步找出問題。需要從零做網站、整理訂單或開發系統，我也能幫忙。
           </p>
           <div className={styles.related}>
             <a href="/about">認識 Ian →</a>

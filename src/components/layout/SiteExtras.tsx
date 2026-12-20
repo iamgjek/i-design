@@ -11,9 +11,9 @@ export function Footer() {
           i-design<span>✳</span>
         </a>
         <p>
-          今天就先忙到這裡吧。
+          你用 AI 做，
           <br />
-          剩下的，看看能不能交給電腦。
+          我幫你上線、被找到、收到詢問。
         </p>
         <a href="mailto:service@i-design.app">service@i-design.app</a>
       </div>

@@ -23,9 +23,16 @@ const organization = {
   logo: site + 'avatar.png',
   email: 'service@i-design.app',
   description:
-    'i-design 協助台灣中小企業與工作室建立一頁式網站、企業形象網站與客製管理系統，透過 AI 簡化表單、訂單與客戶追蹤。',
+    '你用 AI 做，我幫你上線、被找到、收到詢問。i-design 提供 AI 網站健檢、單項救援、詢價自動化與外部技術顧問陪跑，初談免費。',
   areaServed: 'TW',
-  knowsAbout: ['網站設計', '流程自動化', '客製化系統開發'],
+  knowsAbout: [
+    'AI 網站健檢',
+    'AI 網站救援',
+    '詢價自動化',
+    '網站設計',
+    '流程自動化',
+    '客製化系統開發',
+  ],
 }
 const author = {
   '@type': 'Person',
@@ -55,7 +62,7 @@ export function render(path: string) {
             ? story.description
             : guide
               ? guide.price + '。' + guide.intro
-              : 'i-design 協助台灣中小企業與工作室建立一頁式網站、企業形象網站與客製管理系統，透過 AI 簡化表單、訂單與客戶追蹤。不懂 AI 也能從日常工作找出改善機會，預約免費工作流程健檢。'
+              : '你用 AI 做，我幫你上線、被找到、收到詢問。i-design 提供 AI 網站健檢、單項救援、詢價自動化與外部技術顧問陪跑，初談免費。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,

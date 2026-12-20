@@ -64,27 +64,39 @@ const posters = [
       <path fill="#ffbf51" d="M92 55l37-18 38 18-38 19z"></path>
     </g>
   </svg>,
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 260 182"
+    stroke="#291d16"
+    strokeWidth="4.5"
+    fill="#fff6e3"
+    strokeLinejoin="round"
+  >
+    <g transform="rotate(7 130 91)">
+      <rect x="58" y="32" width="144" height="118" rx="14" />
+      <path d="M58 65H202M92 20V44M168 20V44" strokeLinecap="round" />
+      <path d="M99 102l22 20 42-40" fill="none" strokeWidth="9" />
+    </g>
+  </svg>,
 ]
 export default function Services() {
   return (
     <section id="services" className={styles.edit}>
       <small>02　 /　 WHAT WE DO</small>
       <h2>
-        你想自己學，
+        網站做好了，
         <wbr />
-        還是交給我做？<span>✳</span>
+        接下來呢？<span>✳</span>
       </h2>
-      <p>
-        想自己學，我可以拿日常工作示範 AI
-        工具。想和團隊一起做，我可以當外部技術顧問，協助整理流程、挑工具。沒有工程師，也可以把規劃和開發交給我。
-      </p>
+      <p>保留你用 AI 做好的成果。還不知道問題在哪，先健檢。知道哪裡壞了，就直接修。</p>
       <div className={styles.offers}>
-        {services.map(({ label, title, description, path, action }, i) => (
+        {services.map(({ label, title, price, description, path, action }, i) => (
           <article key={label}>
             <div className={styles.poster}>{posters[i]}</div>
             <div className={styles.info}>
               <small>{label}</small>
               <h3>{title}</h3>
+              <strong>{price}</strong>
               <p>{description}</p>
               <a href={path}>{action} →</a>
             </div>
@@ -92,7 +104,9 @@ export default function Services() {
         ))}
       </div>
       <div className={styles.related}>
-        <a href="/one-page-website">只需要一頁式網站？ →</a>
+        <a href="/ai-automation">看哪些工作能自動化 →</a>
+        <a href="/custom-development">了解客製系統開發 →</a>
+        <a href="/web-design">需要從零做網站？看企業網站怎麼規劃 →</a>
         <a href="/technical-consulting">先找技術顧問討論 →</a>
       </div>
     </section>

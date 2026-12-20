@@ -1,7 +1,7 @@
 from pages import check_pages
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-from PIL import Image,ImageChops,ImageFilter
+
 import os
 os.chdir(Path(__file__).resolve().parent)
 Path('../test-results').mkdir(exist_ok=True)
@@ -61,41 +61,20 @@ with sync_playwright() as pw:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
-  # Compare unchanged content independently of the new navigation, copy and vertical offsets.
-  captures=[]
-  tables=[]
-  for name in ['original.html','']:
-   p.goto('https://localhost/'+name)
-   p.wait_for_selector('#play [data-testid="option"]' if name!='original.html' else '#play .option')
-   p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>{i.loading="eager";return i.decode()}))}')
-   assert p.evaluate('document.documentElement.scrollWidth')==w
-   assert p.locator('tbody > tr > td:nth-child(2)').count()==7
-   assert ''.join(p.locator('h1').text_content().split())=='有些事情真的不用這麼累'
-   if not name: check_contact_spacing(p)
-   tables.append(p.locator('#price td').evaluate_all('cells=>cells.map(c=>[c.innerText,c.offsetWidth,c.offsetHeight,getComputedStyle(c).textAlign])'))
-   captures.append([item.screenshot(animations='disabled') for item in p.locator('h1, #price tr').all()])
-   p.screenshot(path=f"../test-results/{name or 'react'}-{w}.png",full_page=True,animations='disabled')
-  assert tables[0]==tables[1],(w,tables)
-  from io import BytesIO
-  for row,(old,new) in enumerate(zip(*captures)):
-   a,c=[Image.open(BytesIO(data)).convert('RGB') for data in (old,new)]
-   assert abs(a.width-c.width)<=1 and abs(a.height-c.height)<=1,(a.size,c.size)
-   # Each line can round to a different baseline. Compare both directions
-   # against the local one-pixel color range, keeping the text and dimensions exact.
-   region=(2,2,min(a.width,c.width)-2,min(a.height,c.height)-2)
-   def outside_range(actual,reference):
-    lower=reference.filter(ImageFilter.MinFilter(3))
-    upper=reference.filter(ImageFilter.MaxFilter(3))
-    error=ImageChops.add(ImageChops.subtract(lower,actual),ImageChops.subtract(actual,upper))
-    pixels=error.crop((1,1,error.width-1,error.height-1)).convert('L')
-    return sum(pixels.histogram()[48:])/(pixels.width*pixels.height)
-   a,c=a.crop(region),c.crop(region)
-   delta=max(outside_range(a,c),outside_range(c,a))
-   print('Visual delta',w,row,a.size,delta,flush=True)
-   assert delta<0.005,(w,a.size,delta)
+  p.goto('https://localhost/')
+  p.wait_for_selector('#play [data-testid="option"]')
+  p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>{i.loading="eager";return i.decode()}))}')
+  assert p.evaluate('document.documentElement.scrollWidth')==w
+  assert ''.join(p.locator('h1').text_content().split())=='你用AI做，我幫你上線、被找到、收到詢問。'
+  assert p.locator('#price tr').count()==10
+  assert p.locator('#price td:first-child').all_inner_texts()[:4]==['AI 網站健檢','AI 網站救援','詢價不漏接','外部技術顧問陪跑']
+  assert p.locator('#price td:last-child').all_inner_texts()[:4]==['NT$3,000 起','NT$8,000 起','NT$15,000 起','月費制，依範圍報價']
+  assert p.locator('h1, #price td, #services article').evaluate_all('items=>items.every(el=>el.scrollWidth<=el.clientWidth+1)')
+  check_contact_spacing(p)
+  p.screenshot(path=f"../test-results/react-{w}.png",full_page=True,animations='disabled')
   assert '咖啡店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
   assert '看看費用' not in p.inner_text('#services')
-  assert p.locator('#services article a').all_inner_texts()==['看企業網站怎麼規劃 →','看哪些工作能自動化 →','了解客製系統開發 →']
+  assert p.locator('#services article a').all_inner_texts()==['看健檢清單 →','看單項救援 →','看詢價流程 →','看陪跑內容 →']
   p.evaluate('window.scrollTo({top:0,behavior:"instant"})')
   click=p.click
   if w<=800:
@@ -184,8 +163,8 @@ with sync_playwright() as pw:
  p=b.new_page(java_script_enabled=False)
  p.route('**/*',serve)
  p.goto('https://localhost/')
- assert p.locator('h1').is_visible() and p.locator('#price tr').count()==7
- assert p.locator('#services article').count()==3 and p.locator('#contact a[href^="mailto:"]').is_visible()
+ assert p.locator('h1').is_visible() and p.locator('#price tr').count()==10
+ assert p.locator('#services article').count()==4 and p.locator('#contact a[href^="mailto:"]').is_visible()
  print('No-JS content PASS')
  b.close()
 with sync_playwright() as pw:

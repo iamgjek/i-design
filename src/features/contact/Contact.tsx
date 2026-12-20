@@ -5,7 +5,7 @@ import styles from './Contact.module.css'
 import { limits } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
 export default function Contact({ path, summary }: { path: string; summary: string }) {
-  const review = path === '/' && (!summary || summary.startsWith('我想預約免費工作流程健檢'))
+  const review = path === '/' && (!summary || summary.startsWith('我想預約免費諮詢'))
   const source = caseStudies.find((item) => item.path === path)
   const started = useRef(false)
   const invalid = useRef(false)
@@ -30,12 +30,12 @@ export default function Contact({ path, summary }: { path: string; summary: stri
       )}
       {review ? (
         <>
-          <h2>免費工作流程健檢</h2>
+          <h2>免費諮詢</h2>
           <p>
-            用 30
-            分鐘聊一件最耗時間的工作。我會和你找出卡住的步驟，建議可以先試的工具，再一起評估是否值得開發系統。
+            先聊 30
+            分鐘。告訴我網站網址、哪一步不順，或你想改善的工作流程。請勿提供密碼、金鑰或客戶個資。
           </p>
-          <p>不用準備規格書。留下需求後，我會用 Email 和你約時間，初次交流免費。</p>
+          <p>我會用 Email 和你約時間。初談免費，完整網站健檢另行收費，可折抵後續修正。</p>
           {summary && (
             <p>
               {summary}　
@@ -74,7 +74,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             <br />
             沒預算，我們交朋友
           </h2>
-          <p>最近有哪件工作，讓你忍不住想說「難道沒有更簡單的做法嗎？」</p>
+          <p>有網站可以附上公開網址，說說你卡在哪一步。還在規劃也可以先聊。</p>
         </>
       )}
       <form
@@ -167,7 +167,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             required
             readOnly={pending}
             onChange={(event) => setLength(event.target.value.length)}
-            placeholder="每次改價都要更新好幾份資料，有沒有更快的做法？"
+            placeholder="我用 AI 做好網站，表單顯示成功，信箱卻沒收到信。"
           />
         </label>
         <p>

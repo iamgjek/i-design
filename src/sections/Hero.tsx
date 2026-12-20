@@ -10,11 +10,13 @@ export default function Hero({ onReview }: { onReview: () => void }) {
         </small>
         {'\n'}
         <h1>
-          {'有些事情'}
+          {'你用 AI 做，'}
           <br />
-          {'真的不用'}
+          {'我幫你上線、'}
+          <br />
+          {'被找到、'}
           <span>
-            {'這麼累'}
+            {'收到詢問。'}
             <svg viewBox={'0 0 300 22'}>
               <path
                 d={'M3 19Q100 -4 297 8Q198 7 96 20'}
@@ -27,9 +29,9 @@ export default function Hero({ onReview }: { onReview: () => void }) {
         </h1>
         {'\n'}
         <p>
-          {'我是 Ian，幫你做網站、開發訂單管理系統，'}
+          {'我是 Ian。網站做好了，Google 卻搜不到？'}
           <br className={'wide'} />
-          {'也教你用 AI 整理報表、回覆客戶。'}
+          {'或是客人填了表單，你卻沒收到信？'}
         </p>
         {'\n'}
         <div className={'actions'}>
@@ -44,15 +46,15 @@ export default function Hero({ onReview }: { onReview: () => void }) {
                 strokeWidth={'1.8'}
               ></path>
             </svg>
-            {'找出能省力的工作 '}
+            {'看看哪裡卡住了 '}
             <b>{'↓'}</b>
           </a>
           <a onClick={onReview} href={'#contact'}>
-            {'免費工作流程健檢 ↓'}
+            {'免費諮詢 ↓'}
           </a>
         </div>
         <aside>
-          不懂 AI 也沒關係，先聊聊你每天怎麼工作。
+          帶個網址或截圖就能聊。
           <a href="#estimate">
             <u>試算專案費用 ↓</u>
           </a>

@@ -61,7 +61,7 @@ export default function Profile({ headline }: { headline: string }) {
       <div className={styles.split}>
         <h2>有時候，你只需要少做一點。</h2>
         <div>
-          <p>你可能需要一個網站、一套管理系統，或是一個幫你處理日常工作的 AI 助手。</p>
+          <p>你可能已經用 AI 做好網站，只差綁好網址、讓 Google 讀到服務內容，或是確認每一封詢價信都寄得到。</p>
           <p>也可能只是改一張 Excel、調整一個流程，就能解決困擾你好幾年的問題。</p>
           <p>如果一行公式就能搞定，我也不想花三個月幫你開發一套系統。</p>
           <p>

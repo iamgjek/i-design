@@ -1,4 +1,4 @@
-import { prices } from './pricing'
+import { priceOf, faq } from './pricing'
 
 export const companyPages = [
   {
@@ -9,9 +9,9 @@ export const companyPages = [
     event: 'view_cases',
     pose: 'coding',
     label: 'FIELD NOTES',
-    headline: '工作流程，怎麼改？',
+    headline: '網站上線後，怎麼接住客人？',
     description:
-      '從海外購物、旅行集章，到土地搜尋、會員搬家與 AI 網站管理，挑一個和你工作相近的案例，親手試試流程怎麼改。',
+      '從 i-design 的詢價表單、海外購物、旅行集章，到土地搜尋、會員搬家與 AI 網站管理，挑一個和你工作相近的案例，親手試試流程怎麼改。',
   },
   {
     path: '/about',
@@ -23,19 +23,19 @@ export const companyPages = [
     label: 'BEHIND THE CUP',
     headline: '你好，我是 Ian。',
     description:
-      '你好，我是 Ian，討厭的「厭」。從設計師、前端工程師到產品經理，我用網站設計、實用工具和 AI 自動化，幫工作室與中小企業省下重複工作。',
+      '你好，我是 Ian，討厭的「厭」。從設計師、前端工程師到產品經理，我幫工作室與中小企業把 AI 做好的網站上線，從 Google 搜尋到收到詢價，逐步確認客戶走得通。',
   },
   {
     path: '/faq',
     name: '常見問題',
-    title: '網站設計與 AI 自動化常見問題｜費用、交期與合作方式',
+    title: 'AI 網站健檢、救援與詢價自動化常見問題｜費用、交期與合作方式',
     type: 'FAQPage',
     event: 'view_faq',
     pose: 'think',
     label: 'QUESTIONS & ANSWERS',
     headline: '常見問題',
     description:
-      '第一次找人做網站、整理表單或導入 AI？從諮詢要準備什麼、怎麼抓預算，到交付前要測哪些情境，先找你最在意的問題。',
+      '自己用 AI 做了網站，想找人接手上線或修好表單？從諮詢要準備什麼、怎麼抓預算，到交付前要測哪些情境，先找你最在意的問題。',
   },
 ] as const
 
@@ -78,6 +78,22 @@ export const questions: Record<CompanyPage['path'], Group[]> = {
   ],
   '/faq': [
     {
+      title: '用 AI 做好網站之後',
+      link: '/ai-website-checkup',
+      label: '了解 AI 網站健檢',
+      items: [
+        [faq[0][0], faq[0][1]],
+        [
+          '一定要整站重做嗎？',
+          '先看目前的平台能改哪些地方。若已經知道表單寄不到，可以直接討論單項救援。',
+        ],
+        [
+          '網站上線後有人能持續照看嗎？',
+          '外部技術顧問陪跑採月費制，依每月巡檢、維護與支援範圍報價。',
+        ],
+      ],
+    },
+    {
       title: '初次諮詢',
       link: '/about',
       label: '認識 Ian',
@@ -103,11 +119,11 @@ export const questions: Record<CompanyPage['path'], Group[]> = {
       items: [
         [
           '一頁式網站和企業形象網站怎麼選？',
-          `一頁式網站 ${prices[2][1]}，適合推廣單一服務或活動。企業形象網站 ${prices[4][1]}，適合需要分頁說明不同服務、作品與客群的公司。`,
+          `一頁式網站 ${priceOf('一頁式網站')}，適合推廣單一服務或活動。企業形象網站 ${priceOf('企業形象網站')}，適合需要分頁說明不同服務、作品與客群的公司。`,
         ],
         [
           '已有網站，可以只改一部分嗎？',
-          `可以，網站調整 ${prices[0][1]}。先提供公開網址、使用裝置和遇到的問題，例如手機版表單被鍵盤遮住，方便評估修改範圍。`,
+          `可以，單項 AI 網站救援 ${priceOf('AI 網站救援')}。先提供公開網址、使用裝置和遇到的問題，例如手機版表單被鍵盤遮住，方便評估修改範圍。`,
         ],
         [
           '除了建置費，每年還要付哪些費用？',
@@ -126,7 +142,7 @@ export const questions: Record<CompanyPage['path'], Group[]> = {
         ],
         [
           '流程自動化和客製系統差在哪裡？',
-          `流程自動化 ${prices[3][1]}，適合在既有工具之間整理或傳送資料。若需要多人共用資料、設定權限和追蹤修改紀錄，可評估客製管理系統，${prices[6][1]}。`,
+          `流程自動化 ${priceOf('流程自動化')}，適合在既有工具之間整理或傳送資料。若需要多人共用資料、設定權限和追蹤修改紀錄，可評估客製管理系統，${priceOf('客製管理系統')}。`,
         ],
         [
           '多久能上線？驗收要怎麼做？',
