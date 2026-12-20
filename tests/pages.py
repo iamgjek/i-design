@@ -49,6 +49,23 @@ def check_pages(browser):
                 for label, result in [('只展示服務','靜態頁面'), ('查詢進度','案件資料庫'), ('接收詢問','Resend')]:
                     demo.get_by_role('button', name=label).click()
                     assert result in demo.get_by_role('status').inner_text()
+                def amount(label, value):
+                    demo.get_by_label(label, exact=True).fill(value)
+                def total():
+                    return demo.locator('[aria-live=polite]').inner_text()
+                assert 'NT$ 600' in total()
+                amount('每月寄信封數', '2000')
+                amount('每月傳輸量（GB）', '110')
+                amount('儲存空間（GB）', '10')
+                assert 'NT$ 1,440' in total()
+                demo.get_by_label('會員登入').check()
+                assert 'NT$ 7,440' in total()
+                demo.get_by_role('button',name='只展示服務').click()
+                assert 'NT$ 1,080' in total()
+                amount('網域年費', '-1')
+                assert '請檢查' in total()
+                demo.get_by_role('button',name='還原示例').click()
+                assert 'NT$ 600' in total()
             if slug=='cases/shopee2multi':
                 page.get_by_role('button',name='移除深藍 500 ml').click()
                 assert '3 列' in page.locator('#example').inner_text()
