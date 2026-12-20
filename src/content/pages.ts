@@ -1,3 +1,4 @@
+import { hubs } from './hubs'
 import { stories, insights } from './stories'
 import { companyPages } from './company'
 import { insurance } from './insurance'
@@ -263,11 +264,11 @@ export const guides: Guide[] = [
 export function pageTitle(path: string) {
   if (path === '/privacy') return '隱私權說明｜i-design'
   if (path === '/404') return '找不到頁面｜i-design'
-  const info = [...companyPages, ...stories, insights].find((p) => p.path === path)
+  const info = [...hubs, ...companyPages, ...stories, insights].find((p) => p.path === path)
   if (info) return info.title + '｜i-design'
   if (path === insurance.path) return insurance.title + '｜i-design'
   return (
     (guides.find((g) => g.path === path)?.title ??
-      'AI 網站健檢與救援｜幫你上線、被找到、收到詢問') + '｜i-design'
+      '網站健檢救援與 AI 流程自動化｜中小企業外部技術顧問') + '｜i-design'
   )
 }

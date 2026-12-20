@@ -3,7 +3,7 @@ import { prices, faq } from '../content/pricing'
 export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
   return (
     <section id="price" className={styles.edit}>
-      <small>04　 /　 PRICING & FAQ</small>
+      <small>07　 /　 PRICING & FAQ</small>
       <h2>
         談錢之前，
         <wbr />
@@ -16,7 +16,7 @@ export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
           <h3>
             NT$0 <em>一起試試看</em>
           </h3>
-          <p>帶上網址，告訴我你原本期待客人怎麼找到你、在哪裡留下詢問，以及目前卡在哪一步。</p>
+          <p>網站有問題，帶上網址。想省下重複工作，帶一個去掉個資的範例。</p>
           <p>初談免費。付費健檢會交付三項優先修正建議，健檢費可折抵後續修正。</p>
           <a href="#contact">填寫諮詢表單 ↓</a>
         </div>

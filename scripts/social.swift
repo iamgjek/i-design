@@ -1,7 +1,13 @@
 // Run from the repository root on macOS with swift scripts/social.swift
 import AppKit
 let cards = [
- ("home","你用 AI 做，","我幫你接生意","上線  /  被找到  /  收到詢問","coffee"),
+ ("home","網站卡住了？","工作做不完？","網站健檢救援  /  AI 流程自動化","coffee"),
+ ("website-services","網站健檢與","單項救援","先查問題，再決定怎麼修","coding"),
+ ("workflow-assessment","工作做不完？","從一件事開始","免費工作流程評估","coffee"),
+ ("tools","免費工具中心","自己先試試","網站自查、費用與工時試算","wave"),
+ ("tools-website-checklist","網站沒問題嗎？","八項自己查","找出三件優先確認的事","think"),
+ ("tools-automation-time-calculator","每天省幾分鐘，","一年差多少？","流程自動化工時試算","cheer"),
+ ("tools-website-cost-calculator","做網站要多少？","第一年算給你看","建置費、網域與主機成本","coding"),
  ("ai-website-checkup","AI 網站健檢","先修哪三件？","收錄、詢價、效能與管理權限","think"),
  ("ai-website-rescue","AI 網站救援","先修最急的一件","從重現問題到修復驗收","coding"),
  ("inquiry-follow-up","詢價不漏接","今天誰來回？","即時通知、自動建檔與提醒","wave"),

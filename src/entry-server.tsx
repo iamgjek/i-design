@@ -1,3 +1,4 @@
+import { hubs } from './content/hubs'
 import { articles, caseStudies, insights } from './content/stories'
 import { companyPages, questions } from './content/company'
 import { renderToString, renderToStaticMarkup } from 'react-dom/server'
@@ -10,6 +11,7 @@ export const site = 'https://www.i-design.app/'
 export const paths = [
   '/',
   '/privacy',
+  ...hubs.map((h) => h.path),
   ...[...guides, ...companyPages].map((g) => g.path),
   ...caseStudies.map((s) => s.path),
   insights.path,
@@ -23,7 +25,7 @@ const organization = {
   logo: site + 'avatar.png',
   email: 'service@i-design.app',
   description:
-    '你用 AI 做，我幫你上線、被找到、收到詢問。i-design 提供 AI 網站健檢、單項救援、詢價自動化與外部技術顧問陪跑，初談免費。',
+    'i-design 是中小企業與工作室的外部技術顧問。網站搜不到、收不到信，找 Ian 健檢救援。每天重複整理資料，試試 AI 與流程自動化。',
   areaServed: 'TW',
   knowsAbout: [
     'AI 網站健檢',
@@ -42,6 +44,7 @@ const author = {
   knowsAbout: ['網站設計', '前端開發', '產品管理', '流程自動化', '客服系統整合'],
 }
 export function render(path: string) {
+  const hub = hubs.find((h) => h.path === path)
   const info = companyPages.find((p) => p.path === path)
   const story = [...caseStudies, ...articles].find((s) => s.path === path)
   const column = path === insights.path
@@ -51,8 +54,9 @@ export function render(path: string) {
   const image =
     site + 'social/' + (path === '/' ? 'home' : path.slice(1).replaceAll('/', '-')) + '.jpg'
   const title = pageTitle(path)
-  const description =
-    path === '/privacy'
+  const description = hub
+    ? hub.description
+    : path === '/privacy'
       ? '了解 i-design 如何使用詢價資料、保留詢價信、使用網站分析及處理資料相關要求。'
       : info
         ? info.description
@@ -62,7 +66,7 @@ export function render(path: string) {
             ? story.description
             : guide
               ? guide.price + '。' + guide.intro
-              : '你用 AI 做，我幫你上線、被找到、收到詢問。i-design 提供 AI 網站健檢、單項救援、詢價自動化與外部技術顧問陪跑，初談免費。'
+              : 'i-design 是中小企業與工作室的外部技術顧問。網站搜不到、收不到信，找 Ian 健檢救援。每天重複整理資料，試試 AI 與流程自動化。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,
@@ -85,7 +89,7 @@ export function render(path: string) {
       isPartOf: { '@id': site + '#website' },
       inLanguage: 'zh-TW',
     })
-  if (info || guide || story || column || path === '/privacy') {
+  if (hub || info || guide || story || column || path === '/privacy') {
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
@@ -99,7 +103,7 @@ export function render(path: string) {
           name:
             path === '/privacy'
               ? '隱私權說明'
-              : (info?.name ?? guide?.name ?? story?.name ?? insights.name),
+              : (hub?.name ?? info?.name ?? guide?.name ?? story?.name ?? insights.name),
           item: url,
         },
       ].map(({ name, item }, i) => ({

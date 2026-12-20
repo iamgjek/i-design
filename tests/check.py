@@ -10,7 +10,7 @@ def serve(route):
  url=route.request.url
  if url.startswith('https://localhost/'):
   file=url.split('localhost/')[1] or 'index.html'
-  route.fulfill(path='i-design-v8.html' if file=='original.html' else dist/file)
+  route.fulfill(path=dist/('website-services.html' if file=='website-services' else file))
  else:route.fulfill(body='',content_type='text/css')
 def check_contact_spacing(page):
  # Compare both sides of the slash with the preceding pricing label.
@@ -65,7 +65,7 @@ with sync_playwright() as pw:
   p.wait_for_selector('#play [data-testid="option"]')
   p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>{i.loading="eager";return i.decode()}))}')
   assert p.evaluate('document.documentElement.scrollWidth')==w
-  assert ''.join(p.locator('h1').text_content().split())=='你用AI做，我幫你上線、被找到、收到詢問。'
+  assert ''.join(p.locator('h1').text_content().split())=='網站卡住了？工作做不完？'
   assert p.locator('#price tr').count()==10
   assert p.locator('#price td:first-child').all_inner_texts()[:4]==['AI 網站健檢','AI 網站救援','詢價不漏接','外部技術顧問陪跑']
   assert p.locator('#price td:last-child').all_inner_texts()[:4]==['NT$3,000 起','NT$8,000 起','NT$15,000 起','月費制，依範圍報價']
@@ -74,7 +74,7 @@ with sync_playwright() as pw:
   p.screenshot(path=f"../test-results/react-{w}.png",full_page=True,animations='disabled')
   assert '咖啡店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
   assert '看看費用' not in p.inner_text('#services')
-  assert p.locator('#services article a').all_inner_texts()==['看健檢清單 →','看單項救援 →','看詢價流程 →','看陪跑內容 →']
+  assert p.locator('#services article a').all_inner_texts()==['看健檢清單 →','看單項救援 →']
   p.evaluate('window.scrollTo({top:0,behavior:"instant"})')
   click=p.click
   if w<=800:
@@ -145,8 +145,10 @@ with sync_playwright() as pw:
    assert p.locator('nav summary,nav > a').evaluate_all('els=>els.length===5 && els.every(e=>e.offsetHeight>=44)')
    assert p.locator('nav').evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight')
    p.locator('nav summary').first.click()
-   p.click('nav a[href="#services"]')
-   assert p.url.endswith('#services') and not p.is_visible('nav')
+   p.click('nav a[href="/website-services"]')
+   assert p.url.endswith('/website-services') and not p.is_visible('nav')
+   p.goto('https://localhost/')
+   p.wait_for_selector('#play [data-testid="option"]')
   else:
    assert p.is_visible('nav') and not p.is_visible('#menu')
   if w==360:
@@ -164,7 +166,7 @@ with sync_playwright() as pw:
  p.route('**/*',serve)
  p.goto('https://localhost/')
  assert p.locator('h1').is_visible() and p.locator('#price tr').count()==10
- assert p.locator('#services article').count()==4 and p.locator('#contact a[href^="mailto:"]').is_visible()
+ assert p.locator('#services article').count()==2 and p.locator('#contact a[href^="mailto:"]').is_visible()
  print('No-JS content PASS')
  b.close()
 with sync_playwright() as pw:

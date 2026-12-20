@@ -47,7 +47,7 @@ export default function CoffeeGame() {
     <section id="work" aria-labelledby="gameTitle">
       <div className={styles.counter}>
         <div>
-          <small>休息一下　/　懶豆的一天　·　THE COFFEE SHIFT</small>
+          <small>05　/　懶豆的一天　·　THE COFFEE SHIFT</small>
           <h2 id="gameTitle">幫懶豆喝到一口熱咖啡</h2>
           <p className={styles.intro}>
             懶豆是咖啡店店長。每天忙著抄訂單、改菜單、接電話，等到能坐下來，咖啡早就涼了。

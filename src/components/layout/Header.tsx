@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { guides } from '../../content/pages'
-import { caseStudies, insights, articles } from '../../content/stories'
 import styles from './Header.module.css'
 
 export default function Header({ path }: { path: string }) {
@@ -28,7 +26,12 @@ export default function Header({ path }: { path: string }) {
   }, [])
   function link(href: string, label: string) {
     return (
-      <a key={href} href={href} aria-current={href === path ? 'page' : undefined} onClick={close}>
+      <a
+        key={href}
+        href={href}
+        aria-current={href === path ? 'page' : path.startsWith(href + '/') ? 'location' : undefined}
+        onClick={close}
+      >
         {label}
       </a>
     )
@@ -78,16 +81,27 @@ export default function Header({ path }: { path: string }) {
         {open ? '關閉 ×' : '選單 ＋'}
       </button>
       <nav id="navigation" className={(open ? 'open ' : '') + styles.nav} aria-label="主要選單">
-        {group('服務項目', [
-          { path: home + '#services', name: '服務總覽' },
-          ...guides.filter((g) => g.path !== '/pricing'),
+        {group('網站健檢', [
+          { path: '/website-services', name: '網站問題總覽' },
+          { path: '/ai-website-checkup', name: 'AI 網站健檢' },
+          { path: '/ai-website-rescue', name: 'AI 網站救援' },
+          { path: '/website-care', name: '每月維護' },
+          { path: '/web-design', name: '企業形象網站設計' },
+          { path: '/one-page-website', name: '一頁式網站設計' },
         ])}
-        {group('實作案例', [{ path: '/cases', name: '全部案例' }, ...caseStudies])}
+        {group('AI 自動化', [
+          { path: '/workflow-assessment', name: '免費工作流程評估' },
+          { path: '/ai-automation', name: 'AI 流程自動化' },
+          { path: '/inquiry-follow-up', name: '詢價不漏接' },
+          { path: '/custom-development', name: '客製系統開發' },
+          { path: '/technical-consulting', name: '技術顧問' },
+        ])}
         {group('費用與資源', [
+          { path: '/tools', name: '免費工具中心' },
           { path: '/pricing', name: '服務費用' },
+          { path: '/cases', name: '實作案例' },
+          { path: '/insights', name: '知識專欄' },
           { path: '/faq', name: '常見問題' },
-          insights,
-          ...articles,
         ])}
         {link('/about', '關於我')}
         {link(home + '#work', '懶豆的一天')}

@@ -35,6 +35,13 @@ export default function GuidePage({
             <strong>{g.price}</strong>
           </div>
         </div>
+        {g.path === '/ai-automation' && (
+          <div className={styles.actions}>
+            <a href="/workflow-assessment">免費工作流程評估 →</a>
+            <a href="/tools/automation-time-calculator">算算能省多少工時 →</a>
+            <a href="/inquiry-follow-up">收到詢價後怎麼追蹤？ →</a>
+          </div>
+        )}
         {pricing && estimate}
         {pricing && (
           <div className={styles.menu}>
@@ -54,12 +61,12 @@ export default function GuidePage({
         <div className={styles.example}>
           <small>✳　舉個例子</small>
           <p>{g.example}</p>
-          {primaryGuides.includes(g) && (
+          {primaryGuides.includes(g) && g.path !== '/inquiry-follow-up' && (
             <a className={styles.caseLink} href="/cases/ai-website-inquiry">
               看本站如何驗收詢價表單 →
             </a>
           )}
-          {['/ai-automation', '/custom-development'].includes(g.path) && (
+          {['/ai-automation', '/custom-development', '/inquiry-follow-up'].includes(g.path) && (
             <a className={styles.caseLink} href={insurance.path}>
               看實作案例　一次填寫兩份投保表單 →
             </a>

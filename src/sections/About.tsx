@@ -2,7 +2,7 @@ import styles from './Editorial.module.css'
 export default function About() {
   return (
     <section id="about" className={styles.edit}>
-      <small>03　 /　 BEHIND THE CUP</small>
+      <small>06　 /　 BEHIND THE CUP</small>
       <div className={styles.story}>
         <div className={styles.badge}>
           <svg viewBox="0 0 340 340" aria-hidden="true">
@@ -36,8 +36,8 @@ export default function About() {
             像是仲介公司免費幫忙辦投保，卻得有人逐張填寫、掃描、交件，才多接幾個案子，整個下午就沒了
           </p>
           <p>
-            i-design
-            你用 AI 做好網站，我就從客人搜尋、填表到你收到詢問，一步步找出問題。需要從零做網站、整理訂單或開發系統，我也能幫忙。
+            i-design 你用 AI
+            做好網站，我就從客人搜尋、填表到你收到詢問，一步步找出問題。需要從零做網站、整理訂單或開發系統，我也能幫忙。
           </p>
           <div className={styles.related}>
             <a href="/about">認識 Ian →</a>

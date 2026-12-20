@@ -5,7 +5,14 @@ import styles from './Contact.module.css'
 import { limits } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
 export default function Contact({ path, summary }: { path: string; summary: string }) {
-  const review = path === '/' && (!summary || summary.startsWith('我想預約免費諮詢'))
+  const work =
+    [
+      '/workflow-assessment',
+      '/ai-automation',
+      '/inquiry-follow-up',
+      '/tools/automation-time-calculator',
+    ].includes(path) || summary.startsWith('我想預約免費諮詢')
+  const review = (path === '/' || work) && (!summary || summary.startsWith('我想預約免費諮詢'))
   const source = caseStudies.find((item) => item.path === path)
   const started = useRef(false)
   const invalid = useRef(false)
@@ -24,18 +31,24 @@ export default function Contact({ path, summary }: { path: string; summary: stri
   return (
     <section id="contact">
       {path === '/' ? (
-        <small className={styles.homeLabel}>05　 /　 COFFEE TIME</small>
+        <small className={styles.homeLabel}>08　 /　 COFFEE TIME</small>
       ) : (
         <small>COFFEE TIME</small>
       )}
       {review ? (
         <>
-          <h2>免費諮詢</h2>
-          <p>
-            先聊 30
-            分鐘。告訴我網站網址、哪一步不順，或你想改善的工作流程。請勿提供密碼、金鑰或客戶個資。
-          </p>
-          <p>我會用 Email 和你約時間。初談免費，完整網站健檢另行收費，可折抵後續修正。</p>
+          <h2>{work ? '聊聊最花時間的工作' : '免費諮詢'}</h2>
+          {work ? (
+            <p>告訴我平常怎麼做、一天幾次、用哪些工具。初談免費，可以先用去掉個資的範例討論。</p>
+          ) : (
+            <>
+              <p>
+                先聊 30
+                分鐘。告訴我網站網址、哪一步不順，或你想改善的工作流程。請勿提供密碼、金鑰或客戶個資。
+              </p>
+              <p>我會用 Email 和你約時間。初談免費，完整網站健檢另行收費，可折抵後續修正。</p>
+            </>
+          )}
           {summary && (
             <p>
               {summary}　
@@ -167,7 +180,11 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             required
             readOnly={pending}
             onChange={(event) => setLength(event.target.value.length)}
-            placeholder="我用 AI 做好網站，表單顯示成功，信箱卻沒收到信。"
+            placeholder={
+              work
+                ? '每天要花兩小時，把 LINE 訂單整理到 Excel。'
+                : '我用 AI 做好網站，表單顯示成功，信箱卻沒收到信。'
+            }
           />
         </label>
         <p>

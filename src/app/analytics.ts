@@ -1,10 +1,16 @@
 import { companyPages } from '../content/company'
 import { caseStudies, insights, articles } from '../content/stories'
 import { sourceName } from '../../shared/sources.js'
+import { hubs } from '../content/hubs'
 import { guides } from '../content/pages'
 
 type EventName =
   | (typeof companyPages)[number]['event']
+  | 'website_check_start'
+  | 'website_check_complete'
+  | 'automation_calculate'
+  | 'tool_to_service'
+  | 'select_service_category'
   | 'ai_referral'
   | 'view_case'
   | 'view_insights'
@@ -73,7 +79,12 @@ function clarity(command: 'set' | 'event', name: string, value?: string) {
 }
 
 // Only allow known page slugs and error categories, never form data or raw URLs.
-export function track(name: EventName, reason?: Reason, placement?: 'floating' | 'estimate') {
+export function track(
+  name: EventName,
+  reason?: Reason,
+  placement?: 'floating' | 'estimate',
+  category?: 'website' | 'automation',
+) {
   const normalized = location.pathname.replace(/(?:\.html|\/)$/, '') || '/'
   const page = sourceName(normalized) ? normalized : '/'
   if (name === 'click_consultation') entry = placement || 'inline'
@@ -84,6 +95,7 @@ export function track(name: EventName, reason?: Reason, placement?: 'floating' |
   try {
     window.gtag?.('event', name, {
       service_path: page,
+      ...(category ? { service_category: category } : {}),
       ...(aiSource ? { ai_source: aiSource } : {}),
       ...(origin ? { consultation_entry: origin } : {}),
       ...(placement ? { placement } : {}),
@@ -114,7 +126,8 @@ export function startAnalytics(path: string) {
   else if (path === insights.path) track('view_insights')
   else if (articles.some((s) => s.path === path)) track('view_article')
   else if (path === '/pricing') track('view_pricing')
-  else if (guides.some((g) => g.path === path)) track('view_service')
+  else if (hubs.some((h) => h.path === path) || guides.some((g) => g.path === path))
+    track('view_service')
   else if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
       (entries) => {

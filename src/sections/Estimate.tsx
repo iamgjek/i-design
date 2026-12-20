@@ -9,7 +9,6 @@ const goals = [
     options: [
       ['先找出最該修的三件事', 'AI 網站健檢', '/ai-website-checkup', '健檢費可折抵後續修正。'],
       ['修好一個明確問題', 'AI 網站救援', '/ai-website-rescue', '確認單項範圍和驗收方式。'],
-      ['通知、建檔與追蹤', '詢價不漏接', '/inquiry-follow-up', '送出後通知負責人，到期提醒。'],
     ],
     extra: '流程自動化',
     detail: '',
@@ -37,6 +36,12 @@ const goals = [
     name: '減少重工',
     options: [
       [
+        '收到詢價後通知、建檔與追蹤',
+        '詢價不漏接',
+        '/inquiry-follow-up',
+        '送出後通知負責人，到期提醒。',
+      ],
+      [
         '手動上傳一份檔案轉格式',
         '實用小工具',
         '/custom-development',
@@ -50,7 +55,7 @@ const goals = [
       ],
     ],
     extra: '一頁式網站',
-    detail: '另建對外服務介紹頁',
+    detail: '',
   },
   {
     name: '管理訂單',

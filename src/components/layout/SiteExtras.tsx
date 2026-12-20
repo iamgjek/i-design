@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { guides } from '../../content/pages'
+
 import { companyPages } from '../../content/company'
 import styles from './SiteExtras.module.css'
 
@@ -11,21 +11,20 @@ export function Footer() {
           i-design<span>✳</span>
         </a>
         <p>
-          你用 AI 做，
+          網站有問題，我幫你修。
           <br />
-          我幫你上線、被找到、收到詢問。
+          工作太繁瑣，我幫你省。
         </p>
         <a href="mailto:service@i-design.app">service@i-design.app</a>
       </div>
       <div>
         <strong>服務項目</strong>
-        {guides
-          .filter((g) => g.path !== '/pricing')
-          .map((g) => (
-            <a href={g.path} key={g.path}>
-              {g.name}
-            </a>
-          ))}
+        <a href="/website-services">網站健檢與救援</a>
+        <a href="/ai-automation">AI 與流程自動化</a>
+        <a href="/workflow-assessment">免費工作流程評估</a>
+        <a href="/custom-development">客製系統開發</a>
+        <a href="/technical-consulting">技術顧問</a>
+        <a href="/tools">免費工具中心</a>
       </div>
       <div>
         <strong>認識 i-design</strong>

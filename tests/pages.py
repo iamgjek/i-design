@@ -3,7 +3,7 @@ from pathlib import Path
 
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
-ROUTES = ['ai-website-checkup', 'ai-website-rescue', 'inquiry-follow-up', 'website-care', 'cases/ai-website-inquiry', 'insights/ai-site-google', 'insights/vibe-coding-form', 'insights/traffic-no-inquiries', 'insights/form-spam', 'insights/domain-ownership'] + ['web-design', 'one-page-website', 'ai-automation',
+ROUTES = ['website-services','workflow-assessment','tools','tools/website-checklist','tools/website-cost-calculator','tools/automation-time-calculator'] + ['ai-website-checkup', 'ai-website-rescue', 'inquiry-follow-up', 'website-care', 'cases/ai-website-inquiry', 'insights/ai-site-google', 'insights/vibe-coding-form', 'insights/traffic-no-inquiries', 'insights/form-spam', 'insights/domain-ownership'] + ['web-design', 'one-page-website', 'ai-automation',
           'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/website-from-zero','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','cases/land-search','cases/membership-rebuild','cases/ai-site-assistant','insights','insights/automation-checklist','insights/excel-to-system','insights/ai-customer-service','insights/website-brief','insights/line-orders','insights/form-autofill','insights/daily-excel-report','insights/repeat-questions','insights/quote-template','insights/staff-handover','insights/order-inbox','insights/website-cost','insights/domain-name','insights/website-hosting','insights/google-indexing']
 
 
@@ -36,8 +36,8 @@ def check_pages(browser):
             assert page.locator('link[rel=canonical]').get_attribute('href') == page.url
             assert page.evaluate('document.documentElement.scrollWidth') == width, (width, slug)
             page.evaluate('Promise.all(Array.from(document.images,img=>{img.loading="eager";return img.decode()}))')
-            assert page.locator('nav a[aria-current=page]').get_attribute('href') == '/' + slug
-            assert not page.locator('main #contact small').inner_text().startswith('05')
+            assert page.locator('nav a[aria-current]').get_attribute('href') == '/' + slug.split('/')[0]
+            assert not page.locator('main #contact small').inner_text().startswith('08')
             if slug=='cases/insurance-automation':
                 page.get_by_role('button', name='試著改一次姓名').click()
                 assert page.get_by_text('示範乙', exact=True).count() == 3
@@ -181,6 +181,17 @@ def check_pages(browser):
                 message.fill('自己的需求')
                 assert page.get_by_role('button',name='用這個案例開頭').count()==0
                 assert events(page)[-1][1]=='consultation_start'
+            if slug=='tools/website-checklist':
+                for box in page.get_by_role('checkbox').all(): box.check()
+                assert '8 / 8' in page.locator('main').inner_text()
+                page.get_by_role('button',name='重新檢查').click()
+                assert '0 / 8' in page.locator('main').inner_text()
+            if slug=='tools/website-cost-calculator':
+                page.get_by_role('radio').last.check()
+                assert 'NT$22,200' in page.locator('main').inner_text()
+            if slug=='tools/automation-time-calculator':
+                assert '2.9 個月' in page.locator('main').inner_text()
+                page.locator('main summary').first.click()
             page.locator('main summary').first.click()
             assert page.locator('main details[open]').count() == 1
             if slug == 'faq':
@@ -249,7 +260,7 @@ def check_pages(browser):
         page.goto(ORIGIN)
         if width<=800:
             page.click('#menu')
-        for i, count in enumerate([10, 1 + sum(slug.startswith("cases/") for slug in ROUTES), 3 + sum(slug.startswith("insights/") for slug in ROUTES)]):
+        for i, count in enumerate([6,5,5]):
             toggle = page.locator('nav summary').nth(i)
             toggle.click()
             assert page.locator('nav details[open]').count() == 1 and toggle.evaluate('s=>s.parentElement.open'), (width,i)
@@ -258,7 +269,7 @@ def check_pages(browser):
             assert links.evaluate_all('els=>els.every(e=>e.offsetHeight>=44 && e.getBoundingClientRect().right<=innerWidth && e.getBoundingClientRect().left>=0)')
         page.keyboard.press('Escape')
         assert not page.locator('nav details[open]').count()
-        page.locator('nav summary').nth(1).click()
+        page.locator('nav summary').nth(2).click()
         page.click('nav a[href="/cases"]')
         page.wait_for_url(ORIGIN+'cases')
         page.click('main a[href="/cases/insurance-automation"]')
@@ -273,7 +284,7 @@ def check_pages(browser):
         box=page.locator('#estimate')
         box.scroll_into_view_if_needed()
         page.wait_for_function("window.dataLayer.some(e=>e[1]==='estimate_view')")
-        for goal, amounts in [('改善現有網站',['3,000','8,000','15,000']),('從零建站',['8,000','18,000']),('減少重工',['5,000','15,000']),('管理訂單',['20,000','35,000'])]:
+        for goal, amounts in [('改善現有網站',['3,000','8,000']),('從零建站',['8,000','18,000']),('減少重工',['15,000','5,000','15,000']),('管理訂單',['20,000','35,000'])]:
             box.get_by_role('button',name=goal).click()
             for index,amount in enumerate(amounts):
                 box.get_by_role('radio').nth(index).check()
@@ -303,7 +314,7 @@ def check_pages(browser):
         daily=page.locator('#daily')
         daily.locator('button').first.click()
         daily.locator('button').nth(1).click()
-        assert daily.locator('a[href^="/insights/"]').count()==2
+        assert daily.locator('a[href^="/cases/"]').count()==2
         daily.locator('summary').click()
         assert 'NT$61,600' in daily.inner_text()
         daily.locator('input[type=range]').press('Home')
@@ -313,7 +324,7 @@ def check_pages(browser):
         assert page.evaluate('document.documentElement.scrollWidth')==width
         daily.locator('a[href="#contact"]').click()
         page.get_by_role('button',name='帶入選好的工作困擾').click()
-        assert 'Google 找不到網站' in page.input_value('[name=message]')
+        assert '同一份資料' in page.input_value('[name=message]')
         page.close()
     print('Navigation PASS')
     page = browser.new_page(java_script_enabled=False)

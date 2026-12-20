@@ -1,4 +1,10 @@
 export const sources = Object.freeze({
+  '/website-services': '網站健檢與救援',
+  '/workflow-assessment': '免費工作流程評估',
+  '/tools': '免費工具中心',
+  '/tools/website-checklist': '網站健檢自查表',
+  '/tools/automation-time-calculator': '自動化工時試算',
+  '/tools/website-cost-calculator': '網站費用試算',
   '/ai-website-checkup': 'AI 網站健檢',
   '/ai-website-rescue': 'AI 網站救援',
   '/inquiry-follow-up': '詢價不漏接',

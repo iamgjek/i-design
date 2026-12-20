@@ -1,3 +1,4 @@
+import { track } from '../app/analytics'
 import { LazyBean } from '../features/lazy-bean/LazyBean'
 export default function Hero({ onReview }: { onReview: () => void }) {
   return (
@@ -10,13 +11,11 @@ export default function Hero({ onReview }: { onReview: () => void }) {
         </small>
         {'\n'}
         <h1>
-          {'你用 AI 做，'}
+          網站卡住了？
           <br />
-          {'我幫你上線、'}
-          <br />
-          {'被找到、'}
+          {'工作'}
           <span>
-            {'收到詢問。'}
+            {'做不完？'}
             <svg viewBox={'0 0 300 22'}>
               <path
                 d={'M3 19Q100 -4 297 8Q198 7 96 20'}
@@ -29,13 +28,20 @@ export default function Hero({ onReview }: { onReview: () => void }) {
         </h1>
         {'\n'}
         <p>
-          {'我是 Ian。網站做好了，Google 卻搜不到？'}
+          {'我是 Ian，幫你修好網站、接到詢問，'}
           <br className={'wide'} />
-          {'或是客人填了表單，你卻沒收到信？'}
+          {'也教你用 AI，讓每天重複的工作少一點。'}
         </p>
         {'\n'}
         <div className={'actions'}>
-          <a className={'cta'} href={'#daily'}>
+          <a
+            className={'cta'}
+            href={'#services'}
+            onClick={() => {
+              onReview()
+              track('select_service_category', undefined, undefined, 'website')
+            }}
+          >
             <svg viewBox={'0 0 26 26'}>
               <path
                 d={
@@ -46,15 +52,21 @@ export default function Hero({ onReview }: { onReview: () => void }) {
                 strokeWidth={'1.8'}
               ></path>
             </svg>
-            {'看看哪裡卡住了 '}
+            {'我的網站有問題 '}
             <b>{'↓'}</b>
           </a>
-          <a onClick={onReview} href={'#contact'}>
-            {'免費諮詢 ↓'}
+          <a
+            onClick={() => {
+              onReview()
+              track('select_service_category', undefined, undefined, 'automation')
+            }}
+            href={'#daily'}
+          >
+            {'我想讓工作更省力 ↓'}
           </a>
         </div>
         <aside>
-          帶個網址或截圖就能聊。
+          首次諮詢免費，不用準備規格書。
           <a href="#estimate">
             <u>試算專案費用 ↓</u>
           </a>

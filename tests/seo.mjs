@@ -100,6 +100,12 @@ test('social previews and site icons reference deployed assets', () => {
 test('every public route has unique metadata, working links, GA4 and rendered answers', () => {
   const paths = [
     '/',
+    '/website-services',
+    '/workflow-assessment',
+    '/tools',
+    '/tools/website-checklist',
+    '/tools/automation-time-calculator',
+    '/tools/website-cost-calculator',
     '/web-design',
     '/one-page-website',
     '/ai-automation',
@@ -195,7 +201,8 @@ test('every public route has unique metadata, working links, GA4 and rendered an
         )
     }
     if (path === '/') continue
-    assert.ok(html.includes('href="' + path + '"'))
+    const root = path.split('/')[1]
+    assert.ok(html.includes('href="' + (path.split('/').length > 2 ? '/' + root : path) + '"'))
 
     const graph = JSON.parse(doc.match(/application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
     assert.equal(
@@ -246,7 +253,12 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       if (path === '/cases/insurance-automation')
         assert.ok(doc.includes('虛構資料') && doc.includes('原型'))
       assert.doesNotMatch(doc, /href="[^"]*\.pdf|src="[^"]*\.pdf/i)
-    } else if (path !== '/pricing')
+    } else if (
+      path.startsWith('/tools') ||
+      ['/website-services', '/workflow-assessment'].includes(path)
+    )
+      assert.equal(graph.find((item) => item['@type'] === 'WebPage').url, url)
+    else if (path !== '/pricing')
       assert.equal(graph.find((item) => item['@type'] === 'Service').url, url)
   }
   assert.equal(images.size, paths.length)
@@ -263,7 +275,22 @@ test('site navigation reaches all pages and service cards describe destinations'
       assert.ok(html.split('<footer')[1].includes('href="/privacy"'))
       continue
     }
-    assert.ok(nav.includes('href="' + slug + '"'), slug)
+    const parent = slug.startsWith('/cases/')
+      ? '/cases'
+      : slug.startsWith('/insights/')
+        ? '/insights'
+        : slug.startsWith('/tools/')
+          ? '/tools'
+          : ''
+    if (parent) {
+      assert.ok(nav.includes('href="' + parent + '"'))
+      assert.ok(
+        readFileSync('dist' + parent + '.html', 'utf8')
+          .split('<main')[1]
+          .includes('href="' + slug + '"'),
+        slug,
+      )
+    } else assert.ok(nav.includes('href="' + slug + '"'), slug)
   }
   assert.doesNotMatch(html, /看看費用|aria-label="網站導覽"/)
   for (const [path, label] of [
