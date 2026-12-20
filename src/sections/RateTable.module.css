@@ -30,6 +30,7 @@
   padding-inline-end: var(--row-inset);
   width: 43%;
   text-align: right;
+  text-wrap: balance;
   font-variant-numeric: tabular-nums;
 }
 .rates span {
