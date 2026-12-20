@@ -15,7 +15,7 @@ test('wrong answer, replay, manual stamps and reset', () => {
   let state = initial
   for (const scene of [0, 1, 1, 2]) {
     state = gameReducer(state, { type: 'go', scene })
-    state = gameReducer(state, { type: 'answer', choice: 0 })
+    state = gameReducer(state, { type: 'answer', choice: 1 - scenes[scene].correct })
     assert.equal(state.phase, 'question')
     state = gameReducer(state, { type: 'answer', choice: scenes[scene].correct })
   }
