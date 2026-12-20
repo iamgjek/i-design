@@ -38,25 +38,25 @@ export default function CoffeeGame() {
   function feedback() {
     if (last)
       return earned.length === finalScene
-        ? '三枚章集滿！今天換你準時下班。'
+        ? '三枚章集滿！找回漏單、避免重複出貨、通知客人。'
         : '親手' + progress + '　·　選還沒完成的關卡補章。'
     if (solved) return (manualWin ? progress + ' · ' : '') + current.result
-    return wrong !== null ? '再試一次，這次我幫你看。' : ''
+    return wrong !== null ? current.miss + ' 再選一次。' : ''
   }
   return (
     <section id="work" aria-labelledby="gameTitle">
       <div className={styles.counter}>
         <div>
-          <small>休息一下　/　懶豆的一天　·　THE COFFEE SHIFT</small>
-          <h2 id="gameTitle">幫懶豆喝到一口熱咖啡</h2>
+          <small>05　/　懶豆的一天　·　電商出貨篇</small>
+          <h2 id="gameTitle">已經付款了，怎麼還沒出貨？</h2>
           <p className={styles.intro}>
-            懶豆是咖啡店店長。每天忙著抄訂單、改菜單、接電話，等到能坐下來，咖啡早就涼了。
+            網店店長懶豆今天有 20 筆訂單。客人阿晴買了兩個保溫杯，錢扣了，倉庫卻找不到她的出貨單。
           </p>
           <p className={styles.intro}>
-            換你來幫忙！試試哪些工作只要做一次，哪些可以交給 AI。每關親手答對就能集一枚章。
+            跟著 A017 這筆訂單，從付款查到快遞收件。每關親手答對就能集一枚章。
           </p>
-          <a className={styles.skip} href="#services">
-            直接看服務項目 ↓
+          <a className={styles.skip} href="/ai-website-rescue">
+            直接看網站救援 →
           </a>
           <div className={styles.set} data-scene={scene}>
             <div className={styles.sun} />
@@ -80,19 +80,45 @@ export default function CoffeeGame() {
           </div>
           <div className={styles.transport}>
             <small id="clock">
-              {current.time}　/　{auto ? '示範中，不計章' : last ? '打烊' : '選答案集章'}
+              {current.time}　/　{auto ? '示範中，不計章' : last ? '收工' : '選答案集章'}
             </small>
             <button id="auto" onClick={() => dispatch({ type: 'toggle' })}>
               {auto ? '暫停示範' : '觀看示範'}
             </button>
           </div>
+          <div className={styles.order} aria-label="模擬訂單狀態">
+            <svg
+              viewBox="0 0 52 52"
+              width="46"
+              height="46"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            >
+              <path fill="#ffbf51" d="M4 14 26 4l22 10v25L26 49 4 39Z" />
+              <path fill="#ffdf9d" d="M4 14 26 4l22 10-22 10Z" />
+              <path d="M4 14l22 10 22-10M26 24v25" />
+              <path fill="#fff6e3" d="m12 10 6-3 22 11v10l-6 3V21Z" />
+            </svg>
+            <div>
+              <strong>A017　保溫杯 × 2</strong>
+              <div>{(solved ? current.after : current.status).join('　/　')}</div>
+            </div>
+          </div>
           <h3 id="task">{current.title}</h3>
           <p id="hint">{current.hint}</p>
           <div id="play">
             {last ? (
-              <a className="cta" href="#contact">
-                聊聊你想省下的工作
-              </a>
+              <>
+                <a className="cta" href="/ai-website-rescue">
+                  付款後漏單，找 Ian 修 →
+                </a>
+                <a className={styles.follow} href="/ai-automation">
+                  每天手動對單，看看怎麼省 →
+                </a>
+              </>
             ) : solved ? (
               current.tickets.map(([label, value]) => (
                 <div className={styles.ticket} data-testid="ticket" key={label}>
@@ -133,7 +159,13 @@ export default function CoffeeGame() {
               {solved && manualWin ? '再答一次' : '自己答題'}
             </button>
             <button id="next" onClick={() => go(scene + 1)}>
-              {last ? '回到第一關' : scene === finalScene - 1 ? '看結果' : '下一關'}
+              {last
+                ? '回到第一關'
+                : !solved
+                  ? '跳過'
+                  : scene === finalScene - 1
+                    ? '看結果'
+                    : '下一關'}
             </button>
           </div>
         </div>

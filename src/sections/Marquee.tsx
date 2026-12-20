@@ -1,5 +1,5 @@
 const copy =
-  'WEB DESIGN　 ✳　 網站設計　 ✳　 AUTOMATION　 ✳　 流程自動化　 ✳　 CUSTOM SOFTWARE　 ✳　 客製工具　 ✳　 '
+  'AI 網站卡關救援　 ✳　 免費網站自查　 ✳　 AI 與流程自動化　 ✳　 客製開發　 ✳　 外部技術顧問陪跑　 ✳　 '
 export default function Marquee() {
   return (
     <div className="strip">

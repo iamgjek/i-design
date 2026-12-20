@@ -37,7 +37,7 @@
 }
 .offers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2vw;
 }
 .edit article {
@@ -53,6 +53,9 @@
   place-items: center;
   background: var(--honey);
 }
+article:first-child .poster {
+  background: #b8d2b5;
+}
 .poster svg {
   display: block;
   width: 75%;
@@ -60,7 +63,7 @@
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.5);
 }
 article:nth-child(2) .poster {
-  background: var(--orange);
+  background: #c9dfcb;
 }
 article:nth-child(3) .poster {
   background: #a5c6e1;

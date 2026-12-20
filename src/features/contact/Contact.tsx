@@ -5,7 +5,20 @@ import styles from './Contact.module.css'
 import { limits } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
 export default function Contact({ path, summary }: { path: string; summary: string }) {
-  const review = path === '/' && (!summary || summary.startsWith('我想預約免費工作流程健檢'))
+  const rescue = [
+    '/ai-website-checkup',
+    '/ai-website-rescue',
+    '/website-services',
+    '/tools/website-checklist',
+  ].includes(path)
+  const work =
+    [
+      '/workflow-assessment',
+      '/ai-automation',
+      '/inquiry-follow-up',
+      '/tools/automation-time-calculator',
+    ].includes(path) || summary.startsWith('我想預約免費諮詢')
+  const review = (path === '/' || work) && (!summary || summary.startsWith('我想預約免費諮詢'))
   const source = caseStudies.find((item) => item.path === path)
   const started = useRef(false)
   const invalid = useRef(false)
@@ -24,18 +37,24 @@ export default function Contact({ path, summary }: { path: string; summary: stri
   return (
     <section id="contact">
       {path === '/' ? (
-        <small className={styles.homeLabel}>05　 /　 COFFEE TIME</small>
+        <small className={styles.homeLabel}>08　 /　 COFFEE TIME</small>
       ) : (
         <small>COFFEE TIME</small>
       )}
       {review ? (
         <>
-          <h2>免費工作流程健檢</h2>
-          <p>
-            用 30
-            分鐘聊一件最耗時間的工作。我會和你找出卡住的步驟，建議可以先試的工具，再一起評估是否值得開發系統。
-          </p>
-          <p>不用準備規格書。留下需求後，我會用 Email 和你約時間，初次交流免費。</p>
+          <h2>{work ? '聊聊最花時間的工作' : '免費諮詢'}</h2>
+          {work ? (
+            <p>告訴我平常怎麼做、一天幾次、用哪些工具。初談免費，可以先用去掉個資的範例討論。</p>
+          ) : (
+            <>
+              <p>
+                先聊 30
+                分鐘。告訴我網站網址、哪一步不順，或你想改善的工作流程。請勿提供密碼、金鑰或客戶個資。
+              </p>
+              <p>我會用 Email 和你約時間。自查與初談免費，確認修復範圍、費用和驗收方式後再開始。</p>
+            </>
+          )}
           {summary && (
             <p>
               {summary}　
@@ -51,6 +70,13 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             {length
               ? '送出前請確認下方需求欄位，只有欄位內的文字會寄出。'
               : '點選下方按鈕，將試算結果加入需求欄位。'}
+          </p>
+        </>
+      ) : rescue ? (
+        <>
+          <h2>客人卡在哪一步？</h2>
+          <p>
+            留下公開網址、使用裝置和原本期待的結果。初談免費，我會先和你確認最急的問題、怎麼修、怎麼驗收。請勿提供密碼或客戶個資。
           </p>
         </>
       ) : source ? (
@@ -74,7 +100,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             <br />
             沒預算，我們交朋友
           </h2>
-          <p>最近有哪件工作，讓你忍不住想說「難道沒有更簡單的做法嗎？」</p>
+          <p>有網站可以附上公開網址，說說你卡在哪一步。還在規劃也可以先聊。</p>
         </>
       )}
       <form
@@ -167,7 +193,11 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             required
             readOnly={pending}
             onChange={(event) => setLength(event.target.value.length)}
-            placeholder="每次改價都要更新好幾份資料，有沒有更快的做法？"
+            placeholder={
+              work
+                ? '每天要花兩小時，把 LINE 訂單整理到 Excel。'
+                : '我用 AI 做好網站，表單顯示成功，信箱卻沒收到信。'
+            }
           />
         </label>
         <p>

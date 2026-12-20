@@ -1,3 +1,5 @@
+import Hub from '../sections/Hub'
+import { hubs } from '../content/hubs'
 import { stories, insights } from '../content/stories'
 import StoryPage, { Insights } from '../sections/Story'
 import Privacy from '../sections/Privacy'
@@ -8,7 +10,9 @@ import Company from '../sections/Company'
 import GuidePage from '../sections/Guide'
 import { guides } from '../content/pages'
 import type { PageProps } from './App'
-export default function Inner({ path, estimate }: PageProps) {
+export default function Inner({ path, estimate, setSummary }: PageProps) {
+  const hub = hubs.find((h) => h.path === path)
+  if (hub) return <Hub hub={hub} onSelect={setSummary} />
   const story = stories.find((s) => s.path === path)
   const info = companyPages.find((p) => p.path === path)
   const isCase = path === insurance.path

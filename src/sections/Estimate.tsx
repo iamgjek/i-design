@@ -5,7 +5,38 @@ import styles from './Estimate.module.css'
 
 const goals = [
   {
-    name: '網站接單',
+    name: '改善現有網站',
+    options: [
+      [
+        '表單送出了，信卻沒收到',
+        'AI 網站卡關救援',
+        '/ai-website-rescue',
+        '從手機送出測試詢問，確認收得到、回得了信。',
+      ],
+      [
+        '手機跑版或無法送出',
+        'AI 網站卡關救援',
+        '/ai-website-rescue',
+        '用原本出錯的裝置走完詢問流程，交付修正前後畫面。',
+      ],
+      [
+        'Google 搜不到服務頁',
+        'AI 網站卡關救援',
+        '/ai-website-rescue',
+        '修正可控的技術問題，核對 Search Console 讀取結果，不保證排名。',
+      ],
+      [
+        '其他單項故障',
+        'AI 網站卡關救援',
+        '/ai-website-rescue',
+        '先確認影響和驗收條件，再進後台修復，交付複測紀錄。',
+      ],
+    ],
+    extra: '流程自動化',
+    detail: '',
+  },
+  {
+    name: '從零建站',
     options: [
       [
         '單一服務，集中收詢問',
@@ -19,7 +50,6 @@ const goals = [
         '/web-design',
         '讓每項服務都有自己的案例與詢價入口。',
       ],
-      ['已有官網，只改局部', '網站調整', '/web-design', '先檢查現有網站，列出要修的版面或表單。'],
     ],
     extra: '流程自動化',
     detail: '另外把詢價資料整理成每日清單',
@@ -27,6 +57,12 @@ const goals = [
   {
     name: '減少重工',
     options: [
+      [
+        '收到詢價後通知、建檔與追蹤',
+        '詢價不漏接',
+        '/inquiry-follow-up',
+        '送出後通知負責人，到期提醒。',
+      ],
       [
         '手動上傳一份檔案轉格式',
         '實用小工具',
@@ -41,7 +77,7 @@ const goals = [
       ],
     ],
     extra: '一頁式網站',
-    detail: '另建對外服務介紹頁',
+    detail: '',
   },
   {
     name: '管理訂單',
@@ -139,7 +175,7 @@ export default function Estimate({ onSelect }: { onSelect: (summary: string) => 
                 {label}
               </label>
             ))}
-            {option && (
+            {option && group.detail && (
               <label className={styles.extra}>
                 <input
                   type="checkbox"
@@ -182,7 +218,8 @@ export default function Estimate({ onSelect }: { onSelect: (summary: string) => 
           ) : (
             <>
               <h3>先選目標，再選使用情境</h3>
-              <p>不用留聯絡資料，就能查看建議服務和參考起價。</p>
+              <p>不用留聯絡資料，就能查看參考起價。</p>
+              <a href="/website-care">需要每月維護？了解顧問陪跑 →</a>
             </>
           )}
         </div>

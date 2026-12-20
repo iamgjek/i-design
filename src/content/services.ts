@@ -1,26 +1,21 @@
+import { priceOf } from './pricing'
 export const services = [
   {
-    path: '/web-design',
-    action: '看企業網站怎麼規劃',
-    label: '01 / WEB DESIGN',
-    title: '網站設計',
+    label: '01 / RESCUE',
+    title: 'AI 網站卡關救援',
+    price: priceOf('AI 網站卡關救援'),
+    path: '/ai-website-rescue',
     description:
-      '客人看完網站還在問「你們有做這個嗎？」一起把服務、案例和詢價方式整理清楚，讓客人知道怎麼開口',
+      'Google 搜不到、手機跑版、詢價信沒收到？挑一件，我進到你授權的後台修。收信案會用手機實際送件，確認你能收到、能回覆。交付後有問題，直接回信找我。',
+    action: '看修復與驗收方式',
   },
   {
-    path: '/ai-automation',
-    action: '看哪些工作能自動化',
-    label: '02 / AUTOMATION',
-    title: 'AI 與流程自動化',
+    label: '02 / SELF CHECK',
+    title: '想先自己試試？',
+    price: '免費，不用註冊',
+    path: '/tools/website-checklist',
     description:
-      '你挑一件每天都在複製貼上的事，我們一起拆開來看，哪些能用公式解決、哪些交給 AI、哪一步要由你確認',
-  },
-  {
-    path: '/custom-development',
-    action: '了解客製系統開發',
-    label: '03 / PRODUCT',
-    title: '客製系統開發',
-    description:
-      '從訂單追蹤、客戶管理到新產品原型，先做出最常用的一段流程，讓實際操作的同事試用，再決定下一步',
+      '從收信、搜尋到手機操作，勾選你已確認的項目。清單會提示接下來優先檢查的三件事。能自己解決，就省下這筆錢。',
+    action: '開始八項自查',
   },
 ]

@@ -100,6 +100,12 @@ test('social previews and site icons reference deployed assets', () => {
 test('every public route has unique metadata, working links, GA4 and rendered answers', () => {
   const paths = [
     '/',
+    '/website-services',
+    '/workflow-assessment',
+    '/tools',
+    '/tools/website-checklist',
+    '/tools/automation-time-calculator',
+    '/tools/website-cost-calculator',
     '/web-design',
     '/one-page-website',
     '/ai-automation',
@@ -111,6 +117,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/about',
     '/faq',
     '/privacy',
+    '/cases/ai-website-inquiry',
     '/cases/website-from-zero',
     '/cases/shopee2multi',
     '/cases/ai-customer-service',
@@ -122,6 +129,15 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/cases/membership-rebuild',
     '/cases/ai-site-assistant',
     '/insights',
+    '/ai-website-checkup',
+    '/ai-website-rescue',
+    '/inquiry-follow-up',
+    '/website-care',
+    '/insights/ai-site-google',
+    '/insights/vibe-coding-form',
+    '/insights/traffic-no-inquiries',
+    '/insights/form-spam',
+    '/insights/domain-ownership',
     '/insights/automation-checklist',
     '/insights/excel-to-system',
     '/insights/ai-customer-service',
@@ -157,6 +173,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     )
     assert.ok(doc.includes('id="letter"') && doc.includes('id="contact"'))
     assert.doesNotMatch(doc, /RESEND_API_KEY|api\.resend\.com|開啟郵件草稿|<!--page-head-->/)
+    assert.doesNotMatch(doc, /付費健檢|健檢費|健檢另行收費|NT\$3,000 起/)
     const image = doc.match(/content="([^"]+)" property="og:image"/)[1]
     assert.equal(doc.match(/property="og:image:alt"/g)?.length, 1)
     assert.ok(doc.includes('content="' + image + '" name="twitter:image"'))
@@ -185,7 +202,8 @@ test('every public route has unique metadata, working links, GA4 and rendered an
         )
     }
     if (path === '/') continue
-    assert.ok(html.includes('href="' + path + '"'))
+    const root = path.split('/')[1]
+    assert.ok(html.includes('href="' + (path.split('/').length > 2 ? '/' + root : path) + '"'))
 
     const graph = JSON.parse(doc.match(/application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
     assert.equal(
@@ -209,7 +227,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     if (type) {
       const entity = graph.find((x) => x['@type'] === type).mainEntity
       if (path === '/faq') {
-        assert.equal(entity.length, 9)
+        assert.equal(entity.length, 12)
         for (const question of entity)
           assert.ok(
             doc.includes('<summary>' + question.name + '</summary>') &&
@@ -236,7 +254,12 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       if (path === '/cases/insurance-automation')
         assert.ok(doc.includes('虛構資料') && doc.includes('原型'))
       assert.doesNotMatch(doc, /href="[^"]*\.pdf|src="[^"]*\.pdf/i)
-    } else if (path !== '/pricing')
+    } else if (
+      path.startsWith('/tools') ||
+      ['/website-services', '/workflow-assessment'].includes(path)
+    )
+      assert.equal(graph.find((item) => item['@type'] === 'WebPage').url, url)
+    else if (path !== '/pricing')
       assert.equal(graph.find((item) => item['@type'] === 'Service').url, url)
   }
   assert.equal(images.size, paths.length)
@@ -253,11 +276,30 @@ test('site navigation reaches all pages and service cards describe destinations'
       assert.ok(html.split('<footer')[1].includes('href="/privacy"'))
       continue
     }
-    assert.ok(nav.includes('href="' + slug + '"'), slug)
+    const parent = slug.startsWith('/cases/')
+      ? '/cases'
+      : slug.startsWith('/insights/')
+        ? '/insights'
+        : slug.startsWith('/tools/')
+          ? '/tools'
+          : ''
+    if (parent) {
+      assert.ok(nav.includes('href="' + parent + '"'))
+      assert.ok(
+        readFileSync('dist' + parent + '.html', 'utf8')
+          .split('<main')[1]
+          .includes('href="' + slug + '"'),
+        slug,
+      )
+    } else assert.ok(nav.includes('href="' + slug + '"'), slug)
   }
   assert.doesNotMatch(html, /看看費用|aria-label="網站導覽"/)
   for (const [path, label] of [
-    ['/web-design', '看企業網站怎麼規劃'],
+    ['/web-design', '需要從零做網站？看企業網站怎麼規劃'],
+    ['/tools/website-checklist', '開始八項自查'],
+    ['/ai-website-rescue', '看修復與驗收方式'],
+    ['/inquiry-follow-up', '看詢價流程'],
+    ['/website-care', '看陪跑內容'],
     ['/ai-automation', '看哪些工作能自動化'],
     ['/custom-development', '了解客製系統開發'],
   ]) {

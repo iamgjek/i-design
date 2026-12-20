@@ -124,6 +124,14 @@ h1 {
   font-weight: 900;
   -webkit-text-stroke: 0.022em;
 }
+.hero h1 {
+  font-size: 4.8vw;
+}
+@media (max-width: 800px) {
+  .hero h1 {
+    font-size: 9.5vw;
+  }
+}
 h1 span {
   position: relative;
   white-space: nowrap;

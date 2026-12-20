@@ -1,7 +1,7 @@
 from pages import check_pages
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-from PIL import Image,ImageChops,ImageFilter
+
 import os
 os.chdir(Path(__file__).resolve().parent)
 Path('../test-results').mkdir(exist_ok=True)
@@ -10,7 +10,7 @@ def serve(route):
  url=route.request.url
  if url.startswith('https://localhost/'):
   file=url.split('localhost/')[1] or 'index.html'
-  route.fulfill(path='i-design-v8.html' if file=='original.html' else dist/file)
+  route.fulfill(path=dist/('website-services.html' if file=='website-services' else file))
  else:route.fulfill(body='',content_type='text/css')
 def check_contact_spacing(page):
  # Compare both sides of the slash with the preceding pricing label.
@@ -61,41 +61,20 @@ with sync_playwright() as pw:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
-  # Compare unchanged content independently of the new navigation, copy and vertical offsets.
-  captures=[]
-  tables=[]
-  for name in ['original.html','']:
-   p.goto('https://localhost/'+name)
-   p.wait_for_selector('#play [data-testid="option"]' if name!='original.html' else '#play .option')
-   p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>{i.loading="eager";return i.decode()}))}')
-   assert p.evaluate('document.documentElement.scrollWidth')==w
-   assert p.locator('tbody > tr > td:nth-child(2)').count()==7
-   assert ''.join(p.locator('h1').text_content().split())=='有些事情真的不用這麼累'
-   if not name: check_contact_spacing(p)
-   tables.append(p.locator('#price td').evaluate_all('cells=>cells.map(c=>[c.innerText,c.offsetWidth,c.offsetHeight,getComputedStyle(c).textAlign])'))
-   captures.append([item.screenshot(animations='disabled') for item in p.locator('h1, #price tr').all()])
-   p.screenshot(path=f"../test-results/{name or 'react'}-{w}.png",full_page=True,animations='disabled')
-  assert tables[0]==tables[1],(w,tables)
-  from io import BytesIO
-  for row,(old,new) in enumerate(zip(*captures)):
-   a,c=[Image.open(BytesIO(data)).convert('RGB') for data in (old,new)]
-   assert abs(a.width-c.width)<=1 and abs(a.height-c.height)<=1,(a.size,c.size)
-   # Each line can round to a different baseline. Compare both directions
-   # against the local one-pixel color range, keeping the text and dimensions exact.
-   region=(2,2,min(a.width,c.width)-2,min(a.height,c.height)-2)
-   def outside_range(actual,reference):
-    lower=reference.filter(ImageFilter.MinFilter(3))
-    upper=reference.filter(ImageFilter.MaxFilter(3))
-    error=ImageChops.add(ImageChops.subtract(lower,actual),ImageChops.subtract(actual,upper))
-    pixels=error.crop((1,1,error.width-1,error.height-1)).convert('L')
-    return sum(pixels.histogram()[48:])/(pixels.width*pixels.height)
-   a,c=a.crop(region),c.crop(region)
-   delta=max(outside_range(a,c),outside_range(c,a))
-   print('Visual delta',w,row,a.size,delta,flush=True)
-   assert delta<0.005,(w,a.size,delta)
-  assert '咖啡店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
+  p.goto('https://localhost/')
+  p.wait_for_selector('#play [data-testid="option"]')
+  p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>{i.loading="eager";return i.decode()}))}')
+  assert p.evaluate('document.documentElement.scrollWidth')==w
+  assert ''.join(p.locator('h1').text_content().split())=='網站卡住了？工作做不完？'
+  assert p.locator('#price tr').count()==9
+  assert p.locator('#price td:first-child').all_inner_texts()[:3]==['AI 網站卡關救援','詢價不漏接','外部技術顧問陪跑']
+  assert p.locator('#price td:last-child').all_inner_texts()[:3]==['NT$8,000 起','NT$15,000 起','月費制，依範圍報價']
+  assert p.locator('h1, #price td, #services article').evaluate_all('items=>items.every(el=>el.scrollWidth<=el.clientWidth+1)')
+  check_contact_spacing(p)
+  p.screenshot(path=f"../test-results/react-{w}.png",full_page=True,animations='disabled')
+  assert '網店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
   assert '看看費用' not in p.inner_text('#services')
-  assert p.locator('#services article a').all_inner_texts()==['看企業網站怎麼規劃 →','看哪些工作能自動化 →','了解客製系統開發 →']
+  assert p.locator('#services article a').all_inner_texts()==['看修復與驗收方式 →','開始八項自查 →']
   p.evaluate('window.scrollTo({top:0,behavior:"instant"})')
   click=p.click
   if w<=800:
@@ -107,11 +86,13 @@ with sync_playwright() as pw:
   click('#backPose');assert '第 8 ' in p.get_attribute('#poseNo','aria-label')
   click('#cycle');assert p.get_attribute('#cycle','title')=='暫停';click('#cycle')
   click('#next');click('#prev')
-  for i in range(3):
-   click('#play button:first-child');assert p.is_visible('[aria-invalid="true"]')
-   click('#play button:nth-child(2)');assert p.locator('[data-testid="inked"]').count()==i+1
+  for i,correct in enumerate([2,1,2]):
+   click(f'#play button:nth-child({3-correct})');assert p.is_visible('[aria-invalid="true"]')
+   click(f'#play button:nth-child({correct})');assert p.locator('[data-testid="inked"]').count()==i+1
    click('#next')
   assert '三枚章集滿' in p.inner_text('#reply')
+  assert '已通知客人' in p.inner_text('#work')
+  assert p.locator('#play a').evaluate_all('links=>links.map(a=>a.pathname)')==['/ai-website-rescue','/ai-automation']
   click('#resetGame');assert p.locator('[data-testid="inked"]').count()==0
   for item in p.locator('main summary').all():
    item.click();assert item.evaluate('e=>e.parentElement.open');item.click()
@@ -166,8 +147,10 @@ with sync_playwright() as pw:
    assert p.locator('nav summary,nav > a').evaluate_all('els=>els.length===5 && els.every(e=>e.offsetHeight>=44)')
    assert p.locator('nav').evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight')
    p.locator('nav summary').first.click()
-   p.click('nav a[href="#services"]')
-   assert p.url.endswith('#services') and not p.is_visible('nav')
+   p.click('nav a[href="/website-services"]')
+   assert p.url.endswith('/website-services') and not p.is_visible('nav')
+   p.goto('https://localhost/')
+   p.wait_for_selector('#play [data-testid="option"]')
   else:
    assert p.is_visible('nav') and not p.is_visible('#menu')
   if w==360:
@@ -178,14 +161,14 @@ with sync_playwright() as pw:
    swipe('button[aria-label^="懶豆"]')
    p.locator('#poseNo i:nth-child(2)[aria-current="true"]').wait_for()
    swipe('[data-testid="board"]')
-   p.get_by_role('button',name='改價',pressed=True).wait_for()
+   p.get_by_role('button',name='驗收',pressed=True).wait_for()
   print(w,h,'RWD PASS',flush=True)
   p.close()
  p=b.new_page(java_script_enabled=False)
  p.route('**/*',serve)
  p.goto('https://localhost/')
- assert p.locator('h1').is_visible() and p.locator('#price tr').count()==7
- assert p.locator('#services article').count()==3 and p.locator('#contact a[href^="mailto:"]').is_visible()
+ assert p.locator('h1').is_visible() and p.locator('#price tr').count()==9
+ assert p.locator('#services article').count()==2 and p.locator('#contact a[href^="mailto:"]').is_visible()
  print('No-JS content PASS')
  b.close()
 with sync_playwright() as pw:

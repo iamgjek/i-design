@@ -1,3 +1,4 @@
+import { rescueCase, rescueGuides } from './rescue'
 import { siteGuides } from '../content/siteGuides'
 import { website } from '../content/website'
 import { workGuides, dailyReport, replies, quotes, handover, inbox } from './workGuides'
@@ -7,9 +8,9 @@ import { insurance } from './insurance'
 export const insights = {
   path: '/insights',
   name: '知識專欄',
-  title: '中小企業知識專欄｜網站詢價、AI 客服與流程自動化',
+  title: '中小企業知識專欄｜AI 網站自查、詢價與流程自動化',
   description:
-    '挑一件今天又做了一遍的事。從規劃網站、整理報表、回覆客人到訂單核對，每篇都有能直接試的例子和檢查清單。',
+    'Google 搜不到、表單沒收到信？先從網站自查開始。從規劃網站、整理報表、回覆客人到訂單核對，每篇都有能直接試的例子和檢查清單。',
 }
 
 export const shop = {
@@ -376,6 +377,7 @@ export const assistant = {
   action: '了解 AI 與流程自動化',
 }
 export const caseStories = [
+  rescueCase,
   website,
   shop,
   voice,
@@ -389,6 +391,7 @@ export const caseStories = [
 ]
 export const caseStudies = [insurance, ...caseStories]
 export const articles = [
+  ...rescueGuides,
   checklist,
   excel,
   support,
@@ -399,6 +402,7 @@ export const articles = [
   ...siteGuides,
 ]
 export const readingPairs = [
+  ...rescueGuides.map((article) => ({ article, cases: [rescueCase, website] })),
   ...siteGuides.map((article) => ({ article, cases: [website] })),
   { article: dailyReport, cases: [shop, warehouse] },
   { article: replies, cases: [voice, checkout] },

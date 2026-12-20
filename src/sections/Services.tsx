@@ -43,48 +43,28 @@ const posters = [
       <path fill="#fb5a26" d="M180 49L124 114H161L149 161L211 90H174Z"></path>
     </g>
   </svg>,
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 260 182"
-    stroke="#291d16"
-    strokeWidth="4.5"
-    fill="none"
-    strokeLinejoin="round"
-    strokeLinecap="round"
-  >
-    <path
-      d="M18 48q15 0 15-19 0 19 15 19-15 0-15 18 0-18-15-18M219 130q11 0 11-14 0 14 11 14-11 0-11 14 0-14-11-14"
-      fill="#291d16"
-    ></path>
-    <g fill="#fff6e3" transform="rotate(-6 130 85)">
-      <path d="M45 101l84-40 85 40v20l-85 43-84-43z"></path>
-      <path fill="#fb5a26" d="M45 78l84-40 85 40v20l-85 43-84-43z"></path>
-      <path d="M45 55l84-40 85 40v20l-85 43-84-43z"></path>
-      <path d="M46 56l83 41 83-41m-83 41v20"></path>
-      <path fill="#ffbf51" d="M92 55l37-18 38 18-38 19z"></path>
-    </g>
-  </svg>,
 ]
 export default function Services() {
   return (
     <section id="services" className={styles.edit}>
-      <small>02　 /　 WHAT WE DO</small>
+      <small>01　 /　 WEBSITE</small>
       <h2>
-        你想自己學，
+        客人按了送出，
         <wbr />
-        還是交給我做？<span>✳</span>
+        你收到信了嗎？<span>✳</span>
       </h2>
       <p>
-        想自己學，我可以拿日常工作示範 AI
-        工具。想和團隊一起做，我可以當外部技術顧問，協助整理流程、挑工具。沒有工程師，也可以把規劃和開發交給我。
+        你用 AI
+        做好網站，剩下卡住的地方我來處理。先找出哪一步讓客人離開，再把最急的那一件修好，當場測給你看。
       </p>
       <div className={styles.offers}>
-        {services.map(({ label, title, description, path, action }, i) => (
+        {services.map(({ label, title, price, description, path, action }, i) => (
           <article key={label}>
             <div className={styles.poster}>{posters[i]}</div>
             <div className={styles.info}>
               <small>{label}</small>
               <h3>{title}</h3>
+              <strong>{price}</strong>
               <p>{description}</p>
               <a href={path}>{action} →</a>
             </div>
@@ -92,8 +72,11 @@ export default function Services() {
         ))}
       </div>
       <div className={styles.related}>
-        <a href="/one-page-website">只需要一頁式網站？ →</a>
-        <a href="/technical-consulting">先找技術顧問討論 →</a>
+        <a href="/website-services">依網站問題找解法 →</a>
+        <a href="/ai-website-checkup">看自查步驟 →</a>
+        <a href="/website-care">看陪跑內容 →</a>
+
+        <a href="/web-design">需要從零做網站？看企業網站怎麼規劃 →</a>
       </div>
     </section>
   )
