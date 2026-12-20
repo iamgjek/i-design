@@ -17,6 +17,7 @@ let cards = [
  ("cases-warehouse-automation","要出貨 170 件，","先拆哪一板？","智慧倉儲  /  零數優先出庫試算","cheer"),
  ("cases-ai-risk-screening","名字一樣，","就是同一人嗎？","AI 風險審查  /  同名人物比對","think"),
  ("cases-shopee2multi","換個賣場，","商品重填一次？","Shopee2Multi  /  商品規格轉檔","coding"),
+ ("cases-website-from-zero","網站從零上線，","然後呢？","i-design 建站實錄  /  10 個步驟","coding"),
  ("cases-ai-customer-service","電話掛了，","下一步誰接手？","AI 語音訪談  /  客服平台整合","wave"),
  ("insights","知識專欄","從哪裡開始？","工作流程  /  自動化評估","coffee"),
  ("insights-excel-to-system","Excel 還能用，","要換系統嗎？","多人協作  /  訂單管理","coding"),

@@ -10,6 +10,7 @@ export const sources = Object.freeze({
   '/cases/warehouse-automation': '智慧倉儲自動化',
   '/cases/ai-risk-screening': 'AI 風險審查',
   '/cases/shopee2multi': '電商商品轉檔',
+  '/cases/website-from-zero': '網站從零上線',
   '/cases/ai-customer-service': 'AI 語音與客服整合',
   '/insights/excel-to-system': 'Excel 升級評估',
   '/insights/ai-customer-service': 'AI 客服導入',

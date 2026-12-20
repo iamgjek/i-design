@@ -4,7 +4,7 @@ from pathlib import Path
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
 ROUTES = ['web-design', 'one-page-website', 'ai-automation',
-          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','cases/land-search','cases/membership-rebuild','cases/ai-site-assistant','insights','insights/automation-checklist','insights/excel-to-system','insights/ai-customer-service','insights/website-brief','insights/line-orders','insights/form-autofill','insights/daily-excel-report','insights/repeat-questions','insights/quote-template','insights/staff-handover','insights/order-inbox']
+          'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/website-from-zero','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','cases/land-search','cases/membership-rebuild','cases/ai-site-assistant','insights','insights/automation-checklist','insights/excel-to-system','insights/ai-customer-service','insights/website-brief','insights/line-orders','insights/form-autofill','insights/daily-excel-report','insights/repeat-questions','insights/quote-template','insights/staff-handover','insights/order-inbox']
 
 
 def serve_page(route):
@@ -43,6 +43,12 @@ def check_pages(browser):
                 assert page.get_by_text('示範乙', exact=True).count() == 3
                 page.get_by_role('button', name='還原示範資料').click()
                 assert page.get_by_text('示範甲', exact=True).count() == 3
+            if slug=='cases/website-from-zero':
+                demo = page.locator('#example')
+                assert 'Resend' in demo.inner_text()
+                for label, result in [('只展示服務','靜態頁面'), ('查詢進度','案件資料庫'), ('接收詢問','Resend')]:
+                    demo.get_by_role('button', name=label).click()
+                    assert result in demo.get_by_role('status').inner_text()
             if slug=='cases/shopee2multi':
                 page.get_by_role('button',name='移除深藍 500 ml').click()
                 assert '3 列' in page.locator('#example').inner_text()
@@ -129,7 +135,7 @@ def check_pages(browser):
                                      {'service_path': '/' + slug}]]
             if slug=='cases':
                 listing = page.locator('#case-list')
-                for name, count in [('AI 應用',3),('網站與電商',3),('企業系統',2),('流程自動化',2),('全部',10)]:
+                for name, count in [('AI 應用',3),('網站與電商',4),('企業系統',2),('流程自動化',2),('全部',11)]:
                     listing.get_by_role('button',name=name).click()
                     assert listing.locator('a').count()==count
                     assert page.evaluate('document.documentElement.scrollWidth')==width
