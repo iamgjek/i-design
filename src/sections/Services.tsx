@@ -85,19 +85,26 @@ export default function Services() {
           </article>
         ))}
       </div>
-      <div className={styles.related}>
-        <a href="/website-services">依網站問題找解法 →</a>
-        <a href="/tools/website-checklist">開始八項自查 →</a>
-        <a href="/website-deployment">部署上線 →</a>
-        <a href="/website-migration">網站搬家 →</a>
-        <a href="/website-security">資安防護 →</a>
-        <a href="/website-care">看陪跑內容 →</a>
-      </div>
-      <div className={styles.related}>
-        <strong>需要從零開始？</strong>
-        <a href="/one-page-website">一頁式網站 →</a>
-        <a href="/web-design">企業網站 →</a>
-        <a href="/custom-development">產品原型與客製系統 →</a>
+      <div className={styles.serviceLinks}>
+        <div>
+          <h3>已有網站</h3>
+          <div>
+            <a href="/website-services">依網站問題找解法</a>
+            <a href="/tools/website-checklist">開始八項自查</a>
+            <a href="/website-deployment">部署上線</a>
+            <a href="/website-migration">網站搬家</a>
+            <a href="/website-security">資安防護</a>
+            <a href="/website-care">看陪跑內容</a>
+          </div>
+        </div>
+        <div>
+          <h3>從零開始</h3>
+          <div>
+            <a href="/one-page-website">一頁式網站</a>
+            <a href="/web-design">企業網站</a>
+            <a href="/custom-development">產品原型與客製系統</a>
+          </div>
+        </div>
       </div>
     </section>
   )
