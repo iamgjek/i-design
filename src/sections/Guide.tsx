@@ -1,3 +1,4 @@
+import RelatedLinks from './RelatedLinks'
 import { articles } from '../content/stories'
 import { insurance } from '../content/insurance'
 import { infrastructure, primaryGuides, type Guide } from '../content/pages'
@@ -112,15 +113,6 @@ export default function GuidePage({
         <div className={styles.split}>
           <h2>常見問題</h2>
           <div>
-            {articles
-              .filter((a) => a.service === g.path)
-              .map((a) => (
-                <div key={a.path}>
-                  <a className={styles.more} href={a.path}>
-                    延伸閱讀　{a.headline} →
-                  </a>
-                </div>
-              ))}
             {g.questions.map(([q, a]) => (
               <details key={q}>
                 <summary>{q}</summary>
@@ -129,6 +121,12 @@ export default function GuidePage({
             ))}
           </div>
         </div>
+        <RelatedLinks
+          title="延伸閱讀"
+          links={articles
+            .filter((a) => a.service === g.path)
+            .map((a) => ({ href: a.path, label: a.headline }))}
+        />
       </div>
     </>
   )

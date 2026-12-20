@@ -1,3 +1,4 @@
+import RelatedLinks from './RelatedLinks'
 import { rescueGuides } from '../content/rescue'
 import { siteGuides } from '../content/siteGuides'
 import LaunchChecklist from './LaunchChecklist'
@@ -243,6 +244,27 @@ export default function StoryPage({ story }: { story: Story }) {
     (p) => p.article.path === story.path || p.cases.some((c) => c.path === story.path),
   )
   const related = column ? pairs[0]?.cases : pairs.map((pair) => pair.article)
+  const links = [{ href: story.service, label: story.action }]
+  if (story.path === '/insights/google-indexing')
+    links.push({ href: '/insights/ai-site-google', label: 'AI 做的網站搜不到？先比對症狀' })
+  if (story.path === '/insights/ai-site-google')
+    links.push({ href: '/insights/google-indexing', label: '跟著 Search Console 步驟查收錄' })
+  if (siteGuide) {
+    links.push(
+      { href: siteGuide.url, label: siteGuide.source },
+      { href: website.path + '#example', label: '試算網站營運費' },
+      { href: website.path + '#launch', label: '開啟上線檢查表' },
+      ...siteGuides
+        .filter((item) => item !== siteGuide)
+        .map((item) => ({ href: item.path, label: '建站指南　' + item.name })),
+    )
+  }
+  if (workGuide) links.push({ href: workGuide.relatedPath, label: workGuide.relatedName })
+  if (story.path === '/insights/line-orders')
+    links.push({ href: '/insights/order-inbox', label: '又收到採購單，怎麼避免重複出貨？' })
+  for (const item of related ?? [])
+    links.push({ href: item.path, label: (column ? '試試案例　' : '延伸閱讀　') + item.name })
+  if (column) links.push({ href: insights.path, label: '更多知識專欄' })
   const parent = column ? insights : { path: '/cases', name: '實作案例' }
   return (
     <div className={guide.guide}>
@@ -305,76 +327,9 @@ export default function StoryPage({ story }: { story: Story }) {
               <p>{a}</p>
             </details>
           ))}
-          <a className={guide.more} href={story.service}>
-            {story.action} →
-          </a>
-          <br />
-          {story.path === '/insights/google-indexing' && (
-            <a className={guide.more} href="/insights/ai-site-google">
-              AI 做的網站搜不到？先比對症狀 →
-            </a>
-          )}
-          {story.path === '/insights/ai-site-google' && (
-            <a className={guide.more} href="/insights/google-indexing">
-              跟著 Search Console 步驟查收錄 →
-            </a>
-          )}
-          {siteGuide && (
-            <>
-              <div>
-                <a className={guide.more} href={siteGuide.url}>
-                  {siteGuide.source} ↗
-                </a>
-              </div>
-              <div>
-                <a className={guide.more} href={website.path + '#example'}>
-                  試算網站營運費 →
-                </a>
-              </div>
-              <div>
-                <a className={guide.more} href={website.path + '#launch'}>
-                  開啟上線檢查表 →
-                </a>
-              </div>
-              {siteGuides
-                .filter((item) => item !== siteGuide)
-                .map((item) => (
-                  <div key={item.path}>
-                    <a className={guide.more} href={item.path}>
-                      建站指南　{item.name} →
-                    </a>
-                  </div>
-                ))}
-            </>
-          )}
-          {workGuide && (
-            <div>
-              <a className={guide.more} href={workGuide.relatedPath}>
-                {workGuide.relatedName} →
-              </a>
-            </div>
-          )}
-          {story.path === '/insights/line-orders' && (
-            <div>
-              <a className={guide.more} href="/insights/order-inbox">
-                又收到採購單，怎麼避免重複出貨？ →
-              </a>
-            </div>
-          )}
-          {related?.map((item) => (
-            <div key={item.path}>
-              <a className={guide.more} href={item.path}>
-                {column ? '試試案例' : '延伸閱讀'}　{item.name} →
-              </a>
-            </div>
-          ))}
-          {column && (
-            <a className={guide.more} href={insights.path}>
-              更多知識專欄 →
-            </a>
-          )}
         </div>
       </div>
+      <RelatedLinks title="延伸閱讀與相關服務" links={links} />
     </div>
   )
 }

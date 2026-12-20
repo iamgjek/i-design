@@ -1,3 +1,4 @@
+import RelatedLinks from './RelatedLinks'
 import { CaseFilter } from './CaseDiscovery'
 import Profile from './Profile'
 import { questions, type CompanyPage } from '../content/company'
@@ -73,12 +74,10 @@ export default function Company({ page }: { page: CompanyPage }) {
                   <p>{a}</p>
                 </details>
               ))}
-              <a className={styles.more} href={group.link}>
-                {group.label} →
-              </a>
             </div>
           </div>
         ))}
+        <RelatedLinks links={groups.map((group) => ({ href: group.link, label: group.label }))} />
       </div>
     </>
   )

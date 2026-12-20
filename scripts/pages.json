@@ -32,7 +32,7 @@
     "date": "2026-12-21"
   },
   "/ai-website-rescue": {
-    "hash": "08f2613fba0b97697902e3d564e18cf631a97d2a9937e428ccd4e3d37d66b72b",
+    "hash": "82f52223006be0505ae20bf5431104aaf80925d67f29116fbffdf9921661ca7c",
     "date": "2026-12-21"
   },
   "/website-deployment": {
@@ -52,23 +52,23 @@
     "date": "2026-12-21"
   },
   "/website-care": {
-    "hash": "328e00eee01a8c0ea0b223d1d9a8eea93610cdd0621432ea4af20fca8d9b539d",
+    "hash": "1cf580517c900da8ee0cc4d3bb4aea50857cbd517aa21df22bfadfae5ce8432c",
     "date": "2026-12-21"
   },
   "/ai-automation": {
-    "hash": "8ad162d755a8f715b8d8add1de1a4a749a2e9d7ea8b7fa30ea663026d228b7ba",
+    "hash": "b9bccbe38ddf18b8f48c3ade6b4dce739b2c41e3dd2f1a0441cd578a6e1b34a1",
     "date": "2026-12-21"
   },
   "/custom-development": {
-    "hash": "4e45c190f5f423181c9a6c64c069d9ebd50243f97a3a13947583f2195a1a884c",
+    "hash": "75377140cd09bfa21a94e797125b83ee98345755f1150e9f4fc90dffd5abb557",
     "date": "2026-12-21"
   },
   "/technical-consulting": {
-    "hash": "7984e858671f20a3a6c3419dc0a6ddad6f9d37e668627f03094d8c4e63fadc0f",
+    "hash": "f9900a381c8b01f1fa8fc8ccc143ce366b84c86c0305d81dbada1b14f4ccf714",
     "date": "2026-12-21"
   },
   "/web-design": {
-    "hash": "89b86d433aaf04c7956ba4f396577964f84316f756af444a3bfe613b3ed9b06e",
+    "hash": "cc0b47aeb291532c2654f663a578caa57f9febe6ce7860ed24b1e94cfe7a95e9",
     "date": "2026-12-21"
   },
   "/one-page-website": {
@@ -80,63 +80,63 @@
     "date": "2026-12-21"
   },
   "/cases": {
-    "hash": "5138443d06d895178a082aca21797913c23524d46dfe543380c347874295d0fa",
+    "hash": "9db45a9023bbd29923cd25fce22a885163934f2691ac7ecfcd856996a09d0844",
     "date": "2026-12-21"
   },
   "/about": {
-    "hash": "b6a6602a7774f483cf5fe47c84b217f959bd7f6d12b29dfd04159b590dc5ca8e",
+    "hash": "0a3d91985859700e1382de3219a0bbd0fa1acef0a829efea80a9753b04c23ad5",
     "date": "2026-12-21"
   },
   "/faq": {
-    "hash": "d9d2f6347b9bf98055640b3720b0365905ec5868245c4fe85b9f733874746699",
+    "hash": "711f3440e08f6cdcea8e83d5e1e488134f8f666911e69e9d8cfd16541bf8167b",
     "date": "2026-12-21"
   },
   "/cases/insurance-automation": {
-    "hash": "024919f1c5ff0868e2e210edec17e6b1da68f5726dbca38f38e05d40b1edb069",
+    "hash": "d4de878fc031da60201aa31d6a532617e7271c328ac8a0ccb065afa5a82ba871",
     "date": "2026-12-21"
   },
   "/cases/ai-website-inquiry": {
-    "hash": "bfac4a5ade5df25fd47194410e18876b58e40351c04210c1db8b2e3fe7878ff2",
+    "hash": "f9fef28ea4e38d7528a359e45f6d167d57b13d655c7aae05ec72b4913d9e7177",
     "date": "2026-12-21"
   },
   "/cases/website-from-zero": {
-    "hash": "ffe5d7d0dfd29f41e963d88b2def4e49ba21d3e260a48e6b41bc3a948d4c2052",
+    "hash": "e029ff670958518887027bab8cb26e9d3b8a24aa848f89b3026806eea7d1c445",
     "date": "2026-12-21"
   },
   "/cases/shopee2multi": {
-    "hash": "b87ff394fa99f520b67a9f48948e12fc878745d894b71be11a14e638d31f3c3b",
+    "hash": "e9a760f8f33823b02373482521a64b07dcf8ee26017acb84198dce4d2bba3c46",
     "date": "2026-12-21"
   },
   "/cases/ai-customer-service": {
-    "hash": "73aee6f91e67427db51b4923cc55ebdf5471788b029de9cd3b77ca9cfae16bc8",
+    "hash": "6fc0f94bc5945e0d2ecfa2d05f1a928c11c2176e4d1bf2432c674d7001ebce3f",
     "date": "2026-12-21"
   },
   "/cases/warehouse-automation": {
-    "hash": "58771ca5a12e6f061381ed0580432679aa64d8fb7c2e06a229f404bdf07e86da",
+    "hash": "649ef8b1e2e26a5aed326857e8bf5c0ba94e51d24ae451352509434284b904ac",
     "date": "2026-12-21"
   },
   "/cases/ai-risk-screening": {
-    "hash": "1ad57f23c5c534b08d1979a1800b64cc175e4bbfa080c6593e92eeba9d4acfac",
+    "hash": "8cc3bce928e20890f9061c9a1a0b3aebab66c35b145a89840108df1b44414f85",
     "date": "2026-12-21"
   },
   "/cases/ecommerce-checkout": {
-    "hash": "81cfb939dac4176a7b5ec9f85bc28cd623635b7733cb85b6490bc1c752dafec0",
+    "hash": "6cfbf02734b0d76ea32f006331e1ea3af77e8f7088ecfd04b928cc058600df74",
     "date": "2026-12-21"
   },
   "/cases/tourism-membership": {
-    "hash": "dada7b729cb2875d7cfea612fcbd0e88cc82734e4c7f21650613cfa952245212",
+    "hash": "c49bfb78c75d89fa81174272fdd634569c6be42a4377de8315b0cd8176e7b725",
     "date": "2026-12-21"
   },
   "/cases/land-search": {
-    "hash": "3247ea3f90eac587a9bc9ed6f7fe7659202e4c9b1f45375a5cc98cdf9474a318",
+    "hash": "5489b41e40a797f7aa23876bf23c32c52457a1d4404a111c6269d2ad6531078a",
     "date": "2026-12-21"
   },
   "/cases/membership-rebuild": {
-    "hash": "ba1cd534377b0585ba1122a68e55aa2e7cfc7b5edf73c644f9f75567e1e2496f",
+    "hash": "147fe7f3579d70b14889314727ffbc386c22956514d89099367b4490c3d11fb0",
     "date": "2026-12-21"
   },
   "/cases/ai-site-assistant": {
-    "hash": "f721cad8c8f041f4f22eff093551ea1a8f37a4f6dfe841cbeb9ade8b980e0260",
+    "hash": "158f6d37bc3826a46c590ad2b3963a4a8f514f5f2aab2083bf2fe42ca8085889",
     "date": "2026-12-21"
   },
   "/insights": {
@@ -144,83 +144,83 @@
     "date": "2026-12-21"
   },
   "/insights/ai-site-google": {
-    "hash": "f74d52f61c5a31e0cff9093597a01916948fae616afcc961eb427c3b3592fd02",
+    "hash": "b448700c474e80ef392cf772fc00d87036aee2b641e7b8eef06a38c8e7b7da4b",
     "date": "2026-12-21"
   },
   "/insights/vibe-coding-form": {
-    "hash": "ad404cb930415205423ca843e8cb1f1163a9b4323310913aaa62a49c3b1511cb",
+    "hash": "d710c2fdc034274dbe563efa23fe8589a715855a82753327c2fb14297a69b025",
     "date": "2026-12-21"
   },
   "/insights/traffic-no-inquiries": {
-    "hash": "034cbaa4af595a82ebad132591b22f4ccfbaa2642bde2a42b867cd2d03e82630",
+    "hash": "ca5019700492021f11bc60abd119dad8a9184866d328245a2a8f4768520337b6",
     "date": "2026-12-21"
   },
   "/insights/form-spam": {
-    "hash": "d1504ad5a4fc36e78d13e00dda89c8152dce6e1b1108a922fcecf4bd39412f04",
+    "hash": "eac8183d68c5f98ae6329fc49a54b7d3131dd0825d8e488b9bf44627c76f74a3",
     "date": "2026-12-21"
   },
   "/insights/domain-ownership": {
-    "hash": "e759b66b148de06660e936ed50c4ed7dca8f03140af3fe1278e43bceaacf6129",
+    "hash": "faeede3dfccb93d10341c30885274096a39e4d25b32e3c98a134428ee2d3409d",
     "date": "2026-12-21"
   },
   "/insights/automation-checklist": {
-    "hash": "09768043b7db4f287069e7e519d6b8a95513e78544ab56f5c269219a63325028",
+    "hash": "7b5975174aed3cc2e9a3e02208d8b62cd712970b012d206f5a8314a3287e1dda",
     "date": "2026-12-21"
   },
   "/insights/excel-to-system": {
-    "hash": "78e64573ac17590e7a5dfeac9ad8c13180ccfc8844bfdc2238adbda776b6ab3f",
+    "hash": "0fe1070e3e94e030ae276766621f89b4d916ae168ef5c87909ca130b587d2c3a",
     "date": "2026-12-21"
   },
   "/insights/ai-customer-service": {
-    "hash": "1696136f4c9d6acd25a07c1d193b3f8fbb4e54919546f819ac20f427062d1720",
+    "hash": "0ed13a65c1acdfe3e273940de267631977b15c701736370a959f687b9e5ca977",
     "date": "2026-12-21"
   },
   "/insights/website-brief": {
-    "hash": "fda6c46c60b8edfc2440f750e7dbea81f39ee24c0cda7bc81400c1e3568e7740",
+    "hash": "8a84e09ec01c7121b5e23f0ae949abd1b14f182f5766df8a6c67cae85b8d8d9f",
     "date": "2026-12-21"
   },
   "/insights/line-orders": {
-    "hash": "dfdac51ca49cd9c39a5aa30a74991e013708a89bf3e25b98646bc3079f9aa17f",
+    "hash": "e07b2a109dc8e6a8941cb7d5a26fe4dc3fc3b5f99e3ae45568a683ace5998287",
     "date": "2026-12-21"
   },
   "/insights/form-autofill": {
-    "hash": "60d2cb719cd5210775651b678b01ca92fe0ab0bb454428a18dd3da97c79b7f19",
+    "hash": "ae48fe3d0a84ea8506e3f113201755f58d819fb09f7e4043d825501576b5df99",
     "date": "2026-12-21"
   },
   "/insights/daily-excel-report": {
-    "hash": "b199523dda582b51a3f2cd57b4acc4b44a0e66836335109d3c8baace5300709c",
+    "hash": "af2ff3f586d3c1be6b6ad429b7a02adfa5f3720a74f9ac2c7c9dd0d399be8569",
     "date": "2026-12-21"
   },
   "/insights/repeat-questions": {
-    "hash": "28c88b3cdc80ab5c531c02f0c208a42e52c09ab107853c23e4da73b3a9212841",
+    "hash": "a8927459bae61fc2eb5a6ca41fe6a2fefa72abc1ec5f2587002147cf0e32347a",
     "date": "2026-12-21"
   },
   "/insights/quote-template": {
-    "hash": "e53cf610dcdfa1a4baca70c8deff6b29558882b3cdbbd1e2b7d50a13dfce1ab3",
+    "hash": "4eb563c4aaa7f1a64a6b1c95311707f5fe05f13e4ca6b5e7f7698da69f08a9c7",
     "date": "2026-12-21"
   },
   "/insights/staff-handover": {
-    "hash": "0434765bb28abebf30036f86a90a4f762ff0e7266150569248b7cfeeee4e8e21",
+    "hash": "6ca3ff2d4617f749133e253c43a05d84c63fad3fad938d6b9beffc149c2b6b61",
     "date": "2026-12-21"
   },
   "/insights/order-inbox": {
-    "hash": "b3923b2648dc2151192d3e176da834cc21ea9f1990bc278331e8f208b4af6601",
+    "hash": "52b107e1d4e16deaf238350dd2a296355a80b53fb2e294c70391b2f04411e867",
     "date": "2026-12-21"
   },
   "/insights/website-cost": {
-    "hash": "868ae3334808daaf44353ea95ba47906aec5ba9976a032da6786d307f08dd817",
+    "hash": "aea6b553798f0d4ed618a25e95b47f5f301137e80068e5ace39ddefd6c845f6e",
     "date": "2026-12-21"
   },
   "/insights/domain-name": {
-    "hash": "ec328c8c7ee24525ab9ae40350b3d326339c59da3a80581a8ea3b924472d5034",
+    "hash": "43c6dc8dcdbe359dcb89b2199d4a4b75bfb8ee5088f22fb737279354be75e6e5",
     "date": "2026-12-21"
   },
   "/insights/website-hosting": {
-    "hash": "4503f078b359b611495d5680a0d46ea0da0bf95e1a9c47dbef2cbbf2df464642",
+    "hash": "225250b567d7791db02f14fc90f0ea066f1327b4f19bb673457f1af6ba8426d6",
     "date": "2026-12-21"
   },
   "/insights/google-indexing": {
-    "hash": "12c344c84de91eefd9052dc1a276bbb2a3113ea74e5ae2ec32211cc829f9a1be",
+    "hash": "05e76680f2a933249df04d7896c4f1219e4ad6b98034934ed76858b7c73a806f",
     "date": "2026-12-21"
   }
 }

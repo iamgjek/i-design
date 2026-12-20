@@ -1,3 +1,4 @@
+import RelatedLinks from './RelatedLinks'
 import { useState } from 'react'
 
 import layout from './Guide.module.css'
@@ -126,13 +127,15 @@ export default function InsuranceCase() {
                 挑兩張經常一起填的空白表單，把重複欄位圈起來，再找一個常退回修改的例子。初談只需描述流程，請勿傳送證件、印鑑或真實客戶資料。
               </p>
             </details>
-            <div className={styles.links}>
-              <a href="/insights/automation-checklist">試算每月能省多少工時 →</a>
-              <a href="/ai-automation">了解 AI 流程自動化 →</a>
-              <a href="/custom-development">了解客製化系統開發 →</a>
-            </div>
           </div>
         </div>
+        <RelatedLinks
+          links={[
+            { href: '/insights/automation-checklist', label: '試算每月能省多少工時' },
+            { href: '/ai-automation', label: '了解 AI 流程自動化' },
+            { href: '/custom-development', label: '了解客製化系統開發' },
+          ]}
+        />
       </div>
     </>
   )
