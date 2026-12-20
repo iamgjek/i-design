@@ -44,6 +44,36 @@ export default function Profile({ headline }: { headline: string }) {
         <p>做產品時，我開始思考，這件事情真的有必要做嗎？</p>
         <p>後來 AI 出現了，我又多了一個偷懶的好幫手。</p>
       </div>
+      <section className={styles.split} id="lazy-bean" aria-labelledby="bean-title">
+        <div>
+          <small>LAZY BEAN　／　首席偷懶官</small>
+          <h2 id="bean-title">認識我的工作夥伴，懶豆。</h2>
+          <figure className={profile.partner}>
+            <blockquote>「我很懶，但我對偷懶這件事很認真。」</blockquote>
+            <img
+              src="/lazy-bean/leave.svg"
+              alt="準備下班的懶豆"
+              loading="lazy"
+              width="156"
+              height="156"
+            />
+          </figure>
+        </div>
+        <div>
+          <p>懶豆跟我一樣，有點懶。牠最怕聽到的三個字是「再貼上」，最愛聽的三個字是「下班囉」。</p>
+          <p>牠就是我工作時，心裡那個愛吐槽的聲音。</p>
+          <p>
+            想像一下，下午四點半，快遞已經掃了十九箱。你正拿著兩張清單，從第一筆訂單開始對。懶豆探頭看了一眼，問我：「少了一箱，為什麼要把另外十九箱也查一遍？」
+          </p>
+          <p>這就是我們的分工。懶豆負責問，我負責讓系統把單號對好，只提醒你去找漏掉的那一箱。</p>
+          <p>
+            <strong>省下來的時間，你想多陪客人聊兩句，或跟懶豆一起準時下班，都很好。</strong>
+          </p>
+          <a className={styles.more} href="/#work">
+            體驗懶豆的一天，找回漏掉的訂單 →
+          </a>
+        </div>
+      </section>
       <div className={styles.split}>
         <h2>我怎麼找出可以省掉的步驟？</h2>
         <div>
@@ -61,7 +91,10 @@ export default function Profile({ headline }: { headline: string }) {
       <div className={styles.split}>
         <h2>有時候，你只需要少做一點。</h2>
         <div>
-          <p>你可能已經用 AI 做好網站，只差綁好網址、讓 Google 讀到服務內容，或是確認每一封詢價信都寄得到。</p>
+          <p>
+            你可能已經用 AI 做好網站，只差綁好網址、讓 Google
+            讀到服務內容，或是確認每一封詢價信都寄得到。
+          </p>
           <p>也可能只是改一張 Excel、調整一個流程，就能解決困擾你好幾年的問題。</p>
           <p>如果一行公式就能搞定，我也不想花三個月幫你開發一套系統。</p>
           <p>

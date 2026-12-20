@@ -23,7 +23,7 @@ export default function About() {
             src="/lazy-bean/badge.svg"
             alt="懶豆 Lazy Bean"
           />
-          <span className={styles.badgeTitle}>懶豆 Lazy Bean　／　首席偷懶研究員</span>
+          <span className={styles.badgeTitle}>懶豆 Lazy Bean　／　首席偷懶官</span>
         </div>
         <div>
           <h2>
@@ -33,14 +33,13 @@ export default function About() {
           </h2>
           <h3>聽到這句話，我就好奇了</h3>
           <p>
-            像是仲介公司免費幫忙辦投保，卻得有人逐張填寫、掃描、交件，才多接幾個案子，整個下午就沒了
+            像是仲介公司免費幫忙辦投保，卻得有人逐張填寫、掃描、交件，才多接幾個案子，整個下午就沒了。
           </p>
           <p>
-            i-design 你用 AI
-            做好網站，我就從客人搜尋、填表到你收到詢問，一步步找出問題。需要從零做網站、整理訂單或開發系統，我也能幫忙。
+            懶豆看了直打哈欠，問我：「同一個名字，今天到底要寫幾次？」我就動手把流程改成填一次、核對一次，整套表單一起匯出。
           </p>
           <div className={styles.related}>
-            <a href="/about">認識 Ian →</a>
+            <a href="/about">認識 Ian 和懶豆 →</a>
             <a href="/cases">看實作案例 →</a>
           </div>
         </div>
