@@ -2,66 +2,73 @@ name: IndexNow
 on:
   deployment_status:
   workflow_dispatch:
+  schedule:
+    - cron: '17 1 * * 1'
 permissions:
   contents: read
 concurrency: indexnow-production
 jobs:
   notify:
     if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' ||
       (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           persist-credentials: false
+      - name: Only process current main
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          main=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$(git rev-parse HEAD)" = "$main" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipped superseded deployment" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.current.outputs.ready == 'true'
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/cache@v4
+      - if: steps.current.outputs.ready == 'true'
+        run: npm ci && npm run build && mkdir -p .seo-cache
+      - uses: actions/cache/restore@v4
+        if: steps.current.outputs.ready == 'true' && github.event_name != 'schedule'
         with:
-          path: hashes.json
-          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: indexnow-v1-
-      - name: Submit changed and removed public pages
-        run: |
-          python3 - <<'PY'
-          import hashlib, json, urllib.request, xml.etree.ElementTree as ET
-          from pathlib import Path
-
-          host = 'www.i-design.app'
-          root = 'https://' + host + '/'
-          key = '63a0e386ce7084a5c32c2e7e4b6cd27c'
-          dist = Path('dist')
-          if (dist / (key + '.txt')).read_text().strip() != key:
-              raise ValueError('IndexNow key unavailable')
-          sitemap = ET.parse(dist / 'sitemap.xml')
-          state = Path('hashes.json')
-          previous = json.loads(state.read_text()) if state.exists() else {}
-          current = {}
-          for loc in sitemap.findall('{*}url/{*}loc'):
-              url = loc.text
-              if not url.startswith(root):
-                  raise ValueError(url)
-              page = url.removeprefix(root) or 'index'
-              html = (dist / (page + '.html')).read_bytes()
-              current[url] = hashlib.sha256(html).hexdigest()
-          if root not in current:
-              raise ValueError('Incomplete sitemap')
-          changed = sorted(u for u in current.keys() | previous.keys()
-                           if current.get(u) != previous.get(u))
-          print('IndexNow', changed)
-          if changed:
-              payload = json.dumps(dict(host=host, key=key, urlList=changed)).encode()
-              req = urllib.request.Request('https://api.indexnow.org/indexnow', payload,
-                                           {'Content-Type': 'application/json'})
-              with urllib.request.urlopen(req, timeout=30) as response:
-                  print(response.status)
-                  if response.status not in (200, 202):
-                      raise ValueError(response.status)
-          state.write_text(json.dumps(current))
-          PY
+          path: .seo-cache
+          key: seo-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: seo-v2-
+      - id: credentials
+        if: steps.current.outputs.ready == 'true'
+        env:
+          HAS_GOOGLE: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON != '' }}
+        run: echo "enabled=$HAS_GOOGLE" >> "$GITHUB_OUTPUT"
+      - uses: google-github-actions/auth@v3
+        id: google
+        if: steps.credentials.outputs.enabled == 'true'
+        continue-on-error: true
+        with:
+          credentials_json: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/webmasters
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Verify production and report search notifications
+        if: steps.current.outputs.ready == 'true'
+        env:
+          GSC_TOKEN: ${{ steps.google.outputs.access_token }}
+          BING_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+        run: node scripts/publish-seo.mjs
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.seo-cache/state.json') != ''
+        with:
+          path: .seo-cache
+          key: seo-v2-${{ github.run_id }}-${{ github.run_attempt }}
+      - if: always() && steps.google.outcome == 'failure'
+        run: exit 1

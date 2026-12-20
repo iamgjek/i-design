@@ -38,7 +38,12 @@ for (const path of [...paths, '/404']) {
   await mkdir(dirname(file), { recursive: true })
   await writeFile(file, html)
 }
-const urls = paths.map((path) => '  <url><loc>' + new URL(path, site).href + '</loc></url>')
+const pages = JSON.parse(await readFile('scripts/pages.json', 'utf8'))
+const urls = paths.map((path) => {
+  const date = pages[path]?.date
+  const lastmod = date ? '<lastmod>' + date + '</lastmod>' : ''
+  return '  <url><loc>' + new URL(path, site).href + '</loc>' + lastmod + '</url>'
+})
 await writeFile(
   'dist/sitemap.xml',
   [
