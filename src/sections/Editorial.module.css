@@ -147,7 +147,7 @@ article:nth-child(3) .poster {
     sans-serif;
 }
 .prices {
-  align-items: stretch;
+  align-items: start;
   gap: 4vw;
 }
 .coupon,

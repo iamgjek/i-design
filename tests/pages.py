@@ -262,7 +262,7 @@ def check_pages(browser):
         page.goto(ORIGIN)
         if width<=800:
             page.click('#menu')
-        for i, count in enumerate([9,5,5]):
+        for i, count in enumerate([7,4,8]):
             toggle = page.locator('nav summary').nth(i)
             toggle.click()
             assert page.locator('nav details[open]').count() == 1 and toggle.evaluate('s=>s.parentElement.open'), (width,i)

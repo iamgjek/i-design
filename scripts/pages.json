@@ -1,6 +1,6 @@
 {
   "/": {
-    "hash": "402718910e119ca69255cc6525af4237cdb05fa02ab728a498768a90923b068a",
+    "hash": "95e941189ac909d093f2ee7e83d976701ed626eda2ee59fedc6f5f7087043b00",
     "date": "2026-12-20"
   },
   "/privacy": {
@@ -8,7 +8,7 @@
     "date": "2026-12-20"
   },
   "/website-services": {
-    "hash": "32227ca7f487a76a2d8de5a1bda81b473b75b16646b46c1e80a3fe2c2fa8c4bf",
+    "hash": "50f1fda71619096279a6bcbc62560c56ab9007b791931c96efc7de2d0e6827f0",
     "date": "2026-12-20"
   },
   "/workflow-assessment": {
@@ -20,7 +20,7 @@
     "date": "2026-12-20"
   },
   "/tools/website-checklist": {
-    "hash": "d8ee9f84a447ff2a41ed6fb2aef60fdd8ac134a43758b7fea7498515d030cb5d",
+    "hash": "39db16a2224efc3de3a7dc9a90eadd41945088c79df3fd53a0d5303b308907ee",
     "date": "2026-12-20"
   },
   "/tools/automation-time-calculator": {
@@ -28,23 +28,23 @@
     "date": "2026-12-20"
   },
   "/tools/website-cost-calculator": {
-    "hash": "8303877a569c1bcbe292b4917a9452a054f72ec6ad2da4cce11773348902de2a",
+    "hash": "8783233d4c86e983cb920e67535e223a1daacb01697d44751a45dad3e72e9984",
     "date": "2026-12-20"
   },
   "/ai-website-rescue": {
-    "hash": "4909437e18ee780ffcbad57e3e68ec28dab636c260926080e9664ed75fcc414d",
+    "hash": "df3ede3f2ad3e58f577e1121c98a8ffb55a205e0ae62dca0db3178fe7bd99858",
     "date": "2026-12-20"
   },
   "/website-deployment": {
-    "hash": "ee44b95e321794a873a108868072d5af97fc36f8d15fdd2bf3bf6105da9a3191",
+    "hash": "034893edcdc33793b8303500682eeb616790dbe5794eb99ca49470b4eb02599f",
     "date": "2026-12-20"
   },
   "/website-migration": {
-    "hash": "23bd8606827658d09afc54ec0bb150ec5ad9720352b219ce3892869638e5329d",
+    "hash": "029705cb520110698fa9272c95890c8f64297527f84c17a77d6c87facbc3471a",
     "date": "2026-12-20"
   },
   "/website-security": {
-    "hash": "f739d4fec08d25ec8c70f3c97137392834db24303653e8fd87d80a107b28df43",
+    "hash": "7e24c726536c22b6b67b5676d7565d61c70a069245be3ba4f8e284c7ae4d67e2",
     "date": "2026-12-20"
   },
   "/inquiry-follow-up": {
@@ -104,15 +104,15 @@
     "date": "2026-12-20"
   },
   "/cases/shopee2multi": {
-    "hash": "1caeea7540d47e0ebe009639000b32b8f235b8e9970fb90e655eadbc0b5e3823",
+    "hash": "8bf3644597c7da1248a0e49cb093c342575517c12e030fefa8ab8dfd30aaac6f",
     "date": "2026-12-20"
   },
   "/cases/ai-customer-service": {
-    "hash": "cee81ebe0c157fd43bee0626f44485f2ecbd7489299c867a0e1888bb142e9837",
+    "hash": "87828b1850d4a5fd638e1fd0a895abe791bedba0e983a4567dc3377a72499243",
     "date": "2026-12-20"
   },
   "/cases/warehouse-automation": {
-    "hash": "7951a1219be978222812beb4f618821f643d245fbc2452214809f04aa6526e58",
+    "hash": "64b26eb36fef51f878ac2a2b0f15303c654c73fdaeaad114338d9eccaf343371",
     "date": "2026-12-20"
   },
   "/cases/ai-risk-screening": {
@@ -140,11 +140,11 @@
     "date": "2026-12-20"
   },
   "/insights": {
-    "hash": "e7a9d2d5865d9ac645b608a35f69b972966be09305baa5ab3feff0f373b1d579",
+    "hash": "565886bd777db777853c40a0f3b8ac5a2eeb84f4b5e1399545428420a6bb2d28",
     "date": "2026-12-20"
   },
   "/insights/ai-site-google": {
-    "hash": "c3bba351bbd77a659b957689b5ac01914f06e3b406469dc704fc42bc9081e8d5",
+    "hash": "a99e1a4f5243a08247529928d1f02249976c92f62152405298fe4866c98a1f8e",
     "date": "2026-12-20"
   },
   "/insights/vibe-coding-form": {
@@ -180,15 +180,15 @@
     "date": "2026-12-20"
   },
   "/insights/line-orders": {
-    "hash": "05268497551bca954a86828afbcd0623e4c75e90236cd6d0d8bb1faf1fd72247",
+    "hash": "46efc073393a4f51fcce6e1f1dd5d7d2b69816a4749d9dc709e200663a843bb3",
     "date": "2026-12-20"
   },
   "/insights/form-autofill": {
-    "hash": "d2a759eb79e8bfa229c015938cd6f2c714cb0c079bd97ff55f68757bcffa8d8a",
+    "hash": "2235b54c51cc4ae150b9e5e1f52b2cf9084262c0a20fe09883ab9c8d5674b127",
     "date": "2026-12-20"
   },
   "/insights/daily-excel-report": {
-    "hash": "a3d8690a654cc6f237cdb2ca324337683d930fdd5272eeafddc6bea732191530",
+    "hash": "b9714b9507d96697f626c1dc5aca600de47d6c868d17890fe54c4a85f1a194de",
     "date": "2026-12-20"
   },
   "/insights/repeat-questions": {

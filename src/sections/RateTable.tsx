@@ -1,5 +1,6 @@
 import { groups, monthly, priceOf } from '../content/pricing'
 import styles from './RateTable.module.css'
+const featured = ['網站部署上線', 'AI 網站卡關救援', '詢價不漏接', '流程自動化', '外部技術顧問陪跑']
 export default function RateTable({ compact = false }: { compact?: boolean }) {
   return (
     <div className={styles.rates}>
@@ -9,15 +10,8 @@ export default function RateTable({ compact = false }: { compact?: boolean }) {
               title: '常見需求',
               rows: groups
                 .flatMap((g) => g.rows.map((row) => row))
-                .filter(([name]) =>
-                  [
-                    '網站部署上線',
-                    'AI 網站卡關救援',
-                    '詢價不漏接',
-                    '流程自動化',
-                    '外部技術顧問陪跑',
-                  ].includes(name),
-                ),
+                .filter(([name]) => featured.includes(name))
+                .sort(([a], [b]) => featured.indexOf(a) - featured.indexOf(b)),
             },
           ]
         : groups
