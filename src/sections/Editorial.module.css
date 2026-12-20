@@ -431,3 +431,68 @@ main .bill:after {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.serviceLinks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 2vw;
+  margin-top: clamp(16px, 2vw, 32px);
+}
+.serviceLinks > div:first-child {
+  grid-column: span 2;
+}
+.serviceLinks > div:first-child > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2vw;
+}
+.serviceLinks h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-bottom: 14px;
+  border-bottom: 2px solid;
+  font-size: clamp(20px, 1.55vw, 26px);
+}
+.serviceLinks h3::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid;
+  border-radius: 50%;
+  background: var(--honey);
+}
+.serviceLinks > div:last-child h3::before {
+  background: #a5c6e1;
+}
+.serviceLinks a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 52px;
+  padding: 12px 4px;
+  gap: 8px;
+  border-bottom: 1px dashed #291d1666;
+  font-size: clamp(16px, 1.15vw, 19px);
+  line-height: 1.6;
+  font-weight: 600;
+}
+.serviceLinks a::after {
+  content: '→' / '';
+  font-size: 1.25em;
+  line-height: 1;
+}
+.serviceLinks a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 800px) {
+  .serviceLinks,
+  .serviceLinks > div:first-child > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .serviceLinks > div:first-child {
+    grid-column: auto;
+  }
+}

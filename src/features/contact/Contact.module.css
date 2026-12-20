@@ -4,22 +4,47 @@
     sans-serif;
   letter-spacing: 0.09em;
 }
-.form label {
-  font-size: 17px;
-  line-height: 1.9;
+:global(#contact) > h2 {
+  max-width: 800px;
+  margin: 16px 0 20px;
+  font-size: clamp(34px, 3.7vw, 56px);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
-.form input {
-  max-width: 100%;
+:global(#contact) > p {
+  max-width: 800px;
+  margin: 0 0 8px;
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.75;
+  letter-spacing: 0.025em;
+  text-wrap: pretty;
+}
+:global(#contact) > h2 + p {
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.65;
+}
+:global(#contact) > :global(.lineLink) {
+  margin: 8px 0 6px;
+  font-size: clamp(17px, 1.25vw, 19px);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+:global(#contact) > :global(.lineLink) + p,
+:global(#contact) .form p {
+  font-size: 15px;
+  line-height: 1.7;
+  letter-spacing: 0.025em;
+  color: #e0e5ed;
+  margin: 0;
 }
 .form label {
-  min-width: 0;
   display: block;
+  min-width: 0;
   cursor: pointer;
-}
-@media (max-width: 800px) {
-  .form label {
-    font-size: 16px;
-  }
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: 0.025em;
 }
 .form select,
 .form input,
@@ -28,6 +53,8 @@
   background: var(--cream);
   color: var(--ink);
   font: inherit;
+  letter-spacing: 0.01em;
+  min-height: 46px;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
   min-width: 0;
@@ -37,7 +64,8 @@
 .form textarea {
   display: block;
   width: 100%;
-  margin-top: 6px;
+  max-width: 100%;
+  margin-top: 8px;
 }
 .form textarea {
   min-height: 125px;
@@ -51,15 +79,12 @@
   grid-template-columns: 1fr 1fr;
   gap: 18px;
   max-width: 800px;
-  margin: 35px 0 22px;
+  margin: 24px 0 22px;
 }
 .form > *:nth-child(n + 3) {
   grid-column: 1/-1;
 }
-:global(#contact) .form p {
-  font-size: 15px;
-  margin: 0;
-}
+
 :global(#copy) {
   text-decoration: underline;
   text-underline-offset: 5px;

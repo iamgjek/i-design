@@ -12,9 +12,9 @@ export function Footer() {
           i-design<span>✳</span>
         </a>
         <p>
-          網站有問題，我幫你修。
+          我是懶豆，專挑麻煩事。
           <br />
-          工作太繁瑣，我幫你省。
+          你忙生意，我們來想辦法。
         </p>
         <a href="mailto:service@i-design.app">service@i-design.app</a>
         <br />
@@ -121,7 +121,7 @@ export function NotFound() {
       <a className="cta" href="/">
         回到首頁 →
       </a>
-      <a href="/#contact">找 Ian 幫忙 →</a>
+      <a href="/#contact">找我的技術夥伴幫忙 →</a>
     </main>
   )
 }

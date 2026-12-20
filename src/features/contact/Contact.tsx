@@ -78,14 +78,11 @@ export default function Contact({ path, summary }: { path: string; summary: stri
         <>
           <h2>{work ? '聊聊最花時間的工作' : '免費諮詢'}</h2>
           {work ? (
-            <p>告訴我平常怎麼做、一天幾次、用哪些工具。初談免費，可以先用去掉個資的範例討論。</p>
+            <p>說說平常怎麼做、一天幾次、用哪些工具。初談免費，可以先用去掉個資的範例討論。</p>
           ) : (
             <>
-              <p>
-                先聊 30
-                分鐘。告訴我網站網址、哪一步不順，或你想改善的工作流程。請勿提供密碼、金鑰或客戶個資。
-              </p>
-              <p>我會用 Email 和你約時間。自查與初談免費，確認修復範圍、費用和驗收方式後再開始。</p>
+              <p>先聊 30 分鐘。帶上網址，說說哪一步不順，或是你想改善的工作流程。</p>
+              <p>自查與初談免費，確認修復範圍、費用和驗收方式後再開始。</p>
             </>
           )}
           {summary && (
@@ -111,7 +108,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
         <>
           <h2>客人卡在哪一步？</h2>
           <p>
-            有公開網址可以貼上來，再告訴我你希望完成什麼。初談免費，我會先和你確認最急的問題、怎麼修、怎麼驗收。請勿提供密碼或客戶個資。
+            貼上公開網址，說說你在哪一步卡住、原本希望看到什麼結果。初談免費，先確認處理範圍和驗收方式。
           </p>
         </>
       ) : source ? (
@@ -138,8 +135,18 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           <p>有網站可以附上公開網址，說說你卡在哪一步。還在規劃也可以先聊。</p>
         </>
       )}
+      <p>
+        {path === '/about' ? '我是 ' : '接下來交給我的技術夥伴 '}
+        <a className={styles.privacy} href="/about#ian">
+          Ian
+        </a>
+        。
+        {path === '/about'
+          ? '從第一次回覆到報價、簽約，都由我親自跟你談。'
+          : '從第一次回覆到報價、簽約，都由他親自跟你談。'}
+      </p>
       <Line>用 LINE 免費諮詢 @421apuag</Line>
-      <p>或填下方表單，讓我用 Email 回覆。請勿提供密碼、金鑰或客戶個資。</p>
+      <p>或填下方表單，留下回覆信箱。請勿提供密碼、金鑰或客戶個資。</p>
       <form
         data-clarity-mask="true"
         ref={form}
@@ -295,7 +302,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           />
         </label>
         <p>
-          送出後，我們會用電子郵件回覆。請勿填寫密碼或付款資訊。
+          請勿填寫密碼或付款資訊。
           <a className={styles.privacy} href="/privacy" target="_blank" rel="noopener">
             隱私權說明（另開視窗）
           </a>

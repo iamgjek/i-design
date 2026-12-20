@@ -113,7 +113,7 @@ export default function CoffeeGame() {
             {last ? (
               <>
                 <a className="cta" href="/ai-website-rescue">
-                  付款後漏單，找 Ian 修 →
+                  付款後漏單，看看怎麼修 →
                 </a>
                 <a className={styles.follow} href="/ai-automation">
                   每天手動對單，看看怎麼省 →

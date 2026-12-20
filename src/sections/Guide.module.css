@@ -181,3 +181,35 @@
   font-size: 20px;
   font-variant-numeric: tabular-nums;
 }
+
+.split.related {
+  padding-block: clamp(32px, 4vw, 56px);
+  row-gap: 16px;
+}
+.related h2 {
+  font-size: clamp(24px, 2.25vw, 34px);
+}
+.related a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 14px 0;
+  font-size: clamp(16px, 1.2vw, 18px);
+  font-weight: 600;
+  line-height: 1.65;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.related a + a {
+  border-top: 1px dashed #291d1655;
+}
+.related a:is(:hover, :focus-visible) span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.related a span:last-child {
+  font-size: 1.25em;
+  line-height: 1;
+}

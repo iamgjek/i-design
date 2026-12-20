@@ -8,9 +8,9 @@ export default function Profile({ headline }: { headline: string }) {
       <div className={styles.cover}>
         <div>
           <div className={styles.crumb}>
-            <a href="/">首頁</a>　/　關於我
+            <a href="/">首頁</a>　/　關於我們
           </div>
-          <h1>
+          <h1 id="ian">
             {headline}
             <br />
             <span className={profile.pun}>討厭的「厭」。</span>

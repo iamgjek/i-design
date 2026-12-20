@@ -42,7 +42,7 @@ export function useContactForm(path: string) {
       track('generate_lead')
       form.current?.reset()
       setLength(0)
-      setStatus('諮詢已送出，謝謝你！我們會透過你留下的信箱回覆。')
+      setStatus('諮詢已送出，謝謝你！Ian 會透過你留下的信箱回覆。')
     } catch {
       track('form_error', 'delivery')
       setStatus('無法確認是否送出，內容已保留。請稍後再試，或複製內容直接寄信。')
