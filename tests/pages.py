@@ -66,6 +66,23 @@ def check_pages(browser):
                 assert '請檢查' in total()
                 demo.get_by_role('button',name='還原示例').click()
                 assert 'NT$ 600' in total()
+                launch = page.locator('#launch')
+                tasks = launch.get_by_role('checkbox')
+                assert tasks.count() == 12
+                tasks.first.check()
+                page.reload()
+                page.wait_for_function("window.dataLayer.some(row=>row[0]==='event')")
+                page.wait_for_selector('#launch input:checked')
+                assert '1 / 12' in launch.get_by_role('status').inner_text()
+                launch.get_by_role('button', name='重設檢查表').click()
+                launch.get_by_role('button', name='保留進度').click()
+                assert tasks.first.is_checked()
+                for task in tasks.all():
+                    task.check()
+                assert '已完成全部' in launch.inner_text()
+                launch.get_by_role('button', name='重設檢查表').click()
+                launch.get_by_role('button', name='確認清除').click()
+                assert '0 / 12' in launch.inner_text()
             if slug=='cases/shopee2multi':
                 page.get_by_role('button',name='移除深藍 500 ml').click()
                 assert '3 列' in page.locator('#example').inner_text()
