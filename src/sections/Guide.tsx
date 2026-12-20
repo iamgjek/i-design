@@ -1,7 +1,8 @@
 import { articles } from '../content/stories'
 import { insurance } from '../content/insurance'
-import { primaryGuides, type Guide } from '../content/pages'
-import { prices } from '../content/pricing'
+import { infrastructure, primaryGuides, type Guide } from '../content/pages'
+import { Line } from '../components/layout/Line'
+import RateTable from './RateTable'
 import styles from './Guide.module.css'
 
 export default function GuidePage({
@@ -11,7 +12,6 @@ export default function GuidePage({
   guide: Guide
   estimate: React.ReactNode
 }) {
-  const self = g.path === '/ai-website-checkup'
   const rescue = g.path === '/ai-website-rescue'
   const pricing = g.path === '/pricing'
   return (
@@ -28,12 +28,8 @@ export default function GuidePage({
               <a className="cta" href="#contact">
                 {rescue ? '跟 Ian 說哪裡卡住了 ↓' : '免費諮詢 ↓'}
               </a>
-              {self ? (
-                <>
-                  <a href="/tools/website-checklist">開啟免費自查表 →</a>
-                  <a href="/ai-website-rescue">修不好？看單項救援 →</a>
-                </>
-              ) : rescue ? (
+              <Line>{pricing ? 'LINE 詢問報價' : '用 LINE 詢問'}</Line>
+              {rescue ? (
                 <a href="/tools/website-checklist">先自己檢查 →</a>
               ) : (
                 !pricing && <a href="/pricing">比較服務費用 →</a>
@@ -53,22 +49,14 @@ export default function GuidePage({
             <a href="/inquiry-follow-up">收到詢價後怎麼追蹤？ →</a>
           </div>
         )}
-        {pricing && estimate}
+
         {pricing && (
           <div className={styles.menu}>
             <h2>服務參考起價</h2>
-            <table aria-label="服務參考起價">
-              <tbody>
-                {prices.map(([label, price]) => (
-                  <tr key={label}>
-                    <td>{label}</td>
-                    <td>{price}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <RateTable />
           </div>
         )}
+        {pricing && estimate}
         <div className={styles.example}>
           <small>✳　{rescue ? '懶豆網店　/　模擬驗收紀錄' : '舉個例子'}</small>
           <p>{g.example}</p>
@@ -92,11 +80,18 @@ export default function GuidePage({
               <br />
             </>
           )}
-          {primaryGuides.includes(g) && g.path !== '/inquiry-follow-up' && (
-            <a className={styles.caseLink} href="/cases/ai-website-inquiry">
-              看本站如何驗收詢價表單 →
+          {infrastructure.includes(g) && (
+            <a className={styles.caseLink} href="/cases/website-from-zero">
+              看 i-design 如何從開發到上線 →
             </a>
           )}
+          {primaryGuides.includes(g) &&
+            !infrastructure.includes(g) &&
+            g.path !== '/inquiry-follow-up' && (
+              <a className={styles.caseLink} href="/cases/ai-website-inquiry">
+                看本站如何驗收詢價表單 →
+              </a>
+            )}
           {['/ai-automation', '/custom-development', '/inquiry-follow-up'].includes(g.path) && (
             <a className={styles.caseLink} href={insurance.path}>
               看實作案例　一次填寫兩份投保表單 →
@@ -104,7 +99,7 @@ export default function GuidePage({
           )}
         </div>
         <div className={styles.split}>
-          <h2>{rescue ? '修好怎麼證明？' : pricing ? '報價怎麼比？' : '從哪裡開始？'}</h2>
+          <h2>{rescue ? '修好怎麼證明？' : pricing ? '報價前一起確認' : '從哪裡開始？'}</h2>
           <ol>
             {g.steps.map(([title, body]) => (
               <li key={title}>

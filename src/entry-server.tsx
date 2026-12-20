@@ -25,10 +25,12 @@ const organization = {
   logo: site + 'avatar.png',
   email: 'service@i-design.app',
   description:
-    'i-design 是中小企業與工作室的外部技術顧問。網站搜不到、收不到信，Ian 幫你修好並實測。每天重複整理資料，試試 AI 與流程自動化。',
+    'i-design 是中小企業與工作室的外部技術顧問。從部署、搬家到網站防護，Ian 幫你修好收信與搜尋問題並實測。每天重複整理資料，試試 AI 與流程自動化。',
   areaServed: 'TW',
   knowsAbout: [
-    '免費網站自查指南',
+    '網站部署上線',
+    '網站搬家與遷移',
+    '網站資安與防護',
     'AI 網站卡關救援',
     '詢價自動化',
     '網站設計',
@@ -66,7 +68,7 @@ export function render(path: string) {
             ? story.description
             : guide
               ? guide.price + '。' + guide.intro
-              : 'i-design 是中小企業與工作室的外部技術顧問。網站搜不到、收不到信，Ian 幫你修好並實測。每天重複整理資料，試試 AI 與流程自動化。'
+              : 'i-design 是中小企業與工作室的外部技術顧問。從部署、搬家到網站防護，Ian 幫你修好收信與搜尋問題並實測。每天重複整理資料，試試 AI 與流程自動化。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,

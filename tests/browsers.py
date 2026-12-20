@@ -21,15 +21,20 @@ def check(browser, width):
     page.click('main a[href="/"]')
     page.wait_for_url(ORIGIN)
     cta = page.locator('[data-placement="floating"]')
+    expect(page.locator('.hero a[href="#contact"]')).to_be_in_viewport(ratio=1)
+    expect(page.locator('.hero a[href="/tools/website-checklist"]')).to_be_in_viewport(ratio=1)
     page.locator('#work').evaluate("el=>el.scrollIntoView()")
     expect(cta).to_be_hidden()
     page.locator('#about').evaluate("el=>el.scrollIntoView()")
     if width == 390:
         expect(cta).to_be_visible()
+        expect(cta).to_have_attribute('href','https://line.me/R/ti/p/@421apuag')
+        cta.evaluate("a=>a.addEventListener('click',e=>e.preventDefault(),{once:true})")
         cta.click()
+        page.locator('#contact').evaluate("el=>el.scrollIntoView()")
         expect(page.locator('#contact')).to_be_in_viewport()
         expect(cta).to_be_hidden()
-        assert any(e[1]=='click_consultation' and e[2].get('placement')=='floating' for e in events(page))
+        assert any(e[1]=='line_click' and e[2].get('placement')=='floating' for e in events(page))
     else:
         expect(cta).to_be_hidden()
     page.click('footer a[href="/privacy"]')
@@ -53,12 +58,25 @@ def check(browser, width):
             el.clientWidth <= 736 && el.scrollWidth <= el.clientWidth
     })''')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.goto(ORIGIN + 'website-deployment')
+    expect(page.locator('[name=issue]')).to_have_value('網站部署上線')
+    page.fill('[name=nickname]', '測試')
+    page.fill('[name=reply]', 'demo@example.com')
+    page.fill('[name=website]', 'https://example.com/product')
+    page.select_option('[name=device]',label='手機')
+    page.click('#letter button[type=submit]')
+    expect(page.locator('#status')).to_contain_text('諮詢已送出')
+    assert sent.pop()==dict(source='/website-deployment', nickname='測試', reply='demo@example.com', website='https://example.com/product', device='手機',issue='網站部署上線', message='')
+    assert 'example.com/product' not in str(events(page))
     page.goto(ORIGIN + 'ai-automation?utm_source=test')
     page.wait_for_function("window.dataLayer.some(e=>e[1]==='view_service')")
     for name, value in [('nickname','測試'), ('reply','test@example.com'), ('message','詢問文件自動化')]:
         page.fill('[name='+name+']', value)
+    expect(page.locator('[name=tool]')).to_be_visible()
+    page.select_option('[name=tool]',label='Excel')
     page.click('#letter button[type=submit]')
     page.wait_for_function("window.dataLayer.some(e=>e[1]==='generate_lead')")
+    assert sent[0]['tool']=='Excel' and sent[0]['issue']=='流程自動化' and 'website' not in sent[0]
     assert len(sent)==1 and sent[0]['source']=='/ai-automation'
     assert not any(v in str(events(page)) for v in ['測試','test@example.com','詢問文件自動化','utm_source'])
     assert not errors, errors

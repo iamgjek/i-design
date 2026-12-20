@@ -65,16 +65,16 @@ with sync_playwright() as pw:
   p.wait_for_selector('#play [data-testid="option"]')
   p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>{i.loading="eager";return i.decode()}))}')
   assert p.evaluate('document.documentElement.scrollWidth')==w
-  assert ''.join(p.locator('h1').text_content().split())=='網站卡住了？工作做不完？'
-  assert p.locator('#price tr').count()==9
-  assert p.locator('#price td:first-child').all_inner_texts()[:3]==['AI 網站卡關救援','詢價不漏接','外部技術顧問陪跑']
-  assert p.locator('#price td:last-child').all_inner_texts()[:3]==['NT$8,000 起','NT$15,000 起','月費制，依範圍報價']
+  assert ''.join(p.locator('h1').text_content().split())=='網站做好了，接下來呢？'
+  assert p.locator('#price tr').count()==5
+  assert p.locator('#price td:first-child a').all_inner_texts()[:3]==['網站部署上線','AI 網站卡關救援','詢價不漏接']
+  assert p.locator('#price td:last-child').all_inner_texts()[:3]==['NT$3,000 起','NT$8,000 起','NT$15,000 起']
   assert p.locator('h1, #price td, #services article').evaluate_all('items=>items.every(el=>el.scrollWidth<=el.clientWidth+1)')
   check_contact_spacing(p)
   p.screenshot(path=f"../test-results/react-{w}.png",full_page=True,animations='disabled')
   assert '網店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
   assert '看看費用' not in p.inner_text('#services')
-  assert p.locator('#services article a').all_inner_texts()==['看修復與驗收方式 →','開始八項自查 →']
+  assert p.locator('#services article a').all_inner_texts()==['看修復與驗收方式 →','看詢價流程 →','看哪些工作能自動化 →']
   p.evaluate('window.scrollTo({top:0,behavior:"instant"})')
   click=p.click
   if w<=800:
@@ -167,8 +167,8 @@ with sync_playwright() as pw:
  p=b.new_page(java_script_enabled=False)
  p.route('**/*',serve)
  p.goto('https://localhost/')
- assert p.locator('h1').is_visible() and p.locator('#price tr').count()==9
- assert p.locator('#services article').count()==2 and p.locator('#contact a[href^="mailto:"]').is_visible()
+ assert p.locator('h1').is_visible() and p.locator('#price tr').count()==5
+ assert p.locator('#services article').count()==3 and p.locator('#contact a[href^="mailto:"]').is_visible()
  print('No-JS content PASS')
  b.close()
 with sync_playwright() as pw:

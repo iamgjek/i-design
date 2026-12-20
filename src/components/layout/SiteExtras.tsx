@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { companyPages } from '../../content/company'
 import styles from './SiteExtras.module.css'
 
+import { Line, lineUrl } from './Line'
 export function Footer() {
   return (
     <footer className={styles.footer}>
@@ -16,6 +17,8 @@ export function Footer() {
           工作太繁瑣，我幫你省。
         </p>
         <a href="mailto:service@i-design.app">service@i-design.app</a>
+        <br />
+        <Line>LINE @421apuag</Line>
       </div>
       <div>
         <strong>服務項目</strong>
@@ -96,8 +99,14 @@ export function FloatingContact() {
     }
   }, [])
   return show ? (
-    <a className={styles.float} data-placement="floating" href="#contact">
-      免費聊聊 ↓
+    <a
+      className={styles.float}
+      data-placement="floating"
+      href={lineUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      LINE 諮詢 ↗
     </a>
   ) : null
 }

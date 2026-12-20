@@ -71,6 +71,12 @@ test('contact API with no real mail', async (t) => {
         { message: '\u200b' },
         { message: '\u0000' },
         { message: {} },
+        { website: 'javascript:alert(1)' },
+        { website: 'https://example.com/?key=123' },
+        { website: 'https://a:b@example.com' },
+        { tool: 'Excel', issue: '網站部署上線' },
+        { issue: 'invalid' },
+        { device: '手機\ncc' },
         { nickname: 1 },
         { nickname: 'a\r\nb' },
         { reply: 'me@example.org\r\nBcc: other@example.com' },
@@ -123,6 +129,20 @@ test('contact API with no real mail', async (t) => {
     const payload = JSON.parse(calls.at(-1).body)
     assert.match(payload.subject, /AI 流程自動化/)
     assert.match(payload.text, /AI 流程自動化/)
+    assert.equal(
+      await request({
+        ...valid,
+        source: '/website-deployment',
+        issue: '網站部署上線',
+        website: 'https://example.com',
+        device: '手機',
+        message: '',
+      }),
+      200,
+    )
+    const body = JSON.parse(calls.at(-1).body).text
+    assert.match(body, /需求：網站部署上線/)
+    assert.ok(body.includes('公開網址：https://example.com') && body.includes('裝置：手機'))
   })
 
   await t.test('configuration, upstream errors and timeouts never expose diagnostics', async () => {

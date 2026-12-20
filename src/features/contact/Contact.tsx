@@ -1,12 +1,15 @@
 import { caseStudies } from '../../content/stories'
-import { useRef } from 'react'
+import { Line } from '../../components/layout/Line'
+import { useRef, useState } from 'react'
 import { track } from '../../app/analytics'
 import styles from './Contact.module.css'
-import { limits } from '../../../shared/contact.js'
+import { limits, choices, workIssues, websiteIssues } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
 export default function Contact({ path, summary }: { path: string; summary: string }) {
   const rescue = [
-    '/ai-website-checkup',
+    '/website-deployment',
+    '/website-migration',
+    '/website-security',
     '/ai-website-rescue',
     '/website-services',
     '/tools/website-checklist',
@@ -20,6 +23,36 @@ export default function Contact({ path, summary }: { path: string; summary: stri
     ].includes(path) || summary.startsWith('我想預約免費諮詢')
   const review = (path === '/' || work) && (!summary || summary.startsWith('我想預約免費諮詢'))
   const source = caseStudies.find((item) => item.path === path)
+  const defaults: Record<string, string> = {
+    '/website-deployment': '網站部署上線',
+    '/website-security': '網站資安與防護',
+    '/website-migration': '網站搬家與遷移',
+    '/inquiry-follow-up': '詢價不漏接',
+    '/cases/ai-website-inquiry': '表單收不到信',
+    '/cases/insurance-automation': '重複填表',
+    '/insights/form-spam': '網站資安與防護',
+    '/tools/website-cost-calculator': '從零建站',
+    '/cases/warehouse-automation': '整理訂單',
+    '/cases/shopee2multi': '流程自動化',
+    '/cases/ai-customer-service': '回覆客戶',
+    '/insights/line-orders': '整理訂單',
+    '/insights/daily-excel-report': '製作報表',
+    '/insights/form-autofill': '重複填表',
+    '/insights/ai-site-google': 'Google 搜不到',
+    '/insights/google-indexing': 'Google 搜不到',
+    '/insights/vibe-coding-form': '表單收不到信',
+    '/custom-development': '客製管理系統',
+    '/web-design': '從零建站',
+    '/one-page-website': '從零建站',
+  }
+  const initial =
+    choices.issue.find((i) => summary.includes(i)) ||
+    (/一頁式網站|企業形象網站|產品原型/.test(summary) ? '從零建站' : '') ||
+    defaults[path] ||
+    (work ? '流程自動化' : rescue ? 'AI 網站卡關救援' : '')
+  const [selection, select] = useState<{ summary: string; issue: string } | null>(null)
+  const issue = selection?.summary === summary ? selection.issue : initial
+  const isWorkflow = workIssues.includes(issue)
   const started = useRef(false)
   const invalid = useRef(false)
   const {
@@ -58,7 +91,9 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           {summary && (
             <p>
               {summary}　
-              {length ? '請核對下方需求，只有欄位內的文字會寄出。' : '可用下方按鈕帶入需求。'}
+              {length
+                ? '請核對下方需求，選定的問題與下方欄位會一併寄出。'
+                : '可用下方按鈕帶入需求。'}
             </p>
           )}
         </>
@@ -68,7 +103,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           <p>{summary}</p>
           <p>
             {length
-              ? '送出前請確認下方需求欄位，只有欄位內的文字會寄出。'
+              ? '送出前請確認下方需求欄位，選定的問題與下方欄位會一併寄出。'
               : '點選下方按鈕，將試算結果加入需求欄位。'}
           </p>
         </>
@@ -76,7 +111,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
         <>
           <h2>客人卡在哪一步？</h2>
           <p>
-            留下公開網址、使用裝置和原本期待的結果。初談免費，我會先和你確認最急的問題、怎麼修、怎麼驗收。請勿提供密碼或客戶個資。
+            有公開網址可以貼上來，再告訴我你希望完成什麼。初談免費，我會先和你確認最急的問題、怎麼修、怎麼驗收。請勿提供密碼或客戶個資。
           </p>
         </>
       ) : source ? (
@@ -103,6 +138,8 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           <p>有網站可以附上公開網址，說說你卡在哪一步。還在規劃也可以先聊。</p>
         </>
       )}
+      <Line>用 LINE 免費諮詢 @421apuag</Line>
+      <p>或填下方表單，讓我用 Email 回覆。請勿提供密碼、金鑰或客戶個資。</p>
       <form
         data-clarity-mask="true"
         ref={form}
@@ -111,6 +148,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
         method="post"
         onSubmit={submit}
         onReset={() => {
+          select(null)
           started.current = false
         }}
         aria-busy={pending}
@@ -154,6 +192,62 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             readOnly={pending}
           />
         </label>
+        <label>
+          你想解決什麼問題？
+          <select
+            name="issue"
+            value={issue}
+            disabled={pending}
+            onChange={(e) => select({ summary, issue: e.target.value })}
+          >
+            <option value="">選一項，或在下方直接描述</option>
+            <optgroup label="網站">
+              {websiteIssues.map((i) => (
+                <option key={i}>{i}</option>
+              ))}
+            </optgroup>
+            <optgroup label="工作流程">
+              {workIssues.map((i) => (
+                <option key={i}>{i}</option>
+              ))}
+            </optgroup>
+            <option>其他需求</option>
+          </select>
+        </label>
+        {isWorkflow ? (
+          <label>
+            目前使用的工具（選填）
+            <select name="tool" disabled={pending}>
+              <option value="">請選擇</option>
+              {choices.tool.map((i) => (
+                <option key={i}>{i}</option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <>
+            <label>
+              公開網址（選填，請移除問號後的參數）
+              <input
+                type="url"
+                inputMode="url"
+                placeholder="https://example.com"
+                maxLength={limits.website}
+                name="website"
+                readOnly={pending}
+              />
+            </label>
+            <label>
+              使用裝置（選填）
+              <select name="device" disabled={pending}>
+                <option value="">請選擇</option>
+                {choices.device.map((i) => (
+                  <option key={i}>{i}</option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
         {(source || summary) && !length && (
           <button
             type="button"
@@ -183,18 +277,18 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           </button>
         )}
         <label>
-          哪件事最讓你頭痛？
+          {issue ? '補充說明（選填）' : '請描述需求或選擇上方問題'}
           <span className={styles.count}>
             {length} / {limits.message}
           </span>
           <textarea
             name="message"
             maxLength={limits.message}
-            required
+            required={!issue}
             readOnly={pending}
             onChange={(event) => setLength(event.target.value.length)}
             placeholder={
-              work
+              isWorkflow
                 ? '每天要花兩小時，把 LINE 訂單整理到 Excel。'
                 : '我用 AI 做好網站，表單顯示成功，信箱卻沒收到信。'
             }

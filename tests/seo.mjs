@@ -129,7 +129,9 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/cases/membership-rebuild',
     '/cases/ai-site-assistant',
     '/insights',
-    '/ai-website-checkup',
+    '/website-deployment',
+    '/website-migration',
+    '/website-security',
     '/ai-website-rescue',
     '/inquiry-follow-up',
     '/website-care',
@@ -173,7 +175,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     )
     assert.ok(doc.includes('id="letter"') && doc.includes('id="contact"'))
     assert.doesNotMatch(doc, /RESEND_API_KEY|api\.resend\.com|開啟郵件草稿|<!--page-head-->/)
-    assert.doesNotMatch(doc, /付費健檢|健檢費|健檢另行收費|NT\$3,000 起/)
+    assert.doesNotMatch(doc, /付費健檢|健檢費|健檢另行收費|健檢.{0,5}NT\$3,000 起/)
     const image = doc.match(/content="([^"]+)" property="og:image"/)[1]
     assert.equal(doc.match(/property="og:image:alt"/g)?.length, 1)
     assert.ok(doc.includes('content="' + image + '" name="twitter:image"'))
@@ -227,7 +229,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     if (type) {
       const entity = graph.find((x) => x['@type'] === type).mainEntity
       if (path === '/faq') {
-        assert.equal(entity.length, 12)
+        assert.equal(entity.length, 15)
         for (const question of entity)
           assert.ok(
             doc.includes('<summary>' + question.name + '</summary>') &&
@@ -295,13 +297,13 @@ test('site navigation reaches all pages and service cards describe destinations'
   }
   assert.doesNotMatch(html, /看看費用|aria-label="網站導覽"/)
   for (const [path, label] of [
-    ['/web-design', '需要從零做網站？看企業網站怎麼規劃'],
+    ['/web-design', '企業網站'],
     ['/tools/website-checklist', '開始八項自查'],
     ['/ai-website-rescue', '看修復與驗收方式'],
     ['/inquiry-follow-up', '看詢價流程'],
     ['/website-care', '看陪跑內容'],
     ['/ai-automation', '看哪些工作能自動化'],
-    ['/custom-development', '了解客製系統開發'],
+    ['/custom-development', '產品原型與客製系統'],
   ]) {
     assert.ok(html.includes('href="' + path + '">' + label))
   }
@@ -311,7 +313,7 @@ test('Ian’s introduction, Lazy Bean aside and consultation link are prerendere
   const about = readFileSync('dist/about.html', 'utf8')
   for (const phrase of [
     '討厭的「厭」',
-    '為了偷懶，我努力了二十年',
+    '我一直在找更簡單的做法',
     '他可以花三天寫程式',
     '跟 Ian 聊聊',
     '搞不好我也討厭',

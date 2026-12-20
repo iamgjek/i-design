@@ -1,3 +1,4 @@
+import { Line } from '../components/layout/Line'
 import { useState } from 'react'
 import {
   hubs,
@@ -50,6 +51,7 @@ function Check() {
           </label>
         ))}
       </fieldset>
+      <Line>用 LINE 討論自查結果</Line>
       <div role="status">
         <strong>
           已確認 {done.length} / {checks.length}
@@ -191,7 +193,9 @@ export default function Hub({
             </a>
           </div>
           <div className={css.links}>
-            <a href="/ai-website-checkup">免費自查指南 →</a>
+            <a href="/website-deployment">部署上線 →</a>
+            <a href="/website-migration">網站搬家 →</a>
+            <a href="/website-security">資安防護 →</a>
 
             <a href="/website-care">每月維護 →</a>
             <a href={siteCost}>從零建站費用 →</a>
@@ -200,7 +204,16 @@ export default function Hub({
         </>
       )}
       {path === workflow && <Discovery standalone onSelect={onSelect} />}
-      {path === checklist && <Check />}
+      {path === checklist && (
+        <>
+          <h2>先走一次客人的詢問流程</h2>
+          <p>
+            挑一個希望客人找到的服務頁。先在 Search Console
+            確認收錄，再用手機從該頁送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。卡住的步驟先別勾。
+          </p>
+          <Check />
+        </>
+      )}
       {path === timeCost && (
         <div className={css.panel}>
           <Savings expanded />

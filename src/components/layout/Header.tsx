@@ -29,7 +29,13 @@ export default function Header({ path }: { path: string }) {
       <a
         key={href}
         href={href}
-        aria-current={href === path ? 'page' : path.startsWith(href + '/') ? 'location' : undefined}
+        aria-current={
+          href === path
+            ? 'page'
+            : path.startsWith(href + '/') && path !== '/tools/website-checklist'
+              ? 'location'
+              : undefined
+        }
         onClick={close}
       >
         {label}
@@ -40,7 +46,19 @@ export default function Header({ path }: { path: string }) {
     return (
       <details className={styles.group} name="site-navigation">
         <summary>{label}</summary>
-        <div className={styles.panel}>{items.map((item) => link(item.path, item.name))}</div>
+        <div className={styles.panel}>
+          {' '}
+          {items.map((item) =>
+            item.path === '/one-page-website' ? (
+              <div key={item.path}>
+                <small className={styles.secondary}>需要從零開始時</small>
+                {link(item.path, item.name)}
+              </div>
+            ) : (
+              link(item.path, item.name)
+            ),
+          )}
+        </div>
       </details>
     )
   }
@@ -84,16 +102,18 @@ export default function Header({ path }: { path: string }) {
         {group('網站救援', [
           { path: '/website-services', name: '網站問題總覽' },
           { path: '/ai-website-rescue', name: 'AI 網站卡關救援' },
-          { path: '/ai-website-checkup', name: '免費網站自查指南' },
+          { path: '/tools/website-checklist', name: '免費網站自查表' },
+          { path: '/website-deployment', name: '網站部署上線' },
+          { path: '/website-migration', name: '網站搬家與遷移' },
+          { path: '/website-security', name: '網站資安與防護' },
+
           { path: '/website-care', name: '每月維護' },
-          { path: '/web-design', name: '企業形象網站設計' },
-          { path: '/one-page-website', name: '一頁式網站設計' },
         ])}
         {group('AI 自動化', [
           { path: '/workflow-assessment', name: '免費工作流程評估' },
           { path: '/ai-automation', name: 'AI 流程自動化' },
           { path: '/inquiry-follow-up', name: '詢價不漏接' },
-          { path: '/custom-development', name: '客製系統開發' },
+
           { path: '/technical-consulting', name: '技術顧問' },
         ])}
         {group('費用與資源', [
@@ -102,6 +122,9 @@ export default function Header({ path }: { path: string }) {
           { path: '/cases', name: '實作案例' },
           { path: '/insights', name: '知識專欄' },
           { path: '/faq', name: '常見問題' },
+          { path: '/one-page-website', name: '一頁式網站設計' },
+          { path: '/web-design', name: '企業形象網站設計' },
+          { path: '/custom-development', name: '客製系統開發' },
         ])}
         {link('/about', '關於我')}
         {link(home + '#work', '懶豆的一天')}

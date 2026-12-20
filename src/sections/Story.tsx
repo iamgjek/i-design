@@ -312,6 +312,16 @@ export default function StoryPage({ story }: { story: Story }) {
             {story.action} →
           </a>
           <br />
+          {story.path === '/insights/google-indexing' && (
+            <a className={guide.more} href="/insights/ai-site-google">
+              AI 做的網站搜不到？先比對症狀 →
+            </a>
+          )}
+          {story.path === '/insights/ai-site-google' && (
+            <a className={guide.more} href="/insights/google-indexing">
+              跟著 Search Console 步驟查收錄 →
+            </a>
+          )}
           {siteGuide && (
             <>
               <div>

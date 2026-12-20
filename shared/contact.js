@@ -1,6 +1,39 @@
 // @ts-check
-/** @typedef {{ nickname:string, reply:string, message:string }} Contact */
-export const limits = { nickname: 40, reply: 120, message: 400 }
+/** @typedef {{ nickname:string, reply:string, message:string, issue?:string, website?:string, device?:string, tool?:string }} Contact */
+export const websiteIssues = [
+  '網站部署上線',
+  '網站搬家與遷移',
+  '網站資安與防護',
+  '表單收不到信',
+  '手機跑版',
+  'Google 搜不到',
+  'AI 網站卡關救援',
+  '從零建站',
+]
+export const workIssues = [
+  '詢價不漏接',
+  '重複填表',
+  '整理訂單',
+  '製作報表',
+  '回覆客戶',
+  '流程自動化',
+  '實用小工具',
+  '客製管理系統',
+]
+export const choices = {
+  issue: [...websiteIssues, ...workIssues, '其他需求'],
+  device: ['手機', '電腦', '兩者都有', '不確定'],
+  tool: ['Excel', 'LINE', 'Google 試算表', '其他或多種工具'],
+}
+export const limits = {
+  nickname: 40,
+  reply: 120,
+  message: 400,
+  issue: 32,
+  website: 300,
+  device: 12,
+  tool: 24,
+}
 
 /**
  * @param {unknown} data
@@ -15,10 +48,12 @@ export function validateContact(data) {
   ) {
     return { error: '表單格式不正確。' }
   }
+  /** @type {Contact} */
   const value = { nickname: '', reply: '', message: '' }
   for (const key of /** @type {(keyof Contact)[]} */ (Object.keys(limits))) {
     const max = limits[key]
     const raw = /** @type {Record<string,unknown>} */ (data)[key]
+    if (key !== 'nickname' && key !== 'reply' && (raw === '' || raw === undefined)) continue
     if (
       typeof raw !== 'string' ||
       raw.length > max ||
@@ -32,6 +67,28 @@ export function validateContact(data) {
       return { error: '請確認每個欄位都已填寫，且沒有超長或無效字元。' }
     }
     value[key] = raw.trim()
+  }
+  if (!value.message && !value.issue) return { error: '請選擇問題，或寫一句需求。' }
+  for (const k of /** @type {(keyof typeof choices)[]} */ (Object.keys(choices))) {
+    const selected = value[k]
+    if (selected && !choices[k].includes(selected)) return { error: '請重新選擇選項。' }
+  }
+  if (workIssues.includes(value.issue || '') ? value.device || value.website : value.tool)
+    return { error: '請確認需求與選項。' }
+  if (value.website) {
+    try {
+      const url = new URL(value.website)
+      if (
+        !['https:', 'http:'].includes(url.protocol) ||
+        url.username ||
+        url.password ||
+        url.search ||
+        url.hash
+      )
+        throw new Error()
+    } catch {
+      return { error: '請提供以 https:// 或 http:// 開頭的公開網址，移除帳密、查詢參數與片段。' }
+    }
   }
   const [local, domain, extra] = value.reply.split('@')
   if (
@@ -52,6 +109,15 @@ export function validateContact(data) {
 }
 
 /** @param {Contact} contact */
-export function contactText({ nickname, reply, message }) {
-  return `你好，i-design\n我是 ${nickname}\n回覆信箱：${reply}\n\n${message}`
+export function contactText({ nickname, reply, message, issue, website, device, tool }) {
+  const info = [
+    issue && '需求：' + issue,
+    website && '公開網址：' + website,
+    device && '裝置：' + device,
+    tool && '工具：' + tool,
+    message,
+  ]
+    .filter(Boolean)
+    .join('\n')
+  return `你好，i-design\n我是 ${nickname}\n回覆信箱：${reply}\n\n${info}`
 }

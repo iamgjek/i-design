@@ -141,7 +141,7 @@ export default function Discovery({
   const [selected, toggle] = useState<number[]>([])
   return (
     <section className={css.discovery} id="daily">
-      <small>{standalone ? 'AI' : '02'}　 /　 AUTOMATION</small>
+      <small>{standalone ? 'AI' : '05'}　 /　 AUTOMATION</small>
       <h2>哪些工作，天天都在重做？</h2>
       <p>你負責把事情做好，重複的部分交給電腦。選幾個困擾，看看怎麼做、能省多少時間。</p>
       <p>
