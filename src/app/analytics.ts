@@ -26,6 +26,9 @@ type EventName =
   | 'generate_lead'
   | 'form_error'
   | 'click_email'
+  | 'line_click'
+  | 'game_service_click'
+  | 'hero_rescue_click'
   | 'game_start'
   | 'game_complete'
 type Reason = 'invalid' | 'rate_limited' | 'delivery'
@@ -82,7 +85,7 @@ function clarity(command: 'set' | 'event', name: string, value?: string) {
 export function track(
   name: EventName,
   reason?: Reason,
-  placement?: 'floating' | 'estimate',
+  placement?: 'floating' | 'estimate' | 'footer' | 'contact' | 'service' | 'checklist',
   category?: 'website' | 'automation',
 ) {
   const normalized = location.pathname.replace(/(?:\.html|\/)$/, '') || '/'
@@ -146,6 +149,28 @@ export function startAnalytics(path: string) {
     (e) => {
       const link = e.target instanceof Element ? e.target.closest('a') : null
       const href = link?.getAttribute('href')
+      if (href?.startsWith('https://line.me/'))
+        track(
+          'line_click',
+          undefined,
+          link?.dataset.placement === 'floating'
+            ? 'floating'
+            : link?.closest('footer')
+              ? 'footer'
+              : link?.closest('#contact')
+                ? 'contact'
+                : path === '/tools/website-checklist'
+                  ? 'checklist'
+                  : 'service',
+        )
+      if (link?.closest('.hero') && href === '#contact') track('hero_rescue_click')
+      if (link?.closest('#work') && (href === '/ai-website-rescue' || href === '/ai-automation'))
+        track(
+          'game_service_click',
+          undefined,
+          undefined,
+          href === '/ai-automation' ? 'automation' : 'website',
+        )
       if (href === '#contact')
         track(
           'click_consultation',

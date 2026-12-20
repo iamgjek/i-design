@@ -1,4 +1,4 @@
-import { priceOf, faq } from './pricing'
+import { priceOf, terms } from './pricing'
 
 export const companyPages = [
   {
@@ -82,7 +82,7 @@ export const questions: Record<CompanyPage['path'], Group[]> = {
       link: '/ai-website-rescue',
       label: '看救援怎麼驗收',
       items: [
-        [faq[0][0], faq[0][1]],
+        ...terms,
         [
           '一定要整站重做嗎？',
           '先看目前的平台能改哪些地方。若已經知道表單寄不到，可以直接討論單項救援。',

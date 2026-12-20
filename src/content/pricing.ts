@@ -1,4 +1,7 @@
 export const rates = {
+  網站部署上線: 3000,
+  網站搬家與遷移: 8000,
+  網站資安與防護: 8000,
   'AI 網站卡關救援': 8000,
   詢價不漏接: 15000,
   實用小工具: 5000,
@@ -11,12 +14,57 @@ export const rates = {
 export const money = (n: number) => 'NT$' + n.toLocaleString('en-US')
 export const priceOf = (name: keyof typeof rates) => money(rates[name]) + ' 起'
 export const monthly = '月費制，依範圍報價'
-export const prices = (Object.keys(rates) as (keyof typeof rates)[]).map((name) => [
-  name,
-  priceOf(name),
-])
-prices.splice(2, 0, ['外部技術顧問陪跑', monthly])
+export const groups = [
+  {
+    title: '網站上線與救援',
+    rows: [
+      ['免費網站自查', '八項互動清單', '/tools/website-checklist'],
+      ['網站部署上線', '單一前端、網域與 HTTPS', '/website-deployment'],
+      ['AI 網站卡關救援', '單項修復與實測紀錄', '/ai-website-rescue'],
+      ['網站搬家與遷移', '備份、切換與轉址驗收', '/website-migration'],
+      ['網站資安與防護', '單項防護設定與複測', '/website-security'],
+      ['外部技術顧問陪跑', '定期檢查與維護', '/website-care'],
+    ],
+  },
+  {
+    title: '詢問與流程改善',
+    rows: [
+      ['免費工作流程評估', '找出重複步驟', '/workflow-assessment'],
+      ['詢價不漏接', '建檔、通知與跟進提醒', '/inquiry-follow-up'],
+      ['實用小工具', '改善單一工作步驟', '/ai-automation'],
+      ['流程自動化', '串接工具與資料', '/ai-automation'],
+    ],
+  },
+  {
+    title: '需要從零開始時',
+    rows: [
+      ['一頁式網站', '單一活動或服務', '/one-page-website'],
+      ['企業形象網站', '多頁服務與作品展示', '/web-design'],
+      ['產品原型', '可操作的流程示範', '/custom-development'],
+      ['客製管理系統', '依工作流程設計功能', '/custom-development'],
+    ],
+  },
+] as const
+export const terms: [string, string][] = [
+  [
+    '多久會回覆，什麼時候能修好？',
+    '初談免費。收到公開網址和問題描述後，我會先回覆能否接手、還缺哪些資料與預估工期。有活動期限請一起告訴我。',
+  ],
+  [
+    '沒修好怎麼計費？後續支援多久？',
+    '報價時會寫清楚驗收條件、未達標的費用處理方式和同一問題的支援天數。你確認後才開工，交付後可直接回信找我。',
+  ],
+  [
+    '付款、含稅和發票怎麼確認？',
+    '請先告訴我是否需要公司報帳。我會在接案前確認付款方式、含稅總額、可提供的憑證與第三方費用。',
+  ],
+  [
+    '需要把帳號密碼交給你嗎？',
+    '初談只需要公開資訊。實作時由你邀請必要權限，先備份並確認還原方式。網域與主機由你掌握，交接後可移除我的權限。',
+  ],
+]
 export const faq = [
+  ...terms,
   [
     '自己查得到問題，還需要找你嗎？',
     '有時間自己修，免費自查表就能幫你開始。卡在後台或怕改壞其他地方，我可以接手修復，交付實測紀錄和後續聯絡方式。',

@@ -11,11 +11,10 @@ export default function Hero({ onReview }: { onReview: () => void }) {
         </small>
         {'\n'}
         <h1>
-          網站卡住了？
+          網站做好了，
           <br />
-          {'工作'}
           <span>
-            {'做不完？'}
+            接下來呢？
             <svg viewBox={'0 0 300 22'}>
               <path
                 d={'M3 19Q100 -4 297 8Q198 7 96 20'}
@@ -28,15 +27,14 @@ export default function Hero({ onReview }: { onReview: () => void }) {
         </h1>
         {'\n'}
         <p>
-          {'我是 Ian，幫你修好網站、接到詢問，'}
-          <br className={'wide'} />
-          {'也教你用 AI，讓每天重複的工作少一點。'}
-        </p>
-        {'\n'}
+          上不了線、Google 搜不到，還是表單收不到信？
+          <br className="wide" />
+          我是 Ian，幫你部署、修好網站，再實際測給你看。
+        </p>{' '}
         <div className={'actions'}>
           <a
             className={'cta'}
-            href={'#services'}
+            href={'#contact'}
             onClick={() => {
               onReview()
               track('select_service_category', undefined, undefined, 'website')
@@ -52,27 +50,23 @@ export default function Hero({ onReview }: { onReview: () => void }) {
                 strokeWidth={'1.8'}
               ></path>
             </svg>
-            {'我的網站有問題 '}
+            {'傳網址，免費確認 '}
             <b>{'↓'}</b>
           </a>
-          <a
-            onClick={() => {
-              onReview()
-              track('select_service_category', undefined, undefined, 'automation')
-            }}
-            href={'#daily'}
-          >
-            {'我想讓工作更省力 ↓'}
-          </a>
+          <a href="/tools/website-checklist">先免費自查 →</a>
         </div>
-        <aside>
-          首次諮詢免費，不用準備規格書。
-          <a href="#estimate">
-            <u>試算專案費用 ↓</u>
-          </a>
-        </aside>
-      </div>
-      {'\n'}
+        <aside>初談免費 · 部署 NT$3,000 起 · 單項救援 NT$8,000 起</aside>
+        <a
+          className="workLink"
+          href="#daily"
+          onClick={() => {
+            onReview()
+            track('select_service_category', undefined, undefined, 'automation')
+          }}
+        >
+          每天重複的工作太多？看流程自動化 ↓
+        </a>
+      </div>{' '}
       <LazyBean />
     </section>
   )

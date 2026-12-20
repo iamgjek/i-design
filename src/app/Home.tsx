@@ -7,7 +7,7 @@ import Game from '../features/coffee-game/CoffeeGame'
 import Services from '../sections/Services'
 import Featured from '../sections/Featured'
 import About from '../sections/About'
-import Pricing from '../sections/Pricing'
+import Pricing, { Questions } from '../sections/Pricing'
 import type { PageProps } from './App'
 export default function Home({ setSummary, estimate }: PageProps) {
   return (
@@ -15,17 +15,18 @@ export default function Home({ setSummary, estimate }: PageProps) {
       <Hero onReview={() => setSummary('')} />
       <Marquee />
       <Services />
+      <Featured />
+      <About />
+      <Pricing estimate={estimate} />
       <Discovery onSelect={setSummary} />
       <section className={css.edit}>
-        <small>03　 /　 FREE TOOLS</small>
+        <small>FREE TOOLS</small>
         <h2>先自己試試看</h2>
         <Tools />
         <a href="/tools">所有免費工具 →</a>
       </section>
-      <Featured />
       <Game />
-      <About />
-      <Pricing estimate={estimate} />
+      <Questions />
     </>
   )
 }

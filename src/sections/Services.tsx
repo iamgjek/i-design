@@ -47,20 +47,34 @@ const posters = [
 export default function Services() {
   return (
     <section id="services" className={styles.edit}>
-      <small>01　 /　 WEBSITE</small>
+      <small>01　 /　 SERVICES</small>
       <h2>
-        客人按了送出，
-        <wbr />
-        你收到信了嗎？<span>✳</span>
-      </h2>
-      <p>
-        你用 AI
-        做好網站，剩下卡住的地方我來處理。先找出哪一步讓客人離開，再把最急的那一件修好，當場測給你看。
-      </p>
+        你卡在哪一步？<span>✳</span>
+      </h2>{' '}
       <div className={styles.offers}>
         {services.map(({ label, title, price, description, path, action }, i) => (
           <article key={label}>
-            <div className={styles.poster}>{posters[i]}</div>
+            <div className={styles.poster}>
+              {i === 1 ? (
+                <svg
+                  viewBox="0 0 260 182"
+                  aria-hidden="true"
+                  stroke="var(--ink)"
+                  strokeWidth="4"
+                  strokeLinejoin="round"
+                  fill="var(--cream)"
+                >
+                  <g transform="rotate(-7 130 91)">
+                    <rect x="48" y="39" width="165" height="108" rx="12" />
+                    <path d="m49 45 81 62 81-62M52 141l56-51m99 51-55-51" />
+                    <circle cx="202" cy="47" r="30" fill="var(--honey)" />
+                    <path d="m188 47 10 10 18-21" fill="none" />
+                  </g>
+                </svg>
+              ) : (
+                posters[i === 0 ? 0 : 1]
+              )}
+            </div>
             <div className={styles.info}>
               <small>{label}</small>
               <h3>{title}</h3>
@@ -73,10 +87,17 @@ export default function Services() {
       </div>
       <div className={styles.related}>
         <a href="/website-services">依網站問題找解法 →</a>
-        <a href="/ai-website-checkup">看自查步驟 →</a>
+        <a href="/tools/website-checklist">開始八項自查 →</a>
+        <a href="/website-deployment">部署上線 →</a>
+        <a href="/website-migration">網站搬家 →</a>
+        <a href="/website-security">資安防護 →</a>
         <a href="/website-care">看陪跑內容 →</a>
-
-        <a href="/web-design">需要從零做網站？看企業網站怎麼規劃 →</a>
+      </div>
+      <div className={styles.related}>
+        <strong>需要從零開始？</strong>
+        <a href="/one-page-website">一頁式網站 →</a>
+        <a href="/web-design">企業網站 →</a>
+        <a href="/custom-development">產品原型與客製系統 →</a>
       </div>
     </section>
   )

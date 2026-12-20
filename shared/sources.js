@@ -5,7 +5,10 @@ export const sources = Object.freeze({
   '/tools/website-checklist': '網站自查表',
   '/tools/automation-time-calculator': '自動化工時試算',
   '/tools/website-cost-calculator': '網站費用試算',
-  '/ai-website-checkup': '免費網站自查指南',
+  '/website-deployment': '網站部署上線',
+  '/website-migration': '網站搬家與遷移',
+  '/website-security': '網站資安與防護',
+
   '/ai-website-rescue': 'AI 網站卡關救援',
   '/inquiry-follow-up': '詢價不漏接',
   '/website-care': '外部技術顧問陪跑',

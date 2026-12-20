@@ -6,6 +6,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/ai-website-checkup",
+      "destination": "/tools/website-checklist",
+      "statusCode": 301
+    },
+    {
       "source": "/portfolio",
       "destination": "/about",
       "permanent": true

@@ -1,15 +1,11 @@
 import styles from './Editorial.module.css'
-import { prices, faq } from '../content/pricing'
+import RateTable from './RateTable'
+import { faq } from '../content/pricing'
 export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
   return (
     <section id="price" className={styles.edit}>
-      <small>07　 /　 PRICING & FAQ</small>
-      <h2>
-        談錢之前，
-        <wbr />
-        先交個朋友
-      </h2>
-      {estimate}
+      <small>04　 /　 PRICING</small>
+      <h2>先看費用，再決定怎麼做</h2>
       <div className={styles.prices}>
         <div className={styles.coupon}>
           <small>FIRST COFFEE　 /　 初次交流</small>
@@ -23,22 +19,21 @@ export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
         <div className={styles.bill}>
           <small>i-design ✳　/　SERVICE MENU</small>
           <h3>想交給 i-design 動手做？</h3>
-          <table aria-label="服務參考起價">
-            <tbody>
-              {prices.map(([name, price]) => (
-                <tr key={name}>
-                  <td>{name}</td>
-                  <td>{price}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <RateTable compact />
           <p>以上為參考起價，確認範圍和報價後再開始。</p>
           <a className={styles.more} href="/pricing">
             比較費用與報價項目 →
           </a>
         </div>
       </div>
+      {estimate}
+    </section>
+  )
+}
+export function Questions() {
+  return (
+    <section className={styles.edit}>
+      <small>07　 /　 FAQ</small>
       <div className={styles.questions}>
         <h3>你可能想問</h3>
         <div>

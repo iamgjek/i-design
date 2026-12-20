@@ -26,10 +26,13 @@ def check(browser, width):
     page.locator('#about').evaluate("el=>el.scrollIntoView()")
     if width == 390:
         expect(cta).to_be_visible()
+        expect(cta).to_have_attribute('href','https://line.me/R/ti/p/@421apuag')
+        cta.evaluate("a=>a.addEventListener('click',e=>e.preventDefault(),{once:true})")
         cta.click()
+        page.locator('#contact').evaluate("el=>el.scrollIntoView()")
         expect(page.locator('#contact')).to_be_in_viewport()
         expect(cta).to_be_hidden()
-        assert any(e[1]=='click_consultation' and e[2].get('placement')=='floating' for e in events(page))
+        assert any(e[1]=='line_click' and e[2].get('placement')=='floating' for e in events(page))
     else:
         expect(cta).to_be_hidden()
     page.click('footer a[href="/privacy"]')
@@ -57,8 +60,11 @@ def check(browser, width):
     page.wait_for_function("window.dataLayer.some(e=>e[1]==='view_service')")
     for name, value in [('nickname','測試'), ('reply','test@example.com'), ('message','詢問文件自動化')]:
         page.fill('[name='+name+']', value)
+    expect(page.locator('[name=tool]')).to_be_visible()
+    page.select_option('[name=tool]',label='Excel')
     page.click('#letter button[type=submit]')
     page.wait_for_function("window.dataLayer.some(e=>e[1]==='generate_lead')")
+    assert sent[0]['tool']=='Excel' and sent[0]['issue']=='流程自動化' and 'website' not in sent[0]
     assert len(sent)==1 and sent[0]['source']=='/ai-automation'
     assert not any(v in str(events(page)) for v in ['測試','test@example.com','詢問文件自動化','utm_source'])
     assert not errors, errors
