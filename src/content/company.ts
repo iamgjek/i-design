@@ -15,7 +15,7 @@ export const companyPages = [
   },
   {
     path: '/about',
-    name: '關於我',
+    name: '關於我們',
     title: '關於 Ian｜網站設計、前端開發與產品管理經驗',
     type: 'AboutPage',
     event: 'view_about',
@@ -96,7 +96,7 @@ export const questions: Record<CompanyPage['path'], Group[]> = {
     {
       title: '初次諮詢',
       link: '/about',
-      label: '認識 Ian',
+      label: '認識懶豆的技術夥伴',
       items: [
         [
           '第一次諮詢要付費嗎？',

@@ -26,7 +26,7 @@ export default function GuidePage({
             <p>{g.intro}</p>
             <div className={styles.actions}>
               <a className="cta" href="#contact">
-                {rescue ? '跟 Ian 說哪裡卡住了 ↓' : '免費諮詢 ↓'}
+                {rescue ? '說說你卡在哪一步 ↓' : '免費諮詢 ↓'}
               </a>
               <Line>{pricing ? 'LINE 詢問報價' : '用 LINE 詢問'}</Line>
               {rescue ? (

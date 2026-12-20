@@ -176,7 +176,7 @@ export default function Hub({
         <>
           <div className={css.links}>
             <a className="cta" href="/ai-website-rescue">
-              交給 Ian 修，看看怎麼驗收 →
+              網站卡關了？看看怎麼修 →
             </a>
             <a href={checklist}>先免費自查 →</a>
           </div>
@@ -246,7 +246,7 @@ export default function Hub({
                 ? '了解流程自動化'
                 : path === siteCost
                   ? '了解企業網站設計'
-                  : '看 Ian 怎麼修、怎麼驗收'}{' '}
+                  : '看修復與驗收方式'}{' '}
               →
             </a>
           </>

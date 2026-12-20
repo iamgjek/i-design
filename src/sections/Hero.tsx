@@ -7,7 +7,7 @@ export default function Hero({ onReview }: { onReview: () => void }) {
       <div className={'copy'}>
         <small>
           <i></i>
-          {' 中小企業與工作室的外部技術顧問'}
+          {' 我是懶豆，i-design 的首席偷懶官'}
         </small>
         {'\n'}
         <h1>
@@ -29,7 +29,7 @@ export default function Hero({ onReview }: { onReview: () => void }) {
         <p>
           上不了線、Google 搜不到，還是表單收不到信？
           <br className="wide" />
-          我是 Ian，幫你部署、修好網站，再實際測給你看。
+          把網址給我，技術夥伴會幫你修好，再測給你看。
         </p>{' '}
         <div className={'actions'}>
           <a

@@ -173,6 +173,9 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       doc.match(/<script id="ga4">[\s\S]*?<\/script>/)?.[0],
       html.match(/<script id="ga4">[\s\S]*?<\/script>/)[0],
     )
+    const [publicCopy, consultation] = doc.split('<section id="contact">')
+    if (path !== '/about') assert.doesNotMatch(publicCopy, /\bIan\b/, path)
+    assert.ok(consultation?.includes('href="/about#ian">Ian</a>'), path)
     assert.ok(doc.includes('id="letter"') && doc.includes('id="contact"'))
     assert.doesNotMatch(doc, /RESEND_API_KEY|api\.resend\.com|開啟郵件草稿|<!--page-head-->/)
     assert.doesNotMatch(doc, /付費健檢|健檢費|健檢另行收費|健檢.{0,5}NT\$3,000 起/)
@@ -213,7 +216,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       url,
     )
     if (path === '/privacy') {
-      assert.match(doc, /處理完畢後，Ian 會保留詢價信六個月，期滿後手動刪除/)
+      assert.match(doc, /處理完畢後，i-design 會保留詢價信六個月，期滿後手動刪除/)
       continue
     }
     assert.ok(
@@ -246,9 +249,9 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       const article = graph.find((item) => item['@type'] === 'Article')
       assert.equal(article.url, url)
       if (path.startsWith('/insights/')) {
-        assert.equal(article.author['@id'], site + 'about#ian')
-        assert.equal(article.author.url, site + 'about')
-        assert.ok(doc.includes('href="/about">Ian</a>'))
+        assert.equal(article.author['@id'], site + '#organization')
+        assert.ok(doc.includes('懶豆筆記'))
+        assert.ok(doc.includes('href="/about">i-design</a>'))
         assert.ok(doc.includes('<h1>' + article.headline + '</h1>'))
         assert.equal(article.articleSection, '知識專欄')
       }
