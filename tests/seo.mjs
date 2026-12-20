@@ -173,6 +173,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     )
     assert.ok(doc.includes('id="letter"') && doc.includes('id="contact"'))
     assert.doesNotMatch(doc, /RESEND_API_KEY|api\.resend\.com|開啟郵件草稿|<!--page-head-->/)
+    assert.doesNotMatch(doc, /付費健檢|健檢費|健檢另行收費|NT\$3,000 起/)
     const image = doc.match(/content="([^"]+)" property="og:image"/)[1]
     assert.equal(doc.match(/property="og:image:alt"/g)?.length, 1)
     assert.ok(doc.includes('content="' + image + '" name="twitter:image"'))
@@ -295,8 +296,8 @@ test('site navigation reaches all pages and service cards describe destinations'
   assert.doesNotMatch(html, /看看費用|aria-label="網站導覽"/)
   for (const [path, label] of [
     ['/web-design', '需要從零做網站？看企業網站怎麼規劃'],
-    ['/ai-website-checkup', '看健檢清單'],
-    ['/ai-website-rescue', '看單項救援'],
+    ['/tools/website-checklist', '開始八項自查'],
+    ['/ai-website-rescue', '看修復與驗收方式'],
     ['/inquiry-follow-up', '看詢價流程'],
     ['/website-care', '看陪跑內容'],
     ['/ai-automation', '看哪些工作能自動化'],

@@ -132,7 +132,7 @@ export const rescueGuides = [
     '該一次改完整站嗎？',
     '先在同一頁改一個環節，記下日期，觀察相近期間的有效詢問數。',
     '/ai-website-checkup',
-    '安排網站健檢',
+    '免費查找詢問中斷的環節',
   ),
   guide(
     'form-spam',

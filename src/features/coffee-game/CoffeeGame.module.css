@@ -474,3 +474,13 @@
 .foot {
   flex-wrap: wrap;
 }
+
+.follow {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: bold;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  line-height: 1.5;
+}

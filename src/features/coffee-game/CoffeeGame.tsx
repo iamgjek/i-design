@@ -38,25 +38,25 @@ export default function CoffeeGame() {
   function feedback() {
     if (last)
       return earned.length === finalScene
-        ? '三枚章集滿！今天換你準時下班。'
+        ? '三枚章集滿！找回漏信、確認收發、跟進報價。'
         : '親手' + progress + '　·　選還沒完成的關卡補章。'
     if (solved) return (manualWin ? progress + ' · ' : '') + current.result
-    return wrong !== null ? '再試一次，這次我幫你看。' : ''
+    return wrong !== null ? current.miss + ' 再選一次。' : ''
   }
   return (
     <section id="work" aria-labelledby="gameTitle">
       <div className={styles.counter}>
         <div>
           <small>05　/　懶豆的一天　·　THE COFFEE SHIFT</small>
-          <h2 id="gameTitle">幫懶豆喝到一口熱咖啡</h2>
+          <h2 id="gameTitle">差點漏掉的包場詢問</h2>
           <p className={styles.intro}>
-            懶豆是咖啡店店長。每天忙著抄訂單、改菜單、接電話，等到能坐下來，咖啡早就涼了。
+            咖啡店店長懶豆剛沖好第一杯咖啡，電話就響了。「昨天的包場詢問，你們收到了嗎？」
           </p>
           <p className={styles.intro}>
-            換你來幫忙！試試哪些工作只要做一次，哪些可以交給 AI。每關親手答對就能集一枚章。
+            陪懶豆找回這封信，把報價交到阿晴手上。每關親手答對就能集一枚章。
           </p>
-          <a className={styles.skip} href="#services">
-            直接看服務項目 ↓
+          <a className={styles.skip} href="/ai-website-rescue">
+            直接看網站救援 →
           </a>
           <div className={styles.set} data-scene={scene}>
             <div className={styles.sun} />
@@ -90,9 +90,14 @@ export default function CoffeeGame() {
           <p id="hint">{current.hint}</p>
           <div id="play">
             {last ? (
-              <a className="cta" href="#contact">
-                聊聊你想省下的工作
-              </a>
+              <>
+                <a className="cta" href="/ai-website-rescue">
+                  收不到信，找 Ian 修 →
+                </a>
+                <a className={styles.follow} href="/inquiry-follow-up">
+                  常忘了回，設定跟進提醒 →
+                </a>
+              </>
             ) : solved ? (
               current.tickets.map(([label, value]) => (
                 <div className={styles.ticket} data-testid="ticket" key={label}>
@@ -133,7 +138,13 @@ export default function CoffeeGame() {
               {solved && manualWin ? '再答一次' : '自己答題'}
             </button>
             <button id="next" onClick={() => go(scene + 1)}>
-              {last ? '回到第一關' : scene === finalScene - 1 ? '看結果' : '下一關'}
+              {last
+                ? '回到第一關'
+                : !solved
+                  ? '跳過'
+                  : scene === finalScene - 1
+                    ? '看結果'
+                    : '下一關'}
             </button>
           </div>
         </div>

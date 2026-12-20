@@ -160,3 +160,24 @@
   text-underline-offset: 5px;
   font-weight: bold;
 }
+
+.proof {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  list-style: none;
+  gap: 16px;
+  padding: 0;
+  margin: 26px 0;
+  line-height: 1.65;
+}
+.proof li {
+  border-top: 1px dashed var(--cream);
+  padding-top: 14px;
+}
+.proof b {
+  display: block;
+  color: var(--honey);
+  margin-bottom: 6px;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}

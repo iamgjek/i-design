@@ -1,6 +1,5 @@
 export const rates = {
-  'AI 網站健檢': 3000,
-  'AI 網站救援': 8000,
+  'AI 網站卡關救援': 8000,
   詢價不漏接: 15000,
   實用小工具: 5000,
   一頁式網站: 8000,
@@ -16,11 +15,11 @@ export const prices = (Object.keys(rates) as (keyof typeof rates)[]).map((name) 
   name,
   priceOf(name),
 ])
-prices.splice(3, 0, ['外部技術顧問陪跑', monthly])
+prices.splice(2, 0, ['外部技術顧問陪跑', monthly])
 export const faq = [
   [
-    '免費諮詢和付費健檢差在哪裡？',
-    '初談先釐清問題。健檢會實際檢查網站，交付優先修正的三件事，健檢費可折抵後續修正費用。',
+    '自己查得到問題，還需要找你嗎？',
+    '有時間自己修，免費自查表就能幫你開始。卡在後台或怕改壞其他地方，我可以接手修復，交付實測紀錄和後續聯絡方式。',
   ],
   [
     '完全不懂技術，需要先準備需求文件嗎？',

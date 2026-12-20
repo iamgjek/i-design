@@ -81,10 +81,10 @@ export default function Header({ path }: { path: string }) {
         {open ? '關閉 ×' : '選單 ＋'}
       </button>
       <nav id="navigation" className={(open ? 'open ' : '') + styles.nav} aria-label="主要選單">
-        {group('網站健檢', [
+        {group('網站救援', [
           { path: '/website-services', name: '網站問題總覽' },
-          { path: '/ai-website-checkup', name: 'AI 網站健檢' },
-          { path: '/ai-website-rescue', name: 'AI 網站救援' },
+          { path: '/ai-website-rescue', name: 'AI 網站卡關救援' },
+          { path: '/ai-website-checkup', name: '免費網站自查指南' },
           { path: '/website-care', name: '每月維護' },
           { path: '/web-design', name: '企業形象網站設計' },
           { path: '/one-page-website', name: '一頁式網站設計' },

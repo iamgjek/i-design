@@ -215,8 +215,8 @@ def check_pages(browser):
     page.goto(ORIGIN, referer='https://chatgpt.com/c/private-thread')
     page.wait_for_function("window.dataLayer.some(row=>row[1]==='ai_referral')")
     assert [e[2]['ai_source'] for e in events(page) if e[1]=='ai_referral']==['chatgpt']
-    for _ in range(3):
-        page.click('#play button:nth-child(2)')
+    for answer in [2,1,2]:
+        page.click(f'#play button:nth-child({answer})')
         page.click('#next')
     page.wait_for_function("window.dataLayer.some(row=>row[1]==='game_complete')")
     names = [row[1] for row in events(page)]
@@ -284,7 +284,7 @@ def check_pages(browser):
         box=page.locator('#estimate')
         box.scroll_into_view_if_needed()
         page.wait_for_function("window.dataLayer.some(e=>e[1]==='estimate_view')")
-        for goal, amounts in [('改善現有網站',['3,000','8,000']),('從零建站',['8,000','18,000']),('減少重工',['15,000','5,000','15,000']),('管理訂單',['20,000','35,000'])]:
+        for goal, amounts in [('改善現有網站',['8,000']*4),('從零建站',['8,000','18,000']),('減少重工',['15,000','5,000','15,000']),('管理訂單',['20,000','35,000'])]:
             box.get_by_role('button',name=goal).click()
             for index,amount in enumerate(amounts):
                 box.get_by_role('radio').nth(index).check()

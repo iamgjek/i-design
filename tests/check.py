@@ -66,15 +66,15 @@ with sync_playwright() as pw:
   p.evaluate('async()=>{await document.fonts.ready; await Promise.all([...document.images].map(i=>{i.loading="eager";return i.decode()}))}')
   assert p.evaluate('document.documentElement.scrollWidth')==w
   assert ''.join(p.locator('h1').text_content().split())=='網站卡住了？工作做不完？'
-  assert p.locator('#price tr').count()==10
-  assert p.locator('#price td:first-child').all_inner_texts()[:4]==['AI 網站健檢','AI 網站救援','詢價不漏接','外部技術顧問陪跑']
-  assert p.locator('#price td:last-child').all_inner_texts()[:4]==['NT$3,000 起','NT$8,000 起','NT$15,000 起','月費制，依範圍報價']
+  assert p.locator('#price tr').count()==9
+  assert p.locator('#price td:first-child').all_inner_texts()[:3]==['AI 網站卡關救援','詢價不漏接','外部技術顧問陪跑']
+  assert p.locator('#price td:last-child').all_inner_texts()[:3]==['NT$8,000 起','NT$15,000 起','月費制，依範圍報價']
   assert p.locator('h1, #price td, #services article').evaluate_all('items=>items.every(el=>el.scrollWidth<=el.clientWidth+1)')
   check_contact_spacing(p)
   p.screenshot(path=f"../test-results/react-{w}.png",full_page=True,animations='disabled')
   assert '咖啡店店長' in p.inner_text('#work') and '親手答對' in p.inner_text('#work')
   assert '看看費用' not in p.inner_text('#services')
-  assert p.locator('#services article a').all_inner_texts()==['看健檢清單 →','看單項救援 →']
+  assert p.locator('#services article a').all_inner_texts()==['看修復與驗收方式 →','開始八項自查 →']
   p.evaluate('window.scrollTo({top:0,behavior:"instant"})')
   click=p.click
   if w<=800:
@@ -86,9 +86,9 @@ with sync_playwright() as pw:
   click('#backPose');assert '第 8 ' in p.get_attribute('#poseNo','aria-label')
   click('#cycle');assert p.get_attribute('#cycle','title')=='暫停';click('#cycle')
   click('#next');click('#prev')
-  for i in range(3):
-   click('#play button:first-child');assert p.is_visible('[aria-invalid="true"]')
-   click('#play button:nth-child(2)');assert p.locator('[data-testid="inked"]').count()==i+1
+  for i,correct in enumerate([2,1,2]):
+   click(f'#play button:nth-child({3-correct})');assert p.is_visible('[aria-invalid="true"]')
+   click(f'#play button:nth-child({correct})');assert p.locator('[data-testid="inked"]').count()==i+1
    click('#next')
   assert '三枚章集滿' in p.inner_text('#reply')
   click('#resetGame');assert p.locator('[data-testid="inked"]').count()==0
@@ -159,13 +159,13 @@ with sync_playwright() as pw:
    swipe('button[aria-label^="懶豆"]')
    p.locator('#poseNo i:nth-child(2)[aria-current="true"]').wait_for()
    swipe('[data-testid="board"]')
-   p.get_by_role('button',name='改價',pressed=True).wait_for()
+   p.get_by_role('button',name='驗收',pressed=True).wait_for()
   print(w,h,'RWD PASS',flush=True)
   p.close()
  p=b.new_page(java_script_enabled=False)
  p.route('**/*',serve)
  p.goto('https://localhost/')
- assert p.locator('h1').is_visible() and p.locator('#price tr').count()==10
+ assert p.locator('h1').is_visible() and p.locator('#price tr').count()==9
  assert p.locator('#services article').count()==2 and p.locator('#contact a[href^="mailto:"]').is_visible()
  print('No-JS content PASS')
  b.close()

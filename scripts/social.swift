@@ -1,15 +1,15 @@
 // Run from the repository root on macOS with swift scripts/social.swift
 import AppKit
 let cards = [
- ("home","網站卡住了？","工作做不完？","網站健檢救援  /  AI 流程自動化","coffee"),
- ("website-services","網站健檢與","單項救援","先查問題，再決定怎麼修","coding"),
+ ("home","網站卡住了？","工作做不完？","網站卡關救援  /  AI 流程自動化","coffee"),
+ ("website-services","網站卡關了？","先救哪一筆單","從客人遇到的問題找解法","coding"),
  ("workflow-assessment","工作做不完？","從一件事開始","免費工作流程評估","coffee"),
  ("tools","免費工具中心","自己先試試","網站自查、費用與工時試算","wave"),
  ("tools-website-checklist","網站沒問題嗎？","八項自己查","找出三件優先確認的事","think"),
  ("tools-automation-time-calculator","每天省幾分鐘，","一年差多少？","流程自動化工時試算","cheer"),
  ("tools-website-cost-calculator","做網站要多少？","第一年算給你看","建置費、網域與主機成本","coding"),
- ("ai-website-checkup","AI 網站健檢","先修哪三件？","收錄、詢價、效能與管理權限","think"),
- ("ai-website-rescue","AI 網站救援","先修最急的一件","從重現問題到修復驗收","coding"),
+ ("ai-website-checkup","客人在哪一步","停下來了？","免費自查  /  從搜尋走到收信","think"),
+ ("ai-website-rescue","AI 網站救援","修好，測給你看","表單收信  /  手機操作  /  搜尋","coding"),
  ("inquiry-follow-up","詢價不漏接","今天誰來回？","即時通知、自動建檔與提醒","wave"),
  ("website-care","網站上線後，","誰來照看？","外部技術顧問  /  每月陪跑","coffee"),
  ("cases-ai-website-inquiry","按下送出後，","信去哪了？","本站實作  /  詢價表單驗收","coding"),
@@ -23,7 +23,7 @@ let cards = [
  ("ai-automation","每天重複的事，","哪些交給 AI？","文件整理  /  流程自動化","think"),
  ("custom-development","從 Excel 到","多人管理系統","客製開發  /  協作與權限","coding"),
  ("technical-consulting","先聊聊，","再決定怎麼做","技術顧問  /  系統選型與評估","coffee"),
- ("pricing","網站健檢救援","要花多少錢？","服務費用與報價比較","think"),
+ ("pricing","網站卡關救援","要花多少錢？","服務費用與報價比較","think"),
  ("cases","實作案例","詢價怎麼接？","網站驗收  /  電商結帳  /  流程自動化","cheer"),
  ("cases-ecommerce-checkout","海外購物，","規格還要重選？","跨境電商  /  嵌入式結帳體驗","coffee"),
  ("cases-tourism-membership","走逛小島，","集滿三枚章","觀光網站  /  懶豆的旅行集章卡","cheer"),

@@ -17,7 +17,7 @@ export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
             NT$0 <em>一起試試看</em>
           </h3>
           <p>網站有問題，帶上網址。想省下重複工作，帶一個去掉個資的範例。</p>
-          <p>初談免費。付費健檢會交付三項優先修正建議，健檢費可折抵後續修正。</p>
+          <p>自查與初談免費。要我動手修，先約好怎麼測、交付哪些紀錄，以及後續支援多久。</p>
           <a href="#contact">填寫諮詢表單 ↓</a>
         </div>
         <div className={styles.bill}>

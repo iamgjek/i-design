@@ -1,17 +1,21 @@
-import { primaryGuides } from './pages'
-const cards = [
-  [
-    '01 / CHECKUP',
-    '檢查收錄、表單、手機版、速度、安全、分析和帳號歸屬。你會拿到優先修正的三件事，費用可折抵後續修正。',
-    '看健檢清單',
-  ],
-  [
-    '02 / RESCUE',
-    'Google 搜不到、收不到信、手機跑版或垃圾訊息太多？選最急的一項，約好怎麼驗收，修好再一起測。',
-    '看單項救援',
-  ],
+import { priceOf } from './pricing'
+export const services = [
+  {
+    label: '01 / RESCUE',
+    title: 'AI 網站卡關救援',
+    price: priceOf('AI 網站卡關救援'),
+    path: '/ai-website-rescue',
+    description:
+      'Google 搜不到、手機跑版、詢價信沒收到？挑一件，我進到你授權的後台修。收信案會用手機實際送件，確認你能收到、能回覆。交付後有問題，直接回信找我。',
+    action: '看修復與驗收方式',
+  },
+  {
+    label: '02 / SELF CHECK',
+    title: '想先自己試試？',
+    price: '免費，不用註冊',
+    path: '/tools/website-checklist',
+    description:
+      '從收信、搜尋到手機操作，勾選你已確認的項目。清單會提示接下來優先檢查的三件事。能自己解決，就省下這筆錢。',
+    action: '開始八項自查',
+  },
 ]
-export const services = primaryGuides.slice(0, 2).map(({ name: title, price, path }, i) => {
-  const [label, description, action] = cards[i]
-  return { title, price, path, label, description, action }
-})

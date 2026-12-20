@@ -172,6 +172,12 @@ export default function Hub({
       {path === toolsHome && <Tools />}
       {path === website && (
         <>
+          <div className={css.links}>
+            <a className="cta" href="/ai-website-rescue">
+              交給 Ian 修，看看怎麼驗收 →
+            </a>
+            <a href={checklist}>先免費自查 →</a>
+          </div>
           <div className={css.cards}>
             {rescueGuides.map((g) => (
               <a key={g.path} href={g.path}>
@@ -185,8 +191,8 @@ export default function Hub({
             </a>
           </div>
           <div className={css.links}>
-            <a href="/ai-website-checkup">找 Ian 健檢 →</a>
-            <a href="/ai-website-rescue">單項救援 →</a>
+            <a href="/ai-website-checkup">免費自查指南 →</a>
+
             <a href="/website-care">每月維護 →</a>
             <a href={siteCost}>從零建站費用 →</a>
             <a href="/inquiry-follow-up">收信後常忘記跟進？ →</a>
@@ -220,14 +226,14 @@ export default function Hub({
                 if (path.startsWith('/tools/')) track('tool_to_service')
               }}
               href={
-                work ? '/ai-automation' : path === siteCost ? '/web-design' : '/ai-website-checkup'
+                work ? '/ai-automation' : path === siteCost ? '/web-design' : '/ai-website-rescue'
               }
             >
               {work
                 ? '了解流程自動化'
                 : path === siteCost
                   ? '了解企業網站設計'
-                  : '了解付費網站健檢'}{' '}
+                  : '看 Ian 怎麼修、怎麼驗收'}{' '}
               →
             </a>
           </>

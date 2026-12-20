@@ -19,7 +19,7 @@ export function Footer() {
       </div>
       <div>
         <strong>服務項目</strong>
-        <a href="/website-services">網站健檢與救援</a>
+        <a href="/website-services">網站問題與救援</a>
         <a href="/ai-automation">AI 與流程自動化</a>
         <a href="/workflow-assessment">免費工作流程評估</a>
         <a href="/custom-development">客製系統開發</a>

@@ -28,7 +28,7 @@ export const companyPages = [
   {
     path: '/faq',
     name: '常見問題',
-    title: 'AI 網站健檢、救援與詢價自動化常見問題｜費用、交期與合作方式',
+    title: 'AI 網站卡關救援與詢價自動化常見問題｜費用、交期與合作方式',
     type: 'FAQPage',
     event: 'view_faq',
     pose: 'think',
@@ -79,8 +79,8 @@ export const questions: Record<CompanyPage['path'], Group[]> = {
   '/faq': [
     {
       title: '用 AI 做好網站之後',
-      link: '/ai-website-checkup',
-      label: '了解 AI 網站健檢',
+      link: '/ai-website-rescue',
+      label: '看救援怎麼驗收',
       items: [
         [faq[0][0], faq[0][1]],
         [
@@ -123,7 +123,7 @@ export const questions: Record<CompanyPage['path'], Group[]> = {
         ],
         [
           '已有網站，可以只改一部分嗎？',
-          `可以，單項 AI 網站救援 ${priceOf('AI 網站救援')}。先提供公開網址、使用裝置和遇到的問題，例如手機版表單被鍵盤遮住，方便評估修改範圍。`,
+          `可以，單項 AI 網站卡關救援 ${priceOf('AI 網站卡關救援')}。先提供公開網址、使用裝置和遇到的問題，例如手機版表單被鍵盤遮住，方便評估修改範圍。`,
         ],
         [
           '除了建置費，每年還要付哪些費用？',

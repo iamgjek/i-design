@@ -5,6 +5,12 @@ import styles from './Contact.module.css'
 import { limits } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
 export default function Contact({ path, summary }: { path: string; summary: string }) {
+  const rescue = [
+    '/ai-website-checkup',
+    '/ai-website-rescue',
+    '/website-services',
+    '/tools/website-checklist',
+  ].includes(path)
   const work =
     [
       '/workflow-assessment',
@@ -46,7 +52,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
                 先聊 30
                 分鐘。告訴我網站網址、哪一步不順，或你想改善的工作流程。請勿提供密碼、金鑰或客戶個資。
               </p>
-              <p>我會用 Email 和你約時間。初談免費，完整網站健檢另行收費，可折抵後續修正。</p>
+              <p>我會用 Email 和你約時間。自查與初談免費，確認修復範圍、費用和驗收方式後再開始。</p>
             </>
           )}
           {summary && (
@@ -64,6 +70,13 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             {length
               ? '送出前請確認下方需求欄位，只有欄位內的文字會寄出。'
               : '點選下方按鈕，將試算結果加入需求欄位。'}
+          </p>
+        </>
+      ) : rescue ? (
+        <>
+          <h2>客人卡在哪一步？</h2>
+          <p>
+            留下公開網址、使用裝置和原本期待的結果。初談免費，我會先和你確認最急的問題、怎麼修、怎麼驗收。請勿提供密碼或客戶個資。
           </p>
         </>
       ) : source ? (

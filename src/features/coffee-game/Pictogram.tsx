@@ -1,172 +1,63 @@
 const icons = [
   [
-    <svg
-      aria-hidden="true"
-      focusable={false}
-      viewBox="0 0 96 68"
-      stroke="#291d16"
-      fill="none"
-      strokeWidth="2.6"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    >
-      <ellipse cx="48" cy="60" rx="35" ry="4" fill="#291d16" opacity=".12" stroke="none" />
-      <path d="M64 29h7c20 0 9 21-5 19" fill="#fff" />
-      <path fill="#fb672e" d="M21 26h48q0 30-18 30H39Q21 56 21 26Z" />
-      <ellipse cx="45" cy="26" rx="24" ry="5" fill="#653b27" />
-      <path d="M34 15q-5-3 0-10m11 10q-5-3 0-11m11 11q-5-3 0-10M16 57h58" />
-    </svg>,
-    <svg
-      aria-hidden="true"
-      focusable={false}
-      viewBox="0 0 96 68"
-      stroke="#291d16"
-      fill="none"
-      strokeWidth="2.6"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    >
-      <ellipse cx="48" cy="60" rx="35" ry="4" fill="#291d16" opacity=".12" stroke="none" />
-      <path fill="#fff" d="M26 16h44l-5 44H31Z" />
-      <path fill="#74412d" d="M28 26q9-4 20 0t20 0l-4 31H32Z" />
-      <g fill="#c6e8fa" strokeWidth="1.6">
-        <rect x="33" y="23" width="12" height="11" rx="2" transform="rotate(-16 39 28)" />
-        <rect x="49" y="25" width="11" height="11" rx="2" transform="rotate(18 54 30)" />
-        <rect x="42" y="34" width="11" height="10" rx="2" transform="rotate(24 47 39)" />
-      </g>
-      <path d="M54 15l5-11h13M24 16h48" />
-    </svg>,
-    <svg
-      aria-hidden="true"
-      focusable={false}
-      viewBox="0 0 96 68"
-      stroke="#291d16"
-      fill="none"
-      strokeWidth="2.6"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    >
-      <ellipse cx="48" cy="60" rx="35" ry="4" fill="#291d16" opacity=".12" stroke="none" />
-      <path fill="#fff" d="M26 16h44l-5 44H31Z" />
-      <path fill="#eeb977" d="M28 26q9-4 20 0t20 0l-4 31H32Z" />
-      <path fill="#fff3cf" stroke="none" d="M32 41q8 6 15 2t17 0l-1 13H33Z" />
-      <g fill="#c6e8fa" strokeWidth="1.6">
-        <rect x="33" y="23" width="12" height="11" rx="2" transform="rotate(-16 39 28)" />
-        <rect x="49" y="25" width="11" height="11" rx="2" transform="rotate(18 54 30)" />
-        <rect x="42" y="34" width="11" height="10" rx="2" transform="rotate(24 47 39)" />
-      </g>
-      <path d="M54 15l5-11h13M24 16h48" />
-    </svg>,
-    <svg
-      aria-hidden="true"
-      focusable={false}
-      viewBox="0 0 96 68"
-      stroke="#291d16"
-      fill="none"
-      strokeWidth="2.6"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    >
-      <ellipse cx="48" cy="60" rx="35" ry="4" fill="#291d16" opacity=".12" stroke="none" />
-      <g transform="translate(-14 10) scale(.79)">
-        <path fill="#fff" d="M26 16h44l-5 44H31Z" />
-        <path fill="#74412d" d="M28 26q9-4 20 0t20 0l-4 31H32Z" />
-        <g fill="#c6e8fa" strokeWidth="1.6">
-          <rect x="33" y="23" width="12" height="11" rx="2" transform="rotate(-16 39 28)" />
-          <rect x="49" y="25" width="11" height="11" rx="2" transform="rotate(18 54 30)" />
-          <rect x="42" y="34" width="11" height="10" rx="2" transform="rotate(24 47 39)" />
-        </g>
-        <path d="M54 15l5-11h13M24 16h48" />
-      </g>
-      <g transform="translate(23 10) scale(.79)">
-        <path fill="#fff" d="M26 16h44l-5 44H31Z" />
-        <path fill="#74412d" d="M28 26q9-4 20 0t20 0l-4 31H32Z" />
-        <g fill="#c6e8fa" strokeWidth="1.6">
-          <rect x="33" y="23" width="12" height="11" rx="2" transform="rotate(-16 39 28)" />
-          <rect x="49" y="25" width="11" height="11" rx="2" transform="rotate(18 54 30)" />
-          <rect x="42" y="34" width="11" height="10" rx="2" transform="rotate(24 47 39)" />
-        </g>
-        <path d="M54 15l5-11h13M24 16h48" />
-      </g>
-    </svg>,
+    <g>
+      <rect x="15" y="9" width="65" height="48" rx="5" fill="#fff" />
+      <path d="M15 21h65M23 15h1m5 0h1M25 31h28M25 40h17" />
+      <path fill="#ffbf51" d="M43 52l3-10 25-24 8 8-25 24zM65 24l8 8" />
+    </g>,
+    <g>
+      <rect x="10" y="12" width="61" height="42" rx="5" fill="#fff" />
+      <path d="M12 16l28 21 29-21" />
+      <path strokeWidth="7" d="M71 47l12 12" />
+      <circle cx="61" cy="37" r="15" fill="#ffbf51" />
+      <path d="M61 29v9l6 3" />
+    </g>,
   ],
   [
-    <svg
-      aria-hidden="true"
-      focusable={false}
-      viewBox="0 0 96 68"
-      stroke="#291d16"
-      fill="none"
-      strokeWidth="2.6"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    >
-      <ellipse cx="48" cy="60" rx="35" ry="4" fill="#291d16" opacity=".12" stroke="none" />
-      <path fill="#f8bd60" d="M36 12h28l10 46H47Z" />
-      <path fill="#203454" d="M33 12h30L52 58H22Z" />
-      <path stroke="#fff6e3" d="M38 24h16M35 32h15M33 40h11" />
-    </svg>,
-    <svg
-      aria-hidden="true"
-      focusable={false}
-      viewBox="0 0 96 68"
-      stroke="#291d16"
-      fill="none"
-      strokeWidth="2.6"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    >
-      <ellipse cx="48" cy="60" rx="35" ry="4" fill="#291d16" opacity=".12" stroke="none" />
-      <rect x="34" y="4" width="28" height="20" rx="3" fill="#ffb655" />
-      <path d="M40 11h16m-16 6h10M48 24v7H23v7m25-7h25v7" />
-      <g transform="translate(-1 31) scale(.5)">
-        <path fill="#f8bd60" d="M36 12h28l10 46H47Z" />
-        <path fill="#203454" d="M33 12h30L52 58H22Z" />
-        <path stroke="#fff6e3" d="M38 24h16M35 32h15M33 40h11" />
-      </g>
-      <rect x="59" y="38" width="29" height="20" rx="3" fill="#a5c6e1" />
-      <path d="M58 44h31M54 59h38" />
-    </svg>,
+    <g>
+      <rect x="13" y="5" width="34" height="57" rx="6" fill="#fff" />
+      <path d="M26 12h8m-5 43h2" />
+      <rect x="34" y="18" width="48" height="32" rx="4" fill="#ffbf51" />
+      <path d="M36 21l22 16 22-16M66 59H45l6-5m-6 5 6 5" />
+    </g>,
+    <g>
+      <rect x="12" y="8" width="72" height="51" rx="5" fill="#fff" />
+      <path d="M12 20h72M20 14h1m5 0h1" />
+      <circle cx="48" cy="39" r="14" fill="#b8d2b5" />
+      <path d="M41 39l5 5 9-10" />
+    </g>,
   ],
   [
-    <svg
-      aria-hidden="true"
-      focusable={false}
-      viewBox="0 0 96 68"
-      stroke="#291d16"
-      fill="none"
-      strokeWidth="2.6"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    >
-      <ellipse cx="48" cy="60" rx="35" ry="4" fill="#291d16" opacity=".12" stroke="none" />
-      <g transform="rotate(-10 45 33)">
-        <rect x="14" y="12" width="61" height="40" rx="6" fill="#a5c6e1" />
-        <path d="M15 24h59" strokeWidth="7" />
-        <path d="M23 42h12" />
-      </g>
-      <circle cx="69" cy="44" r="17" fill="#ffcd62" />
-      <path d="M75 37q-14-4-12 4 1 3 8 3 10 6-7 8m5-19v22" />
-    </svg>,
-    <svg
-      aria-hidden="true"
-      focusable={false}
-      viewBox="0 0 96 68"
-      stroke="#291d16"
-      fill="none"
-      strokeWidth="2.6"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    >
-      <ellipse cx="48" cy="60" rx="35" ry="4" fill="#291d16" opacity=".12" stroke="none" />
-      <circle cx="47" cy="33" r="27" fill="#ffbd56" />
-      <circle cx="47" cy="33" r="21" fill="#fff6e3" />
-      <path d="M47 17v16l12 7" strokeWidth="4" />
-      <circle cx="47" cy="33" r="2" />
-    </svg>,
+    <g>
+      {[0, 1, 2].map((i) => (
+        <g key={i} transform={'translate(' + i * 13 + ' ' + i * 10 + ')'}>
+          <rect x="11" y="7" width="47" height="33" rx="3" fill={i === 2 ? '#ffbf51' : '#fff'} />
+          <path d="M12 10l22 16 23-16" />
+        </g>
+      ))}
+    </g>,
+    <g>
+      <rect x="14" y="8" width="54" height="52" rx="5" fill="#fff" />
+      <path d="M22 21l3 3 6-7m-9 17 3 3 6-7m6-9h21M37 34h15M22 48h9" />
+      <path fill="#ffbf51" d="M47 51q6-5 6-13a12 12 0 0 1 24 0q0 8 6 13z" />
+      <path d="M65 25v-5m-5 36q5 8 10 0" />
+    </g>,
   ],
-  [],
 ]
 export function Pictogram({ scene, choice }: { scene: number; choice: number }) {
-  return icons[scene][choice]
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 96 68"
+      stroke="#291d16"
+      fill="none"
+      strokeWidth="2.6"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      <ellipse cx="48" cy="61" rx="36" ry="4" fill="#291d16" opacity=".12" stroke="none" />
+      {icons[scene][choice]}
+    </svg>
+  )
 }

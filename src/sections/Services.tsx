@@ -49,12 +49,13 @@ export default function Services() {
     <section id="services" className={styles.edit}>
       <small>01　 /　 WEBSITE</small>
       <h2>
-        網站做好了，
+        客人按了送出，
         <wbr />
-        接下來呢？<span>✳</span>
+        你收到信了嗎？<span>✳</span>
       </h2>
       <p>
-        你用 AI 做，我幫你上線、被找到、收到詢問。還不知道問題在哪，先健檢。知道哪裡壞了，就直接修。
+        你用 AI
+        做好網站，剩下卡住的地方我來處理。先找出哪一步讓客人離開，再把最急的那一件修好，當場測給你看。
       </p>
       <div className={styles.offers}>
         {services.map(({ label, title, price, description, path, action }, i) => (
@@ -72,7 +73,7 @@ export default function Services() {
       </div>
       <div className={styles.related}>
         <a href="/website-services">依網站問題找解法 →</a>
-        <a href="/tools/website-checklist">免費網站自查 →</a>
+        <a href="/ai-website-checkup">看自查步驟 →</a>
         <a href="/website-care">看陪跑內容 →</a>
 
         <a href="/web-design">需要從零做網站？看企業網站怎麼規劃 →</a>
