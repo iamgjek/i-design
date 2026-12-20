@@ -200,7 +200,9 @@ def check_pages(browser):
                     summary.click()
                 assert page.locator('main details[open]').count() == 15
                 assert page.evaluate('document.documentElement.scrollWidth') == width
-            page.click('main a.cta')
+            if slug=='website-services':
+                assert page.locator('main a.cta').first.get_attribute('href')=='/ai-website-rescue'
+            page.click('main a.cta[href="#contact"]')
             assert page.url.endswith('#contact')
             assert [e for e in events(page) if e[1]!='estimate_view'][-1][1] == 'click_consultation'
         assert not errors, errors

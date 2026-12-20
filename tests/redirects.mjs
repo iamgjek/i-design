@@ -35,3 +35,5 @@ for (const path of ['/', '/about', '/about' + query, '/sitemap.xml']) {
   test('canonical ' + path, () => check(site + path, 200))
 }
 test('unknown paths stay missing', () => check(site + '/missing/redirect-check', 404))
+
+test('old self-check guide sends visitors to the checklist', () => check(site + '/ai-website-checkup', 301, site + '/tools/website-checklist'))
