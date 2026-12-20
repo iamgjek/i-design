@@ -1,0 +1,85 @@
+.panel {
+  scroll-margin-top: 6rem;
+  margin: 48px 0;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.panel small,
+.panel legend {
+  font-weight: 800;
+  color: var(--navy);
+}
+.panel legend {
+  font-size: 1.2rem;
+  padding: 0 8px;
+}
+.meter,
+.panel fieldset {
+  border: 2px solid;
+  border-radius: 18px;
+  padding: 16px clamp(14px, 3vw, 26px);
+  margin: 22px 0;
+  min-width: 0;
+}
+.meter {
+  background: var(--honey);
+  box-shadow: var(--shadow-button);
+}
+.meter progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--navy);
+  margin-top: 6px;
+}
+.row + .row {
+  border-top: 1px dashed #291d1655;
+  padding-top: 14px;
+}
+.row label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.row input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--navy);
+  margin: 3px 0;
+}
+.row input:checked + span {
+  color: var(--navy);
+  text-decoration: line-through;
+}
+.row div,
+.panel footer {
+  display: flex;
+  gap: 0 18px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.row div {
+  padding-left: 34px;
+  margin-bottom: 6px;
+}
+.panel a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.panel button {
+  min-height: 44px;
+  border-radius: 24px;
+  padding: 8px 16px;
+  border: 1px solid;
+  background: transparent;
+}
+.panel button:disabled {
+  opacity: 0.55;
+}

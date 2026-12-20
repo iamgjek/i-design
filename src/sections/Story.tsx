@@ -1,3 +1,4 @@
+import LaunchChecklist from './LaunchChecklist'
 import SiteBudget from './SiteBudget'
 import { website } from '../content/website'
 import { workGuides } from '../content/workGuides'
@@ -243,6 +244,7 @@ export default function StoryPage({ story }: { story: Story }) {
                   ? '做個自我檢查 ↓'
                   : '試試看 ↓'}
             </a>
+            {story === website && <a href="#launch">上線檢查表 ↓</a>}
           </div>
         </div>
         <div className={guide.ticket}>
@@ -266,20 +268,11 @@ export default function StoryPage({ story }: { story: Story }) {
             </a>
           )}
         </div>
+        {story === website && <LaunchChecklist />}
       </div>
       <div className={guide.split}>
         <h2>常見問題</h2>
         <div>
-          {story === website && (
-            <p>
-              建站資源　<a href="https://lookup.icann.org/">查詢網域</a>　
-              <a href="https://pages.cloudflare.com/">靜態部署</a>　
-              <a href="https://developers.cloudflare.com/workers/platform/pricing/">後端免費額度</a>
-              　<a href="https://resend.com/pricing">寄信方案</a>　
-              <a href="https://vercel.com/legal/terms">Vercel 條款</a>　
-              <a href="/insights/website-brief">網站詢價準備</a>
-            </p>
-          )}
           {story.faqs.map(([q, a]) => (
             <details key={q}>
               <summary>{q}</summary>
