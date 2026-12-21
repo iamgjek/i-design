@@ -24,29 +24,30 @@ CI 自動驗證原站和 Cloudflare local runtime；所有寄信與 Turnstile �
 
 ## 2. 建立雲端測試 Worker（Free）
 
-使用 Cloudflare Dashboard → Workers & Pages → Create application → 從 GitHub 匯入 `iamgjek/i-design`。若尚未合併，選 Phase 8 開發分支而非 main；合併後再調整為 main。確認專案名稱 `i-design-standby`。
+在 Cloudflare Dashboard 建立 Free Worker，名稱 `i-design-standby`，僅啟用 workers.dev。從 Worker Settings → Builds → API token for external CI/CD 建立 **Individual Workers Editor** 權杖，範圍只包含此 Worker；不要建立 Cloudflare Workers Builds 預設的全帳號廣域權杖。GitHub repository Settings → Secrets and variables → Actions，設定：
 
 | 設定 | 值 |
 |---|---|
-| Build command | `npm run build:cloudflare` |
-| Deploy command | `npx --yes wrangler@4.176.0 deploy` |
-| Preview command | `npx --yes wrangler@4.176.0 preview` |
-| Node | 24（與 CI 一致） |
+| Secret `CLOUDFLARE_STANDBY_API_TOKEN` | 單一 Worker 的加密部署權杖 |
+| Variable `CLOUDFLARE_ACCOUNT_ID` | Worker 所屬帳號 ID |
+| Variable `CLOUDFLARE_STANDBY_URL` | 備援 HTTPS URL（不含路徑） |
 | Workers plan | Free |
 | Custom domain / Route | 無 |
 | CONTACT_ENABLED | 未設定（預設關閉） |
 
-也可在已登入的 CLI：`npm run build:cloudflare && npm run cloudflare:deploy`。先確認 Cloudflare 帳戶、Worker 名稱、非正式網域，不能切換資料傳輸或付費方案。
+`.github/workflows/cloudflare-standby.yml` 僅在 main 或本次 Phase 8 分支的直接 push（原 repo）建置部署，避免 PR/fork 取得部署憑證。使用 Node 24 及固定 Wrangler 版本；部署後檢查所有 Sitemap 頁面、canonical、noindex、轉址、404 和 API。Phase 8 驗收分支合併後可刪除，後續 main 自動同步至備援 Worker。每日台灣時間 09:23 另執行免寄信健康檢查；亦可在 Actions 手動執行。Secrets 只提供給部署步驟，不寫入程式碼或 log。
 
-取得 workers.dev URL 後執行：
+也可在已登入的 CLI：`npm run build:cloudflare && npm run cloudflare:deploy`。先確認 Cloudflare 帳戶、Worker 名稱、非正式網域，不能切換資料傳輸或付費方案。手動驗收：
+
 ```sh
 npm run cloudflare:smoke -- https://<standby-worker-url>
 ```
-在 GitHub repository Settings → Secrets and variables → Actions → Variables 建立 `CLOUDFLARE_STANDBY_URL`，填入已驗收的 HTTPS URL（不含路徑）。每日台灣時間 09:23 進行免寄信健康檢查。尚未設定時，工作流程不會發出請求。保持 CI 的兩個 job 都通過。
+
+保持 CI 的 verify/cloudflare-standby 兩個 job 及 Cloudflare 雲端部署驗證通過。每日健康檢查成功才可確認監控可用。
 
 ## 3. 寄信實際驗收（另行明確授權後）
 
-正式啟用之前，先建立測試用 Turnstile widget，限制允許的測試 hostname。於 Cloudflare Git 建置環境加入 `VITE_CLOUDFLARE_TURNSTILE_SITE_KEY`（公開 site key，**勿將此設為 secret key**），重建測試部署。確認有手機及桌機可完成驗證。
+正式啟用之前，先建立測試用 Turnstile widget，限制允許的測試 hostname。於 GitHub Actions 部署工作流程的建置環境（此項需另行配置）加入 `VITE_CLOUDFLARE_TURNSTILE_SITE_KEY`（公開 site key，**勿將此設為 secret key**），重建測試部署。確認有手機及桌機可完成驗證。
 
 從 Cloudflare Worker Settings → Variables and Secrets，新增以下 encrypted secrets（不得放進 repo、命令記錄或前端 bundle）：
 

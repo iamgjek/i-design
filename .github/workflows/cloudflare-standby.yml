@@ -1,18 +1,60 @@
-name: Cloudflare standby health
+name: Cloudflare standby
 on:
+  push:
+    branches: [main, phase-8/cloudflare-standby]
   workflow_dispatch:
   schedule:
     - cron: '23 1 * * *'
 permissions:
   contents: read
-concurrency: cloudflare-standby-health
 jobs:
-  check:
-    if: vars.CLOUDFLARE_STANDBY_URL != ''
+  deploy:
+    # No secrets or cloud deployments from pull_request / fork workflows.
+    if: github.event_name == 'push' && github.repository == 'iamgjek/i-design'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
+    concurrency:
+      group: cloudflare-standby-deployment
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:cloudflare
+      - name: Deploy the independent standby Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_STANDBY_API_TOKEN }}
+        run: |
+          set -eu
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$CLOUDFLARE_API_TOKEN"
+          npm run cloudflare:deploy
+      - name: Verify the public standby including all sitemap pages
+        env:
+          STANDBY_URL: ${{ vars.CLOUDFLARE_STANDBY_URL }}
+        run: |
+          set -eu
+          test -n "$STANDBY_URL"
+          for attempt in 1 2 3 4; do
+            npm run cloudflare:smoke -- "$STANDBY_URL" && exit 0
+            if [ "$attempt" != 4 ]; then sleep 15; fi
+          done
+          exit 1
+  check:
+    if: github.event_name != 'push' && vars.CLOUDFLARE_STANDBY_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: cloudflare-standby-health
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
