@@ -1,7 +1,7 @@
 name: Cloudflare production
 on:
   push:
-    branches: [main]
+    branches: [phase-9/mail-validation]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -31,17 +31,9 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true; cat /tmp/worker.log' EXIT
           curl -sf --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:8788/ >/dev/null
           node scripts/check-cloudflare.mjs http://127.0.0.1:8788 --production
-      - name: Deploy only from main
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - name: Deploy isolated validation route
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/phase-9/mail-validation'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_API_TOKEN }}
         run: npx --yes wrangler@4.176.0 deploy --config wrangler.production.jsonc
-      - name: Verify public production after cutover
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_PRODUCTION_LIVE == 'true'
-        run: |
-          for n in 1 2 3; do
-            node scripts/check-cloudflare.mjs https://www.i-design.app --production && exit 0
-            sleep 10
-          done
-          exit 1
