@@ -10,7 +10,9 @@ assert.ok(
     !base.hash,
 )
 assert.ok(base.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(base.hostname))
-assert.notEqual(base.hostname, 'www.i-design.app', 'Only test the standby here')
+const production = process.argv.includes('--production')
+if (production) assert.ok(['www.i-design.app', '127.0.0.1'].includes(base.hostname))
+else assert.notEqual(base.hostname, 'www.i-design.app')
 assert.notEqual(base.hostname, 'i-design.app', 'Only test the standby here')
 const quick = process.argv.includes('--quick')
 const state = JSON.parse(await readFile('scripts/pages.json', 'utf8'))
@@ -22,7 +24,13 @@ async function request(path, options = {}) {
   })
   return response
 }
-function noindex(response, path) {
+function checkIndex(response, path) {
+  if (production) {
+    if (path === '404') return
+    assert.equal(response.headers.get('x-i-design-origin'), 'cloudflare-production', path)
+    assert.doesNotMatch(response.headers.get('x-robots-tag') || '', /noindex|none/i, path)
+    return
+  }
   assert.match(
     response.headers.get('x-robots-tag') || '',
     /\bnoindex\b/i,
@@ -32,8 +40,9 @@ function noindex(response, path) {
 async function checkPage(path) {
   const response = await request(path)
   assert.equal(response.status, 200, path)
-  noindex(response, path)
+  checkIndex(response, path)
   const html = await response.text()
+  if (production) assert.doesNotMatch(html, /<meta[^>]+name="(?:robots|googlebot)"[^>]*content="[^"]*(?:noindex|none)/i)
   assert.ok(
     html.includes('href="https://www.i-design.app' + path + '" rel="canonical"'),
     path + ' canonical',
@@ -43,7 +52,7 @@ async function checkPage(path) {
 }
 const sitemap = await request('/sitemap.xml')
 assert.equal(sitemap.status, 200)
-noindex(sitemap, '/sitemap.xml')
+checkIndex(sitemap, '/sitemap.xml')
 const urls = Array.from((await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g), ([, raw]) => {
   const url = new URL(raw)
   assert.equal(url.origin, 'https://www.i-design.app')
@@ -73,7 +82,7 @@ for (const [path, location, status] of [
 }
 const missing = await request('/missing/standby-check')
 assert.equal(missing.status, 404)
-noindex(missing, '404')
+checkIndex(missing, '404')
 for (const [path, options, status] of [
   ['/api/send-email', {}, 405],
   ['/api/missing', {}, 404],
@@ -104,7 +113,7 @@ assert.ok(
 )
 assert.deepEqual(await blocked.json(), { success: false })
 console.log(
-  'Cloudflare standby smoke passed: ' +
+  (production ? 'Cloudflare production passed: ' : 'Cloudflare standby passed: ') +
     urls.length +
-    ' sitemap URLs, noindex, redirects, 404 and contact safeguards',
+    ' sitemap URLs, indexing, redirects, 404 and contact safeguards',
 )

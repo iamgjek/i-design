@@ -1,0 +1,21 @@
+{
+  "name": "i-design-production",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-21",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist-cloudflare-production",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api", "/api/*"],
+  },
+  "ratelimits": [
+    {
+      "name": "CONTACT_RATE_LIMIT",
+      "namespace_id": "815422",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
+}
