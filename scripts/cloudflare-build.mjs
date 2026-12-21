@@ -41,7 +41,7 @@ await writeFile(
 )
 await writeFile(
   output + '/_headers',
-  (preview ? '/*\n  X-Robots-Tag: noindex, nofollow\n\n' : '') +
+  (preview ? '/*\n  X-Robots-Tag: noindex, nofollow\n\n' : '/*\n  X-I-Design-Origin: cloudflare-production\n\n/404.html\n  X-Robots-Tag: noindex\n\n') +
     '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n',
 )
 console.log(
