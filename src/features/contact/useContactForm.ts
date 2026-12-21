@@ -1,9 +1,11 @@
 import { track } from '../../app/analytics'
 import { useRef, useState } from 'react'
+import { useTurnstile } from './useTurnstile'
 import { contactText, validateContact } from '../../../shared/contact.js'
 
 export function useContactForm(path: string) {
   const form = useRef<HTMLFormElement>(null)
+  const turnstile = useTurnstile()
   const sending = useRef(false)
   const [pending, setPending] = useState(false)
   const [status, setStatus] = useState('')
@@ -22,6 +24,10 @@ export function useContactForm(path: string) {
     if (sending.current) return
     const data = read()
     if (!data) return track('form_error', 'invalid')
+    if (turnstile.enabled && !turnstile.token.current) {
+      setStatus('安全驗證尚未完成，請稍候再試，或複製內容直接寄信。')
+      return
+    }
     sending.current = true
     setPending(true)
     setFallback('')
@@ -30,8 +36,12 @@ export function useContactForm(path: string) {
       const response = await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, source: path }),
-        signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({
+          ...data,
+          source: path,
+          ...(turnstile.enabled ? { turnstileToken: turnstile.token.current } : {}),
+        }),
+        signal: AbortSignal.timeout(turnstile.enabled ? 15000 : 12000),
       })
       if (response.status === 429) {
         track('form_error', 'rate_limited')
@@ -47,6 +57,7 @@ export function useContactForm(path: string) {
       track('form_error', 'delivery')
       setStatus('無法確認是否送出，內容已保留。請稍後再試，或複製內容直接寄信。')
     } finally {
+      if (turnstile.enabled) turnstile.reset()
       sending.current = false
       setPending(false)
     }
@@ -68,6 +79,7 @@ export function useContactForm(path: string) {
 
   return {
     form,
+    turnstile,
     pending,
     status,
     fallback,

@@ -1,0 +1,110 @@
+// Read-only smoke test. Never submits a valid consultation or a real email.
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+
+const base = new URL(process.argv[2] || 'http://127.0.0.1:8787')
+assert.ok(
+  ['https:', 'http:'].includes(base.protocol) &&
+    base.pathname === '/' &&
+    !base.search &&
+    !base.hash,
+)
+assert.ok(base.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(base.hostname))
+assert.notEqual(base.hostname, 'www.i-design.app', 'Only test the standby here')
+assert.notEqual(base.hostname, 'i-design.app', 'Only test the standby here')
+const quick = process.argv.includes('--quick')
+const state = JSON.parse(await readFile('scripts/pages.json', 'utf8'))
+async function request(path, options = {}) {
+  const response = await fetch(new URL(path, base), {
+    redirect: 'manual',
+    signal: AbortSignal.timeout(15000),
+    ...options,
+  })
+  return response
+}
+function noindex(response, path) {
+  assert.match(
+    response.headers.get('x-robots-tag') || '',
+    /\bnoindex\b/i,
+    path + ' should be noindex',
+  )
+}
+async function checkPage(path) {
+  const response = await request(path)
+  assert.equal(response.status, 200, path)
+  noindex(response, path)
+  const html = await response.text()
+  assert.ok(
+    html.includes('href="https://www.i-design.app' + path + '" rel="canonical"'),
+    path + ' canonical',
+  )
+  assert.match(html, /<script[^>]*type="application\/ld\+json"/, path + ' structured data')
+  assert.match(html, /<main\b/, path + ' prerendered content')
+}
+const sitemap = await request('/sitemap.xml')
+assert.equal(sitemap.status, 200)
+noindex(sitemap, '/sitemap.xml')
+const urls = Array.from((await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g), ([, raw]) => {
+  const url = new URL(raw)
+  assert.equal(url.origin, 'https://www.i-design.app')
+  return url.pathname
+})
+assert.ok(urls.length > 0)
+if (!quick) assert.deepEqual([...urls].sort(), Object.keys(state).sort())
+for (const path of quick ? ['/', '/about', '/tools/website-checklist'] : urls) await checkPage(path)
+const robots = await request('/robots.txt')
+assert.equal(robots.status, 200)
+assert.match(await robots.text(), /Sitemap: https:\/\/www\.i-design\.app\/sitemap\.xml/)
+for (const [path, location, status] of [
+  ['/index.html', '/', 308],
+  ['/about.html', '/about', 308],
+  ['/about/', '/about', 308],
+  ['/portfolio?utm_source=standby', '/about?utm_source=standby', 308],
+  ['/ai-website-checkup', '/tools/website-checklist', 301],
+]) {
+  const response = await request(path)
+  assert.equal(response.status, status, path)
+  assert.equal(
+    new URL(response.headers.get('location'), base).href,
+    new URL(location, base).href,
+    path,
+  )
+  await response.body?.cancel()
+}
+const missing = await request('/missing/standby-check')
+assert.equal(missing.status, 404)
+noindex(missing, '404')
+for (const [path, options, status] of [
+  ['/api/send-email', {}, 405],
+  ['/api/missing', {}, 404],
+  [
+    '/api/send-email',
+    {
+      method: 'POST',
+      headers: { origin: 'https://other.example', 'content-type': 'application/json' },
+      body: '{}',
+    },
+    403,
+  ],
+]) {
+  const response = await request(path, options)
+  assert.equal(response.status, status, path)
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(await response.json(), { success: false })
+}
+// No token and no valid contact data. This can never send mail, even after enablement.
+const blocked = await request('/api/send-email', {
+  method: 'POST',
+  headers: { origin: base.origin, 'content-type': 'application/json' },
+  body: '{}',
+})
+assert.ok(
+  [400, 403, 429, 503].includes(blocked.status),
+  'Expected safe rejection, got ' + blocked.status,
+)
+assert.deepEqual(await blocked.json(), { success: false })
+console.log(
+  'Cloudflare standby smoke passed: ' +
+    urls.length +
+    ' sitemap URLs, noindex, redirects, 404 and contact safeguards',
+)

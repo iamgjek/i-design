@@ -1,0 +1,22 @@
+name: Cloudflare standby health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 1 * * *'
+permissions:
+  contents: read
+concurrency: cloudflare-standby-health
+jobs:
+  check:
+    if: vars.CLOUDFLARE_STANDBY_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Smoke test public standby without sending email
+        env:
+          STANDBY_URL: ${{ vars.CLOUDFLARE_STANDBY_URL }}
+        run: node scripts/check-cloudflare.mjs "$STANDBY_URL" --quick
