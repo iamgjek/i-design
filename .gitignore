@@ -29,3 +29,10 @@ dist-ssr
 .vercel/
 test-results/
 playwright-report/
+
+# Cloudflare standby artifacts and local secrets
+dist-cloudflare/
+.wrangler/
+.dev.vars
+.dev.vars.*
+dist-cloudflare-production/

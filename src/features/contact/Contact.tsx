@@ -57,6 +57,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
   const invalid = useRef(false)
   const {
     form,
+    turnstile,
     pending,
     status,
     fallback,
@@ -310,6 +311,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             隱私權說明（另開視窗）
           </a>
         </p>
+        {turnstile.enabled && <div ref={turnstile.container} />}
         <button type="submit" className="cta" disabled={pending}>
           {pending ? '送出中…' : '送出諮詢'}
         </button>

@@ -1,6 +1,4 @@
-import { sourceName } from '../shared/sources.js'
-import { createHash } from 'node:crypto'
-import { contactText, validateContact } from '../shared/contact.js'
+import { deliverContact, parseContact } from '../shared/contact-mail.js'
 
 const maxBytes = 4096
 const attempts = new Map()
@@ -60,14 +58,9 @@ export default async function sendEmail(req, res) {
     return finish(400)
   }
   if (!body) return finish(413)
-  if (!body.data || typeof body.data !== 'object' || Array.isArray(body.data)) return finish(400)
-  const { source, ...fields } = body.data
-  const label = source === undefined ? '未指定頁面' : sourceName(source)
-  if (!label) return finish(400)
-  const { value } = validateContact(fields)
-  if (!value) return finish(400)
-  const { RESEND_API_KEY: key, RESEND_TO_EMAIL: to, RESEND_FROM_EMAIL: from } = process.env
-  if (!key || !to) return finish(503)
+  const contact = parseContact(body.data)
+  if (!contact) return finish(400)
+  if (!process.env.RESEND_API_KEY || !process.env.RESEND_TO_EMAIL) return finish(503)
   const ip = process.env.VERCEL
     ? headers['x-vercel-forwarded-for'] || headers['x-real-ip']
     : req.socket.remoteAddress
@@ -75,29 +68,5 @@ export default async function sendEmail(req, res) {
     res.setHeader('Retry-After', '60')
     return finish(429)
   }
-  const payload = JSON.stringify({
-    from: from || 'i-design <onboarding@resend.dev>',
-    to: [to],
-    subject: '【i-design】新諮詢｜' + label,
-    reply_to: value.reply,
-    text: '來源頁面：' + label + '\n\n' + contactText(value),
-  })
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + key,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': 'contact/' + createHash('sha256').update(payload).digest('hex'),
-      },
-      body: payload,
-      signal: AbortSignal.timeout(8000),
-      redirect: 'error',
-    })
-    if (!response.ok) return finish(response.status === 429 ? 429 : 502)
-    const result = await response.json()
-    return finish(typeof result?.id === 'string' && result.id ? 200 : 502)
-  } catch {
-    return finish(502)
-  }
+  return finish(await deliverContact(contact, process.env))
 }

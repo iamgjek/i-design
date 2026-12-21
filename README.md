@@ -31,3 +31,7 @@
 `npm run build` 先建置瀏覽器資源，再用 React renderToString 預渲染首頁。HTML、robots.txt 和 sitemap.xml 輸出到 dist。瀏覽器用 hydrateRoot 接手互動。只有首頁有獨立網址，頁內錨點不列入 sitemap。網域變更時請同步更新 index.html 內的 canonical、Open Graph 與結構化資料。
 
 以 PR 的 Vercel Preview 驗收。合併至 main 後 Vercel 發佈正式站。Google Search Console 應使用正式網域，提交 https://www.i-design.app/sitemap.xml 。
+
+## Cloudflare 備援（Phase 8）
+
+`npm run build:cloudflare` 建立獨立、禁止索引的 `dist-cloudflare`，原 Vercel 的 `dist` 不變。完整設定、驗收、流量監控、切換及回滾流程見 [Cloudflare 備援手冊](doc/cloudflare-standby.md)。備援 Worker 不綁正式域名，寄信預設關閉。
