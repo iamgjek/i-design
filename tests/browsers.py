@@ -68,6 +68,18 @@ def check(browser, width):
     expect(page.locator('#status')).to_contain_text('諮詢已送出')
     assert sent.pop()==dict(source='/website-deployment', nickname='測試', reply='demo@example.com', website='https://example.com/product', device='手機',issue='網站部署上線', message='')
     assert 'example.com/product' not in str(events(page))
+    page.goto(ORIGIN)
+    page.fill('[name=nickname]', 'Lazy Bean')
+    page.fill('[name=reply]', 'test@example.com')
+    page.select_option('[name=issue]', label='網站部署上線')
+    page.fill('[name=website]', 'www.i-design.app')
+    page.select_option('[name=device]', label='兩者都有')
+    page.fill('[name=message]', 'test' * 100)
+    page.click('#letter button[type=submit]')
+    expect(page.locator('#status')).to_contain_text('諮詢已送出')
+    payload = sent.pop()
+    assert payload['website'] == 'https://www.i-design.app'
+    assert payload['message'] == 'test' * 100
     page.goto(ORIGIN + 'ai-automation?utm_source=test')
     page.wait_for_function("window.dataLayer.some(e=>e[1]==='view_service')")
     for name, value in [('nickname','測試'), ('reply','test@example.com'), ('message','詢問文件自動化')]:
