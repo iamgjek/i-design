@@ -77,17 +77,25 @@ export function validateContact(data) {
     return { error: '請確認需求與選項。' }
   if (value.website) {
     try {
-      const url = new URL(value.website)
+      const website = /^https?:\/\//i.test(value.website)
+        ? value.website
+        : 'https://' + value.website
+      const url = new URL(website)
       if (
-        !['https:', 'http:'].includes(url.protocol) ||
+        website.length > limits.website ||
+        !/^https?:\/\/[^/]/i.test(website) ||
+        /[\\?#\s]/.test(website) ||
+        !url.hostname.includes('.') ||
+        url.hostname
+          .split('.')
+          .some((label) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)) ||
         url.username ||
-        url.password ||
-        url.search ||
-        url.hash
+        url.password
       )
         throw new Error()
+      value.website = website
     } catch {
-      return { error: '請提供以 https:// 或 http:// 開頭的公開網址，移除帳密、查詢參數與片段。' }
+      return { error: '請輸入公開網址，例如 www.example.com，並移除帳密、查詢參數與片段。' }
     }
   }
   const [local, domain, extra] = value.reply.split('@')

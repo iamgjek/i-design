@@ -148,7 +148,8 @@ with sync_playwright() as pw:
    assert p.locator('nav').evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight')
    p.locator('nav summary').first.click()
    p.click('nav a[href="/website-services"]')
-   assert p.url.endswith('/website-services') and not p.is_visible('nav')
+   p.wait_for_url('https://localhost/website-services')
+   p.locator('nav#navigation').wait_for(state='hidden')
    p.goto('https://localhost/')
    p.wait_for_selector('#play [data-testid="option"]')
   else:

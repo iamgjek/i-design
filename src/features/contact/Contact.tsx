@@ -236,9 +236,12 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             <label>
               公開網址（選填，請移除問號後的參數）
               <input
-                type="url"
+                type="text"
+                autoComplete="url"
+                autoCapitalize="none"
+                spellCheck={false}
                 inputMode="url"
-                placeholder="https://example.com"
+                placeholder="例如 www.example.com"
                 maxLength={limits.website}
                 name="website"
                 readOnly={pending}
