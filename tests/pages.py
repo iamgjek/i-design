@@ -183,6 +183,8 @@ def check_pages(browser):
                 assert events(page)[-1][1]=='consultation_start'
             if slug in ('tools/website-checklist','about','insights'):
                 hero=page.locator('main a.cta').first
+                bounds=hero.bounding_box()
+                assert bounds['y'] >= 0 and bounds['y'] + bounds['height'] <= (568 if width==320 else 768), (width,slug,bounds)
                 assert hero.get_attribute('href') == ('#check-start' if slug=='tools/website-checklist' else '#contact')
                 assert page.locator('main #contact > h2').inner_text() == '免費諮詢'
             if slug=='insights':

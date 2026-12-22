@@ -34,7 +34,9 @@
   transform: translateY(-4px);
   box-shadow: var(--shadow-button);
 }
-.cards strong,
+.cards h3 {
+  margin: 0;
+}
 .panel strong {
   font-size: clamp(21px, 1.9vw, 30px);
 }

@@ -156,7 +156,7 @@ export function Tools() {
       {toolPages.map((item, i) => (
         <a key={item.path} href={item.path}>
           <small>免費工具</small>
-          <strong>{item.name} →</strong>
+          <h3>{item.name} →</h3>
           <span>
             {
               [
@@ -212,7 +212,12 @@ export default function Hub({
           </aside>
         )}
       </div>
-      {path === toolsHome && <Tools />}
+      {path === toolsHome && (
+        <>
+          <h2>選一項工具開始</h2>
+          <Tools />
+        </>
+      )}
       {path === website && (
         <>
           <div className={css.links}>
@@ -221,15 +226,16 @@ export default function Hub({
             </a>
             <a href={checklist}>先免費自查 →</a>
           </div>
+          <h2>依網站問題找解法</h2>
           <div className={css.cards}>
             {rescueGuides.map((g) => (
               <a key={g.path} href={g.path}>
-                <strong>{g.name} →</strong>
+                <h3>{g.name} →</h3>
                 <span>{g.tips[0]}</span>
               </a>
             ))}
             <a href={checklist}>
-              <strong>還不確定？免費自查 →</strong>
+              <h3>還不確定？免費自查 →</h3>
               <span>先用八個問題確認網站現況。</span>
             </a>
           </div>
