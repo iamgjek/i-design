@@ -1,3 +1,4 @@
+import { BrandWord, brandify } from '../components/layout/Brand'
 import FaqItem from './FaqItem'
 import RelatedLinks from './RelatedLinks'
 import { rescueGuides } from '../content/rescue'
@@ -281,12 +282,12 @@ export default function StoryPage({ story }: { story: Story }) {
           <div className={guide.crumb}>
             <a href="/">首頁</a>　/　<a href={parent.path}>{parent.name}</a>
           </div>
-          <h1>{story.headline}</h1>
-          <p>{story.description}</p>
+          <h1>{brandify(story.headline)}</h1>
+          <p>{brandify(story.description)}</p>
           <p>
             {column ? '懶豆筆記' : '我的專案手記'}　／　
             <a className={guide.more} href="/about">
-              i-design
+              <BrandWord />
             </a>
           </p>
           <div className={guide.actions}>

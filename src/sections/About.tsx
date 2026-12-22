@@ -1,3 +1,4 @@
+import { BrandWord } from '../components/layout/Brand'
 import styles from './Editorial.module.css'
 export default function About() {
   return (
@@ -11,7 +12,7 @@ export default function About() {
             </defs>
             <text fontSize="21" fontWeight="bold" letterSpacing="3">
               <textPath href="#ring" textLength="845">
-                I-DESIGN ✳ GOOD IDEAS OVER COFFEE ✳ TAIWAN ✳{' '}
+                <BrandWord /> ✳ GOOD IDEAS OVER COFFEE ✳ TAIWAN ✳{' '}
               </textPath>
             </text>
           </svg>

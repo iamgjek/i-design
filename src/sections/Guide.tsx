@@ -1,3 +1,4 @@
+import { BrandWord, brandify } from '../components/layout/Brand'
 import FaqItem from './FaqItem'
 import RelatedLinks from './RelatedLinks'
 import { articles } from '../content/stories'
@@ -25,7 +26,7 @@ export default function GuidePage({
               <a href="/">首頁</a>　/　{g.name}
             </div>
             <h1>{g.name}</h1>
-            <p>{g.intro}</p>
+            <p>{brandify(g.intro)}</p>
             <div className={styles.actions}>
               <a className="cta" href="#contact">
                 {rescue ? '說說你卡在哪一步 ↓' : '免費諮詢 ↓'}
@@ -39,7 +40,10 @@ export default function GuidePage({
             </div>
           </div>
           <div className={styles.ticket}>
-            <small>I-DESIGN　✳　{pricing ? 'MENU' : 'SERVICE'}</small>
+            <small>
+              <BrandWord />
+              　✳　{pricing ? 'MENU' : 'SERVICE'}
+            </small>
             <img src={'/lazy-bean/' + g.pose + '.svg'} alt="" width="260" height="230" />
             <strong>{g.price}</strong>
           </div>
@@ -61,7 +65,7 @@ export default function GuidePage({
         {pricing && estimate}
         <div className={styles.example}>
           <small>✳　{rescue ? '懶豆網店　/　模擬驗收紀錄' : '舉個例子'}</small>
-          <p>{g.example}</p>
+          <p>{brandify(g.example)}</p>
           {rescue && (
             <>
               <ol className={styles.proof}>
@@ -84,7 +88,7 @@ export default function GuidePage({
           )}
           {infrastructure.includes(g) && (
             <a className={styles.caseLink} href="/cases/website-from-zero">
-              看 i-design 如何從開發到上線 →
+              看 <BrandWord /> 如何從開發到上線 →
             </a>
           )}
           {primaryGuides.includes(g) &&
@@ -106,7 +110,7 @@ export default function GuidePage({
             {g.steps.map(([title, body]) => (
               <li key={title}>
                 <h3>{title}</h3>
-                <p>{body}</p>
+                <p>{brandify(body)}</p>
               </li>
             ))}
           </ol>
@@ -116,7 +120,7 @@ export default function GuidePage({
           <div>
             {g.questions.map(([q, a]) => (
               <FaqItem key={q} question={q}>
-                <p>{a}</p>
+                <p>{brandify(a)}</p>
               </FaqItem>
             ))}
           </div>

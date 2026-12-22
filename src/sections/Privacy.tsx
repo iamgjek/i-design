@@ -1,3 +1,4 @@
+import { BrandWord, brandify } from '../components/layout/Brand'
 import { serviceTerms } from '../content/pricing'
 import styles from './Privacy.module.css'
 
@@ -32,14 +33,19 @@ export default function Privacy({ terms }: { terms: boolean }) {
       <h1>{terms ? '服務條款' : '隱私權說明'}</h1>
       {terms ? (
         <p>
-          i-design 由個人工作室經營。以下說明合作前如何確認費用、驗收成果，以及遇到問題時如何處理。
+          <BrandWord />{' '}
+          由個人工作室經營。以下說明合作前如何確認費用、驗收成果，以及遇到問題時如何處理。
         </p>
       ) : (
-        <p>這裡說明你瀏覽 i-design 或填寫免費諮詢表單時，哪些資料會被使用。</p>
+        <p>
+          這裡說明你瀏覽 <BrandWord /> 或填寫免費諮詢表單時，哪些資料會被使用。
+        </p>
       )}
       <p>
-        <a href="/about#ian">i-design 負責人</a>的聯絡信箱為{' '}
-        <a href="mailto:service@i-design.app">service@i-design.app</a>。
+        <a href="/about#ian">
+          <BrandWord /> 負責人
+        </a>
+        的聯絡信箱為 <a href="mailto:service@i-design.app">service@i-design.app</a>。
       </p>
       {(terms ? serviceTerms : sections).map(([q, a], index) => (
         <div key={q} className={styles.topic}>
@@ -47,7 +53,7 @@ export default function Privacy({ terms }: { terms: boolean }) {
             <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             {q}
           </h2>
-          <p>{a}</p>
+          <p>{brandify(a)}</p>
         </div>
       ))}
     </div>

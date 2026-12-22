@@ -256,7 +256,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       continue
     }
     if (path === '/privacy') {
-      assert.match(doc, /處理完畢後，i-design 會保留詢價信六個月，期滿後手動刪除/)
+      assert.match(doc, /處理完畢後，<span class=\"brand-word\">i-design<\/span> 會保留詢價信六個月，期滿後手動刪除/)
       continue
     }
     assert.ok(
@@ -291,7 +291,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       if (path.startsWith('/insights/')) {
         assert.equal(article.author['@id'], site + '#organization')
         assert.ok(doc.includes('懶豆筆記'))
-        assert.ok(doc.includes('href="/about">i-design</a>'))
+        assert.ok(doc.includes('href="/about"><span class="brand-word">i-design</span></a>'))
         assert.ok(doc.includes('<h1>' + article.headline + '</h1>'))
         assert.equal(article.articleSection, '知識專欄')
       }

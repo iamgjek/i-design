@@ -10,9 +10,13 @@
   gap: 7%;
   padding: clamp(48px, 6vw, 96px) 0;
 }
+.cover {
+  align-items: start;
+}
 .crumb {
   font-size: 15px;
-  font-weight: bold;
+  font-weight: 600;
+  line-height: 1.5;
   margin-block: -14px;
 }
 .crumb a {
