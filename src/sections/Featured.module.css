@@ -13,8 +13,15 @@
 .heading {
   justify-content: space-between;
 }
+.heading small {
+  font:
+    700 13px 'Space Grotesk',
+    sans-serif;
+  letter-spacing: 0.09em;
+  color: var(--honey);
+}
 .heading h2 {
-  margin: 0;
+  margin: 16px 0 0;
 
   letter-spacing: -0.04em;
 }

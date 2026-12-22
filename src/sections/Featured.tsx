@@ -12,7 +12,10 @@ export default function Featured() {
   return (
     <section className={css.featured} id="featured" aria-labelledby="featured-title">
       <div className={css.heading}>
-        <h2 id="featured-title">02　精選案例</h2>
+        <div>
+          <small>02　 /　 SELECTED CASES</small>
+          <h2 id="featured-title">精選案例</h2>
+        </div>
         <a href="/cases">看全部 {caseStudies.length} 個案例 →</a>
       </div>
       <div className={css.cards}>

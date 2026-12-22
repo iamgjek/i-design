@@ -13,7 +13,7 @@ export default function Profile({ headline }: { headline: string }) {
           <h1 id="ian">
             {headline}
             <br />
-            <span className={profile.pun}>討厭的「厭」。</span>
+            <span className={profile.pun}>討厭的「厭」</span>
           </h1>
           <p>i-design 是我經營的個人工作室。懶豆是品牌角色，從初談到交付都由我本人執行。</p>
           <div className={styles.actions}>
@@ -49,7 +49,7 @@ export default function Profile({ headline }: { headline: string }) {
       </div>
       <div className={styles.example}>
         <small>✳　從設計師、前端工程師，到產品經理</small>
-        <h2 className={styles.feature}>我一直在找更簡單的做法。</h2>
+        <h2 className={styles.feature}>我一直在找更簡單的做法</h2>
         <p>做設計時，我在想，怎麼讓人一看就懂。</p>
         <p>寫程式時，我在想，怎麼讓電腦多做一點。</p>
         <p>做產品時，我開始思考，這件事情真的有必要做嗎？</p>
@@ -58,7 +58,7 @@ export default function Profile({ headline }: { headline: string }) {
       <section className={styles.split} id="lazy-bean" aria-labelledby="bean-title">
         <div>
           <small>LAZY BEAN　／　首席偷懶官</small>
-          <h2 id="bean-title">認識我的工作夥伴，懶豆。</h2>
+          <h2 id="bean-title">認識我的工作夥伴，懶豆</h2>
           <figure className={profile.partner}>
             <blockquote>「我很懶，但我對偷懶這件事很認真。」</blockquote>
             <img
@@ -100,7 +100,7 @@ export default function Profile({ headline }: { headline: string }) {
         </div>
       </div>
       <div className={styles.split}>
-        <h2>有時候，你只需要少做一點。</h2>
+        <h2>有時候，你只需要少做一點</h2>
         <div>
           <p>
             你可能已經用 AI 做好網站，只差綁好網址、讓 Google
@@ -117,7 +117,7 @@ export default function Profile({ headline }: { headline: string }) {
         </div>
       </div>
       <div className={styles.split}>
-        <h2>所以，我成立了 i-design。</h2>
+        <h2>所以，我成立了 i-design</h2>
         <div>
           <p>我想把這些年累積的設計、開發與產品經驗，拿來幫助那些每天忙得不可開交的人。</p>
           <p>

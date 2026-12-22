@@ -1,4 +1,5 @@
 import { caseStudies } from '../../content/stories'
+import { timing } from '../../content/pricing'
 import { Line } from '../../components/layout/Line'
 import { useRef, useState } from 'react'
 import { track } from '../../app/analytics'
@@ -311,14 +312,13 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             </button>
           )}
           <label>
-            {issue ? '補充說明（選填）' : '請描述需求或選擇上方問題'}
+            補充說明（選填）
             <span className={styles.count}>
               {length} / {limits.message}
             </span>
             <textarea
               name="message"
               maxLength={limits.message}
-              required={!issue}
               readOnly={pending}
               onChange={(event) => setLength(event.target.value.length)}
               placeholder={
@@ -353,14 +353,42 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             onFocus={(event) => event.target.select()}
           />
         </form>
-        <aside className={styles.steps}>
-          <h3>送出後，接下來怎麼做？</h3>
-          <ol>
-            <li>免費初談，先了解哪一步卡住了。</li>
-            <li>列出處理範圍、費用和驗收方式。</li>
-            <li>你同意後才開始，完成後一起測試。</li>
-          </ol>
-          <p>帳號由你保管。初談只需要公開資訊，請別傳密碼或金鑰。</p>
+        <aside className={styles.aside}>
+          <div className={styles.steps}>
+            <h3>送出後，接下來怎麼做？</h3>
+            <ol>
+              <li>免費初談，先了解哪一步卡住了。</li>
+              <li>列出處理範圍、費用和驗收方式。</li>
+              <li>你同意後才開始，完成後一起測試。</li>
+            </ol>
+            <p>帳號由你保管。初談只需要公開資訊，請別傳密碼或金鑰。</p>
+          </div>
+          <div className={styles.trust}>
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/lazy-bean/think.svg"
+              width="120"
+              height="104"
+              alt="懶豆"
+            />
+            <h3>先說清楚，再開始</h3>
+            <ul>
+              <li>
+                初次回覆<strong>{timing.reply}</strong>
+              </li>
+              <li>
+                免費諮詢<strong>{timing.consult}</strong>
+              </li>
+              <li>
+                一般單項修復<strong>{timing.repair}</strong>
+              </li>
+              <li>
+                同問題保固<strong>{timing.warranty}</strong>
+              </li>
+            </ul>
+            <p>未達約定驗收標準，不收該項修復費，另約定的診斷費除外。</p>
+          </div>
         </aside>
       </div>
       <a href="mailto:service@i-design.app">service@i-design.app ↗</a>

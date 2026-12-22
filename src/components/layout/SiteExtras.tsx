@@ -117,7 +117,7 @@ export function NotFound() {
     <main data-not-found="" id="top" className={styles.missing}>
       <img width="230" height="230" src="/lazy-bean/sleep.svg" alt="睡著的懶豆" />
       <small>404　/　PAGE NOT FOUND</small>
-      <h1>糟糕，懶豆把這一頁藏起來了。</h1>
+      <h1>糟糕，懶豆把這一頁藏起來了</h1>
       <p>可能是網址打錯，也可能是牠又偷懶了。</p>
       <a className="cta" href="/">
         回到首頁 →

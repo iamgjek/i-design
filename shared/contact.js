@@ -1,5 +1,5 @@
 // @ts-check
-/** @typedef {{ nickname:string, reply:string, lineId?:string, checklist?:string, message:string, issue?:string, website?:string, device?:string, tool?:string }} Contact */
+/** @typedef {{ nickname:string, reply:string, lineId?:string, checklist?:string, message?:string, issue?:string, website?:string, device?:string, tool?:string }} Contact */
 export const websiteIssues = [
   '網站部署上線',
   '網站搬家與遷移',
@@ -71,7 +71,6 @@ export function validateContact(data) {
     }
     value[key] = raw.trim()
   }
-  if (!value.message && !value.issue) return { error: '請選擇問題，或寫一句需求。' }
   for (const k of /** @type {(keyof typeof choices)[]} */ (Object.keys(choices))) {
     const selected = value[k]
     if (selected && !choices[k].includes(selected)) return { error: '請重新選擇選項。' }
