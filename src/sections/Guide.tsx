@@ -23,7 +23,9 @@ export default function GuidePage({
         <div className={styles.cover}>
           <div>
             <div className={styles.crumb}>
-              <a href="/">首頁</a>　/　{g.name}
+              <a href="/">首頁</a>
+              <span aria-hidden="true">/</span>
+              <span>{g.name}</span>
             </div>
             <h1>{g.name}</h1>
             <p>{brandify(g.intro)}</p>
@@ -33,7 +35,10 @@ export default function GuidePage({
               </a>
               <Line>{pricing ? 'LINE 詢問報價' : '用 LINE 詢問'}</Line>
               {rescue ? (
-                <a href="/tools/website-checklist">先自己檢查 →</a>
+                <>
+                  <a href="/tools/website-checklist">先自己檢查 →</a>
+                  <a href="/tools/website-checklist/sample">先看範例報告 →</a>
+                </>
               ) : (
                 !pricing && <a href="/pricing">比較服務費用 →</a>
               )}

@@ -32,6 +32,9 @@ type EventName =
   | 'hero_rescue_click'
   | 'hero_checklist_click'
   | 'website_check_share'
+  | 'website_check_status'
+  | 'website_check_copy'
+  | 'website_check_download'
   | 'game_start'
   | 'game_complete'
 type Reason = 'invalid' | 'rate_limited' | 'delivery'
@@ -91,6 +94,7 @@ export function track(
   placement?: 'floating' | 'estimate' | 'footer' | 'contact' | 'service' | 'checklist',
   category?: 'website' | 'automation',
   unchecked?: number,
+  detail?: { id: string; status: string },
 ) {
   const normalized = location.pathname.replace(/(?:\.html|\/)$/, '') || '/'
   const page = sourceName(normalized) ? normalized : '/'
@@ -107,6 +111,7 @@ export function track(
       ...(aiSource ? { ai_source: aiSource } : {}),
       ...(origin ? { consultation_entry: origin } : {}),
       ...(placement ? { placement } : {}),
+      ...(detail ? { check_item: detail.id, check_status: detail.status } : {}),
       ...(reason ? { reason } : {}),
     })
   } catch {
@@ -135,7 +140,11 @@ export function startAnalytics(path: string) {
   else if (path === insights.path) track('view_insights')
   else if (articles.some((s) => s.path === path)) track('view_article')
   else if (path === '/pricing') track('view_pricing')
-  else if (hubs.some((h) => h.path === path) || guides.some((g) => g.path === path))
+  else if (
+    path === '/tools/website-checklist/sample' ||
+    hubs.some((h) => h.path === path) ||
+    guides.some((g) => g.path === path)
+  )
     track('view_service')
   else if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(

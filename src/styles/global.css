@@ -107,7 +107,7 @@ section {
 small {
   display: block;
   font:
-    bold 12px/1.6 'Space Grotesk',
+    bold var(--text-eyebrow) / 1.6 'Space Grotesk',
     Arial;
   letter-spacing: 1.7px;
 }
@@ -308,7 +308,7 @@ footer {
     width: 100%;
   }
   small {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 1.1px;
   }
   h1 {

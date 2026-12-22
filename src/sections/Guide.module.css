@@ -14,10 +14,18 @@
   align-items: start;
 }
 .crumb {
-  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  font-size: var(--text-small);
   font-weight: 600;
   line-height: 1.5;
   margin-block: -14px;
+}
+.coverNarrow {
+  max-width: 880px;
+  padding: clamp(48px, 6vw, 96px) 0 40px;
 }
 .crumb a {
   display: inline-flex;
@@ -43,7 +51,8 @@
   text-wrap: balance;
 }
 .guide p {
-  font-size: clamp(17px, 1.45vw, 21px);
+  font-size: var(--text-lead);
+  line-height: var(--leading-body);
   margin: 12px 0 0;
 }
 .actions {

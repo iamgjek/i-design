@@ -350,6 +350,8 @@ export function pageTitle(path: string) {
   if (path === '/terms') return '服務條款｜報價、驗收、保固與退款｜i-design'
   if (path === '/privacy') return '隱私權說明｜i-design'
   if (path === '/404') return '找不到頁面｜i-design'
+  if (path === '/tools/website-checklist/sample')
+    return '網站自查範例報告｜八項檢查長什麼樣子｜i-design'
   const info = [...hubs, ...companyPages, ...stories, insights].find((p) => p.path === path)
   if (info) return info.title + '｜i-design'
   if (path === insurance.path) return insurance.title + '｜i-design'

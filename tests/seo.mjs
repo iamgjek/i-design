@@ -104,6 +104,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/workflow-assessment',
     '/tools',
     '/tools/website-checklist',
+    '/tools/website-checklist/sample',
     '/tools/automation-time-calculator',
     '/tools/website-cost-calculator',
     '/web-design',
@@ -261,7 +262,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     }
     assert.ok(
       doc.includes('href="#main-content"') &&
-        /<main [^>]*id="main-content"[^>]*>[\s\S]*?<details class="[^"]+"><summary>/.test(doc),
+        /<main [^>]*id="main-content"[^>]*>[\s\S]*?<details class="[^"]+"( open="")?><summary>/.test(doc),
     )
     const type = {
       '/insights': 'CollectionPage',
@@ -506,6 +507,6 @@ test('home sections are sequential and the checklist starts at its first task', 
   assert.match(html, /<h2>你可能想問<\/h2>/)
   assert.match(
     readFileSync('dist/tools/website-checklist.html', 'utf8'),
-    /href="#check-start">開始自查/,
+    /id="check-start"/,
   )
 })

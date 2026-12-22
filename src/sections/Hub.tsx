@@ -1,5 +1,4 @@
 import FaqItem from './FaqItem'
-import { Line } from '../components/layout/Line'
 import { useState } from 'react'
 import {
   hubs,
@@ -15,91 +14,11 @@ import { rescueGuides } from '../content/rescue'
 import { money, rates } from '../content/pricing'
 import { track } from '../app/analytics'
 import Discovery, { Savings } from './Discovery'
+import { Check } from './Checklist'
 import css from './Hub.module.css'
 import guide from './Guide.module.css'
 import forms from './Discovery.module.css'
 
-const checks = [
-  ['表單送出後，指定信箱收得到信', '用手機送一筆有日期的測試，收到後直接回覆。'],
-  ['Google 能找到主要服務頁', '在 Search Console 用完整網址檢查收錄狀態。'],
-  ['網域和主機由自己掌握', '確認續費日、復原信箱與管理人。'],
-  ['手機看得到詢價按鈕', '從社群連結進站，試填一次並檢查鍵盤有沒有擋住按鈕。'],
-  ['首頁在行動網路下能順利載入', '關掉 Wi-Fi，試著開啟首頁和作品集。'],
-  ['表單能過濾垃圾訊息', '向維護者確認有後端驗證與送件頻率限制。'],
-  ['知道每月有多少人來訪', '登入分析工具，確認最近一週有正常記錄。'],
-  ['知道怎麼從備份還原', '確認最近一次備份日期、保存位置與還原負責人。'],
-]
-function Check({ onSelect }: { onSelect: (s: string) => void }) {
-  const [done, set] = useState<string[]>([])
-  const pending = checks.filter(([name]) => !done.includes(name))
-  return (
-    <div className={css.panel}>
-      <fieldset>
-        <legend>勾選已確認的項目</legend>
-        {checks.map(([name]) => (
-          <label key={name}>
-            <input
-              type="checkbox"
-              checked={done.includes(name)}
-              onChange={(e) => {
-                onSelect('')
-                if (!done.length) track('website_check_start')
-                if (done.length === checks.length - 1 && e.target.checked)
-                  track('website_check_complete', undefined, 'checklist', undefined, 0)
-                set(e.target.checked ? [...done, name] : done.filter((v) => v !== name))
-              }}
-            />
-            {name}
-          </label>
-        ))}
-      </fieldset>
-      <Line>用 LINE 討論自查結果</Line>
-      <div role="status">
-        <strong>
-          已確認 {done.length} / {checks.length}
-        </strong>
-        <progress max={checks.length} value={done.length} aria-label="自查進度" />
-        {pending.length ? (
-          <>
-            <h3>接下來優先確認</h3>
-            <ol>
-              {pending.slice(0, 3).map(([name, tip]) => (
-                <li key={name}>{tip}</li>
-              ))}
-            </ol>
-          </>
-        ) : (
-          <p>八項都已確認。改版或換人交接後，記得再測一次。</p>
-        )}
-      </div>
-      <a
-        href="#contact"
-        onClick={() => {
-          onSelect(
-            '網站自查：已確認 ' +
-              done.length +
-              ' / 8。' +
-              (pending.length
-                ? '尚待確認：' + pending.map(([name]) => name).join('、')
-                : '八項皆已確認。'),
-          )
-          track('website_check_share', undefined, 'checklist', undefined, pending.length)
-        }}
-      >
-        帶入自查摘要，免費諮詢 ↓
-      </a>
-      <button
-        type="button"
-        onClick={() => {
-          set([])
-          onSelect('')
-        }}
-      >
-        重新檢查
-      </button>
-    </div>
-  )
-}
 function Budget() {
   const [kind, choose] = useState<keyof typeof rates>('一頁式網站')
   const [fees, set] = useState(['600', '300'])
@@ -182,40 +101,32 @@ export default function Hub({
   const work = path === workflow || path === timeCost
   return (
     <div className={guide.guide}>
-      <div className={path === checklist ? guide.cover : css.head}>
+      <div className={path === checklist ? guide.coverNarrow : css.head}>
         <div>
           <div className={guide.crumb}>
             <a href="/">首頁</a>
             {path.startsWith('/tools/') && (
               <>
-                　/　<a href={toolsHome}>免費工具</a>
+                <span aria-hidden="true">/</span>
+                <a href={toolsHome}>免費工具</a>
               </>
             )}
-            　/　{name}
+            <span aria-hidden="true">/</span>
+            <span>{name}</span>
           </div>
           <h1>{name}</h1>
-          <p>{description}</p>
-          {path === checklist && (
-            <div className={guide.actions}>
-              <a className="cta" href="#check-start">
-                開始自查 ↓
-              </a>
-              <a href="/ai-website-rescue">看看怎麼修 →</a>
-            </div>
-          )}
+          <p>
+            {path === checklist ? '八個問題，親自測過再回答。做完拿到一份檢查報告。' : description}
+          </p>
         </div>
-        {path === checklist && (
-          <aside className={guide.ticket}>
-            <small>懶豆工具箱　/　CHECKLIST</small>
-            <img src="/lazy-bean/coding.svg" width="260" height="230" alt="" />
-            <strong>八項自查 · 不必登入</strong>
-          </aside>
-        )}
       </div>
       {path === toolsHome && (
         <>
           <h2>選一項工具開始</h2>
           <Tools />
+          <p>
+            <a href="/tools/website-checklist/sample">先看範例報告 →</a>
+          </p>
         </>
       )}
       {path === website && (
@@ -253,14 +164,14 @@ export default function Hub({
       {path === workflow && <Discovery standalone onSelect={onSelect} />}
       {path === checklist && (
         <>
-          <h2 id="check-start" tabIndex={-1}>
-            先走一次客人的詢問流程
-          </h2>
+          <div id="check-start">
+            <Check onSelect={onSelect} />
+          </div>
+          <h2>先走一次客人的詢問流程</h2>
           <p>
             挑一個希望客人找到的服務頁。先在 Search Console
-            確認收錄，再用手機從該頁送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。卡住的步驟先別勾。
+            確認收錄，再用手機從該頁送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。卡住的步驟先別選「正常」。
           </p>
-          <Check onSelect={onSelect} />
         </>
       )}
       {path === timeCost && (
