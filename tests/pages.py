@@ -181,23 +181,23 @@ def check_pages(browser):
                 message.fill('自己的需求')
                 assert page.get_by_role('button',name='用這個案例開頭').count()==0
                 assert events(page)[-1][1]=='consultation_start'
-            if slug in ('tools/website-checklist','about','insights'):
+            if slug in ('about','insights'):
                 hero=page.locator('main a.cta').first
                 bounds=hero.bounding_box()
                 assert bounds['y'] >= 0 and bounds['y'] + bounds['height'] <= (568 if width==320 else 768), (width,slug,bounds)
-                assert hero.get_attribute('href') == ('#check-start' if slug=='tools/website-checklist' else '#contact')
+                assert hero.get_attribute('href') == '#contact'
                 assert page.locator('main #contact > h2').inner_text() == '免費諮詢'
             if slug=='insights':
                 page.locator('main a[href="#work-topics"]').click()
                 assert page.url.endswith('#work-topics')
                 assert page.locator('#work-topics').is_visible()
             if slug=='tools/website-checklist':
-                page.locator('main a[href="#check-start"]').click()
-                assert page.url.endswith('#check-start')
-                for box in page.get_by_role('checkbox').all(): box.check()
-                assert '8 / 8' in page.locator('main').inner_text()
+                assert page.locator('main #contact > h2').inner_text() == '免費諮詢'
+                assert '回答第一項，報告就會開始長出來' in page.locator('main').inner_text()
+                for radio in page.get_by_role('radio',name='正常').all(): radio.click()
+                assert '已回答 8 / 8' in page.locator('main').inner_text()
                 page.get_by_role('button',name='重新檢查').click()
-                assert '0 / 8' in page.locator('main').inner_text()
+                assert '已回答 0 / 8' in page.locator('main').inner_text()
             if slug=='tools/website-cost-calculator':
                 page.get_by_role('radio').last.check()
                 assert 'NT$22,200' in page.locator('main').inner_text()
