@@ -16,6 +16,7 @@ export const sources = Object.freeze({
   '/cases/ai-website-inquiry': '詢價表單驗收',
   '/insights/ai-site-google': 'Google 找不到網站',
   '/insights/vibe-coding-form': '表單收不到信',
+  '/insights/ai-search-visibility': 'AI 搜尋找不到品牌',
   '/insights/traffic-no-inquiries': '沒流量或沒詢問',
   '/insights/form-spam': '表單垃圾訊息',
   '/insights/domain-ownership': '網域帳號交接',

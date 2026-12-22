@@ -12,7 +12,7 @@
     "date": "2026-12-22"
   },
   "/website-services": {
-    "hash": "3e9af8318b8c60aec926b6125f31df948f8c81a5356f1aa2378f980f1ed5da77",
+    "hash": "c3ba2e7b082fbf221e52f78bd08e686dcd9c23991dd431b6b6cd6843da085a3a",
     "date": "2026-12-22"
   },
   "/workflow-assessment": {
@@ -104,11 +104,11 @@
     "date": "2026-12-22"
   },
   "/cases/ai-website-inquiry": {
-    "hash": "74e4b903a6b4b876d9dd65bcbe1f128160ea5762dc35dabaadc629f027eec680",
+    "hash": "96e8610c4428add449fe9ae4e48ae8518c7ce7ce818b347461333cd1bcd8dee6",
     "date": "2026-12-22"
   },
   "/cases/website-from-zero": {
-    "hash": "bf8a26cf0f198bb5e4c1a4491afb62c58457dae1eefce8f768d1a9efb394f710",
+    "hash": "5ede821bf2d3972757deb268af69a4b666ce879b03093e02cf669cb9b648b837",
     "date": "2026-12-22"
   },
   "/cases/shopee2multi": {
@@ -148,7 +148,7 @@
     "date": "2026-12-22"
   },
   "/insights": {
-    "hash": "13ef0e3e375789efa7bd8648dc01ead6271883cad74e51f3ef5b756aa3d085a1",
+    "hash": "ab8487c07a8fbb2e802677ac65961595542ce1e5bf089ba3ebb031cdef424f49",
     "date": "2026-12-22"
   },
   "/insights/ai-site-google": {
@@ -156,7 +156,7 @@
     "date": "2026-12-22"
   },
   "/insights/vibe-coding-form": {
-    "hash": "c3fcc82fac6a901e4060b92212bd7d8389ac54097b93ca2860698ca8de8be210",
+    "hash": "97857c8da58a2b9122c9dd53a1bde9c8246d5d98f79514919767255504e6b497",
     "date": "2026-12-22"
   },
   "/insights/traffic-no-inquiries": {
@@ -169,6 +169,10 @@
   },
   "/insights/domain-ownership": {
     "hash": "fce5cf59a98a612276826b46157ca2344129a709dae73ff7a6695ca405aafcd0",
+    "date": "2026-12-22"
+  },
+  "/insights/ai-search-visibility": {
+    "hash": "cad71c53c669f0f04e2df7425b70d8f7f2ed1acf970536c13f3cc30a2947ad6e",
     "date": "2026-12-22"
   },
   "/insights/automation-checklist": {
