@@ -46,7 +46,7 @@ async function verifyTurnstile(token, env, url, ip) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ secret: env.TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
       signal: AbortSignal.timeout(4000),
-      redirect: 'error',
+      redirect: 'manual',
     })
     if (!response.ok) return 503
     const result = await response.json()
