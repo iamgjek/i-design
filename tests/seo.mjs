@@ -290,7 +290,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       const article = graph.find((item) => item['@type'] === 'Article')
       assert.equal(article.url, url)
       if (path.startsWith('/insights/')) {
-        assert.equal(article.author['@id'], site + '#organization')
+        assert.equal(article.author['@id'], site + 'about#ian')
         assert.ok(doc.includes('懶豆筆記'))
         assert.ok(doc.includes('href="/about"><span class="brand-word">i-design</span></a>'))
         assert.ok(doc.includes('<h1>' + article.headline + '</h1>'))
