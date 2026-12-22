@@ -1,6 +1,6 @@
 {
   "/": {
-    "hash": "38e67544de1c04a35a457fc3feac16e40b7508d55d68092fc48e7049b9ead15a",
+    "hash": "c43963d5b35c520ca93562e961fc5fb15b1d44881f89f6346ea20900642b02dc",
     "date": "2026-12-22"
   },
   "/privacy": {
@@ -20,11 +20,11 @@
     "date": "2026-12-22"
   },
   "/tools": {
-    "hash": "cdc091193110f692a7e4107b19aff9e922551f5894d6c620f65131ab6222a356",
-    "date": "2026-12-21"
+    "hash": "1dfddd9a13631e73b0ff0d54b5e03af4360a16ec1fb09d9565bb24b1116fd6a9",
+    "date": "2026-12-22"
   },
   "/tools/website-checklist": {
-    "hash": "3f453657364d0f1ba0695cba406f548bc02cbd441dfedb00dedecec0d8e4135d",
+    "hash": "642f59e3c88c10e9d760a45d8d64fdf6b7a5e054da28bf243009db581278a144",
     "date": "2026-12-22"
   },
   "/tools/automation-time-calculator": {
@@ -80,15 +80,15 @@
     "date": "2026-12-21"
   },
   "/pricing": {
-    "hash": "a88234de67e77b22d1f5a59ab221aadf7d6ccb8f9e121cccac3bb43e14988907",
+    "hash": "a0179589196439a8970c42797b1229c41fad6b2d8c019e48685d2e2577921906",
     "date": "2026-12-22"
   },
   "/cases": {
-    "hash": "4f43f47642af2bbe4bfdd01283416d24df15b71e61049201db5f3d3348f32b86",
-    "date": "2026-12-21"
+    "hash": "1fcc04b2782a8791ebfc8fe6003a4fa8aecc30c4b7a7aa072bedb5ea8a29a2ac",
+    "date": "2026-12-22"
   },
   "/about": {
-    "hash": "4cf3dfae60a36a631f72b4ba45416486d9f5c6703e26adf76f85239ee1a1f6ab",
+    "hash": "79a63ce949b28cb8443cf56d1197d81384516ceefcd538d53878f68e70d6224c",
     "date": "2026-12-22"
   },
   "/faq": {
@@ -144,8 +144,8 @@
     "date": "2026-12-22"
   },
   "/insights": {
-    "hash": "6b88985e8c1e6a6d1cbf20313de14351ca6ebd163dcf6590ed413fe3bd5adb44",
-    "date": "2026-12-21"
+    "hash": "a87650d8cc14f49ffd86c7d00f0f7ad2a4fa4e4a4d58391cd25e8b764c77c5a5",
+    "date": "2026-12-22"
   },
   "/insights/ai-site-google": {
     "hash": "dd74f7bcadc180bdc75d369b4cfec244556c22335d6f140af702b229f2459af9",

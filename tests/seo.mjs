@@ -261,7 +261,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     }
     assert.ok(
       doc.includes('href="#main-content"') &&
-        /<main [^>]*id="main-content"[^>]*>[\s\S]*?<details>/.test(doc),
+        /<main [^>]*id="main-content"[^>]*>[\s\S]*?<details class="[^"]+"><summary>/.test(doc),
     )
     const type = {
       '/insights': 'CollectionPage',
@@ -480,4 +480,32 @@ test('each public URL has one valid modification date matching its content recor
     assert.equal(new Date(date).toISOString().slice(0, 10), date)
     assert.ok(date <= new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }))
   }
+})
+
+test('topic navigation lists every article exactly once and links to both next steps', () => {
+  const page = readFileSync('dist/insights.html', 'utf8').split('<main')[1].split('</main>')[0]
+  const links = [...page.matchAll(/href="(\/insights\/[^"]+)"/g)].map((m) => m[1])
+  const expected = [
+    ...readFileSync('dist/sitemap.xml', 'utf8').matchAll(
+      /<loc>https:\/\/www\.i-design\.app(\/insights\/[^<]+)<\/loc>/g,
+    ),
+  ].map((m) => m[1])
+  assert.deepEqual(links.sort(), expected.sort())
+  for (const path of ['/tools/website-checklist', '/ai-website-rescue'])
+    assert.ok(page.includes('href="' + path + '"'))
+  assert.match(page, /<h3>[^<]+<\/h3>/)
+})
+test('home sections are sequential and the checklist starts at its first task', () => {
+  const markers = [
+    ...html
+      .split('<main')[1]
+      .replaceAll('<!-- -->', '')
+      .matchAll(/<(?:small|h2)[^>]*>(0\d)　/g),
+  ].map((m) => m[1])
+  assert.deepEqual(markers, ['01', '02', '03', '04', '05', '06', '07', '08', '09'])
+  assert.match(html, /<h2>你可能想問<\/h2>/)
+  assert.match(
+    readFileSync('dist/tools/website-checklist.html', 'utf8'),
+    /href="#check-start">開始自查/,
+  )
 })

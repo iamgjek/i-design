@@ -1,3 +1,4 @@
+import FaqItem from './FaqItem'
 import RelatedLinks from './RelatedLinks'
 import { CaseFilter } from './CaseDiscovery'
 import Profile from './Profile'
@@ -69,10 +70,9 @@ export default function Company({ page }: { page: CompanyPage }) {
             <h2>{group.title}</h2>
             <div>
               {group.items.map(([q, a]) => (
-                <details key={q}>
-                  <summary>{q}</summary>
+                <FaqItem key={q} question={q}>
                   <p>{a}</p>
-                </details>
+                </FaqItem>
               ))}
             </div>
           </div>

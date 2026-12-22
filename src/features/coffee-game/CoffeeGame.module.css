@@ -8,7 +8,6 @@
   align-items: center;
 }
 .counter h2 {
-  font-size: clamp(30px, 3.95vw, 84px);
   margin: 20px 0 24px;
 }
 .stamps {
@@ -149,9 +148,6 @@
   :global(#play) button,
   .ticket {
     font-size: 15px;
-  }
-  .board h3 {
-    font-size: 20px;
   }
 }
 .board :global(#reply) + a:global(.cta) {

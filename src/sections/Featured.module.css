@@ -15,7 +15,7 @@
 }
 .heading h2 {
   margin: 0;
-  font-size: clamp(36px, 4vw, 68px);
+
   letter-spacing: -0.04em;
 }
 .heading a,
@@ -52,7 +52,6 @@
   font-weight: bold;
 }
 .cards h3 {
-  font-size: clamp(23px, 2vw, 34px);
   line-height: 1.45;
   margin: 0 0 24px;
   text-wrap: balance;

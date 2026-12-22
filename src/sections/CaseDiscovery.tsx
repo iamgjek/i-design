@@ -30,6 +30,7 @@ export function CaseFilter({ children }: { children: React.ReactNode }) {
   const items: typeof caseStudies = active.items
   return (
     <div id="case-list">
+      <h2>依需求找案例</h2>
       <div className={css.filters} role="group" aria-label="案例分類">
         {topics.map((t) => (
           <button key={t.name} type="button" aria-pressed={t === active} onClick={() => select(t)}>

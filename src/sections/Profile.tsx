@@ -23,6 +23,12 @@ export default function Profile({ headline }: { headline: string }) {
           <p>
             我討厭日復一日的重複工作，討厭繁瑣的流程，尤其討厭明明電腦就能做的事情，卻還要人來做。
           </p>
+          <div className={styles.actions}>
+            <a className="cta" href="#contact">
+              聊聊你的網站 ↓
+            </a>
+            <a href="/cases">看實作案例 →</a>
+          </div>
           <ul className={profile.list}>
             <li>同一份資料，為什麼要填三次？</li>
             <li>改一個價格，為什麼要更新五個地方？</li>

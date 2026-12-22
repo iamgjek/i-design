@@ -1,3 +1,4 @@
+import FaqItem from './FaqItem'
 import styles from './Editorial.module.css'
 import RateTable from './RateTable'
 import { faq, timing } from '../content/pricing'
@@ -39,15 +40,14 @@ export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
 export function Questions() {
   return (
     <section className={styles.edit}>
-      <small>07　 /　 FAQ</small>
+      <small>08　 /　 FAQ</small>
       <div className={styles.questions}>
-        <h3>你可能想問</h3>
+        <h2>你可能想問</h2>
         <div>
           {faq.map(([question, answer]) => (
-            <details key={question}>
-              <summary>{question}</summary>
+            <FaqItem key={question} question={question}>
               {answer}
-            </details>
+            </FaqItem>
           ))}
           <a className={styles.more} href="/faq">
             查看完整常見問題 →

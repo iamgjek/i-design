@@ -146,7 +146,7 @@ export default function Estimate({ onSelect }: { onSelect: (summary: string) => 
   return (
     <div id="estimate" className={styles.wrap}>
       <div className={styles.form}>
-        <small>01　/　需求評估</small>
+        <small>需求評估</small>
         <h2>你想先解決哪件事？</h2>
         <div className={styles.goals} role="group" aria-label="專案目標">
           {goals.map((item, i) => (
@@ -205,7 +205,7 @@ export default function Estimate({ onSelect }: { onSelect: (summary: string) => 
         )}
       </div>
       <div className={styles.result}>
-        <small>02　/　預算試算</small>
+        <small>預算試算</small>
         <div role="status">
           {group && option ? (
             <>

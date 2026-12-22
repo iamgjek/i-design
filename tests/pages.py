@@ -37,7 +37,7 @@ def check_pages(browser):
             assert page.evaluate('document.documentElement.scrollWidth') == width, (width, slug)
             page.evaluate('Promise.all(Array.from(document.images,img=>{img.loading="eager";return img.decode()}))')
             assert page.locator('nav a[aria-current]').get_attribute('href') == '/' + (slug if slug=='tools/website-checklist' else slug.split('/')[0])
-            assert not page.locator('main #contact small').inner_text().startswith('08')
+            assert page.locator('main #contact small').inner_text() == 'COFFEE TIME'
             if slug=='cases/insurance-automation':
                 page.get_by_role('button', name='試著改一次姓名').click()
                 assert page.get_by_text('示範乙', exact=True).count() == 3
@@ -181,7 +181,17 @@ def check_pages(browser):
                 message.fill('自己的需求')
                 assert page.get_by_role('button',name='用這個案例開頭').count()==0
                 assert events(page)[-1][1]=='consultation_start'
+            if slug in ('tools/website-checklist','about','insights'):
+                hero=page.locator('main a.cta').first
+                assert hero.get_attribute('href') == ('#check-start' if slug=='tools/website-checklist' else '#contact')
+                assert page.locator('main #contact > h2').inner_text() == '免費諮詢'
+            if slug=='insights':
+                page.locator('main a[href="#work-topics"]').click()
+                assert page.url.endswith('#work-topics')
+                assert page.locator('#work-topics').is_visible()
             if slug=='tools/website-checklist':
+                page.locator('main a[href="#check-start"]').click()
+                assert page.url.endswith('#check-start')
                 for box in page.get_by_role('checkbox').all(): box.check()
                 assert '8 / 8' in page.locator('main').inner_text()
                 page.get_by_role('button',name='重新檢查').click()
@@ -196,6 +206,8 @@ def check_pages(browser):
             assert page.locator('main details[open]').count() == 1
             if slug == 'faq':
                 assert page.locator('main summary').count() == 15
+                marks = page.locator('main summary').evaluate_all("els=>els.map(el=>getComputedStyle(el,'::after').content)")
+                assert '−' in marks[0] and all('＋' in mark for mark in marks[1:]), marks
                 for summary in page.locator('main summary').all()[1:]:
                     summary.click()
                 assert page.locator('main details[open]').count() == 15

@@ -47,7 +47,7 @@ export default function CoffeeGame() {
     <section id="work" aria-labelledby="gameTitle">
       <div className={styles.counter}>
         <div>
-          <small>06　/　懶豆的一天　·　電商出貨篇</small>
+          <small>07　 /　 懶豆的一天　·　電商出貨篇</small>
           <h2 id="gameTitle">已經付款了，怎麼還沒出貨？</h2>
           <p className={styles.intro}>
             網店店長懶豆今天有 20 筆訂單。客人阿晴買了兩個保溫杯，錢扣了，倉庫卻找不到她的出貨單。
