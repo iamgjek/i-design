@@ -13,6 +13,17 @@
 .crumb {
   font-size: 15px;
   font-weight: bold;
+  margin-block: -14px;
+}
+.crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+}
+.actions a + a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
 }
 .crumb a,
 .actions a + a {

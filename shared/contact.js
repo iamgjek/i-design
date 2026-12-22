@@ -38,9 +38,21 @@ export const limits = {
   tool: 24,
 }
 
+const labels = {
+  nickname: '稱呼',
+  reply: '回覆信箱',
+  lineId: 'LINE ID',
+  checklist: '自查摘要',
+  message: '補充說明',
+  issue: '你想解決什麼問題',
+  website: '公開網址',
+  device: '使用裝置',
+  tool: '目前使用的工具',
+}
+
 /**
  * @param {unknown} data
- * @returns {{ value: Contact, error?: never } | { error: string, value?: never }}
+ * @returns {{ value: Contact, error?: never, field?: never } | { error: string, field?: string, value?: never }}
  */
 export function validateContact(data) {
   if (
@@ -56,27 +68,41 @@ export function validateContact(data) {
   for (const key of /** @type {(keyof Contact)[]} */ (Object.keys(limits))) {
     const max = limits[key]
     const raw = /** @type {Record<string,unknown>} */ (data)[key]
-    if (key !== 'nickname' && (raw === '' || raw === undefined)) continue
+    if (raw === undefined) {
+      if (key === 'nickname') return { error: '請填寫「' + labels[key] + '」。', field: key }
+      continue
+    }
+    if (typeof raw === 'string' && !raw.replace(/[\s\p{Cf}]/gu, '')) {
+      // Optional fields left blank (or whitespace only) count as not filled.
+      if (key !== 'nickname') continue
+      return { error: '請填寫「' + labels[key] + '」。', field: key }
+    }
+    if (typeof raw !== 'string')
+      return { error: '「' + labels[key] + '」格式不正確，請修改後再送出。', field: key }
+    if (raw.length > max)
+      return {
+        error: '「' + labels[key] + '」最多 ' + max + ' 字，請縮短後再送出。',
+        field: key,
+      }
     if (
-      typeof raw !== 'string' ||
-      raw.length > max ||
-      !raw.replace(/[\s\p{Cf}]/gu, '') ||
       // oxlint-disable-next-line no-control-regex -- explicitly reject mail control characters
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\p{Cs}]/u.test(
         raw,
       ) ||
       (key !== 'message' && /[\r\n\t\u2028\u2029]/.test(raw))
     ) {
-      return { error: '請確認每個欄位都已填寫，且沒有超長或無效字元。' }
+      return { error: '「' + labels[key] + '」含有無效字元，請修改後再送出。', field: key }
     }
     value[key] = raw.trim()
   }
   for (const k of /** @type {(keyof typeof choices)[]} */ (Object.keys(choices))) {
     const selected = value[k]
-    if (selected && !choices[k].includes(selected)) return { error: '請重新選擇選項。' }
+    if (selected && !choices[k].includes(selected))
+      return { error: '請重新選擇「' + labels[k] + '」。', field: k }
   }
-  if (workIssues.includes(value.issue || '') ? value.device : value.tool)
-    return { error: '請確認需求與選項。' }
+  const mismatched = workIssues.includes(value.issue || '') ? 'device' : 'tool'
+  if (value[mismatched])
+    return { error: '「' + labels[mismatched] + '」與所選問題不相符，請確認。', field: 'issue' }
   if (value.website) {
     try {
       const website = /^https?:\/\//i.test(value.website)
@@ -92,17 +118,27 @@ export function validateContact(data) {
           .split('.')
           .some((label) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)) ||
         url.username ||
-        url.password
+        url.password ||
+        // Private or loopback addresses are not public websites.
+        /^(?:0|10|127|169\.254|192\.168|172\.(?:1[6-9]|2\d|3[01]))\./.test(url.hostname)
       )
         throw new Error()
       value.website = website
     } catch {
-      return { error: '請輸入公開網址，例如 www.example.com，並移除帳密、查詢參數與片段。' }
+      return {
+        error: '請輸入公開網址，例如 www.example.com，並移除帳密、查詢參數與片段。',
+        field: 'website',
+      }
     }
   }
   if (value.lineId) {
+    // People often paste the @ from their profile; strip it instead of rejecting.
+    value.lineId = value.lineId.replace(/^@+/, '')
     if (value.reply || !/^[a-z0-9._-]+$/i.test(value.lineId))
-      return { error: '請只填一種聯絡方式，LINE ID 請使用英數字、點、底線或減號。' }
+      return {
+        error: '請只填一種聯絡方式，LINE ID 請使用英數字、點、底線或減號。',
+        field: 'lineId',
+      }
     return { value }
   }
   const [local, domain, extra] = value.reply.split('@')
@@ -118,7 +154,7 @@ export function validateContact(data) {
     !domain.includes('.') ||
     domain.split('.').some((label) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))
   ) {
-    return { error: '請輸入完整的回覆信箱，例如 hello@example.com。' }
+    return { error: '請輸入完整的回覆信箱，例如 hello@example.com。', field: 'reply' }
   }
   return { value }
 }

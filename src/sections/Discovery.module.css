@@ -3,6 +3,12 @@
   background: var(--cream);
   line-height: 1.75;
 }
+.discovery > small {
+  font:
+    700 13px 'Space Grotesk',
+    sans-serif;
+  letter-spacing: 0.09em;
+}
 .discovery h2 {
   line-height: 1.35;
   margin: 20px 0;
@@ -73,7 +79,7 @@
   border: 1px solid;
   border-radius: 8px;
   padding: 8px;
-  min-height: 44px;
+  height: var(--control);
 }
 .calc strong {
   font-size: clamp(20px, 2vw, 30px);

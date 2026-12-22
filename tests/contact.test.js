@@ -68,7 +68,8 @@ test('contact API with no real mail', async (t) => {
         { nickname: '小'.repeat(41) },
         { message: '字'.repeat(401) },
         { reply: 'a'.repeat(60) + '@' + 'b'.repeat(56) + '.com' },
-        { message: '\u200b' },
+        { website: '127.0.0.1' },
+        { website: '192.168.1.1' },
         { message: '\u0000' },
         { message: {} },
         { website: 'javascript:alert(1)' },
@@ -108,22 +109,35 @@ test('contact API with no real mail', async (t) => {
     assert.equal(mail.mock.callCount(), 0)
   })
 
+  await t.test('blank optional fields and a pasted @ LINE ID are accepted', async () => {
+    assert.equal(
+      await request({ ...valid, message: '   ', website: ' \u200b' }, { parsed: true }),
+      200,
+    )
+    assert.equal(await request({ nickname: '測試', lineId: '@qa_9.b' }, { parsed: true }), 200)
+    assert.ok(JSON.parse(calls.at(-1).body).text.includes('LINE ID：qa_9.b'))
+  })
+
   await t.test('accept exact limits, send plain text only and reuse retry key', async () => {
     const data = {
       nickname: '名'.repeat(40),
       reply: 'a'.repeat(60) + '@' + 'b'.repeat(55) + '.com',
       message: '<b>ok</b>'.padEnd(400, '字'),
     }
+    const start = calls.length
     assert.equal(await request(data), 200)
     assert.equal(await request(data, { parsed: true }), 200)
-    const payload = JSON.parse(calls[0].body)
-    assert.equal(calls[0].url, 'https://api.resend.com/emails')
+    const payload = JSON.parse(calls[start].body)
+    assert.equal(calls[start].url, 'https://api.resend.com/emails')
     assert.equal(payload.reply_to, data.reply)
     assert.deepEqual(payload.to, ['team@example.com'])
     assert.equal(payload.html, undefined)
     assert.ok(payload.text.endsWith(data.message))
-    assert.ok(calls[0].headers['Idempotency-Key'])
-    assert.equal(calls[0].headers['Idempotency-Key'], calls[1].headers['Idempotency-Key'])
+    assert.ok(calls[start].headers['Idempotency-Key'])
+    assert.equal(
+      calls[start].headers['Idempotency-Key'],
+      calls[start + 1].headers['Idempotency-Key'],
+    )
   })
 
   await t.test(
