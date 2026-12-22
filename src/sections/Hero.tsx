@@ -1,3 +1,4 @@
+import { BrandWord } from '../components/layout/Brand'
 import { track } from '../app/analytics'
 import { LazyBean } from '../features/lazy-bean/LazyBean'
 export default function Hero({ onReview }: { onReview: () => void }) {
@@ -7,7 +8,9 @@ export default function Hero({ onReview }: { onReview: () => void }) {
       <div className={'copy'}>
         <small>
           <i></i>
-          {' 我是懶豆，i-design 的首席偷懶官'}
+          {' 我是懶豆，'}
+          <BrandWord />
+          {' 的首席偷懶官'}
         </small>
         {'\n'}
         <h1>

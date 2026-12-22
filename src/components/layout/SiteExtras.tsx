@@ -1,3 +1,4 @@
+import { BrandWord } from './Brand'
 import { useEffect, useState } from 'react'
 
 import { companyPages } from '../../content/company'
@@ -12,7 +13,7 @@ export function Footer() {
           i-design<span>✳</span>
         </a>
         <p>
-          i-design 由個人工作室經營，提供全台遠端服務。
+          <BrandWord /> 由個人工作室經營，提供全台遠端服務。
           <br />
           懶豆是品牌角色，實際服務由 Ian 本人執行。
         </p>
@@ -30,7 +31,9 @@ export function Footer() {
         <a href="/tools">免費工具中心</a>
       </div>
       <div>
-        <strong>認識 i-design</strong>
+        <strong>
+          認識 <BrandWord />
+        </strong>
         {companyPages.map((g) => (
           <a href={g.path} key={g.path}>
             {g.name}
@@ -42,7 +45,10 @@ export function Footer() {
         <a href="/privacy">隱私權說明</a>
       </div>
       <div className={styles.bottom}>
-        <span>© i-design　/　Taiwan</span>
+        <span>
+          © <BrandWord />
+          　/　Taiwan
+        </span>
         <a href="#top">回到頂端 ↑</a>
       </div>
     </footer>

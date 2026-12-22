@@ -370,6 +370,11 @@ footer {
 .logo {
   letter-spacing: -0.078em;
 }
+.brand-word {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
 .logo span {
   font-family: Arial, sans-serif;
 }

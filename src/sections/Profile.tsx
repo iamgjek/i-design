@@ -1,3 +1,4 @@
+import { BrandWord } from '../components/layout/Brand'
 import { insurance } from '../content/insurance'
 import styles from './Guide.module.css'
 import profile from './Profile.module.css'
@@ -15,7 +16,9 @@ export default function Profile({ headline }: { headline: string }) {
             <br />
             <span className={profile.pun}>討厭的「厭」</span>
           </h1>
-          <p>i-design 是我經營的個人工作室。懶豆是品牌角色，從初談到交付都由我本人執行。</p>
+          <p>
+            <BrandWord /> 是我經營的個人工作室。懶豆是品牌角色，從初談到交付都由我本人執行。
+          </p>
           <div className={styles.actions}>
             <a className="cta" href="#contact">
               聊聊你的網站 ↓
@@ -117,7 +120,9 @@ export default function Profile({ headline }: { headline: string }) {
         </div>
       </div>
       <div className={styles.split}>
-        <h2>所以，我成立了 i-design</h2>
+        <h2>
+          所以，我成立了 <BrandWord />
+        </h2>
         <div>
           <p>我想把這些年累積的設計、開發與產品經驗，拿來幫助那些每天忙得不可開交的人。</p>
           <p>

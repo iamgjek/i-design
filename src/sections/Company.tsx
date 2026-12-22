@@ -1,3 +1,4 @@
+import { BrandWord, brandify } from '../components/layout/Brand'
 import FaqItem from './FaqItem'
 import RelatedLinks from './RelatedLinks'
 import { CaseFilter } from './CaseDiscovery'
@@ -40,7 +41,7 @@ export default function Company({ page }: { page: CompanyPage }) {
                 <a href="/">首頁</a>　/　{page.name}
               </div>
               <h1>{page.headline}</h1>
-              <p>{page.description}</p>
+              <p>{brandify(page.description)}</p>
               <div className={styles.actions}>
                 <a href="#contact" className="cta">
                   免費諮詢 ↓
@@ -53,7 +54,10 @@ export default function Company({ page }: { page: CompanyPage }) {
               </div>
             </div>
             <div className={styles.ticket}>
-              <small>I-DESIGN　✳　{page.label}</small>
+              <small>
+                <BrandWord />
+                　✳　{page.label}
+              </small>
               <img src={'/lazy-bean/' + page.pose + '.svg'} alt="" width="260" height="230" />
               <strong>{page.name}</strong>
             </div>

@@ -1,3 +1,4 @@
+import { BrandWord, brandify } from '../components/layout/Brand'
 import FaqItem from './FaqItem'
 import RelatedLinks from './RelatedLinks'
 import { rescueGuides } from '../content/rescue'
@@ -44,7 +45,7 @@ export function ReadingList({ items }: { items: Story[] }) {
           <div>
             <small>{item.label}</small>
             <h3>{item.headline}</h3>
-            <p>{item.description}</p>
+            <p>{brandify(item.description)}</p>
             <strong>閱讀　{item.name} →</strong>
           </div>
         </a>
@@ -78,7 +79,7 @@ export function Insights() {
             <a href="/">首頁</a>　/　{insights.name}
           </div>
           <h1>{insights.name}</h1>
-          <p>{insights.description}</p>
+          <p>{brandify(insights.description)}</p>
           <div className={guide.actions}>
             <a className="cta" href="#contact">
               免費諮詢 ↓
@@ -281,12 +282,12 @@ export default function StoryPage({ story }: { story: Story }) {
           <div className={guide.crumb}>
             <a href="/">首頁</a>　/　<a href={parent.path}>{parent.name}</a>
           </div>
-          <h1>{story.headline}</h1>
-          <p>{story.description}</p>
+          <h1>{brandify(story.headline)}</h1>
+          <p>{brandify(story.description)}</p>
           <p>
             {column ? '懶豆筆記' : '我的專案手記'}　／　
             <a className={guide.more} href="/about">
-              i-design
+              <BrandWord />
             </a>
           </p>
           <div className={guide.actions}>
@@ -312,8 +313,8 @@ export default function StoryPage({ story }: { story: Story }) {
       <div className={styles.reading}>
         {story.sections.map(([title, text]) => (
           <div key={title}>
-            <h2>{title}</h2>
-            <p>{text}</p>
+            <h2>{brandify(title)}</h2>
+            <p>{brandify(text)}</p>
           </div>
         ))}
         <div id="example">
@@ -331,7 +332,7 @@ export default function StoryPage({ story }: { story: Story }) {
         <div>
           {story.faqs.map(([q, a]) => (
             <FaqItem key={q} question={q}>
-              <p>{a}</p>
+              <p>{brandify(a)}</p>
             </FaqItem>
           ))}
         </div>

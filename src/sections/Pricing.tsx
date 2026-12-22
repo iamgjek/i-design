@@ -1,3 +1,4 @@
+import { BrandWord } from '../components/layout/Brand'
 import FaqItem from './FaqItem'
 import styles from './Editorial.module.css'
 import RateTable from './RateTable'
@@ -24,8 +25,12 @@ export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
           <a href="#contact">填寫諮詢表單 ↓</a>
         </div>
         <div className={styles.bill}>
-          <small>i-design ✳　/　SERVICE MENU</small>
-          <h3>想交給 i-design 動手做？</h3>
+          <small>
+            <BrandWord /> ✳　/　SERVICE MENU
+          </small>
+          <h3>
+            想交給 <BrandWord /> 動手做？
+          </h3>
           <RateTable compact />
           <p>以上為參考起價，確認範圍和報價後再開始。</p>
           <a className={styles.more} href="/pricing">

@@ -1,3 +1,4 @@
+import { BrandWord } from '../components/layout/Brand'
 import { useState } from 'react'
 import css from './SiteBudget.module.css'
 
@@ -125,7 +126,11 @@ export default function SiteBudget() {
               : '前端 → 後端 API'}
         </h3>
         {!backend && <p>介紹和作品可直接放在 Cloudflare Pages，用聯絡連結就能起步。</p>}
-        {mail && <p>i-design 的表單由後端驗證，再透過 Resend 寄到信箱。單純寄信可以省下資料庫。</p>}
+        {mail && (
+          <p>
+            <BrandWord /> 的表單由後端驗證，再透過 Resend 寄到信箱。單純寄信可以省下資料庫。
+          </p>
+        )}
         {database && (
           <p>
             自建時要保存紀錄並限制讀寫權限。若已有會員、預約或內容管理平台，可以沿用它的資料庫，避免重複計費。
