@@ -108,3 +108,9 @@
     display: none;
   }
 }
+.tip a,
+.links a:not(:global(.cta)) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+}

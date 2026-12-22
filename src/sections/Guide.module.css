@@ -32,13 +32,13 @@
   align-items: center;
   min-height: var(--tap-size);
 }
-.actions a + a {
+.actions a:not(:global(.cta)) {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-size);
 }
 .crumb a,
-.actions a + a {
+.actions a:not(:global(.cta)) {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
@@ -65,7 +65,7 @@
 .actions {
   margin-top: 32px;
 }
-.actions a + a {
+.actions a:not(:global(.cta)) {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -103,7 +103,7 @@
 }
 .example small {
   color: var(--honey);
-  font-size: 15px;
+  font-size: var(--text-small);
 }
 .split {
   align-items: start;
@@ -222,4 +222,10 @@
 .related a span:last-child {
   font-size: 1.25em;
   line-height: 1;
+}
+
+/* Inline sentence links: expand hit area to 44px without shifting lines */
+.cover p a {
+  padding-block: 12px;
+  margin-block: -12px;
 }

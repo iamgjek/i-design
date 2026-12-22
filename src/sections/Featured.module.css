@@ -55,7 +55,7 @@
   margin: 10px 0;
 }
 .cards small {
-  font-size: 15px;
+  font-size: var(--text-small);
   font-weight: bold;
 }
 .cards h3 {
@@ -81,4 +81,9 @@
     align-self: flex-end;
     margin-top: -22px;
   }
+}
+.heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
 }

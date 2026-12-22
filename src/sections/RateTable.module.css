@@ -39,6 +39,9 @@
   margin-top: 0.25rem;
 }
 .rates a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
   text-decoration: underline;
   text-underline-offset: 3px;
   font-weight: bold;

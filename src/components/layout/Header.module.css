@@ -62,14 +62,14 @@
 }
 @media (min-width: 801px) and (max-width: 1020px) {
   .nav {
-    font-size: 14px;
+    font-size: var(--text-caption);
     gap: 12px;
   }
   :global(#top .logo) {
     font-size: 30px;
   }
   :global(#top .talk) {
-    font-size: 14px;
+    font-size: var(--text-caption);
     padding: 10px 12px;
   }
 }

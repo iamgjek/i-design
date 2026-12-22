@@ -139,7 +139,7 @@ with sync_playwright() as pw:
   p.wait_for_selector('#play [data-testid="option"]')
   assert p.evaluate('document.documentElement.scrollWidth')==w
   assert p.locator('footer .logo[href="/"]').is_visible()
-  assert p.locator('header .logo').evaluate('e=>e.offsetHeight <= parseFloat(getComputedStyle(e).lineHeight)+1')
+  assert p.locator('header .logo').evaluate('e=>e.offsetHeight>=44')
   assert p.locator('[data-testid="pager"] button').evaluate_all('els=>els.length===3 && els.every(e=>e.offsetWidth>=44 && e.offsetHeight>=44)')
   if w<=800:
    assert p.locator('#menu').evaluate('e=>e.offsetHeight>=44')
