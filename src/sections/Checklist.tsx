@@ -41,7 +41,7 @@ function Report({ state, summary }: { state: CheckState; summary?: string }) {
         <p className={css.summary} role="status">
           {summary ?? summarySentence(state)}
         </p>
-        <img src="/lazy-bean/think.svg" width="72" height="64" alt="" />
+        <img src="/lazy-bean/think.svg" width="96" height="86" alt="" />
       </div>
       <ul className={css.lights}>
         {categories.map((category) => (
@@ -267,12 +267,6 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
       <h3 className={css.reportTitle}>你的自查報告</h3>
       <Report state={state} />
       <div className={css.actions}>
-        <button type="button" className={css.actionButton} onClick={copy}>
-          複製摘要
-        </button>
-        <button type="button" className={css.actionButton} onClick={download}>
-          下載摘要（.txt）
-        </button>
         <a
           className={css.actionPrimary}
           href="#contact"
@@ -283,6 +277,12 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
         >
           帶入自查摘要，免費諮詢 ↓
         </a>
+        <button type="button" className={css.actionButton} onClick={copy}>
+          複製摘要
+        </button>
+        <button type="button" className={css.actionButton} onClick={download}>
+          下載摘要（.txt）
+        </button>
         <span
           onClick={() => {
             void navigator.clipboard?.writeText(text).catch(() => {})
