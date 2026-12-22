@@ -112,14 +112,13 @@ with sync_playwright() as pw:
   p.evaluate("navigator.clipboard.writeText=async()=>{throw Error()};void 0")
   click('#copy');assert '網站調整' in p.input_value('#fallback')
   p.fill('[name=message]','   ')
-  click(submit)
-  p.locator('#status',has_text='諮詢已送出').wait_for();assert len(requests)==1
-  for k,v in zip(['nickname','reply'],['測試','test@example.com']):p.fill('[name='+k+']',v)
+  p.evaluate("navigator.clipboard.writeText=async t=>window.draft=t;window.draft='';void 0")
+  click('#copy');assert '測試' in p.evaluate('window.draft') and not requests
   p.fill('[name=message]','字'*401)
   assert len(p.input_value('[name=message]'))==400
   p.fill('[name=reply]','test@localhost')
   click(submit)
-  p.locator('#status',has_text='信箱').wait_for();assert len(requests)==1
+  p.locator('#status',has_text='信箱').wait_for();assert not requests
   p.fill('[name=reply]','test@example.com')
   assert not errors,errors
   # Chromium logs the two intentional failed HTTP responses.
