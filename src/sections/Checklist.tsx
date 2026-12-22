@@ -234,7 +234,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
           <span className={css.chip + ' ' + css.unknown}>● 還沒測 {counts('unknown')}</span>
         </div>
         <p className={css.meta}>
-          已回答 {touched.length} / 8。 紀錄只存在這台頁面，不會上傳。
+          已回答 {touched.length} / 8。 紀錄只存在這個頁面，不會上傳。
           {savedDate && '上次自查：' + savedDate + '。'}
           <a href="/tools/website-checklist/sample">先看範例報告 →</a>
         </p>
