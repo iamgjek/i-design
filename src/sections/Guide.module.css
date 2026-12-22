@@ -51,7 +51,7 @@
   text-wrap: balance;
 }
 .guide p {
-  font-size: clamp(17px, 1.45vw, 21px);
+  font-size: var(--text-lead);
   line-height: var(--leading-body);
   margin: 12px 0 0;
 }
