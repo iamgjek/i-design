@@ -30,15 +30,19 @@ function Light({ status }: { status: CheckStatus }) {
   )
 }
 
-function Report({ state }: { state: CheckState }) {
+function Report({ state, summary }: { state: CheckState; summary?: string }) {
   const top = topThree(state)
   const dont = dontList(state)
   const allOk = checkItems.every((item) => state[item.id].status === 'ok')
   return (
     <div className={css.report}>
-      <p className={css.summary} role="status">
-        {summarySentence(state)}
-      </p>
+      <div className={css.summaryCard}>
+        <span className={css.eyebrow}>CHECK REPORT ✳</span>
+        <p className={css.summary} role="status">
+          {summary ?? summarySentence(state)}
+        </p>
+        <img src="/lazy-bean/think.svg" width="72" height="64" alt="" />
+      </div>
       <ul className={css.lights}>
         {categories.map((category) => (
           <li key={category}>
@@ -51,13 +55,26 @@ function Report({ state }: { state: CheckState }) {
         <>
           <h3>先處理這 {top.length} 件</h3>
           <ol className={css.top}>
-            {top.map((item) => (
-              <li key={item.id}>
-                <strong>
-                  {item.name} <Light status={state[item.id].status} />
-                </strong>
-                <p>下一步：{item.next}</p>
-                <p>修好怎麼驗收：{item.accept}</p>
+            {top.map((item, index) => (
+              <li key={item.id} className={css.topCard}>
+                <span className={css.topNumber} aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div>
+                  <strong className={css.topTitle}>
+                    {item.name} <Light status={state[item.id].status} />
+                  </strong>
+                  <div className={css.topCols}>
+                    <div>
+                      <span className={css.eyebrow}>下一步</span>
+                      <p>{item.next}</p>
+                    </div>
+                    <div>
+                      <span className={css.eyebrow}>修好怎麼驗收</span>
+                      <p>{item.accept}</p>
+                    </div>
+                  </div>
+                </div>
               </li>
             ))}
           </ol>
@@ -68,13 +85,13 @@ function Report({ state }: { state: CheckState }) {
           <h3>現在先別做</h3>
           <ul className={css.dont}>
             {dont.map((text) => (
-              <li key={text}>{text}</li>
+              <li key={text}>✳ {text}</li>
             ))}
           </ul>
         </>
       )}
       {allOk && (
-        <p>
+        <p className={css.nextStep}>
           下一步可以考慮：<a href="/inquiry-follow-up">詢價自動建檔與跟進提醒 →</a>
         </p>
       )}
@@ -178,52 +195,71 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
     track('website_check_download', undefined, 'checklist')
   }
 
+  const counts = (status: CheckStatus) =>
+    checkItems.filter((item) => state[item.id].status === status).length
   return (
     <div className={css.panel}>
-      <p className={css.meta}>
-        紀錄只存在這台裝置，不會上傳。
-        {savedDate && '上次自查：' + savedDate + '。'}
-        <a href="/tools/website-checklist/sample">先看範例報告 →</a>
-      </p>
-      {categories.map((category) => (
+      <div className={css.panelHead}>
+        <span className={css.eyebrow}>WEBSITE CHECKLIST ✳ 八項自查</span>
+        <div className={css.chips} role="status">
+          <span className={css.chip + ' ' + css.ok}>● 已確認 {counts('ok')} / 8</span>
+          <span className={css.chip + ' ' + css.bad}>● 有問題 {counts('bad')}</span>
+          <span className={css.chip + ' ' + css.unknown}>● 還沒測 {counts('unknown')}</span>
+        </div>
+        <p className={css.meta}>
+          紀錄只存在這台裝置，不會上傳。
+          {savedDate && '上次自查：' + savedDate + '。'}
+          <a href="/tools/website-checklist/sample">先看範例報告 →</a>
+        </p>
+      </div>
+      {categories.map((category, categoryIndex) => (
         <fieldset key={category} className={css.group}>
-          <legend>{category}</legend>
+          <legend className={css.groupHead}>
+            <span className={css.eyebrow}>0{categoryIndex + 1}</span>
+            <span className={css.groupName}>{category}</span>
+            <Light status={categoryStatus(state, category)} />
+          </legend>
           {checkItems
             .filter((item) => item.category === category)
             .map((item) => (
               <div key={item.id} className={css.item}>
-                <strong>{item.name}</strong>
-                <p>{item.tip}</p>
-                <div className={css.choices} role="radiogroup" aria-label={item.name}>
-                  {statuses.map((status) => (
-                    <button
-                      key={status}
-                      type="button"
-                      role="radio"
-                      aria-checked={state[item.id].status === status}
-                      className={
-                        css.choice +
-                        ' ' +
-                        css[status] +
-                        (state[item.id].status === status ? ' ' + css.selected : '')
-                      }
-                      onClick={() => choose(item.id, status)}
-                    >
-                      {statusLabel[status]}
-                    </button>
-                  ))}
+                <div className={css.itemText}>
+                  <strong>{item.name}</strong>
+                  <p>{item.tip}</p>
                 </div>
-                <label className={css.note}>
-                  實測紀錄（選填，不要填密碼或客戶個資）
-                  <input
-                    type="text"
-                    data-clarity-mask="true"
-                    maxLength={80}
-                    placeholder="例如 12/22 手機送出，信箱沒收到"
-                    value={state[item.id].note}
-                    onChange={(e) => note(item.id, e.target.value)}
-                  />
-                </label>
+                <div className={css.itemControls}>
+                  <div className={css.choices} role="radiogroup" aria-label={item.name}>
+                    {statuses.map((status) => (
+                      <button
+                        key={status}
+                        type="button"
+                        role="radio"
+                        aria-checked={state[item.id].status === status}
+                        className={
+                          css.choice +
+                          ' ' +
+                          css[status] +
+                          (state[item.id].status === status ? ' ' + css.selected : '')
+                        }
+                        onClick={() => choose(item.id, status)}
+                      >
+                        {state[item.id].status === status ? '● ' : ''}
+                        {statusLabel[status]}
+                      </button>
+                    ))}
+                  </div>
+                  <label className={css.note}>
+                    實測紀錄（選填，不要填密碼或客戶個資）
+                    <input
+                      type="text"
+                      data-clarity-mask="true"
+                      maxLength={80}
+                      placeholder={item.placeholder}
+                      value={state[item.id].note}
+                      onChange={(e) => note(item.id, e.target.value)}
+                    />
+                  </label>
+                </div>
               </div>
             ))}
         </fieldset>
@@ -231,13 +267,14 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
       <h3 className={css.reportTitle}>你的自查報告</h3>
       <Report state={state} />
       <div className={css.actions}>
-        <button type="button" onClick={copy}>
+        <button type="button" className={css.actionButton} onClick={copy}>
           複製摘要
         </button>
-        <button type="button" onClick={download}>
+        <button type="button" className={css.actionButton} onClick={download}>
           下載摘要（.txt）
         </button>
         <a
+          className={css.actionPrimary}
           href="#contact"
           onClick={() => {
             onSelect(formSummary(state))
@@ -253,7 +290,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
         >
           <Line>用 LINE 討論自查結果（先複製摘要）</Line>
         </span>
-        <button type="button" onClick={reset}>
+        <button type="button" className={css.actionLink} onClick={reset}>
           重新檢查
         </button>
       </div>
@@ -265,22 +302,27 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
 export function SampleReport() {
   return (
     <div className={css.sample}>
-      <p className={css.sampleTag}>
-        範例報告：品牌與數據皆為模擬，不是真實客戶案例。做完免費自查，你會拿到同格式的報告。
-      </p>
-      <h2>懶豆網店（模擬）</h2>
-      <p>
-        檢查日期：2026-12-22。有 2 件事已經確認出問題：表單收不到信、Google
-        找不到主要服務頁。先修這兩件，廣告和新文章先放著。
-      </p>
-      <Report state={sampleState} />
+      <div className={css.sampleHead}>
+        <span className={css.sampleChip}>範例報告 ✳ 模擬</span>
+        <h2>懶豆網店（模擬）</h2>
+        <p className={css.sampleDate}>
+          檢查日期：2026-12-22。品牌與數據皆為模擬，不是真實客戶案例。做完免費自查，你會拿到同格式的報告。
+        </p>
+      </div>
+      <Report
+        state={sampleState}
+        summary="有 2 件事已經確認出問題：表單收不到信、Google 找不到主要服務頁。先修這兩件，廣告和新文章先放著。"
+      />
       <h3>八項逐項結果</h3>
       {checkItems.map((item) => (
         <details key={item.id} className={css.detail}>
           <summary>
-            {item.name} <Light status={sampleState[item.id].status} />
+            <span>{item.name}</span>
+            <Light status={sampleState[item.id].status} />
           </summary>
-          <p>證據（模擬實測紀錄）：{sampleState[item.id].note}</p>
+          <blockquote className={css.evidence}>
+            證據（模擬實測紀錄）：{sampleState[item.id].note}
+          </blockquote>
           <p>影響：{item.impact}</p>
           <p>下一步：{item.next}</p>
           <p>驗收標準：{item.accept}</p>
@@ -293,19 +335,22 @@ export function SampleReport() {
 每段告訴我怎麼驗證、看哪個紀錄，不要直接改設定。
 修好後我要用手機送一筆有日期的測試，
 指定信箱收到、能直接回覆，才算完成。`}</pre>
-      <h3>交給懶豆修</h3>
-      <p>
-        卡住或沒時間處理，可以交給我：取得你的授權後進後台修，交付實測紀錄，同一問題 14
-        天保固。單項救援 NT$8,000 起，先免費初談確認範圍與驗收方式。
-      </p>
-      <p>
+      <div className={css.rescueCard}>
+        <span className={css.eyebrow}>交給懶豆修</span>
+        <strong className={css.rescuePrice}>NT$8,000 起</strong>
+        <p>
+          卡住或沒時間處理，可以交給我：取得你的授權後進後台修，交付實測紀錄，同一問題 14
+          天保固。先免費初談確認範圍與驗收方式。
+        </p>
         <a href="/ai-website-rescue">看 AI 網站卡關救援 →</a>
-      </p>
+      </div>
       <div className={css.actions}>
         <a className="cta" href="/tools/website-checklist">
           做我的免費自查 ↓
         </a>
-        <a href="/tools/website-checklist#contact">帶著自查結果免費諮詢 →</a>
+        <a className={css.actionButton} href="/tools/website-checklist#contact">
+          帶著自查結果免費諮詢 →
+        </a>
       </div>
     </div>
   )
