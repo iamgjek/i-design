@@ -14,8 +14,15 @@ export function useContactForm(path: string) {
 
   function read() {
     if (!form.current?.reportValidity()) return
-    const { value, error } = validateContact(Object.fromEntries(new FormData(form.current)))
-    if (error) setStatus(error)
+    const { value, error, field } = validateContact(Object.fromEntries(new FormData(form.current)))
+    if (error) {
+      setStatus(error)
+      const target = field && form.current.elements.namedItem(field)
+      if (target instanceof HTMLElement) {
+        target.setAttribute('aria-invalid', 'true')
+        target.focus()
+      }
+    }
     return value
   }
 

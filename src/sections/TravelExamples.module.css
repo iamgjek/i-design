@@ -32,7 +32,7 @@
   background-position: right 12px center;
   color: var(--ink);
   font: inherit;
-  height: 44px;
+  height: var(--control-sm);
   padding: 8px 38px 8px 8px;
   width: 100%;
   border-radius: 8px;

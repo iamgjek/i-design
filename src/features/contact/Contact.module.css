@@ -68,7 +68,7 @@
 }
 .form input,
 .form select {
-  height: 46px;
+  height: var(--control);
 }
 .form select {
   appearance: none;
@@ -97,6 +97,9 @@
 }
 
 :global(#copy) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
   text-decoration: underline;
   text-underline-offset: 5px;
   justify-self: start;

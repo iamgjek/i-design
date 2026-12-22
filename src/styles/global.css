@@ -81,6 +81,9 @@ nav {
   font-weight: 600;
 }
 .talk {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
   border: 1.5px solid;
   padding: 12px 22px;
   border-radius: 50px;
@@ -146,8 +149,11 @@ p {
   font-weight: 600;
 }
 .actions > a + a {
-  border-bottom: 1px solid;
-  padding-bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 .cta {
   border: 2px solid var(--ink);

@@ -101,7 +101,7 @@
 }
 .demo input.field,
 .demo select.field {
-  height: 54px;
+  height: var(--control-lg);
 }
 .demo select.field {
   appearance: none;

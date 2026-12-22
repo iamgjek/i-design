@@ -159,7 +159,8 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               invalid.current = false
             })
           }}
-          onInput={() => {
+          onInput={(event) => {
+            if (event.target instanceof HTMLElement) event.target.removeAttribute('aria-invalid')
             if (!started.current) {
               started.current = true
               track('consultation_start')
