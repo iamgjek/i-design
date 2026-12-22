@@ -401,7 +401,7 @@ export function SampleReport() {
       </div>
       <div className={css.actions}>
         <a className="cta" href="/tools/website-checklist">
-          做我的免費自查 ↓
+          做我的免費自查 →
         </a>
         <a className={css.actionLink} href="/tools/website-checklist#contact">
           帶著自查結果免費諮詢 →
