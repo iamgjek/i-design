@@ -72,7 +72,7 @@ export function render(path: string) {
   const guide = guides.find((g) => g.path === path)
   const url = new URL(path, site).href
   const image =
-    site + 'social/' + (path === '/' ? 'home' : path.slice(1).replaceAll('/', '-')) + '.jpg'
+    site + 'social/' + (path === '/' ? 'home' : path.slice(1).replaceAll('/', '-')) + '.jpg?v=20261222'
   const title = pageTitle(path)
   const description =
     path === '/tools/website-checklist/sample'
