@@ -275,7 +275,10 @@ export default function StoryPage({ story }: { story: Story }) {
     links.push({ href: '/insights/order-inbox', label: '又收到採購單，怎麼避免重複出貨？' })
   for (const item of related ?? [])
     links.push({ href: item.path, label: (column ? '試試案例　' : '延伸閱讀　') + item.name })
-  if (column) links.push({ href: insights.path, label: '更多知識專欄' })
+  if (column) {
+    links.push({ href: '/tools/website-checklist', label: '先做免費八項自查' })
+    links.push({ href: insights.path, label: '更多知識專欄' })
+  }
   const parent = column ? insights : { path: '/cases', name: '實作案例' }
   return (
     <div className={guide.guide}>

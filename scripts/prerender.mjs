@@ -56,5 +56,24 @@ await writeFile(
 )
 await writeFile(
   'dist/robots.txt',
-  'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ' + site + 'sitemap.xml\n',
+  [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    '',
+    'User-agent: GPTBot',
+    'Allow: /',
+    '',
+    'User-agent: ClaudeBot',
+    'Allow: /',
+    '',
+    'User-agent: PerplexityBot',
+    'Allow: /',
+    '',
+    'User-agent: Google-Extended',
+    'Allow: /',
+    '',
+    'Sitemap: ' + site + 'sitemap.xml',
+    '',
+  ].join('\n'),
 )

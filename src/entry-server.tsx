@@ -29,6 +29,22 @@ const organization = {
   description:
     'i-design 是提供全台遠端服務的個人工作室，由工作室主人親自執行網站救援、部署、維護與流程自動化。懶豆是品牌角色。',
   areaServed: 'TW',
+  sameAs: [
+    'https://www.facebook.com/idesign.lazybean',
+    'https://www.instagram.com/i.design2027',
+    'https://www.threads.com/@i.design2027',
+    'https://line.me/R/ti/p/@421apuag',
+  ],
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: 'service@i-design.app',
+      url: 'https://line.me/R/ti/p/@421apuag',
+      areaServed: 'TW',
+      availableLanguage: 'zh-TW',
+    },
+  ],
   knowsAbout: [
     '網站部署上線',
     '網站搬家與遷移',
@@ -135,7 +151,8 @@ export function render(path: string) {
         item,
       })),
     })
-    if (guide && path !== '/pricing')
+    if (guide && path !== '/pricing') {
+      const amount = guide.price.match(/NT\$([\d,]+)/)?.[1].replaceAll(',', '')
       graph.push({
         '@type': 'Service',
         name: guide.name,
@@ -144,7 +161,20 @@ export function render(path: string) {
         provider: publisher,
         mainEntityOfPage: url,
         areaServed: 'TW',
+        ...(amount
+          ? {
+              offers: {
+                '@type': 'Offer',
+                price: Number(amount),
+                priceCurrency: 'TWD',
+                description: guide.price,
+                url,
+                areaServed: 'TW',
+              },
+            }
+          : {}),
       })
+    }
   }
   if (story)
     graph.push({
@@ -155,7 +185,7 @@ export function render(path: string) {
       description,
       url,
       mainEntityOfPage: url,
-      author: publisher,
+      author: { '@id': author['@id'] },
       publisher,
       inLanguage: 'zh-TW',
     })

@@ -1,0 +1,35 @@
+# i-design
+
+> i-design 是個人工作室，提供全台遠端服務，專門救援用 AI DIY 網站時卡住的問題：部署上線、Google 搜不到、表單收不到信、手機跑版。懶豆是品牌角色，實際服務由工作室主人 Ian 本人執行。
+
+## 免費工具
+
+- [免費網站自查表](https://www.i-design.app/tools/website-checklist)：八項三態自查，親自實測後產生檢查報告，紀錄只存在頁面、不會上傳。
+- [網站自查範例報告](https://www.i-design.app/tools/website-checklist/sample)：模擬範例，示範自查報告格式。
+
+## 服務與公開起價
+
+- [AI 網站卡關救援](https://www.i-design.app/ai-website-rescue)：NT$8,000 起，單項修復與實測紀錄，同問題 14 天保固。
+- [網站部署上線](https://www.i-design.app/website-deployment)：NT$3,000 起。
+- [網站搬家與遷移](https://www.i-design.app/website-migration)：NT$8,000 起。
+- [網站資安與防護](https://www.i-design.app/website-security)：NT$8,000 起。
+- [詢價不漏接](https://www.i-design.app/inquiry-follow-up)：NT$15,000 起。
+- [流程自動化](https://www.i-design.app/ai-automation)：NT$15,000 起。
+- [客製管理系統](https://www.i-design.app/custom-development)：NT$35,000 起。
+- [一頁式網站](https://www.i-design.app/one-page-website)：NT$8,000 起。
+- [企業形象網站](https://www.i-design.app/web-design)：NT$18,000 起。
+- [服務費用總覽](https://www.i-design.app/pricing)
+
+## 條款摘要
+
+- 免費諮詢 30 分鐘，初次回覆 1 個工作天內。
+- 一般單項修復約 3–5 個工作天，未達約定驗收標準不收該項修復費（另約定診斷費除外）。
+- 銀行轉帳，訂金依案件大小約定。
+
+## 聯絡
+
+- Email：service@i-design.app
+- LINE：https://line.me/R/ti/p/@421apuag
+- Facebook：https://www.facebook.com/idesign.lazybean
+- Instagram：https://www.instagram.com/i.design2027
+- Threads：https://www.threads.com/@i.design2027
