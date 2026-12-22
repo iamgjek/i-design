@@ -50,13 +50,6 @@ async function verifyTurnstile(token, env, url, ip) {
     })
     if (!response.ok) return 503
     const result = await response.json()
-    if (!result.success) {
-      const codes = result['error-codes'] || []
-      if (codes.includes('invalid-input-secret')) return 502
-      if (codes.includes('invalid-input-response')) return 422
-      if (codes.includes('timeout-or-duplicate')) return 408
-      return 403
-    }
     return result.success === true &&
       result.hostname === url.hostname &&
       result.action === 'consultation'
@@ -84,7 +77,7 @@ export async function sendEmail(request, env) {
     !env.TURNSTILE_SECRET_KEY ||
     !env.CONTACT_RATE_LIMIT
   )
-    return reply(503, { 'X-QA-Stage': 'configuration' })
+    return reply(503)
   const ip = request.headers.get('cf-connecting-ip')
   if (!ip) return reply(403)
   try {
@@ -102,17 +95,13 @@ export async function sendEmail(request, env) {
   const contact = parseContact(fields)
   if (!contact) return reply(400)
   const verified = await verifyTurnstile(turnstileToken, env, url, ip)
-  if (verified !== 200) return reply(verified, {'X-QA-Stage':'verification-'+verified})
-  return reply(await deliverContact(contact, env), {'X-QA-Stage':'delivery'})
+  if (verified !== 200) return reply(verified)
+  return reply(await deliverContact(contact, env))
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
-    if (url.pathname === '/cf-qa-47/send') {
-      const response = await sendEmail(request, env)
-      return Response.json({status:response.status, stage:response.headers.get('X-QA-Stage') || 'request'}, {status:response.status,headers:{'Cache-Control':'no-store'}})
-    }
     if (url.pathname === contactPath) return sendEmail(request, env)
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return reply(404)
     // Matching assets are served without invoking this Worker. This fallback is
