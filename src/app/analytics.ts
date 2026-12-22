@@ -8,6 +8,8 @@ type EventName =
   | (typeof companyPages)[number]['event']
   | 'website_check_start'
   | 'website_check_complete'
+  | 'website_check_finish'
+  | 'website_check_sample_view'
   | 'automation_calculate'
   | 'tool_to_service'
   | 'select_service_category'
@@ -94,7 +96,7 @@ export function track(
   placement?: 'floating' | 'estimate' | 'footer' | 'contact' | 'service' | 'checklist',
   category?: 'website' | 'automation',
   unchecked?: number,
-  detail?: { id: string; status: string },
+  detail?: Record<string, string | number>,
 ) {
   const normalized = location.pathname.replace(/(?:\.html|\/)$/, '') || '/'
   const page = sourceName(normalized) ? normalized : '/'
@@ -111,7 +113,7 @@ export function track(
       ...(aiSource ? { ai_source: aiSource } : {}),
       ...(origin ? { consultation_entry: origin } : {}),
       ...(placement ? { placement } : {}),
-      ...(detail ? { check_item: detail.id, check_status: detail.status } : {}),
+      ...detail,
       ...(reason ? { reason } : {}),
     })
   } catch {
@@ -140,11 +142,10 @@ export function startAnalytics(path: string) {
   else if (path === insights.path) track('view_insights')
   else if (articles.some((s) => s.path === path)) track('view_article')
   else if (path === '/pricing') track('view_pricing')
-  else if (
-    path === '/tools/website-checklist/sample' ||
-    hubs.some((h) => h.path === path) ||
-    guides.some((g) => g.path === path)
-  )
+  else if (path === '/tools/website-checklist/sample') {
+    track('view_service')
+    track('website_check_sample_view')
+  } else if (hubs.some((h) => h.path === path) || guides.some((g) => g.path === path))
     track('view_service')
   else if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
@@ -196,7 +197,9 @@ export function startAnalytics(path: string) {
             ? 'floating'
             : link?.dataset.placement === 'estimate'
               ? 'estimate'
-              : undefined,
+              : link?.dataset.placement === 'checklist'
+                ? 'checklist'
+                : undefined,
         )
       if (href?.startsWith('mailto:')) track('click_email')
     },

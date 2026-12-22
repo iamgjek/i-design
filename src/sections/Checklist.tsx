@@ -172,10 +172,20 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
       track('website_check_start')
       setStarted(true)
     }
-    track('website_check_status', undefined, 'checklist', undefined, undefined, { id, status })
-    if (checkItems.every((item) => next[item.id].status === 'ok'))
-      track('website_check_complete', undefined, 'checklist', undefined, 0)
+    track('website_check_status', undefined, 'checklist', undefined, undefined, {
+      check_item: id,
+      check_status: status,
+    })
+    const wasAllOk = checkItems.every((item) => state[item.id].status === 'ok')
+    const isAllOk = checkItems.every((item) => next[item.id].status === 'ok')
+    if (isAllOk && !wasAllOk) track('website_check_complete', undefined, 'checklist', undefined, 0)
     const nextTouched = touched.includes(id) ? touched : [...touched, id]
+    if (touched.length === 7 && nextTouched.length === 8)
+      track('website_check_finish', undefined, 'checklist', undefined, undefined, {
+        ok_count: checkItems.filter((item) => next[item.id].status === 'ok').length,
+        problem_count: checkItems.filter((item) => next[item.id].status === 'bad').length,
+        unchecked_count: checkItems.filter((item) => next[item.id].status === 'unknown').length,
+      })
     setTouched(nextTouched)
     setState(next)
     save(next, nextTouched)
@@ -318,9 +328,12 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
             <a
               className={css.actionPrimary}
               href="#contact"
+              data-placement="checklist"
               onClick={() => {
                 onSelect(formSummary(state))
-                track('website_check_share', undefined, 'checklist', undefined, pending)
+                track('website_check_share', undefined, 'checklist', undefined, pending, {
+                  share_entry: 'main',
+                })
               }}
             >
               帶著結果免費諮詢 ↓
@@ -342,9 +355,12 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
           <a
             className={css.stickyCta}
             href="#contact"
+            data-placement="checklist"
             onClick={() => {
               onSelect(formSummary(state))
-              track('website_check_share', undefined, 'checklist', undefined, pending)
+              track('website_check_share', undefined, 'checklist', undefined, pending, {
+                share_entry: 'sticky',
+              })
             }}
           >
             帶著結果免費諮詢 ↓
