@@ -21,7 +21,7 @@ export const companyPages = [
     event: 'view_about',
     pose: 'coffee',
     label: 'BEHIND THE CUP',
-    headline: '你好，我是 Ian。',
+    headline: '你好，我是 Ian',
     description:
       '你好，我是 Ian，討厭的「厭」。從設計師、前端工程師到產品經理，我幫工作室與中小企業把 AI 做好的網站上線，從 Google 搜尋到收到詢價，逐步確認客戶走得通。',
   },
