@@ -35,7 +35,7 @@ export async function deliverContact({ value, label }, env) {
       },
       body: payload,
       signal: AbortSignal.timeout(8000),
-      redirect: 'error',
+      redirect: 'manual',
     })
     if (!response.ok) return response.status === 429 ? 429 : 502
     const result = await response.json()
