@@ -68,7 +68,7 @@ export function render(path: string) {
             ? story.description
             : guide
               ? guide.price + '。' + guide.intro
-              : 'i-design 是中小企業與工作室的外部技術顧問。跟著懶豆找出網站卡關的地方，由技術夥伴協助部署、搬家、防護與修復驗收。每天重複整理資料，試試 AI 與流程自動化。'
+              : '用 AI 做好網站，卻卡在部署、Google 搜尋或表單收信？懶豆協助網站上線、問題排查與後續維護。傳公開網址免費初談，也可以先做八項自查。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,

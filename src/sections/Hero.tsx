@@ -29,7 +29,7 @@ export default function Hero({ onReview }: { onReview: () => void }) {
         <p>
           上不了線、Google 搜不到，還是表單收不到信？
           <br className="wide" />
-          把網址給我，技術夥伴會幫你修好，再測給你看。
+          你用 AI 做，我幫你上線、被找到、收到詢問。
         </p>{' '}
         <div className={'actions'}>
           <a
@@ -50,10 +50,10 @@ export default function Hero({ onReview }: { onReview: () => void }) {
                 strokeWidth={'1.8'}
               ></path>
             </svg>
-            {'傳網址，免費確認 '}
+            {'傳網址，免費確認能不能修 '}
             <b>{'↓'}</b>
           </a>
-          <a href="/tools/website-checklist">先免費自查 →</a>
+          <a href="/tools/website-checklist">先做免費八項自查 →</a>
         </div>
         <aside>初談免費 · 部署 NT$3,000 起 · 單項救援 NT$8,000 起</aside>
         <a

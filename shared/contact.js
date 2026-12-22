@@ -1,5 +1,5 @@
 // @ts-check
-/** @typedef {{ nickname:string, reply:string, message:string, issue?:string, website?:string, device?:string, tool?:string }} Contact */
+/** @typedef {{ nickname:string, reply:string, lineId?:string, checklist?:string, message:string, issue?:string, website?:string, device?:string, tool?:string }} Contact */
 export const websiteIssues = [
   '網站部署上線',
   '網站搬家與遷移',
@@ -7,6 +7,7 @@ export const websiteIssues = [
   '表單收不到信',
   '手機跑版',
   'Google 搜不到',
+  '網站帳號不在自己手上',
   'AI 網站卡關救援',
   '從零建站',
 ]
@@ -28,6 +29,8 @@ export const choices = {
 export const limits = {
   nickname: 40,
   reply: 120,
+  lineId: 40,
+  checklist: 300,
   message: 400,
   issue: 32,
   website: 300,
@@ -53,7 +56,7 @@ export function validateContact(data) {
   for (const key of /** @type {(keyof Contact)[]} */ (Object.keys(limits))) {
     const max = limits[key]
     const raw = /** @type {Record<string,unknown>} */ (data)[key]
-    if (key !== 'nickname' && key !== 'reply' && (raw === '' || raw === undefined)) continue
+    if (key !== 'nickname' && (raw === '' || raw === undefined)) continue
     if (
       typeof raw !== 'string' ||
       raw.length > max ||
@@ -73,7 +76,7 @@ export function validateContact(data) {
     const selected = value[k]
     if (selected && !choices[k].includes(selected)) return { error: '請重新選擇選項。' }
   }
-  if (workIssues.includes(value.issue || '') ? value.device || value.website : value.tool)
+  if (workIssues.includes(value.issue || '') ? value.device : value.tool)
     return { error: '請確認需求與選項。' }
   if (value.website) {
     try {
@@ -98,6 +101,11 @@ export function validateContact(data) {
       return { error: '請輸入公開網址，例如 www.example.com，並移除帳密、查詢參數與片段。' }
     }
   }
+  if (value.lineId) {
+    if (value.reply || !/^[a-z0-9._-]+$/i.test(value.lineId))
+      return { error: '請只填一種聯絡方式，LINE ID 請使用英數字、點、底線或減號。' }
+    return { value }
+  }
   const [local, domain, extra] = value.reply.split('@')
   if (
     extra !== undefined ||
@@ -117,15 +125,26 @@ export function validateContact(data) {
 }
 
 /** @param {Contact} contact */
-export function contactText({ nickname, reply, message, issue, website, device, tool }) {
+export function contactText({
+  nickname,
+  reply,
+  lineId,
+  checklist,
+  message,
+  issue,
+  website,
+  device,
+  tool,
+}) {
   const info = [
     issue && '需求：' + issue,
     website && '公開網址：' + website,
     device && '裝置：' + device,
     tool && '工具：' + tool,
+    checklist,
     message,
   ]
     .filter(Boolean)
     .join('\n')
-  return `你好，i-design\n我是 ${nickname}\n回覆信箱：${reply}\n\n${info}`
+  return `你好，i-design\n我是 ${nickname}\n${lineId ? 'LINE ID：' + lineId : '回覆信箱：' + reply}\n\n${info}`
 }

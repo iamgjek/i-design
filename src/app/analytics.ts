@@ -29,13 +29,15 @@ type EventName =
   | 'line_click'
   | 'game_service_click'
   | 'hero_rescue_click'
+  | 'hero_checklist_click'
+  | 'website_check_share'
   | 'game_start'
   | 'game_complete'
 type Reason = 'invalid' | 'rate_limited' | 'delivery'
 declare global {
   interface Window {
     clarity?: (command: 'event' | 'set', name: string, value?: string) => void
-    gtag?: (command: 'event', name: EventName, fields: Record<string, string>) => void
+    gtag?: (command: 'event', name: EventName, fields: Record<string, string | number>) => void
   }
 }
 
@@ -87,6 +89,7 @@ export function track(
   reason?: Reason,
   placement?: 'floating' | 'estimate' | 'footer' | 'contact' | 'service' | 'checklist',
   category?: 'website' | 'automation',
+  unchecked?: number,
 ) {
   const normalized = location.pathname.replace(/(?:\.html|\/)$/, '') || '/'
   const page = sourceName(normalized) ? normalized : '/'
@@ -98,6 +101,7 @@ export function track(
   try {
     window.gtag?.('event', name, {
       service_path: page,
+      ...(unchecked !== undefined ? { unchecked_count: unchecked } : {}),
       ...(category ? { service_category: category } : {}),
       ...(aiSource ? { ai_source: aiSource } : {}),
       ...(origin ? { consultation_entry: origin } : {}),
@@ -163,6 +167,8 @@ export function startAnalytics(path: string) {
                   ? 'checklist'
                   : 'service',
         )
+      if (link?.closest('.hero') && href === '/tools/website-checklist')
+        track('hero_checklist_click')
       if (link?.closest('.hero') && href === '#contact') track('hero_rescue_click')
       if (link?.closest('#work') && (href === '/ai-website-rescue' || href === '/ai-automation'))
         track(
