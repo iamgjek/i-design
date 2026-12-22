@@ -38,7 +38,9 @@ export default function Company({ page }: { page: CompanyPage }) {
           <div className={styles.cover}>
             <div>
               <div className={styles.crumb}>
-                <a href="/">首頁</a>　/　{page.name}
+                <a href="/">首頁</a>
+                <span aria-hidden="true">/</span>
+                <span>{page.name}</span>
               </div>
               <h1>{page.headline}</h1>
               <p>{brandify(page.description)}</p>

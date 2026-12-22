@@ -76,7 +76,9 @@ export function Insights() {
       <div className={guide.cover}>
         <div>
           <div className={guide.crumb}>
-            <a href="/">首頁</a>　/　{insights.name}
+            <a href="/">首頁</a>
+            <span aria-hidden="true">/</span>
+            <span>{insights.name}</span>
           </div>
           <h1>{insights.name}</h1>
           <p>{brandify(insights.description)}</p>
@@ -280,7 +282,9 @@ export default function StoryPage({ story }: { story: Story }) {
       <div className={guide.cover}>
         <div>
           <div className={guide.crumb}>
-            <a href="/">首頁</a>　/　<a href={parent.path}>{parent.name}</a>
+            <a href="/">首頁</a>
+            <span aria-hidden="true">/</span>
+            <a href={parent.path}>{parent.name}</a>
           </div>
           <h1>{brandify(story.headline)}</h1>
           <p>{brandify(story.description)}</p>

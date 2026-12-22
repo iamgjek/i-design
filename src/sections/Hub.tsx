@@ -107,10 +107,12 @@ export default function Hub({
             <a href="/">首頁</a>
             {path.startsWith('/tools/') && (
               <>
-                　/　<a href={toolsHome}>免費工具</a>
+                <span aria-hidden="true">/</span>
+                <a href={toolsHome}>免費工具</a>
               </>
             )}
-            　/　{name}
+            <span aria-hidden="true">/</span>
+            <span>{name}</span>
           </div>
           <h1>{name}</h1>
           <p>{description}</p>

@@ -23,7 +23,9 @@ export default function GuidePage({
         <div className={styles.cover}>
           <div>
             <div className={styles.crumb}>
-              <a href="/">首頁</a>　/　{g.name}
+              <a href="/">首頁</a>
+              <span aria-hidden="true">/</span>
+              <span>{g.name}</span>
             </div>
             <h1>{g.name}</h1>
             <p>{brandify(g.intro)}</p>
