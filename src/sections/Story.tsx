@@ -260,6 +260,16 @@ export default function StoryPage({ story }: { story: Story }) {
     links.push({ href: '/insights/ai-site-google', label: 'AI 做的網站搜不到？先比對症狀' })
   if (story.path === '/insights/ai-site-google')
     links.push({ href: '/insights/google-indexing', label: '跟著 Search Console 步驟查收錄' })
+  if (story.path === '/insights/ai-search-visibility')
+    links.push(
+      { href: '/insights/ai-site-google', label: 'AI 做的網站搜不到？先比對症狀' },
+      { href: '/insights/google-indexing', label: '跟著 Search Console 步驟查收錄' },
+    )
+  if (story.path === '/insights/vibe-coding-form')
+    links.push(
+      { href: '/insights/form-spam', label: '表單垃圾訊息怎麼擋' },
+      { href: '/insights/traffic-no-inquiries', label: '有流量卻沒詢問，卡在哪一步' },
+    )
   if (siteGuide) {
     links.push(
       { href: siteGuide.url, label: siteGuide.source },
@@ -291,6 +301,7 @@ export default function StoryPage({ story }: { story: Story }) {
           </div>
           <h1>{brandify(story.headline)}</h1>
           <p>{brandify(story.description)}</p>
+          {'intro' in story && typeof story.intro === 'string' && <p>{brandify(story.intro)}</p>}
           <p>
             {column ? '懶豆筆記' : '我的專案手記'}　／　
             <a className={guide.more} href="/about">

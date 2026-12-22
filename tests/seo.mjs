@@ -139,6 +139,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/website-care',
     '/insights/ai-site-google',
     '/insights/vibe-coding-form',
+    '/insights/ai-search-visibility',
     '/insights/traffic-no-inquiries',
     '/insights/form-spam',
     '/insights/domain-ownership',
