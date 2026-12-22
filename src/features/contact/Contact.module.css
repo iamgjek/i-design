@@ -163,7 +163,7 @@
 .trust {
   padding: 24px;
   border: 1px solid #ffffff50;
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   line-height: 1.65;
   background: #ffffff08;
 }
@@ -178,7 +178,7 @@
   margin: 14px 0;
 }
 .steps li::marker {
-  color: #ffbb83;
+  color: var(--warning-soft);
   font-weight: 700;
 }
 .steps p,
@@ -203,7 +203,7 @@
   border-top: 1px dashed #ffffff40;
 }
 .trust li strong {
-  color: #ffbb83;
+  color: var(--warning-soft);
   white-space: nowrap;
 }
 @media (max-width: 960px) {

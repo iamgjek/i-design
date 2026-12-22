@@ -6,7 +6,7 @@
   line-height: 1.5;
 }
 .panel {
-  background: #fffdf7;
+  background: var(--paper);
   border: 2px solid var(--ink);
   border-radius: var(--radius-lg);
   padding: 40px;
@@ -41,10 +41,10 @@
   background: #fff;
 }
 .chip.ok {
-  background: #c9dfcb;
+  background: var(--success-soft);
 }
 .chip.bad {
-  background: #f6c9b8;
+  background: var(--danger-soft);
 }
 .chip.unknown {
   background: var(--honey);
@@ -134,10 +134,10 @@
   border-left: 2px solid var(--ink);
 }
 .choice.selected.ok {
-  background: #c9dfcb;
+  background: var(--success-soft);
 }
 .choice.selected.bad {
-  background: #f6c9b8;
+  background: var(--danger-soft);
 }
 .choice.selected.unknown {
   background: var(--honey);
@@ -155,7 +155,7 @@
   margin-top: 8px;
   padding: 10px 16px;
   border: 1.5px solid var(--ink);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--cream);
   color: var(--ink);
   font: inherit;
@@ -205,7 +205,7 @@
   align-content: start;
   background: #fff;
   border: 2px solid var(--ink);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   padding: 20px;
   line-height: 1.5;
 }
@@ -370,7 +370,7 @@
   line-height: var(--leading-body);
 }
 .sampleHead {
-  background: #fffdf7;
+  background: var(--paper);
   border: 2px solid var(--ink);
   border-radius: var(--radius-lg);
   box-shadow: 6px 7px var(--ink);
@@ -410,9 +410,9 @@
   margin: 0 0 20px;
 }
 .detail {
-  background: #fffdf7;
+  background: var(--paper);
   border: 2px solid var(--ink);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   padding: 0 24px;
   margin-bottom: 16px;
   font-size: var(--text-body-lg);
@@ -666,7 +666,7 @@
 }
 .detailRow.accept dd {
   background: rgb(201 223 203 / 45%);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 10px 16px;
 }
 .detail .detailRows {

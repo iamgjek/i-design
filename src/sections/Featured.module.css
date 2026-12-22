@@ -43,7 +43,7 @@
   align-items: flex-start;
   background: var(--cream);
   color: var(--ink);
-  border-radius: 22px;
+  border-radius: var(--radius-lg);
   padding: clamp(20px, 2.4vw, 42px);
 }
 .cards a:nth-child(2) {
