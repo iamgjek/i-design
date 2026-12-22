@@ -30,12 +30,12 @@
   transform: rotate(3deg);
 }
 .sheets b {
-  font-size: 14px;
+  font-size: var(--text-caption);
   min-height: 3.5em;
   border-bottom: 1px dashed;
 }
 .sheets span {
-  font-size: 13px;
+  font-size: var(--text-eyebrow);
 }
 .sheets strong {
   font-size: 20px;

@@ -31,7 +31,7 @@
 }
 :global(#contact) > :global(.lineLink) + p,
 :global(#contact) .form p {
-  font-size: 15px;
+  font-size: var(--text-small);
   line-height: 1.7;
   letter-spacing: 0.025em;
   color: #e0e5ed;
@@ -41,7 +41,7 @@
   display: block;
   min-width: 0;
   cursor: pointer;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.55;
   letter-spacing: 0.025em;
 }
@@ -115,7 +115,7 @@
 
 :global(#letter) .count {
   float: right;
-  font-size: 14px;
+  font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
 :global(#letter) button:disabled {
@@ -127,7 +127,9 @@
   line-height: 1.6;
 }
 .privacy {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
   color: var(--honey);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -181,7 +183,7 @@
 }
 .steps p,
 .trust p {
-  font-size: 15px;
+  font-size: var(--text-small);
   color: #e0e5ed;
 }
 .trust img {

@@ -6,7 +6,7 @@
   align-items: start;
   padding: 56px 7% 18px;
   gap: 32px;
-  font-size: 16px;
+  font-size: var(--text-body);
 }
 .footer a {
   display: flex;
@@ -35,7 +35,7 @@
   justify-content: space-between;
   border-top: 1px solid;
   padding-top: 12px;
-  font-size: 14px;
+  font-size: var(--text-caption);
 }
 .float {
   display: none;
@@ -63,7 +63,7 @@
   .footer {
     grid-template-columns: 1fr 1fr;
     gap: 24px 12px;
-    font-size: 15px;
+    font-size: var(--text-small);
   }
   .brand {
     grid-column: 1/-1;

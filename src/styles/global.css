@@ -60,6 +60,9 @@ header {
   z-index: 2;
 }
 .logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
   font:
     bold 40px/1 'Space Grotesk',
     Arial;
@@ -77,7 +80,7 @@ header {
 }
 nav {
   gap: 3vw;
-  font-size: 15px;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .talk {
@@ -177,7 +180,7 @@ p {
   font-size: 1.4em;
 }
 aside {
-  font-size: 14px;
+  font-size: var(--text-caption);
   opacity: 0.78;
 }
 .strip {
@@ -209,7 +212,7 @@ h3 {
   margin: 20px 0;
 }
 details {
-  font-size: 17px;
+  font-size: var(--text-body-lg);
   line-height: 1.9;
 }
 article,
@@ -249,7 +252,7 @@ footer {
   border-top: 1px solid;
   margin-top: 80px;
   padding-top: 30px;
-  font-size: 14px;
+  font-size: var(--text-caption);
 }
 #contact {
   padding-bottom: 40px;
@@ -279,12 +282,12 @@ footer {
   #menu {
     display: block;
     order: 3;
-    font-size: 14px;
+    font-size: var(--text-caption);
   }
   .talk {
     margin-left: auto;
     margin-right: 18px;
-    font-size: 13px;
+    font-size: var(--text-eyebrow);
   }
   nav {
     display: none;
@@ -308,39 +311,39 @@ footer {
     width: 100%;
   }
   small {
-    font-size: 12px;
+    font-size: var(--text-eyebrow);
     letter-spacing: 1.1px;
   }
   h1 {
     margin: 22px 0;
   }
   p {
-    font-size: 16px;
+    font-size: var(--text-body);
   }
   .actions {
     margin: 23px 0 13px;
   }
   .actions > a + a {
-    font-size: 14px;
+    font-size: var(--text-caption);
   }
   .cta {
-    font-size: 15px;
+    font-size: var(--text-small);
   }
   aside {
-    font-size: 12px;
+    font-size: var(--text-micro);
   }
   section {
     padding: 70px 6%;
   }
   .strip {
-    font-size: 16px;
+    font-size: var(--text-body);
     padding: 15px 0;
   }
   h2 {
     margin-bottom: 32px;
   }
   details {
-    font-size: 16px;
+    font-size: var(--text-body);
   }
   article {
     display: block;
@@ -353,10 +356,10 @@ footer {
     margin-bottom: 0;
   }
   summary {
-    font-size: 17px;
+    font-size: var(--text-body-lg);
   }
   footer {
-    font-size: 12px;
+    font-size: var(--text-micro);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -481,6 +484,11 @@ h1 svg {
 }
 #work small,
 #contact small,
+#contact > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+}
 #contact a:not(.cta):hover {
   color: var(--honey);
 }
@@ -617,7 +625,7 @@ main #price {
     min-height: var(--tap-size);
   }
   .workLink {
-    font-size: 14px;
+    font-size: var(--text-caption);
   }
 }
 

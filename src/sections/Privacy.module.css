@@ -23,6 +23,8 @@
   letter-spacing: 0.015em;
 }
 .policy p a {
+  padding-block: 12px;
+  margin-block: -12px;
   color: var(--navy);
   text-decoration: underline;
   text-underline-offset: 4px;

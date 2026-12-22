@@ -79,9 +79,11 @@ article:nth-child(3) .poster {
 .coupon a {
   align-self: flex-start;
   margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
   border-bottom: 1.5px solid;
   font-weight: bold;
-  padding-bottom: 4px;
 }
 .story,
 .prices,
@@ -173,7 +175,7 @@ article:nth-child(3) .poster {
   margin: 0 0 22px;
 }
 .bill p {
-  font-size: 14px;
+  font-size: var(--text-caption);
 }
 .bill td {
   padding: 5px 0;
@@ -308,7 +310,7 @@ main .bill:after {
   .steps {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    font-size: 14px;
+    font-size: var(--text-caption);
     gap: 10px;
   }
   .steps b {
@@ -353,7 +355,7 @@ main .bill:after {
 }
 @media (max-width: 960px) {
   .badgeTitle {
-    font-size: 13px;
+    font-size: var(--text-eyebrow);
     top: 91%;
   }
   .badge {

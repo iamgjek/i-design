@@ -103,7 +103,7 @@
 }
 .example small {
   color: var(--honey);
-  font-size: 15px;
+  font-size: var(--text-small);
 }
 .split {
   align-items: start;
@@ -222,4 +222,10 @@
 .related a span:last-child {
   font-size: 1.25em;
   line-height: 1;
+}
+
+/* Inline sentence links: expand hit area to 44px without shifting lines */
+.cover p a {
+  padding-block: 12px;
+  margin-block: -12px;
 }
