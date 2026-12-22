@@ -137,6 +137,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
     const next = { ...state, [id]: { ...state[id], note: value } }
     setState(next)
     save(next)
+    onSelect('')
   }
 
   function reset() {
@@ -161,10 +162,10 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
     try {
       await navigator.clipboard.writeText(text)
       setNotice('摘要已複製。')
+      track('website_check_copy', undefined, 'checklist')
     } catch {
       setNotice('複製失敗，請改用下載摘要。')
     }
-    track('website_check_copy', undefined, 'checklist')
   }
 
   function download() {
@@ -216,6 +217,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
                   實測紀錄（選填，不要填密碼或客戶個資）
                   <input
                     type="text"
+                    data-clarity-mask="true"
                     maxLength={80}
                     placeholder="例如 12/22 手機送出，信箱沒收到"
                     value={state[item.id].note}
