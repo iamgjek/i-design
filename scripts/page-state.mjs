@@ -6,11 +6,13 @@ export function fingerprint(html) {
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]
   if (!main) throw Error('Missing main')
   // Preserve copy, link destinations and images. Ignore layout and bundle names.
-  const text = main
+  // The shared consultation form is outside the page-specific editorial content.
+  const content = main.split('<section id="contact">')[0]
+  const text = content
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-  const attrs = Array.from(main.matchAll(/ (?:href|src|alt|aria-label)="[^"]*"/g), (m) => m[0])
+  const attrs = Array.from(content.matchAll(/ (?:href|src|alt|aria-label)="[^"]*"/g), (m) => m[0])
   const meta = html.match(
     /<title>[^<]*<\/title>|<meta [^>]*name="description"[^>]*>|<link [^>]*rel="canonical"[^>]*>/g,
   )

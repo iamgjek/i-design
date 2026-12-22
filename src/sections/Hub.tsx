@@ -28,7 +28,7 @@ const checks = [
   ['知道每月有多少人來訪', '登入分析工具，確認最近一週有正常記錄。'],
   ['知道怎麼從備份還原', '確認最近一次備份日期、保存位置與還原負責人。'],
 ]
-function Check() {
+function Check({ onSelect }: { onSelect: (s: string) => void }) {
   const [done, set] = useState<string[]>([])
   const pending = checks.filter(([name]) => !done.includes(name))
   return (
@@ -41,9 +41,10 @@ function Check() {
               type="checkbox"
               checked={done.includes(name)}
               onChange={(e) => {
+                onSelect('')
                 if (!done.length) track('website_check_start')
                 if (done.length === checks.length - 1 && e.target.checked)
-                  track('website_check_complete')
+                  track('website_check_complete', undefined, 'checklist', undefined, 0)
                 set(e.target.checked ? [...done, name] : done.filter((v) => v !== name))
               }}
             />
@@ -70,7 +71,29 @@ function Check() {
           <p>八項都已確認。改版或換人交接後，記得再測一次。</p>
         )}
       </div>
-      <button type="button" onClick={() => set([])}>
+      <a
+        href="#contact"
+        onClick={() => {
+          onSelect(
+            '網站自查：已確認 ' +
+              done.length +
+              ' / 8。' +
+              (pending.length
+                ? '尚待確認：' + pending.map(([name]) => name).join('、')
+                : '八項皆已確認。'),
+          )
+          track('website_check_share', undefined, 'checklist', undefined, pending.length)
+        }}
+      >
+        帶入自查摘要，免費諮詢 ↓
+      </a>
+      <button
+        type="button"
+        onClick={() => {
+          set([])
+          onSelect('')
+        }}
+      >
         重新檢查
       </button>
     </div>
@@ -211,7 +234,7 @@ export default function Hub({
             挑一個希望客人找到的服務頁。先在 Search Console
             確認收錄，再用手機從該頁送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。卡住的步驟先別勾。
           </p>
-          <Check />
+          <Check onSelect={onSelect} />
         </>
       )}
       {path === timeCost && (

@@ -86,6 +86,10 @@ test('contact API with no real mail', async (t) => {
         { nickname: 'a\r\nb' },
         { reply: 'me@example.org\r\nBcc: other@example.com' },
         { reply: 'a@localhost' },
+        { reply: '', lineId: 'bad\nID' },
+        { reply: '', lineId: 'bad@id' },
+        { lineId: 'both' },
+        { reply: '', lineId: '' },
         { reply: 'a..b@example.com' },
         { reply: 'a@-abc.com' },
         { reply: ['a@example.com'] },
@@ -122,11 +126,31 @@ test('contact API with no real mail', async (t) => {
     assert.equal(calls[0].headers['Idempotency-Key'], calls[1].headers['Idempotency-Key'])
   })
 
+  await t.test(
+    'LINE inquiries include the website and summary without an email reply header',
+    async () => {
+      const data = {
+        nickname: '測試',
+        lineId: 'qa_9.b',
+        issue: '詢價不漏接',
+        website: 'example.com',
+        tool: 'Excel',
+        checklist: '網站自查：已確認 1 / 8。',
+      }
+      assert.equal(await request(data), 200)
+      const payload = JSON.parse(calls.at(-1).body)
+      assert.ok(!('reply_to' in payload))
+      for (const field of ['LINE ID：qa_9.b', '公開網址：https://example.com', data.checklist])
+        assert.ok(payload.text.includes(field))
+    },
+  )
+
   await t.test('sixth request from one IP is limited', async () => {
+    const before = mail.mock.callCount()
     for (let i = 0; i < 6; i++) {
       assert.equal(await request(valid, { ip: 'same' }), i < 5 ? 200 : 429)
     }
-    assert.equal(mail.mock.callCount(), 7)
+    assert.equal(mail.mock.callCount() - before, 5)
   })
 
   await t.test('email label comes from the approved source list', async () => {

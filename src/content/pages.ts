@@ -354,6 +354,6 @@ export function pageTitle(path: string) {
   if (path === insurance.path) return insurance.title + '｜i-design'
   return (
     (guides.find((g) => g.path === path)?.title ??
-      '網站卡關救援與 AI 流程自動化｜中小企業外部技術顧問') + '｜i-design'
+      'AI 網站卡關救援｜網站上線、Google 搜不到、表單收不到信') + '｜i-design'
   )
 }

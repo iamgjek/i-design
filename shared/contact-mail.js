@@ -18,7 +18,7 @@ export async function deliverContact({ value, label }, env) {
     from: from || 'i-design <onboarding@resend.dev>',
     to: [to],
     subject: '【i-design】新諮詢｜' + label,
-    reply_to: value.reply,
+    ...(value.reply ? { reply_to: value.reply } : {}),
     text: '來源頁面：' + label + '\n\n' + contactText(value),
   })
   try {

@@ -45,8 +45,10 @@ export default function Contact({ path, summary }: { path: string; summary: stri
     '/web-design': '從零建站',
     '/one-page-website': '從零建站',
   }
+  const [line, setLine] = useState(false)
+  const checklist = path === '/tools/website-checklist' && summary.startsWith('網站自查：')
   const initial =
-    choices.issue.find((i) => summary.includes(i)) ||
+    (!checklist && choices.issue.find((i) => summary.includes(i))) ||
     (/一頁式網站|企業形象網站|產品原型/.test(summary) ? '從零建站' : '') ||
     defaults[path] ||
     (work ? '流程自動化' : rescue ? 'AI 網站卡關救援' : '')
@@ -95,6 +97,11 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             </p>
           )}
         </>
+      ) : checklist ? (
+        <>
+          <h2>免費諮詢</h2>
+          <p>自查摘要會隨表單送出。未勾選代表尚待確認。</p>
+        </>
       ) : summary ? (
         <>
           <h2>免費諮詢</h2>
@@ -136,200 +143,244 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           <p>有網站可以附上公開網址，說說你卡在哪一步。還在規劃也可以先聊。</p>
         </>
       )}
-      <p>
-        {path === '/about' ? '我是 ' : '接下來交給我的技術夥伴 '}
-        <a className={styles.privacy} href="/about#ian">
-          Ian
-        </a>
-        。
-        {path === '/about'
-          ? '從第一次回覆到報價、簽約，都由我親自跟你談。'
-          : '從第一次回覆到報價、簽約，都由他親自跟你談。'}
-      </p>
+      {path === '/about' && (
+        <p>
+          我是{' '}
+          <a className={styles.privacy} href="/about#ian">
+            Ian
+          </a>
+          。從第一次回覆到報價、簽約，都由我親自跟你談。
+        </p>
+      )}
       <Line>用 LINE 免費諮詢 @421apuag</Line>
-      <p>或填下方表單，留下回覆信箱。請勿提供密碼、金鑰或客戶個資。</p>
-      <form
-        data-clarity-mask="true"
-        ref={form}
-        id="letter"
-        className={styles.form}
-        method="post"
-        onSubmit={submit}
-        onReset={() => {
-          select(null)
-          started.current = false
-        }}
-        aria-busy={pending}
-        onInvalid={() => {
-          if (invalid.current) return
-          invalid.current = true
-          track('form_error', 'invalid')
-          queueMicrotask(() => {
-            invalid.current = false
-          })
-        }}
-        onInput={() => {
-          if (!started.current) {
-            started.current = true
-            track('consultation_start')
-          }
-          setStatus('')
-          setFallback('')
-        }}
-      >
-        <label>
-          怎麼稱呼你？
-          <input
-            name="nickname"
-            autoComplete="name"
-            maxLength={limits.nickname}
-            placeholder="小林"
-            required
-            readOnly={pending}
-          />
-        </label>
-        <label>
-          回覆信箱
-          <input
-            type="email"
-            name="reply"
-            autoComplete="email"
-            maxLength={limits.reply}
-            placeholder="hello@example.com"
-            required
-            readOnly={pending}
-          />
-        </label>
-        <label>
-          你想解決什麼問題？
-          <select
-            name="issue"
-            value={issue}
-            disabled={pending}
-            onChange={(e) => select({ summary, issue: e.target.value })}
-          >
-            <option value="">選一項，或在下方直接描述</option>
-            <optgroup label="網站">
-              {websiteIssues.map((i) => (
-                <option key={i}>{i}</option>
-              ))}
-            </optgroup>
-            <optgroup label="工作流程">
-              {workIssues.map((i) => (
-                <option key={i}>{i}</option>
-              ))}
-            </optgroup>
-            <option>其他需求</option>
-          </select>
-        </label>
-        {isWorkflow ? (
+      <p>或填表留下 Email 或 LINE ID。請勿提供密碼、金鑰或客戶個資。</p>
+      <div className={styles.layout}>
+        <form
+          data-clarity-mask="true"
+          ref={form}
+          id="letter"
+          className={styles.form}
+          method="post"
+          onSubmit={submit}
+          onReset={() => {
+            setLine(false)
+            select(null)
+            started.current = false
+          }}
+          aria-busy={pending}
+          onInvalid={() => {
+            if (invalid.current) return
+            invalid.current = true
+            track('form_error', 'invalid')
+            queueMicrotask(() => {
+              invalid.current = false
+            })
+          }}
+          onInput={() => {
+            if (!started.current) {
+              started.current = true
+              track('consultation_start')
+            }
+            setStatus('')
+            setFallback('')
+          }}
+        >
           <label>
-            目前使用的工具（選填）
-            <select name="tool" disabled={pending}>
-              <option value="">請選擇</option>
-              {choices.tool.map((i) => (
-                <option key={i}>{i}</option>
-              ))}
+            怎麼稱呼你？
+            <input
+              name="nickname"
+              autoComplete="name"
+              maxLength={limits.nickname}
+              placeholder="小林"
+              required
+              readOnly={pending}
+            />
+          </label>
+          <label>
+            希望怎麼回覆？
+            <select
+              disabled={pending}
+              value={line ? 'line' : 'email'}
+              onChange={(e) => setLine(e.target.value === 'line')}
+            >
+              <option value="email">Email</option>
+              <option value="line">LINE ID</option>
             </select>
           </label>
-        ) : (
-          <>
+          {line ? (
             <label>
-              公開網址（選填，請移除問號後的參數）
+              LINE ID（請允許透過 ID 加入好友）
               <input
-                type="text"
-                autoComplete="url"
+                key="line"
+                name="lineId"
+                autoComplete="off"
                 autoCapitalize="none"
-                spellCheck={false}
-                inputMode="url"
-                placeholder="例如 www.example.com"
-                maxLength={limits.website}
-                name="website"
+                maxLength={limits.lineId}
+                required
                 readOnly={pending}
               />
             </label>
+          ) : (
             <label>
-              使用裝置（選填）
-              <select name="device" disabled={pending}>
+              回覆信箱
+              <input
+                key="email"
+                type="email"
+                name="reply"
+                autoComplete="email"
+                maxLength={limits.reply}
+                placeholder="hello@example.com"
+                required
+                readOnly={pending}
+              />
+            </label>
+          )}
+          <label>
+            你想解決什麼問題？
+            <select
+              name="issue"
+              value={issue}
+              disabled={pending}
+              onChange={(e) => select({ summary, issue: e.target.value })}
+            >
+              <option value="">選一項，或在下方直接描述</option>
+              <optgroup label="網站">
+                {websiteIssues.map((i) => (
+                  <option key={i}>{i}</option>
+                ))}
+              </optgroup>
+              <optgroup label="工作流程">
+                {workIssues.map((i) => (
+                  <option key={i}>{i}</option>
+                ))}
+              </optgroup>
+              <option>其他需求</option>
+            </select>
+          </label>
+          <label>
+            公開網址（選填，請移除問號後的參數）
+            <input
+              type="text"
+              autoComplete="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              inputMode="url"
+              placeholder="例如 www.example.com"
+              maxLength={limits.website}
+              name="website"
+              readOnly={pending}
+            />
+          </label>
+          {isWorkflow ? (
+            <label>
+              目前使用的工具（選填）
+              <select name="tool" disabled={pending}>
                 <option value="">請選擇</option>
-                {choices.device.map((i) => (
+                {choices.tool.map((i) => (
                   <option key={i}>{i}</option>
                 ))}
               </select>
             </label>
-          </>
-        )}
-        {(source || summary) && !length && (
-          <button
-            type="button"
-            className={styles.starter}
-            disabled={pending}
-            onClick={() => {
-              const field = form.current?.querySelector<HTMLTextAreaElement>(
-                'textarea[name="message"]',
-              )
-              if (!field || field.value) return
-              field.focus()
-              field.setRangeText(
-                summary || '我想了解「' + source?.name + '」的做法。我們目前的流程是',
-                0,
-                0,
-                'end',
-              )
-              field.dispatchEvent(new Event('input', { bubbles: true }))
-              setLength(field.value.length)
-            }}
-          >
-            {review
-              ? '帶入選好的工作困擾 ↓'
-              : summary
-                ? '將試算結果加入需求 ↓'
-                : '用這個案例開頭，接著寫需求 ↓'}
+          ) : (
+            <>
+              <label>
+                使用裝置（選填）
+                <select name="device" disabled={pending}>
+                  <option value="">請選擇</option>
+                  {choices.device.map((i) => (
+                    <option key={i}>{i}</option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
+          {checklist && (
+            <label>
+              自查摘要（隨表單送出）
+              <textarea name="checklist" value={summary} readOnly />
+            </label>
+          )}
+          {!checklist && (source || summary) && !length && (
+            <button
+              type="button"
+              className={styles.starter}
+              disabled={pending}
+              onClick={() => {
+                const field = form.current?.querySelector<HTMLTextAreaElement>(
+                  'textarea[name="message"]',
+                )
+                if (!field || field.value) return
+                field.focus()
+                field.setRangeText(
+                  summary || '我想了解「' + source?.name + '」的做法。我們目前的流程是',
+                  0,
+                  0,
+                  'end',
+                )
+                field.dispatchEvent(new Event('input', { bubbles: true }))
+                setLength(field.value.length)
+              }}
+            >
+              {review
+                ? '帶入選好的工作困擾 ↓'
+                : summary
+                  ? '將試算結果加入需求 ↓'
+                  : '用這個案例開頭，接著寫需求 ↓'}
+            </button>
+          )}
+          <label>
+            {issue ? '補充說明（選填）' : '請描述需求或選擇上方問題'}
+            <span className={styles.count}>
+              {length} / {limits.message}
+            </span>
+            <textarea
+              name="message"
+              maxLength={limits.message}
+              required={!issue}
+              readOnly={pending}
+              onChange={(event) => setLength(event.target.value.length)}
+              placeholder={
+                isWorkflow
+                  ? '每天要花兩小時，把 LINE 訂單整理到 Excel。'
+                  : '我用 AI 做好網站，表單顯示成功，信箱卻沒收到信。'
+              }
+            />
+          </label>
+          <p>
+            請勿填寫密碼或付款資訊。
+            <a className={styles.privacy} href="/privacy" target="_blank" rel="noopener">
+              隱私權說明（另開視窗）
+            </a>
+          </p>
+          {turnstile.enabled && <div ref={turnstile.container} />}
+          <button type="submit" className="cta" disabled={pending}>
+            {pending ? '送出中…' : '送出諮詢'}
           </button>
-        )}
-        <label>
-          {issue ? '補充說明（選填）' : '請描述需求或選擇上方問題'}
-          <span className={styles.count}>
-            {length} / {limits.message}
-          </span>
+          <button type="button" id="copy" onClick={copy} disabled={pending}>
+            複製信件內容
+          </button>
+          <div role="status" id="status">
+            {status}
+          </div>
           <textarea
-            name="message"
-            maxLength={limits.message}
-            required={!issue}
-            readOnly={pending}
-            onChange={(event) => setLength(event.target.value.length)}
-            placeholder={
-              isWorkflow
-                ? '每天要花兩小時，把 LINE 訂單整理到 Excel。'
-                : '我用 AI 做好網站，表單顯示成功，信箱卻沒收到信。'
-            }
+            hidden={!fallback}
+            value={fallback}
+            readOnly
+            aria-label="手動複製信件"
+            id="fallback"
+            onFocus={(event) => event.target.select()}
           />
-        </label>
-        <p>
-          請勿填寫密碼或付款資訊。
-          <a className={styles.privacy} href="/privacy" target="_blank" rel="noopener">
-            隱私權說明（另開視窗）
-          </a>
-        </p>
-        {turnstile.enabled && <div ref={turnstile.container} />}
-        <button type="submit" className="cta" disabled={pending}>
-          {pending ? '送出中…' : '送出諮詢'}
-        </button>
-        <button type="button" id="copy" onClick={copy} disabled={pending}>
-          複製信件內容
-        </button>
-        <div role="status" id="status">
-          {status}
-        </div>
-        <textarea
-          hidden={!fallback}
-          value={fallback}
-          readOnly
-          aria-label="手動複製信件"
-          id="fallback"
-          onFocus={(event) => event.target.select()}
-        />
-      </form>
+        </form>
+        <aside className={styles.steps}>
+          <h3>送出後，接下來怎麼做？</h3>
+          <ol>
+            <li>免費初談，先了解哪一步卡住了。</li>
+            <li>列出處理範圍、費用和驗收方式。</li>
+            <li>你同意後才開始，完成後一起測試。</li>
+          </ol>
+          <p>帳號由你保管。初談只需要公開資訊，請別傳密碼或金鑰。</p>
+        </aside>
+      </div>
       <a href="mailto:service@i-design.app">service@i-design.app ↗</a>
     </section>
   )
