@@ -44,7 +44,8 @@
   max-width: 900px;
   margin: 20px auto 48px;
   box-shadow: 5px 5px;
-  font-size: 18px;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 .panel fieldset {
   border: 0;
