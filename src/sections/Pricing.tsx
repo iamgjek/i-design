@@ -1,6 +1,6 @@
 import styles from './Editorial.module.css'
 import RateTable from './RateTable'
-import { faq } from '../content/pricing'
+import { faq, timing } from '../content/pricing'
 export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
   return (
     <section id="price" className={styles.edit}>
@@ -13,10 +13,12 @@ export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
             NT$0 <em>一起試試看</em>
           </h3>
           <p>網站有問題，帶上網址。想省下重複工作，帶一個去掉個資的範例。</p>
-          <p>自查與初談免費。動手修之前，先約好怎麼測、交付哪些紀錄，以及後續支援多久。</p>
+          <p>
+            自查免費，初談 {timing.consult}。驗收後同一問題保固 {timing.warranty}。
+          </p>
           <p>
             <strong>網站帳號由你掌握。</strong>
-            先用公開資訊判斷，確認合作再授予技術夥伴必要權限。修改前先備份，驗收後你可以移除權限。
+            先用公開資訊判斷，確認合作再授予我必要權限。修改前先備份，驗收後你可以移除權限。
           </p>
           <a href="#contact">填寫諮詢表單 ↓</a>
         </div>

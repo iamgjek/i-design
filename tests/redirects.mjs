@@ -37,3 +37,4 @@ for (const path of ['/', '/about', '/about' + query, '/sitemap.xml']) {
 test('unknown paths stay missing', () => check(site + '/missing/redirect-check', 404))
 
 test('old self-check guide sends visitors to the checklist', () => check(site + '/ai-website-checkup', 301, site + '/tools/website-checklist'))
+test('contact reaches the home consultation form', () => check(site + '/contact', 301, site + '/#contact'))

@@ -35,15 +35,15 @@ export default function About() {
           <p>
             有家仲介公司幫客人辦投保，同一個名字要在好幾張表上重寫。我忍不住問：「寫一次，剩下的讓電腦填，行不行？」
           </p>
-          <p>我的技術夥伴真的把它做出來了。現在填一次、核對一次，整套表單就能一起匯出。</p>
+          <p>工作室主人把這個想法做成了系統。現在填一次、核對一次，整套表單就能一起匯出。</p>
           <p>我負責問「這一步能不能省？」他負責動手，還得確認省了這一步，事情照樣做得好。</p>
           <div className={styles.related}>
-            <a href="/about">認識我和我的技術夥伴 →</a>
+            <a href="/about">認識懶豆與工作室主人 →</a>
             <a href="/cases">看實作案例 →</a>
           </div>
         </div>
       </div>
-      <h3>我的技術夥伴做過什麼？</h3>
+      <h3>工作室主人的經歷</h3>
       <ul className={styles.experience}>
         <li>
           <strong>10+ 年</strong>網站開發

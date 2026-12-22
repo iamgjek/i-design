@@ -56,6 +56,7 @@ let cards = [
  ("cases-insurance-automation","看護工投保","一次填兩張表","實作案例  /  PDF 文件自動化","coding"),
  ("about","你好，我是 Ian","討厭的「厭」","設計師  /  前端工程師  /  產品經理","coffee"),
  ("faq","第一次合作，","想先問什麼？","費用  /  時程  /  合作方式","wave"),
+ ("terms","服務條款","合作前先看","報價、驗收與保固","coffee"),
  ("privacy","隱私權說明","資料怎麼用？","諮詢信件與網站分析","think")
 ]
 func color(_ hex:Int)->NSColor {

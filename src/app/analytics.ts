@@ -15,6 +15,7 @@ type EventName =
   | 'view_case'
   | 'view_insights'
   | 'view_article'
+  | 'view_terms'
   | 'view_privacy'
   | 'assessment_start'
   | 'estimate_complete'
@@ -128,6 +129,7 @@ export function startAnalytics(path: string) {
   }
   const info = companyPages.find((p) => p.path === path)
   if (path === '/privacy') track('view_privacy')
+  else if (path === '/terms') track('view_terms')
   else if (info) track(info.event)
   else if (caseStudies.some((s) => s.path === path)) track('view_case')
   else if (path === insights.path) track('view_insights')

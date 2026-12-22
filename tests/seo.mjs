@@ -117,6 +117,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/about',
     '/faq',
     '/privacy',
+    '/terms',
     '/cases/ai-website-inquiry',
     '/cases/website-from-zero',
     '/cases/shopee2multi',
@@ -188,6 +189,36 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     assert.equal(readFileSync('dist' + new URL(image).pathname).readUInt16BE(), 0xffd8)
     images.add(image)
     assert.ok(sourceName(path))
+    const footer = doc.split('<footer').at(-1)
+    for (const word of [
+      '個人工作室',
+      '全台遠端服務',
+      '懶豆是品牌角色',
+      'Ian 本人',
+      'service@i-design.app',
+      'href="/terms"',
+    ])
+      assert.ok(footer.includes(word), path + word)
+    if (['/', '/terms', '/pricing', '/ai-website-rescue', '/faq'].includes(path)) {
+      const main = doc
+        .split('<main')[1]
+        .split('<section id="contact">')[0]
+        .replace(/<[^>]*>/g, '')
+      for (const word of [
+        '30 分鐘',
+        '1 個工作天內',
+        '3–5 個工作天',
+        '14 天',
+        '銀行轉帳',
+        '訂金依案件規模另議',
+        '診斷費',
+        '不收該項修復費',
+        '保固',
+        '同意',
+      ])
+        assert.ok(main.includes(word), path + word)
+      assert.doesNotMatch(main, /含稅|發票|收據/)
+    }
     titles.add(doc.match(/<title>(.+?)<\/title>/)[1])
     descriptions.add(doc.match(/content="([^"]+)" name="description"/)[1])
     for (const [, href] of doc.matchAll(/<a [^>]*href="([^"]+)"/g)) {
@@ -218,6 +249,12 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       graph.find((item) => item['@type'] === 'BreadcrumbList').itemListElement.at(-1).item,
       url,
     )
+    if (path === '/terms') {
+      assert.match(doc, /終止合作與退款/)
+      assert.match(doc, /逐案以書面/)
+      assert.match(doc, /不保證收錄時間、搜尋排名或詢問量/)
+      continue
+    }
     if (path === '/privacy') {
       assert.match(doc, /處理完畢後，i-design 會保留詢價信六個月，期滿後手動刪除/)
       continue
@@ -280,8 +317,8 @@ test('site navigation reaches all pages and service cards describe destinations'
   for (const [, slug] of readFileSync('dist/sitemap.xml', 'utf8').matchAll(
     /<loc>https:\/\/www\.i-design\.app(\/[^<]+)<\/loc>/g,
   )) {
-    if (slug === '/privacy') {
-      assert.ok(html.split('<footer')[1].includes('href="/privacy"'))
+    if (slug === '/privacy' || slug === '/terms') {
+      assert.ok(html.split('<footer')[1].includes('href="' + slug + '"'))
       continue
     }
     const parent = slug.startsWith('/cases/')

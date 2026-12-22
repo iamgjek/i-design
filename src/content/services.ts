@@ -5,8 +5,7 @@ export const services = [
     title: '網站上線與救援',
     price: '部署 NT$3,000 起 · 救援 NT$8,000 起',
     path: '/ai-website-rescue',
-    description:
-      '網站打不開、表單收不到信？挑一個最影響接單的問題，交給我的技術夥伴修，修完讓你親自驗收。',
+    description: '網站打不開、表單收不到信？挑一個最影響接單的問題，交給我修，修完讓你親自驗收。',
     action: '看修復與驗收方式',
   },
   {

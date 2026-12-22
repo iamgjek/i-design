@@ -1,3 +1,4 @@
+import { serviceTerms } from '../content/pricing'
 import styles from './Privacy.module.css'
 
 const sections = [
@@ -19,22 +20,28 @@ const sections = [
   ],
   [
     '如何管理自己的資料？',
-    '如要查詢、閱覽、取得複本、補充或更正資料，或要求停止蒐集、處理、利用或刪除，請寄信給 i-design，註明原詢價日期與需求。我們會在確認身分後回覆。',
+    '如要查詢、閱覽、取得複本、補充或更正資料，或要求停止蒐集、處理、利用或刪除，請寄信給 i-design，註明原詢價日期與需求。我會在確認身分後回覆。',
   ],
 ]
-export default function Privacy() {
+export default function Privacy({ terms }: { terms: boolean }) {
   return (
     <div className={styles.policy}>
       <a className={styles.back} href="/">
         ← 回到首頁
       </a>
-      <h1>隱私權說明</h1>
-      <p>這裡說明你瀏覽 i-design 或填寫免費諮詢表單時，哪些資料會被使用。</p>
+      <h1>{terms ? '服務條款' : '隱私權說明'}</h1>
+      {terms ? (
+        <p>
+          i-design 由個人工作室經營。以下說明合作前如何確認費用、驗收成果，以及遇到問題時如何處理。
+        </p>
+      ) : (
+        <p>這裡說明你瀏覽 i-design 或填寫免費諮詢表單時，哪些資料會被使用。</p>
+      )}
       <p>
         <a href="/about#ian">i-design 負責人</a>的聯絡信箱為{' '}
         <a href="mailto:service@i-design.app">service@i-design.app</a>。
       </p>
-      {sections.map(([q, a], index) => (
+      {(terms ? serviceTerms : sections).map(([q, a], index) => (
         <div key={q} className={styles.topic}>
           <h2>
             <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
