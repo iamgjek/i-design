@@ -13,6 +13,7 @@ export const paths = [
   '/privacy',
   '/terms',
   ...hubs.map((h) => h.path),
+  '/tools/website-checklist/sample',
   ...[...guides, ...companyPages].map((g) => g.path),
   ...caseStudies.map((s) => s.path),
   insights.path,
@@ -57,21 +58,24 @@ export function render(path: string) {
   const image =
     site + 'social/' + (path === '/' ? 'home' : path.slice(1).replaceAll('/', '-')) + '.jpg'
   const title = pageTitle(path)
-  const description = hub
-    ? hub.description
-    : path === '/terms'
-      ? '了解 i-design 個人工作室的全台遠端服務、免費諮詢、銀行轉帳、修復驗收、同問題保固及終止退款原則。'
-      : path === '/privacy'
-        ? '了解 i-design 如何使用詢價資料、保留詢價信、使用網站分析及處理資料相關要求。'
-        : info
-          ? info.description
-          : column
-            ? insights.description
-            : story
-              ? story.description
-              : guide
-                ? guide.price + '。' + guide.intro
-                : '用 AI 做好網站，卻卡在部署、Google 搜尋或表單收信？懶豆協助網站上線、問題排查與後續維護。傳公開網址免費初談，也可以先做八項自查。'
+  const description =
+    path === '/tools/website-checklist/sample'
+      ? '模擬範例：用懶豆網店示範八項網站自查報告的格式，含分類燈號、優先處理順序與驗收標準。做完免費自查會拿到同格式報告。'
+      : hub
+        ? hub.description
+        : path === '/terms'
+          ? '了解 i-design 個人工作室的全台遠端服務、免費諮詢、銀行轉帳、修復驗收、同問題保固及終止退款原則。'
+          : path === '/privacy'
+            ? '了解 i-design 如何使用詢價資料、保留詢價信、使用網站分析及處理資料相關要求。'
+            : info
+              ? info.description
+              : column
+                ? insights.description
+                : story
+                  ? story.description
+                  : guide
+                    ? guide.price + '。' + guide.intro
+                    : '用 AI 做好網站，卻卡在部署、Google 搜尋或表單收信？懶豆協助網站上線、問題排查與後續維護。傳公開網址免費初談，也可以先做八項自查。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,
@@ -94,7 +98,16 @@ export function render(path: string) {
       isPartOf: { '@id': site + '#website' },
       inLanguage: 'zh-TW',
     })
-  if (hub || info || guide || story || column || path === '/terms' || path === '/privacy') {
+  if (
+    hub ||
+    info ||
+    guide ||
+    story ||
+    column ||
+    path === '/terms' ||
+    path === '/privacy' ||
+    path === '/tools/website-checklist/sample'
+  ) {
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
@@ -110,7 +123,9 @@ export function render(path: string) {
               ? '服務條款'
               : path === '/privacy'
                 ? '隱私權說明'
-                : (hub?.name ?? info?.name ?? guide?.name ?? story?.name ?? insights.name),
+                : path === '/tools/website-checklist/sample'
+                  ? '範例報告'
+                  : (hub?.name ?? info?.name ?? guide?.name ?? story?.name ?? insights.name),
           item: url,
         },
       ].map(({ name, item }, i) => ({

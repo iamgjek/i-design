@@ -33,7 +33,10 @@ export default function GuidePage({
               </a>
               <Line>{pricing ? 'LINE 詢問報價' : '用 LINE 詢問'}</Line>
               {rescue ? (
-                <a href="/tools/website-checklist">先自己檢查 →</a>
+                <>
+                  <a href="/tools/website-checklist">先自己檢查 →</a>
+                  <a href="/tools/website-checklist/sample">先看範例報告 →</a>
+                </>
               ) : (
                 !pricing && <a href="/pricing">比較服務費用 →</a>
               )}

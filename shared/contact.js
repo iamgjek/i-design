@@ -30,7 +30,7 @@ export const limits = {
   nickname: 40,
   reply: 120,
   lineId: 40,
-  checklist: 300,
+  checklist: 1200,
   message: 400,
   issue: 32,
   website: 300,

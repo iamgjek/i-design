@@ -92,7 +92,7 @@ def check(browser, width):
     assert len(sent)==1 and sent[0]['source']=='/ai-automation'
     assert not any(v in str(events(page)) for v in ['測試','test@example.com','詢問文件自動化','utm_source'])
     page.goto(ORIGIN + 'tools/website-checklist')
-    page.get_by_role('checkbox').first.check()
+    page.get_by_role('radio', name='已確認').first.click()
     page.get_by_text('帶入自查摘要，免費諮詢').click()
     assert '1 / 8' in page.input_value('[name=checklist]')
     page.fill('[name=nickname]', '測試')

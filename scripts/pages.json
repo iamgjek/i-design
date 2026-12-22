@@ -20,11 +20,11 @@
     "date": "2026-12-22"
   },
   "/tools": {
-    "hash": "3df869e06f3389063ef545c2677f491179725a587e558e29e48b68054c140ca0",
+    "hash": "dc44ad93fe1b3917e5c09066f64171e4670a3ae084b835ce189098ccc0a53cff",
     "date": "2026-12-22"
   },
   "/tools/website-checklist": {
-    "hash": "642f59e3c88c10e9d760a45d8d64fdf6b7a5e054da28bf243009db581278a144",
+    "hash": "e865f9f7fa2ca96fd004ded0ac73b1bfa69cb2e2073e20107a1f41ca7a097ca3",
     "date": "2026-12-22"
   },
   "/tools/automation-time-calculator": {
@@ -35,8 +35,12 @@
     "hash": "208dab265b47f40621c7b59ecdd21f549a4fffad0556f6e76dc508d293c114ab",
     "date": "2026-12-21"
   },
+  "/tools/website-checklist/sample": {
+    "hash": "23c14afdce7a7d4007d2b67f7765e1b0db42e55c33e3656862593e5ef32344e2",
+    "date": "2026-12-22"
+  },
   "/ai-website-rescue": {
-    "hash": "72803939bf4116d989dba411744297e10e1b1126b07b6c75edfaefd2cd63a202",
+    "hash": "39a91d9d1e89e44ea36d37ea292309b17f2161ddc46253cd0b53f13f23c1067d",
     "date": "2026-12-22"
   },
   "/website-deployment": {
