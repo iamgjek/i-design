@@ -23,7 +23,6 @@
 }
 .wrap .form h2,
 .wrap .result h3 {
-  font-size: clamp(24px, 2.2vw, 36px);
   line-height: 1.4;
   margin: 14px 0;
   letter-spacing: -0.03em;

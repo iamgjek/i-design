@@ -4,7 +4,6 @@
   overflow: clip;
 }
 .edit h2 {
-  font-size: clamp(38px, 5.25vw, 110px);
   font-weight: 900;
   letter-spacing: -0.055em;
   margin: 24px 0 50px;
@@ -32,7 +31,6 @@
   line-height: 1.8;
 }
 .edit h3 {
-  font-size: clamp(22px, 2vw, 39px);
   margin: 14px 0;
 }
 .offers {
@@ -97,7 +95,7 @@ article:nth-child(3) .poster {
 }
 .story h2 {
   margin: 0 0 28px;
-  font-size: clamp(38px, 5vw, 96px);
+
   line-height: 1.18;
 }
 .badge {
@@ -192,24 +190,6 @@ article:nth-child(3) .poster {
   align-items: start;
   grid-template-columns: 1fr 2.1fr;
 }
-.questions summary {
-  list-style: none;
-  font-size: 18px;
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  align-items: center;
-}
-.questions summary:after {
-  content: '＋';
-  font-size: 23px;
-}
-.questions details {
-  padding: 18px 0;
-}
-.questions details:last-child {
-  border-bottom: 1px solid;
-}
 main .offers {
   padding: 18px 0 32px;
 }
@@ -283,9 +263,6 @@ main .bill:after {
     width: 58%;
     max-width: 320px;
   }
-  .story h2 {
-    font-size: clamp(36px, 7vw, 68px);
-  }
   .edit article {
     flex-direction: row;
     align-items: center;
@@ -314,7 +291,6 @@ main .bill:after {
     padding: 44px 6vw;
   }
   .edit h2 {
-    font-size: 8vw;
     margin: 20px 0 28px;
   }
   .edit h2 span {
@@ -343,14 +319,8 @@ main .bill:after {
     display: block;
     margin-bottom: 4px;
   }
-  .edit .story h2 {
-    font-size: 10vw;
-  }
   .story {
     margin-top: 24px;
-  }
-  .questions summary {
-    font-size: 16px;
   }
 }
 
@@ -453,7 +423,6 @@ main .bill:after {
   margin: 0;
   padding-bottom: 14px;
   border-bottom: 2px solid;
-  font-size: clamp(20px, 1.55vw, 26px);
 }
 .serviceLinks h3::before {
   content: '';

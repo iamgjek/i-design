@@ -20,7 +20,7 @@ export default function Home({ setSummary, estimate }: PageProps) {
       <Pricing estimate={estimate} />
       <Discovery onSelect={setSummary} />
       <section className={css.edit}>
-        <small>FREE TOOLS</small>
+        <small>06　 /　 FREE TOOLS</small>
         <h2>先自己試試看</h2>
         <Tools />
         <a href="/tools">所有免費工具 →</a>

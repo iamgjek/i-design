@@ -1,7 +1,7 @@
 import { priceOf } from './pricing'
 export const services = [
   {
-    label: '01 / WEBSITE',
+    label: 'WEBSITE',
     title: '網站上線與救援',
     price: '部署 NT$3,000 起 · 救援 NT$8,000 起',
     path: '/ai-website-rescue',
@@ -9,7 +9,7 @@ export const services = [
     action: '看修復與驗收方式',
   },
   {
-    label: '02 / INQUIRY',
+    label: 'INQUIRY',
     title: '接住每一筆詢問',
     price: priceOf('詢價不漏接'),
     path: '/inquiry-follow-up',
@@ -17,7 +17,7 @@ export const services = [
     action: '看詢價流程',
   },
   {
-    label: '03 / AUTOMATION',
+    label: 'AUTOMATION',
     title: '省下重複工作',
     price: '小工具 NT$5,000 起 · 自動化 NT$15,000 起',
     path: '/ai-automation',

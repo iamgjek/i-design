@@ -1,3 +1,4 @@
+import FaqItem from './FaqItem'
 import { Line } from '../components/layout/Line'
 import { useState } from 'react'
 import {
@@ -154,8 +155,8 @@ export function Tools() {
     <div className={css.cards}>
       {toolPages.map((item, i) => (
         <a key={item.path} href={item.path}>
-          <small>0{i + 1}　/　免費</small>
-          <strong>{item.name} →</strong>
+          <small>免費工具</small>
+          <h3>{item.name} →</h3>
           <span>
             {
               [
@@ -181,20 +182,42 @@ export default function Hub({
   const work = path === workflow || path === timeCost
   return (
     <div className={guide.guide}>
-      <div className={css.head}>
-        <div className={guide.crumb}>
-          <a href="/">首頁</a>
-          {path.startsWith('/tools/') && (
-            <>
-              　/　<a href={toolsHome}>免費工具</a>
-            </>
+      <div className={path === checklist ? guide.cover : css.head}>
+        <div>
+          <div className={guide.crumb}>
+            <a href="/">首頁</a>
+            {path.startsWith('/tools/') && (
+              <>
+                　/　<a href={toolsHome}>免費工具</a>
+              </>
+            )}
+            　/　{name}
+          </div>
+          <h1>{name}</h1>
+          <p>{description}</p>
+          {path === checklist && (
+            <div className={guide.actions}>
+              <a className="cta" href="#check-start">
+                開始自查 ↓
+              </a>
+              <a href="/ai-website-rescue">看看怎麼修 →</a>
+            </div>
           )}
-          　/　{name}
         </div>
-        <h1>{name}</h1>
-        <p>{description}</p>
+        {path === checklist && (
+          <aside className={guide.ticket}>
+            <small>懶豆工具箱　/　CHECKLIST</small>
+            <img src="/lazy-bean/coding.svg" width="260" height="230" alt="" />
+            <strong>八項自查 · 不必登入</strong>
+          </aside>
+        )}
       </div>
-      {path === toolsHome && <Tools />}
+      {path === toolsHome && (
+        <>
+          <h2>選一項工具開始</h2>
+          <Tools />
+        </>
+      )}
       {path === website && (
         <>
           <div className={css.links}>
@@ -203,15 +226,16 @@ export default function Hub({
             </a>
             <a href={checklist}>先免費自查 →</a>
           </div>
+          <h2>依網站問題找解法</h2>
           <div className={css.cards}>
             {rescueGuides.map((g) => (
               <a key={g.path} href={g.path}>
-                <strong>{g.name} →</strong>
+                <h3>{g.name} →</h3>
                 <span>{g.tips[0]}</span>
               </a>
             ))}
             <a href={checklist}>
-              <strong>還不確定？免費自查 →</strong>
+              <h3>還不確定？免費自查 →</h3>
               <span>先用八個問題確認網站現況。</span>
             </a>
           </div>
@@ -229,7 +253,9 @@ export default function Hub({
       {path === workflow && <Discovery standalone onSelect={onSelect} />}
       {path === checklist && (
         <>
-          <h2>先走一次客人的詢問流程</h2>
+          <h2 id="check-start" tabIndex={-1}>
+            先走一次客人的詢問流程
+          </h2>
           <p>
             挑一個希望客人找到的服務頁。先在 Search Console
             確認收錄，再用手機從該頁送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。卡住的步驟先別勾。
@@ -282,10 +308,9 @@ export default function Hub({
         <h2>常見問題</h2>
         <div>
           {questions.map(([q, a]) => (
-            <details key={q}>
-              <summary>{q}</summary>
+            <FaqItem key={q} question={q}>
               <p>{a}</p>
-            </details>
+            </FaqItem>
           ))}
         </div>
       </div>

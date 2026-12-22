@@ -73,13 +73,13 @@ export default function Contact({ path, summary }: { path: string; summary: stri
   return (
     <section id="contact">
       {path === '/' ? (
-        <small className={styles.homeLabel}>08　 /　 COFFEE TIME</small>
+        <small className={styles.homeLabel}>09　 /　 COFFEE TIME</small>
       ) : (
         <small>COFFEE TIME</small>
       )}
+      <h2>免費諮詢</h2>
       {review ? (
         <>
-          <h2>{work ? '聊聊最花時間的工作' : '免費諮詢'}</h2>
           {work ? (
             <p>說說平常怎麼做、一天幾次、用哪些工具。初談免費，可以先用去掉個資的範例討論。</p>
           ) : (
@@ -98,13 +98,9 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           )}
         </>
       ) : checklist ? (
-        <>
-          <h2>免費諮詢</h2>
-          <p>自查摘要會隨表單送出。未勾選代表尚待確認。</p>
-        </>
+        <p>自查摘要會隨表單送出。未勾選代表尚待確認。</p>
       ) : summary ? (
         <>
-          <h2>免費諮詢</h2>
           <p>{summary}</p>
           <p>
             {length
@@ -113,35 +109,21 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           </p>
         </>
       ) : rescue ? (
-        <>
-          <h2>客人卡在哪一步？</h2>
-          <p>
-            貼上公開網址，說說你在哪一步卡住、原本希望看到什麼結果。初談免費，先確認處理範圍和驗收方式。
-          </p>
-        </>
+        <p>
+          貼上公開網址，說說你在哪一步卡住、原本希望看到什麼結果。初談免費，先確認處理範圍和驗收方式。
+        </p>
       ) : source ? (
-        <>
-          <h2>想聊聊類似的需求？</h2>
-          <p>正在看「{source.name}」。免費諮詢時，先說說目前怎麼做、哪一步最花時間就好。</p>
-        </>
+        <p>正在看「{source.name}」。免費諮詢時，先說說目前怎麼做、哪一步最花時間就好。</p>
       ) : path === '/about' ? (
         <>
-          <h2>最近，有什麼讓你很討厭的事嗎？</h2>
           <p>
-            說來聽聽，搞不好我也討厭。
+            每天最不想重做的事是什麼？說來聽聽，搞不好我也討厭。
             <br />
-            而且，剛好知道怎麼解決。
+            我們一起找出可以省下的步驟。
           </p>
         </>
       ) : (
-        <>
-          <h2>
-            有預算，我們聊合作
-            <br />
-            沒預算，我們交朋友
-          </h2>
-          <p>有網站可以附上公開網址，說說你卡在哪一步。還在規劃也可以先聊。</p>
-        </>
+        <p>有網站可以附上公開網址，說說你卡在哪一步。還在規劃也可以先聊。</p>
       )}
       {path === '/about' && (
         <p>

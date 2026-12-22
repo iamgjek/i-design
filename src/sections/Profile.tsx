@@ -16,6 +16,12 @@ export default function Profile({ headline }: { headline: string }) {
             <span className={profile.pun}>討厭的「厭」。</span>
           </h1>
           <p>i-design 是我經營的個人工作室。懶豆是品牌角色，從初談到交付都由我本人執行。</p>
+          <div className={styles.actions}>
+            <a className="cta" href="#contact">
+              聊聊你的網站 ↓
+            </a>
+            <a href="/cases">看實作案例 →</a>
+          </div>
           <p>
             全台遠端服務 · <a href="mailto:service@i-design.app">service@i-design.app</a> ·{' '}
             <a href="/terms">服務條款</a>

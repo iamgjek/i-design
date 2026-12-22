@@ -1,3 +1,4 @@
+import FaqItem from './FaqItem'
 import RelatedLinks from './RelatedLinks'
 import { rescueGuides } from '../content/rescue'
 import { siteGuides } from '../content/siteGuides'
@@ -42,7 +43,7 @@ export function ReadingList({ items }: { items: Story[] }) {
           />
           <div>
             <small>{item.label}</small>
-            <h2>{item.headline}</h2>
+            <h3>{item.headline}</h3>
             <p>{item.description}</p>
             <strong>閱讀　{item.name} →</strong>
           </div>
@@ -51,75 +52,82 @@ export function ReadingList({ items }: { items: Story[] }) {
     </div>
   )
 }
+const grouped = new Set([...rescueGuides, ...workGuides, ...siteGuides].map((item) => item.path))
+const topics: { id: string; title: string; label: string; items: Story[] }[] = [
+  {
+    id: 'rescue-topics',
+    title: '網站做好了，卡在哪一步？',
+    label: '網站救援',
+    items: rescueGuides,
+  },
+  { id: 'site-topics', title: '第一次架站，從哪裡開始？', label: '從零建站', items: siteGuides },
+  { id: 'work-topics', title: '哪件事最常耽誤你？', label: '日常工作', items: workGuides },
+  {
+    id: 'planning-topics',
+    title: '怎麼選工具、整理需求？',
+    label: '工具與規劃',
+    items: articles.filter((item) => !grouped.has(item.path)),
+  },
+]
 export function Insights() {
   return (
     <div className={guide.guide}>
-      <div className={styles.intro}>
-        <a href="/">首頁</a>　/　{insights.name}
-        <h1>{insights.name}</h1>
-        <p>{insights.description}</p>
-        <div className={guide.actions}>
-          <a className="cta" href="#contact">
-            免費諮詢 ↓
-          </a>
-          <a href="/cases">實作案例 →</a>
+      <div className={guide.cover}>
+        <div>
+          <div className={guide.crumb}>
+            <a href="/">首頁</a>　/　{insights.name}
+          </div>
+          <h1>{insights.name}</h1>
+          <p>{insights.description}</p>
+          <div className={guide.actions}>
+            <a className="cta" href="#contact">
+              免費諮詢 ↓
+            </a>
+            <a href="/cases">實作案例 →</a>
+          </div>
         </div>
+        <aside className={guide.ticket}>
+          <small>懶豆筆記　/　GUIDES</small>
+          <img src="/lazy-bean/think.svg" width="260" height="230" alt="" />
+          <strong>
+            {topics.length} 個主題 · {articles.length} 篇指南
+          </strong>
+        </aside>
       </div>
-      <section className={styles.shortcuts} aria-labelledby="rescue-topics">
-        <h2 id="rescue-topics">網站做好了，卡在哪一步？</h2>
-        <ul>
-          {rescueGuides.map((item) => (
-            <li key={item.path}>
-              <a href={item.path}>
-                {item.title}
-                <span aria-hidden="true">→</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className={styles.shortcuts} aria-labelledby="work-topics">
-        <h2 id="work-topics">哪件事最常耽誤你？</h2>
-        <ul>
-          {workGuides.map((item) => (
-            <li key={item.path}>
-              <a href={item.path}>
-                {item.prompt}
-                <span aria-hidden="true">→</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className={styles.shortcuts} aria-labelledby="site-topics">
-        <h2 id="site-topics">第一次架站，從哪裡開始？</h2>
-        <ul>
-          {siteGuides.map((item) => (
-            <li key={item.path}>
-              <a href={item.path}>
-                {item.headline}
-                <span aria-hidden="true">→</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <ReadingList items={articles} />
+      <div className={styles.topics} role="navigation" aria-label="文章主題">
+        {topics.map((t) => (
+          <a key={t.id} href={'#' + t.id}>
+            {t.label} · {t.items.length}
+          </a>
+        ))}
+      </div>
+      {topics.map((t) => (
+        <section key={t.id} className={styles.topic} aria-labelledby={t.id}>
+          <h2 id={t.id} tabIndex={-1}>
+            {t.title}
+          </h2>
+          <ReadingList items={t.items} />
+        </section>
+      ))}
+      <div className={guide.actions}>
+        <a className="cta" href="/ai-website-rescue">
+          找人修網站 →
+        </a>
+        <a href="/tools/website-checklist">先做免費八項自查 →</a>
+      </div>
       <div className={guide.split}>
         <h2>讀完怎麼開始？</h2>
         <div>
-          <details>
-            <summary>需要先整理整間公司的流程嗎？</summary>
+          <FaqItem question="需要先整理整間公司的流程嗎？">
             <p>挑一件每週重複的工作，記下開始和結束的時間，帶一個正常例子和一個例外來討論。</p>
-          </details>
-          <details>
-            <summary>可以先看一個實例嗎？</summary>
+          </FaqItem>
+          <FaqItem question="可以先看一個實例嗎？">
             <p>
               <a className={guide.more} href="/cases/insurance-automation">
                 看兩份投保文件怎麼共用資料 →
               </a>
             </p>
-          </details>
+          </FaqItem>
         </div>
       </div>
     </div>
@@ -322,10 +330,9 @@ export default function StoryPage({ story }: { story: Story }) {
         <h2>常見問題</h2>
         <div>
           {story.faqs.map(([q, a]) => (
-            <details key={q}>
-              <summary>{q}</summary>
+            <FaqItem key={q} question={q}>
               <p>{a}</p>
-            </details>
+            </FaqItem>
           ))}
         </div>
       </div>

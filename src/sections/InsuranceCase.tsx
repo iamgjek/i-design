@@ -1,3 +1,4 @@
+import FaqItem from './FaqItem'
 import RelatedLinks from './RelatedLinks'
 import { useState } from 'react'
 
@@ -114,19 +115,17 @@ export default function InsuranceCase() {
         <div className={layout.split}>
           <h2>常見問題</h2>
           <div>
-            <details>
-              <summary>沒有 AI，也能自動填寫 PDF 嗎？</summary>
+            <FaqItem question="沒有 AI，也能自動填寫 PDF 嗎？">
               <p>
                 可以。只要表格版面固定，就能把欄位對應到指定位置。這個專案把 PDF
                 套版和文字辨識分開，辨識不清時也可以人工輸入。
               </p>
-            </details>
-            <details>
-              <summary>公司也有很多表單，從哪一張開始？</summary>
+            </FaqItem>
+            <FaqItem question="公司也有很多表單，從哪一張開始？">
               <p>
                 挑兩張經常一起填的空白表單，把重複欄位圈起來，再找一個常退回修改的例子。初談只需描述流程，請勿傳送證件、印鑑或真實客戶資料。
               </p>
-            </details>
+            </FaqItem>
           </div>
         </div>
         <RelatedLinks

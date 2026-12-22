@@ -1,3 +1,4 @@
+import FaqItem from './FaqItem'
 import RelatedLinks from './RelatedLinks'
 import { articles } from '../content/stories'
 import { insurance } from '../content/insurance'
@@ -114,10 +115,9 @@ export default function GuidePage({
           <h2>常見問題</h2>
           <div>
             {g.questions.map(([q, a]) => (
-              <details key={q}>
-                <summary>{q}</summary>
+              <FaqItem key={q} question={q}>
                 <p>{a}</p>
-              </details>
+              </FaqItem>
             ))}
           </div>
         </div>

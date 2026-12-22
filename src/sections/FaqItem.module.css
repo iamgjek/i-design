@@ -1,0 +1,38 @@
+.item {
+  padding: 12px 0;
+  border-top: 1px solid #291d1640;
+}
+.item:last-child {
+  border-bottom: 1px solid #291d1640;
+}
+.item > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  gap: 16px;
+  min-height: 44px;
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.55;
+}
+.item > summary::after {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--honey);
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  content: '＋';
+}
+.item[open] > summary::after {
+  background: var(--navy);
+  color: var(--cream);
+  content: '−';
+}
+.item[open] > summary {
+  color: var(--navy);
+}
