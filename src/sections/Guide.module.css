@@ -32,13 +32,13 @@
   align-items: center;
   min-height: var(--tap-size);
 }
-.actions a + a {
+.actions a:not(:global(.cta)) {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-size);
 }
 .crumb a,
-.actions a + a {
+.actions a:not(:global(.cta)) {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
@@ -65,7 +65,7 @@
 .actions {
   margin-top: 32px;
 }
-.actions a + a {
+.actions a:not(:global(.cta)) {
   display: flex;
   align-items: center;
   min-height: 44px;

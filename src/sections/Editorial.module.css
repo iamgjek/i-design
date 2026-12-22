@@ -466,3 +466,11 @@ main .bill:after {
     grid-column: auto;
   }
 }
+.edit > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  font-weight: bold;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}

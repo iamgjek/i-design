@@ -639,3 +639,16 @@ h2 {
 h3 {
   font-size: var(--heading-3);
 }
+
+/* Link hit areas: at least --tap-size tall without changing type size */
+main p a:not(.cta),
+main li a:not(.cta) {
+  padding-block: 14px;
+  margin-block: -14px;
+}
+main section > a:not(.cta),
+main .links a:not(.cta) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+}
