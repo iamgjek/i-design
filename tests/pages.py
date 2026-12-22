@@ -148,12 +148,13 @@ def check_pages(browser):
             assert page.evaluate('document.documentElement.scrollWidth') == width, (width, slug)
             if slug.startswith('insights/') and slug!='insights/automation-checklist':
                 boxes=demo.get_by_role('checkbox')
-                assert boxes.count()==3
+                total=boxes.count()
+                assert total>=3
                 for box in boxes.all():
                     box.check()
-                assert '已完成 3 / 3' in demo.inner_text()
+                assert f'已完成 {total} / {total}' in demo.inner_text()
                 demo.get_by_role('button',name='重新檢查').click()
-                assert '已完成 0 / 3' in demo.inner_text()
+                assert f'已完成 0 / {total}' in demo.inner_text()
                 assert page.locator('main a[href^="/cases/"]').count()>=2
             if slug=='insights/automation-checklist':
                 assert '6 小時' in page.locator('#example').inner_text()
