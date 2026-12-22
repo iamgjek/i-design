@@ -1,8 +1,8 @@
 export type CheckStatus = 'ok' | 'bad' | 'unknown'
 
 export const statusLabel: Record<CheckStatus, string> = {
-  ok: '已確認',
-  bad: '測了有問題',
+  ok: '正常',
+  bad: '有問題',
   unknown: '還沒測',
 }
 
@@ -128,7 +128,7 @@ export function summarySentence(state: CheckState): string {
   if (bad) return `有 ${bad} 件事已經確認出問題。先修最影響接單的那件，其他先放著。`
   if (unknown)
     return `網站可能沒壞，但有 ${unknown} 件事你還沒親自證明。客人找不找得到你、聯絡不聯絡得上，現在是猜的。`
-  return '八項都親自確認過。改版、換主機或換人交接後，記得再測一次。'
+  return '八項都親自確認正常。改版、換主機或換人交接後，記得再測一次。'
 }
 
 /** Red first, then yellow; within a light, impact order (array order). */
@@ -184,7 +184,7 @@ export function formSummary(state: CheckState): string {
   const unknown = counts('unknown')
   const ok = counts('ok')
   const parts = [
-    '網站自查：已確認 ' +
+    '網站自查：正常 ' +
       ok.length +
       ' / 8，有問題 ' +
       bad.length +

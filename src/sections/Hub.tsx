@@ -101,7 +101,7 @@ export default function Hub({
   const work = path === workflow || path === timeCost
   return (
     <div className={guide.guide}>
-      <div className={path === checklist ? guide.cover : css.head}>
+      <div className={path === checklist ? guide.coverNarrow : css.head}>
         <div>
           <div className={guide.crumb}>
             <a href="/">首頁</a>
@@ -115,24 +115,10 @@ export default function Hub({
             <span>{name}</span>
           </div>
           <h1>{name}</h1>
-          <p>{description}</p>
-          {path === checklist && (
-            <div className={guide.actions}>
-              <a className="cta" href="#check-start">
-                開始自查 ↓
-              </a>
-              <a href="/tools/website-checklist/sample">先看範例報告 →</a>
-              <a href="/ai-website-rescue">看看怎麼修 →</a>
-            </div>
-          )}
+          <p>
+            {path === checklist ? '八個問題，親自測過再回答。做完拿到一份檢查報告。' : description}
+          </p>
         </div>
-        {path === checklist && (
-          <aside className={guide.ticket}>
-            <small>懶豆工具箱　/　CHECKLIST</small>
-            <img src="/lazy-bean/coding.svg" width="260" height="230" alt="" />
-            <strong>八項自查 · 不必登入</strong>
-          </aside>
-        )}
       </div>
       {path === toolsHome && (
         <>
@@ -178,14 +164,14 @@ export default function Hub({
       {path === workflow && <Discovery standalone onSelect={onSelect} />}
       {path === checklist && (
         <>
-          <h2 id="check-start" tabIndex={-1}>
-            先走一次客人的詢問流程
-          </h2>
+          <div id="check-start">
+            <Check onSelect={onSelect} />
+          </div>
+          <h2>先走一次客人的詢問流程</h2>
           <p>
             挑一個希望客人找到的服務頁。先在 Search Console
-            確認收錄，再用手機從該頁送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。卡住的步驟先別勾。
+            確認收錄，再用手機從該頁送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。卡住的步驟先別選「正常」。
           </p>
-          <Check onSelect={onSelect} />
         </>
       )}
       {path === timeCost && (

@@ -30,19 +30,28 @@ function Light({ status }: { status: CheckStatus }) {
   )
 }
 
-function Report({ state, summary }: { state: CheckState; summary?: string }) {
+function Report({
+  state,
+  summary,
+  hideSummary,
+}: {
+  state: CheckState
+  summary?: string
+  hideSummary?: boolean
+}) {
   const top = topThree(state)
   const dont = dontList(state)
   const allOk = checkItems.every((item) => state[item.id].status === 'ok')
   return (
     <div className={css.report}>
-      <div className={css.summaryCard}>
-        <span className={css.eyebrow}>CHECK REPORT ✳</span>
-        <p className={css.summary} role="status">
-          {summary ?? summarySentence(state)}
-        </p>
-        <img src="/lazy-bean/think.svg" width="96" height="86" alt="" />
-      </div>
+      {!hideSummary && (
+        <div className={css.summaryCard}>
+          <p className={css.summary} role="status">
+            {summary ?? summarySentence(state)}
+          </p>
+          <img src="/lazy-bean/think.svg" width="96" height="86" alt="" />
+        </div>
+      )}
       <ul className={css.lights}>
         {categories.map((category) => (
           <li key={category}>
@@ -104,12 +113,14 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
   const [savedDate, setSavedDate] = useState('')
   const [notice, setNotice] = useState('')
   const [started, setStarted] = useState(false)
+  const [touched, setTouched] = useState<string[]>([])
+  const [openNotes, setOpenNotes] = useState<string[]>([])
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(storageKey)
       if (!raw) return
-      const saved = JSON.parse(raw) as { date?: string; state?: CheckState }
+      const saved = JSON.parse(raw) as { date?: string; state?: CheckState; touched?: string[] }
       if (saved.state) {
         const next = emptyState()
         for (const item of checkItems) {
@@ -119,6 +130,14 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
         }
         setState(next)
         setStarted(true)
+        setTouched(
+          Array.isArray(saved.touched)
+            ? saved.touched.filter((id) => checkItems.some((item) => item.id === id))
+            : checkItems
+                .filter((item) => next[item.id].status !== 'unknown' || next[item.id].note)
+                .map((item) => item.id),
+        )
+        setOpenNotes(checkItems.filter((item) => next[item.id].note).map((item) => item.id))
       }
       if (saved.date) setSavedDate(saved.date)
     } catch {
@@ -126,11 +145,11 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
     }
   }, [])
 
-  function save(next: CheckState) {
+  function save(next: CheckState, nextTouched = touched) {
     const date = new Date().toLocaleDateString('en-CA')
     setSavedDate(date)
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ date, state: next }))
+      localStorage.setItem(storageKey, JSON.stringify({ date, state: next, touched: nextTouched }))
     } catch {
       /* storage unavailable */
     }
@@ -145,8 +164,10 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
     track('website_check_status', undefined, 'checklist', undefined, undefined, { id, status })
     if (checkItems.every((item) => next[item.id].status === 'ok'))
       track('website_check_complete', undefined, 'checklist', undefined, 0)
+    const nextTouched = touched.includes(id) ? touched : [...touched, id]
+    setTouched(nextTouched)
     setState(next)
-    save(next)
+    save(next, nextTouched)
     onSelect('')
   }
 
@@ -160,6 +181,8 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
   function reset() {
     const next = emptyState()
     setState(next)
+    setTouched([])
+    setOpenNotes([])
     setStarted(false)
     setSavedDate('')
     setNotice('')
@@ -185,16 +208,6 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
     }
   }
 
-  function download() {
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = '網站自查報告-' + today + '.txt'
-    link.click()
-    URL.revokeObjectURL(url)
-    track('website_check_download', undefined, 'checklist')
-  }
-
   const counts = (status: CheckStatus) =>
     checkItems.filter((item) => state[item.id].status === status).length
   return (
@@ -202,12 +215,12 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
       <div className={css.panelHead}>
         <span className={css.eyebrow}>WEBSITE CHECKLIST ✳ 八項自查</span>
         <div className={css.chips} role="status">
-          <span className={css.chip + ' ' + css.ok}>● 已確認 {counts('ok')} / 8</span>
+          <span className={css.chip + ' ' + css.ok}>● 正常 {counts('ok')}</span>
           <span className={css.chip + ' ' + css.bad}>● 有問題 {counts('bad')}</span>
           <span className={css.chip + ' ' + css.unknown}>● 還沒測 {counts('unknown')}</span>
         </div>
         <p className={css.meta}>
-          紀錄只存在這台裝置，不會上傳。
+          已回答 {touched.length} / 8。 紀錄只存在這台裝置，不會上傳。
           {savedDate && '上次自查：' + savedDate + '。'}
           <a href="/tools/website-checklist/sample">先看範例報告 →</a>
         </p>
@@ -248,52 +261,80 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
                       </button>
                     ))}
                   </div>
-                  <label className={css.note}>
-                    實測紀錄（選填，不要填密碼或客戶個資）
-                    <input
-                      type="text"
-                      data-clarity-mask="true"
-                      maxLength={80}
-                      placeholder={item.placeholder}
-                      value={state[item.id].note}
-                      onChange={(e) => note(item.id, e.target.value)}
-                    />
-                  </label>
+                  {openNotes.includes(item.id) ? (
+                    <label className={css.note}>
+                      實測紀錄（選填，不要填密碼或客戶個資）
+                      <input
+                        type="text"
+                        data-clarity-mask="true"
+                        maxLength={80}
+                        placeholder={item.placeholder}
+                        value={state[item.id].note}
+                        onChange={(e) => note(item.id, e.target.value)}
+                      />
+                    </label>
+                  ) : (
+                    <button
+                      type="button"
+                      className={css.noteToggle}
+                      onClick={() => setOpenNotes([...openNotes, item.id])}
+                    >
+                      ＋ 加一句實測紀錄
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
         </fieldset>
       ))}
-      <h3 className={css.reportTitle}>你的自查報告</h3>
-      <Report state={state} />
-      <div className={css.actions}>
-        <a
-          className={css.actionPrimary}
-          href="#contact"
-          onClick={() => {
-            onSelect(formSummary(state))
-            track('website_check_share', undefined, 'checklist', undefined, pending)
-          }}
-        >
-          帶入自查摘要，免費諮詢 ↓
-        </a>
-        <button type="button" className={css.actionButton} onClick={copy}>
-          複製摘要
-        </button>
-        <button type="button" className={css.actionButton} onClick={download}>
-          下載摘要（.txt）
-        </button>
-        <span
-          onClick={() => {
-            void navigator.clipboard?.writeText(text).catch(() => {})
-          }}
-        >
-          <Line>用 LINE 討論自查結果（先複製摘要）</Line>
-        </span>
-        <button type="button" className={css.actionLink} onClick={reset}>
-          重新檢查
-        </button>
-      </div>
+      {touched.length === 0 ? (
+        <p className={css.guidance}>回答第一項，報告就會開始長出來。</p>
+      ) : (
+        <>
+          <h3 className={css.reportTitle}>你的自查報告</h3>
+          {touched.length < 8 && (
+            <p className={css.guidance}>
+              已回答 {touched.length} / 8，還剩 {8 - touched.length} 項。答完，報告完整展開。
+            </p>
+          )}
+          <Report state={state} />
+          <div className={css.actions}>
+            <a
+              className={css.actionPrimary}
+              href="#contact"
+              onClick={() => {
+                onSelect(formSummary(state))
+                track('website_check_share', undefined, 'checklist', undefined, pending)
+              }}
+            >
+              帶著結果免費諮詢 ↓
+            </a>
+            <button type="button" className={css.actionLink} onClick={copy}>
+              複製摘要
+            </button>
+            <span
+              onClick={() => {
+                void navigator.clipboard?.writeText(text).catch(() => {})
+              }}
+            >
+              <Line>用 LINE 討論（先複製摘要）</Line>
+            </span>
+            <button type="button" className={css.actionLink} onClick={reset}>
+              重新檢查
+            </button>
+          </div>
+          <a
+            className={css.stickyCta}
+            href="#contact"
+            onClick={() => {
+              onSelect(formSummary(state))
+              track('website_check_share', undefined, 'checklist', undefined, pending)
+            }}
+          >
+            帶著結果免費諮詢 ↓
+          </a>
+        </>
+      )}
       {notice && <p role="status">{notice}</p>}
     </div>
   )
@@ -303,19 +344,19 @@ export function SampleReport() {
   return (
     <div className={css.sample}>
       <div className={css.sampleHead}>
-        <span className={css.sampleChip}>範例報告 ✳ 模擬</span>
-        <h2>懶豆網店（模擬）</h2>
-        <p className={css.sampleDate}>
-          檢查日期：2026-12-22。品牌與數據皆為模擬，不是真實客戶案例。做完免費自查，你會拿到同格式的報告。
+        <span className={css.sampleChip}>範例報告 ✳ 品牌與數據皆為模擬</span>
+        <h2>懶豆網店</h2>
+        <p className={css.sampleDate}>檢查日期：2026-12-22</p>
+        <p className={css.summary}>
+          有 2 件事已經確認出問題：表單收不到信、Google
+          找不到主要服務頁。先修這兩件，廣告和新文章先放著。
         </p>
+        <img src="/lazy-bean/think.svg" width="96" height="86" alt="" />
       </div>
-      <Report
-        state={sampleState}
-        summary="有 2 件事已經確認出問題：表單收不到信、Google 找不到主要服務頁。先修這兩件，廣告和新文章先放著。"
-      />
+      <Report state={sampleState} hideSummary />
       <h3>八項逐項結果</h3>
       {checkItems.map((item) => (
-        <details key={item.id} className={css.detail}>
+        <details key={item.id} className={css.detail} open>
           <summary>
             <span>{item.name}</span>
             <Light status={sampleState[item.id].status} />
@@ -348,7 +389,7 @@ export function SampleReport() {
         <a className="cta" href="/tools/website-checklist">
           做我的免費自查 ↓
         </a>
-        <a className={css.actionButton} href="/tools/website-checklist#contact">
+        <a className={css.actionLink} href="/tools/website-checklist#contact">
           帶著自查結果免費諮詢 →
         </a>
       </div>
