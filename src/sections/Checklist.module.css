@@ -625,3 +625,7 @@
     padding: 28px 24px 96px;
   }
 }
+
+.chipsIdle .chip {
+  opacity: 0.45;
+}

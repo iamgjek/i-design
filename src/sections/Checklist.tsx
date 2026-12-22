@@ -214,7 +214,10 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
     <div className={css.panel}>
       <div className={css.panelHead}>
         <span className={css.eyebrow}>WEBSITE CHECKLIST ✳ 八項自查</span>
-        <div className={css.chips} role="status">
+        <div
+          className={css.chips + (touched.length === 0 ? ' ' + css.chipsIdle : '')}
+          role="status"
+        >
           <span className={css.chip + ' ' + css.ok}>● 正常 {counts('ok')}</span>
           <span className={css.chip + ' ' + css.bad}>● 有問題 {counts('bad')}</span>
           <span className={css.chip + ' ' + css.unknown}>● 還沒測 {counts('unknown')}</span>
@@ -247,16 +250,18 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
                         key={status}
                         type="button"
                         role="radio"
-                        aria-checked={state[item.id].status === status}
+                        aria-checked={touched.includes(item.id) && state[item.id].status === status}
                         className={
                           css.choice +
                           ' ' +
                           css[status] +
-                          (state[item.id].status === status ? ' ' + css.selected : '')
+                          (touched.includes(item.id) && state[item.id].status === status
+                            ? ' ' + css.selected
+                            : '')
                         }
                         onClick={() => choose(item.id, status)}
                       >
-                        {state[item.id].status === status ? '● ' : ''}
+                        {touched.includes(item.id) && state[item.id].status === status ? '● ' : ''}
                         {statusLabel[status]}
                       </button>
                     ))}
