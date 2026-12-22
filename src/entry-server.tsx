@@ -11,6 +11,7 @@ export const site = 'https://www.i-design.app/'
 export const paths = [
   '/',
   '/privacy',
+  '/terms',
   ...hubs.map((h) => h.path),
   ...[...guides, ...companyPages].map((g) => g.path),
   ...caseStudies.map((s) => s.path),
@@ -25,7 +26,7 @@ const organization = {
   logo: site + 'avatar.png',
   email: 'service@i-design.app',
   description:
-    'i-design 是中小企業與工作室的外部技術顧問。跟著懶豆找出網站卡關的地方，由技術夥伴協助部署、搬家、防護與修復驗收。每天重複整理資料，試試 AI 與流程自動化。',
+    'i-design 是提供全台遠端服務的個人工作室，由工作室主人親自執行網站救援、部署、維護與流程自動化。懶豆是品牌角色。',
   areaServed: 'TW',
   knowsAbout: [
     '網站部署上線',
@@ -58,17 +59,19 @@ export function render(path: string) {
   const title = pageTitle(path)
   const description = hub
     ? hub.description
-    : path === '/privacy'
-      ? '了解 i-design 如何使用詢價資料、保留詢價信、使用網站分析及處理資料相關要求。'
-      : info
-        ? info.description
-        : column
-          ? insights.description
-          : story
-            ? story.description
-            : guide
-              ? guide.price + '。' + guide.intro
-              : '用 AI 做好網站，卻卡在部署、Google 搜尋或表單收信？懶豆協助網站上線、問題排查與後續維護。傳公開網址免費初談，也可以先做八項自查。'
+    : path === '/terms'
+      ? '了解 i-design 個人工作室的全台遠端服務、免費諮詢、銀行轉帳、修復驗收、同問題保固及終止退款原則。'
+      : path === '/privacy'
+        ? '了解 i-design 如何使用詢價資料、保留詢價信、使用網站分析及處理資料相關要求。'
+        : info
+          ? info.description
+          : column
+            ? insights.description
+            : story
+              ? story.description
+              : guide
+                ? guide.price + '。' + guide.intro
+                : '用 AI 做好網站，卻卡在部署、Google 搜尋或表單收信？懶豆協助網站上線、問題排查與後續維護。傳公開網址免費初談，也可以先做八項自查。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,
@@ -91,7 +94,7 @@ export function render(path: string) {
       isPartOf: { '@id': site + '#website' },
       inLanguage: 'zh-TW',
     })
-  if (hub || info || guide || story || column || path === '/privacy') {
+  if (hub || info || guide || story || column || path === '/terms' || path === '/privacy') {
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
@@ -103,9 +106,11 @@ export function render(path: string) {
             : []),
         {
           name:
-            path === '/privacy'
-              ? '隱私權說明'
-              : (hub?.name ?? info?.name ?? guide?.name ?? story?.name ?? insights.name),
+            path === '/terms'
+              ? '服務條款'
+              : path === '/privacy'
+                ? '隱私權說明'
+                : (hub?.name ?? info?.name ?? guide?.name ?? story?.name ?? insights.name),
           item: url,
         },
       ].map(({ name, item }, i) => ({

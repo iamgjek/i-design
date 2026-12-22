@@ -12,9 +12,9 @@ export function Footer() {
           i-design<span>✳</span>
         </a>
         <p>
-          我是懶豆，專挑麻煩事。
+          i-design 由個人工作室經營，提供全台遠端服務。
           <br />
-          你忙生意，我們來想辦法。
+          懶豆是品牌角色，實際服務由 Ian 本人執行。
         </p>
         <a href="mailto:service@i-design.app">service@i-design.app</a>
         <br />
@@ -38,6 +38,7 @@ export function Footer() {
         ))}
         <a href="/insights">知識專欄</a>
         <a href="/pricing">服務費用</a>
+        <a href="/terms">服務條款</a>
         <a href="/privacy">隱私權說明</a>
       </div>
       <div className={styles.bottom}>
@@ -121,7 +122,7 @@ export function NotFound() {
       <a className="cta" href="/">
         回到首頁 →
       </a>
-      <a href="/#contact">找我的技術夥伴幫忙 →</a>
+      <a href="/#contact">找我幫忙 →</a>
     </main>
   )
 }

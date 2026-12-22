@@ -8,13 +8,18 @@ export default function Profile({ headline }: { headline: string }) {
       <div className={styles.cover}>
         <div>
           <div className={styles.crumb}>
-            <a href="/">首頁</a>　/　關於我們
+            <a href="/">首頁</a>　/　關於我
           </div>
           <h1 id="ian">
             {headline}
             <br />
             <span className={profile.pun}>討厭的「厭」。</span>
           </h1>
+          <p>i-design 是我經營的個人工作室。懶豆是品牌角色，從初談到交付都由我本人執行。</p>
+          <p>
+            全台遠端服務 · <a href="mailto:service@i-design.app">service@i-design.app</a> ·{' '}
+            <a href="/terms">服務條款</a>
+          </p>
           <p>
             我討厭日復一日的重複工作，討厭繁瑣的流程，尤其討厭明明電腦就能做的事情，卻還要人來做。
           </p>

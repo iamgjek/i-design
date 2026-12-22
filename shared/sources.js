@@ -55,6 +55,7 @@ export const sources = Object.freeze({
   '/technical-consulting': '技術顧問',
   '/custom-development': '客製化系統開發',
   '/pricing': '服務費用',
+  '/terms': '服務條款',
   '/privacy': '隱私權說明',
 })
 /** @param {unknown} path */

@@ -15,7 +15,7 @@ export const companyPages = [
   },
   {
     path: '/about',
-    name: '關於我們',
+    name: '關於我',
     title: '關於 Ian｜網站設計、前端開發與產品管理經驗',
     type: 'AboutPage',
     event: 'view_about',
@@ -71,7 +71,7 @@ export const questions: Record<CompanyPage['path'], Group[]> = {
         ],
         [
           '已經有工程團隊，還能找你嗎？',
-          '可以先談一個卡住的決定，例如兩個部門對同一個欄位的定義不同。我們可以從實際操作情境整理出雙方都能驗收的條件。',
+          '可以先談一個卡住的決定，例如兩個部門對同一個欄位的定義不同。我可以從實際操作情境整理出雙方都能驗收的條件。',
         ],
       ],
     },
@@ -82,7 +82,7 @@ export const questions: Record<CompanyPage['path'], Group[]> = {
       link: '/ai-website-rescue',
       label: '看救援怎麼驗收',
       items: [
-        ...terms,
+        ...terms('faq'),
         [
           '一定要整站重做嗎？',
           '先看目前的平台能改哪些地方。若已經知道表單寄不到，可以直接討論單項救援。',
@@ -96,11 +96,11 @@ export const questions: Record<CompanyPage['path'], Group[]> = {
     {
       title: '初次諮詢',
       link: '/about',
-      label: '認識懶豆的技術夥伴',
+      label: '認識工作室主人',
       items: [
         [
           '第一次諮詢要付費嗎？',
-          '首次交流和初步示範免費。若需要進一步整理規格、設計畫面或開發系統，會先確認工作範圍與報價，再由你決定是否繼續。',
+          '第一次諮詢免費。若需要進一步整理規格、設計畫面或開發系統，會先確認工作範圍與報價，再由你決定是否繼續。',
         ],
         [
           '詢價時要提供哪些資料？',

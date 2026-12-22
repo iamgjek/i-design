@@ -276,14 +276,14 @@ export default function StoryPage({ story }: { story: Story }) {
           <h1>{story.headline}</h1>
           <p>{story.description}</p>
           <p>
-            {column ? '懶豆筆記' : '技術夥伴的專案手記'}　／　
+            {column ? '懶豆筆記' : '我的專案手記'}　／　
             <a className={guide.more} href="/about">
               i-design
             </a>
           </p>
           <div className={guide.actions}>
             <a className="cta" href="#contact">
-              找技術夥伴聊聊 ↓
+              聊聊類似需求 ↓
             </a>
             <a href="#example">
               {story === website

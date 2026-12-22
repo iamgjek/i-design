@@ -2,7 +2,7 @@ import { hubs } from './hubs'
 import { stories, insights } from './stories'
 import { companyPages } from './company'
 import { insurance } from './insurance'
-import { priceOf, monthly, terms } from './pricing'
+import { priceOf, monthly, terms, timing } from './pricing'
 
 export type Guide = {
   path: string
@@ -29,7 +29,7 @@ export const infrastructure: Guide[] = [
     steps: [
       [
         '先看程式能不能獨立部署',
-        '提供平台名稱和公開預覽即可。我們會先確認能否匯出程式、需要哪些服務，以及現有網域由誰管理。',
+        '提供平台名稱和公開預覽即可。我會先確認能否匯出程式、需要哪些服務，以及現有網域由誰管理。',
       ],
       [
         '用你的帳號發布',
@@ -107,16 +107,16 @@ export const primaryGuides: Guide[] = [
     price: priceOf('AI 網站卡關救援'),
     pose: 'coding',
     intro:
-      '客人說「我填過了」，你的信箱卻空空的？挑一個影響生意的問題，我的技術夥伴會進到你授權的後台修好，再當場測給你看。表單收信案，修到你能收到測試詢問、回覆對方為止。',
+      '客人說「我填過了」，你的信箱卻空空的？挑一個影響生意的問題，我會進到你授權的後台修好，再當場測給你看。表單收信案，修到你能收到測試詢問、回覆對方為止。',
     example:
-      '網店收到 20 筆付款，倉庫卻只有 19 張出貨單。比對單號後，發現 A017 的付款通知沒同步到官網。懶豆的技術夥伴修好串接，再驗證漏掉的訂單能補回、同一筆通知重送也不會多出一張單。',
+      '網店收到 20 筆付款，倉庫卻只有 19 張出貨單。比對單號後，發現 A017 的付款通知沒同步到官網。修好串接，再驗證漏掉的訂單能補回、同一筆通知重送也不會多出一張單。',
     steps: [
       [
         '先救最可能漏單的地方',
         '先聊客人從哪裡來、卡在哪一步。客人已扣款卻沒有出貨單時，先查付款同步，首頁換照片可以等。確認平台能改、驗收方式和費用後再動手。',
       ],
       [
-        '技術夥伴進後台修，你不用照著教學猜',
+        '我進後台修，你不用照著教學猜',
         '用限時或受邀權限，先保留原設定。收信問題會追查表單後端、寄信紀錄和信箱規則，必要時調整 DNS 的 SPF、DKIM。不要把密碼貼在諮詢表單。',
       ],
       [
@@ -125,11 +125,11 @@ export const primaryGuides: Guide[] = [
       ],
       [
         '同一個問題再出現，直接回信',
-        '回覆原本的交付信，附上發生時間與畫面，我們會對照上次的測試紀錄追查。支援期間、涵蓋範圍和後續費用在開工前寫清楚。',
+        `驗收後 ${timing.warranty}內，同一問題享有保固。回覆原本的交付信，附上發生時間與畫面，我會對照上次的測試紀錄追查。`,
       ],
     ],
     questions: [
-      ...terms,
+      ...terms('rescue'),
       [
         '起價包含整站修改嗎？',
         '一次處理一個約定的問題，含實作與複測。其他問題會先說明影響，由你決定要不要另做。',
@@ -322,7 +322,7 @@ export const guides: Guide[] = [
     path: '/pricing',
     name: '服務費用',
     title: '網站部署、救援、遷移與自動化費用',
-    intro: '先看哪一項符合你的情況。自查和初談免費，動手前會寫清楚費用、驗收方式與後續支援。',
+    intro: `自查免費，首次諮詢 ${timing.consult}。付款採銀行轉帳，訂金依案件規模另議。超出原範圍的工作會重新報價，經你同意後才執行。`,
     price: '初次諮詢 NT$0',
     pose: 'leave',
     example:
@@ -333,7 +333,7 @@ export const guides: Guide[] = [
       ['交付與驗收', '列出修改次數、驗收情境、原始碼與帳號交接方式，以及後續支援範圍。'],
     ],
     questions: [
-      ...terms,
+      ...terms('pricing'),
       [
         '如何估算第一年的總費用？',
         '將一次性建置費、年度費用、每月固定費乘以十二，再加上預估用量費。注意避免重算已包含在方案裡的項目。',
@@ -347,6 +347,7 @@ export const guides: Guide[] = [
 ]
 
 export function pageTitle(path: string) {
+  if (path === '/terms') return '服務條款｜報價、驗收、保固與退款｜i-design'
   if (path === '/privacy') return '隱私權說明｜i-design'
   if (path === '/404') return '找不到頁面｜i-design'
   const info = [...hubs, ...companyPages, ...stories, insights].find((p) => p.path === path)

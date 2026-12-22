@@ -126,7 +126,7 @@ export default function Header({ path }: { path: string }) {
           { path: '/web-design', name: '企業形象網站設計' },
           { path: '/custom-development', name: '客製系統開發' },
         ])}
-        {link('/about', '關於我們')}
+        {link('/about', '關於我')}
         {link(home + '#work', '懶豆的一天')}
       </nav>
       <a className="talk" href="#contact" onClick={close}>

@@ -42,7 +42,11 @@ async function checkPage(path) {
   assert.equal(response.status, 200, path)
   checkIndex(response, path)
   const html = await response.text()
-  if (production) assert.doesNotMatch(html, /<meta[^>]+name="(?:robots|googlebot)"[^>]*content="[^"]*(?:noindex|none)/i)
+  if (production)
+    assert.doesNotMatch(
+      html,
+      /<meta[^>]+name="(?:robots|googlebot)"[^>]*content="[^"]*(?:noindex|none)/i,
+    )
   assert.ok(
     html.includes('href="https://www.i-design.app' + path + '" rel="canonical"'),
     path + ' canonical',
@@ -65,6 +69,7 @@ const robots = await request('/robots.txt')
 assert.equal(robots.status, 200)
 assert.match(await robots.text(), /Sitemap: https:\/\/www\.i-design\.app\/sitemap\.xml/)
 for (const [path, location, status] of [
+  ['/contact', '/#contact', 301],
   ['/index.html', '/', 308],
   ['/about.html', '/about', 308],
   ['/about/', '/about', 308],

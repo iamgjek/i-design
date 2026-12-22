@@ -20,7 +20,7 @@ export default function Inner({ path, estimate, setSummary }: PageProps) {
 
   if (story) return <StoryPage story={story} />
   if (path === insights.path) return <Insights />
-  if (path === '/privacy') return <Privacy />
+  if (path === '/privacy' || path === '/terms') return <Privacy terms={path === '/terms'} />
   if (info) return <Company page={info} />
   if (isCase) return <InsuranceCase />
   if (guide) return <GuidePage guide={guide} estimate={estimate} />
