@@ -629,3 +629,49 @@
 .chipsIdle .chip {
   opacity: 0.45;
 }
+
+.detailRows {
+  margin: 16px 0 0;
+}
+.detailRow {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 8px 20px;
+  padding: 14px 0;
+  border-top: 1px dashed rgb(41 29 22 / 35%);
+}
+.detailRow dt {
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.detailRow dd {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+.detailRow.impact dt {
+  color: var(--orange);
+}
+.detailRow.next dt {
+  color: var(--navy);
+}
+.detailRow.accept dt {
+  color: #2e7d46;
+}
+.detailRow.accept dd {
+  background: rgb(201 223 203 / 45%);
+  border-radius: 12px;
+  padding: 10px 16px;
+}
+.detail .detailRows {
+  margin-bottom: 24px;
+}
+@media (max-width: 760px) {
+  .detailRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

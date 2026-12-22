@@ -30,6 +30,26 @@ function Light({ status }: { status: CheckStatus }) {
   )
 }
 
+function DetailRows({ item }: { item: (typeof checkItems)[number] }) {
+  const rows = [
+    { key: 'impact', symbol: '✳', label: '影響', text: item.impact },
+    { key: 'next', symbol: '→', label: '下一步', text: item.next },
+    { key: 'accept', symbol: '✓', label: '驗收標準', text: item.accept },
+  ] as const
+  return (
+    <dl className={css.detailRows}>
+      {rows.map((row) => (
+        <div key={row.key} className={css.detailRow + ' ' + css[row.key]}>
+          <dt>
+            <span aria-hidden="true">{row.symbol}</span> {row.label}
+          </dt>
+          <dd>{row.text}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 function Report({
   state,
   summary,
@@ -73,16 +93,7 @@ function Report({
                   <strong className={css.topTitle}>
                     {item.name} <Light status={state[item.id].status} />
                   </strong>
-                  <div className={css.topCols}>
-                    <div>
-                      <span className={css.eyebrow}>下一步</span>
-                      <p>{item.next}</p>
-                    </div>
-                    <div>
-                      <span className={css.eyebrow}>修好怎麼驗收</span>
-                      <p>{item.accept}</p>
-                    </div>
-                  </div>
+                  <DetailRows item={item} />
                 </div>
               </li>
             ))}
@@ -223,7 +234,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
           <span className={css.chip + ' ' + css.unknown}>● 還沒測 {counts('unknown')}</span>
         </div>
         <p className={css.meta}>
-          已回答 {touched.length} / 8。 紀錄只存在這台裝置，不會上傳。
+          已回答 {touched.length} / 8。 紀錄只存在這台頁面，不會上傳。
           {savedDate && '上次自查：' + savedDate + '。'}
           <a href="/tools/website-checklist/sample">先看範例報告 →</a>
         </p>
@@ -369,9 +380,7 @@ export function SampleReport() {
           <blockquote className={css.evidence}>
             證據（模擬實測紀錄）：{sampleState[item.id].note}
           </blockquote>
-          <p>影響：{item.impact}</p>
-          <p>下一步：{item.next}</p>
-          <p>驗收標準：{item.accept}</p>
+          <DetailRows item={item} />
         </details>
       ))}
       <h3>想自己修？先把問題交給 AI</h3>
