@@ -91,7 +91,7 @@
   color: var(--ink);
   padding: 7px 17px;
   border: 2px solid;
-  border-radius: 40px;
+  border-radius: 999px;
   font:
     700 15px 'Space Grotesk',
     sans-serif;

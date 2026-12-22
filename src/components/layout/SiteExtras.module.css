@@ -5,7 +5,7 @@
   grid-template-columns: 2fr 1fr 1fr;
   align-items: start;
   padding: 56px 7% 18px;
-  gap: 32px;
+  gap: var(--space-6);
   font-size: var(--text-body);
 }
 .footer a {
@@ -18,11 +18,11 @@
 }
 .footer strong {
   display: block;
-  margin: 8px 0 14px;
+  margin: var(--space-2) 0 var(--space-3);
   color: var(--navy);
 }
 .brand p {
-  margin: 16px 0 4px;
+  margin: var(--space-4) 0 var(--space-1);
 }
 .brand a:last-child {
   text-decoration: underline;
@@ -34,7 +34,7 @@
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid;
-  padding-top: 12px;
+  padding-top: var(--space-3);
   font-size: var(--text-caption);
 }
 .float {
@@ -49,7 +49,7 @@
   text-wrap: balance;
 }
 .missing a {
-  margin: 16px;
+  margin: var(--space-4);
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -62,7 +62,7 @@
 @media (max-width: 800px) {
   .footer {
     grid-template-columns: 1fr 1fr;
-    gap: 24px 12px;
+    gap: var(--space-5) var(--space-3);
     font-size: var(--text-small);
   }
   .brand {
@@ -74,8 +74,8 @@
     bottom: max(16px, env(safe-area-inset-bottom));
     right: 5vw;
     align-items: center;
-    border-radius: 32px;
-    padding: 12px 20px;
+    border-radius: 999px;
+    padding: var(--space-3) 20px;
     min-height: 48px;
     background: var(--honey);
     font-weight: bold;

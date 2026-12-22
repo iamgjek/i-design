@@ -60,10 +60,10 @@ article:first-child .poster {
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.5);
 }
 article:nth-child(2) .poster {
-  background: #c9dfcb;
+  background: var(--success-soft);
 }
 article:nth-child(3) .poster {
-  background: #a5c6e1;
+  background: var(--info-soft);
 }
 .info {
   padding: 2.1vw;
@@ -207,13 +207,13 @@ main .steps {
   padding: 22px 2vw;
   background: var(--cream);
   border: 2px solid;
-  border-radius: 60px;
+  border-radius: 999px;
 }
 main .coupon {
   background: var(--honey);
   border: 2px solid;
   box-shadow: 5px 6px;
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   transform: rotate(-2deg);
 }
 main .coupon small {
@@ -222,7 +222,7 @@ main .coupon small {
   border-bottom: 2px dashed;
 }
 main .bill {
-  background: #fffdf6;
+  background: var(--paper);
   box-shadow: 0 12px 32px #351f141a;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   border-top: 8px solid;
@@ -250,7 +250,7 @@ main .bill:after {
     width: 100%;
   }
   main .steps {
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     padding: 20px;
   }
   .offers,
@@ -341,7 +341,7 @@ main .bill:after {
   color: var(--ink);
   padding: 7px 17px;
   border: 2px solid;
-  border-radius: 40px;
+  border-radius: 999px;
   font:
     700 15px 'Space Grotesk',
     sans-serif;
@@ -434,7 +434,7 @@ main .bill:after {
   background: var(--honey);
 }
 .serviceLinks > div:last-child h3::before {
-  background: #a5c6e1;
+  background: var(--info-soft);
 }
 .serviceLinks a {
   display: flex;

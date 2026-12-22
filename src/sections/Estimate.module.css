@@ -5,7 +5,7 @@
   background: var(--cream);
   color: var(--ink);
   border: 2px solid var(--ink);
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   scroll-margin-top: 20px;
   font-size: var(--text-body-lg);
@@ -35,7 +35,7 @@
 .goals button {
   border: 1px solid;
   padding: 8px 14px;
-  border-radius: 30px;
+  border-radius: 999px;
   min-height: 46px;
 }
 .goals button:hover,
@@ -109,7 +109,7 @@
 .result .action {
   background: var(--honey);
   color: var(--ink);
-  border-radius: 28px;
+  border-radius: var(--radius-lg);
   padding: 12px 18px;
   text-decoration: none;
   font-weight: bold;

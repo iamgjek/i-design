@@ -39,14 +39,14 @@
   padding: clamp(20px, 4vw, 42px);
   background: var(--navy);
   color: var(--cream);
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   line-height: 1.8;
 }
 .demo small {
   color: var(--honey);
 }
 .demo button {
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   background: var(--honey);
   color: var(--ink);
   padding: 10px 20px;
@@ -96,7 +96,7 @@
   color: var(--ink);
   font: inherit;
   font-size: 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   margin: 8px 0 16px;
 }
 .demo input.field,

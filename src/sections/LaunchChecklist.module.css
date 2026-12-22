@@ -16,7 +16,7 @@
 .meter,
 .panel fieldset {
   border: 2px solid;
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   padding: 16px clamp(14px, 3vw, 26px);
   margin: 22px 0;
   min-width: 0;
@@ -75,7 +75,7 @@
 }
 .panel button {
   min-height: 44px;
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   padding: 8px 16px;
   border: 1px solid;
   background: transparent;

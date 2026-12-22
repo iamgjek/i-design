@@ -30,24 +30,24 @@
 }
 .nav .group[open] summary::after {
   transform: rotate(225deg);
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 .panel {
   position: absolute;
   top: 100%;
   left: -18px;
   min-width: 214px;
-  padding: 8px;
+  padding: var(--space-2);
   background: var(--cream);
   border: 2px solid var(--ink);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-button);
   max-height: calc(100dvh - 96px);
   overflow: auto;
 }
 .nav .panel a {
-  padding: 0 14px;
-  border-radius: 9px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
 }
 .panel a:hover,
 .panel a:focus-visible,
@@ -63,14 +63,14 @@
 @media (min-width: 801px) and (max-width: 1020px) {
   .nav {
     font-size: var(--text-caption);
-    gap: 12px;
+    gap: var(--space-3);
   }
   :global(#top .logo) {
     font-size: 30px;
   }
   :global(#top .talk) {
     font-size: var(--text-caption);
-    padding: 10px 12px;
+    padding: var(--space-3) var(--space-3);
   }
 }
 @media (max-width: 800px) {
@@ -87,7 +87,7 @@
     border: 0;
     box-shadow: none;
     background: #291d160a;
-    padding: 4px;
+    padding: var(--space-1);
   }
   .nav .panel a,
   .nav > a {
@@ -102,7 +102,7 @@
   :global(#top) {
     flex-wrap: wrap;
     height: auto;
-    padding: 14px 0;
+    padding: var(--space-3) 0;
   }
   :global(#menu) {
     display: none;
@@ -113,14 +113,14 @@
     flex-direction: column;
     order: 3;
     gap: 0;
-    padding: 4px;
-    margin-top: 10px;
+    padding: var(--space-1);
+    margin-top: var(--space-3);
   }
 }
 
 .secondary {
   border-top: 1px dashed;
-  padding: 12px 12px 4px;
+  padding: var(--space-3) var(--space-3) var(--space-1);
   letter-spacing: 1px;
 }
 @media (max-width: 800px) {

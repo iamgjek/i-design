@@ -33,7 +33,7 @@
   border: 2px solid transparent;
   color: var(--ink);
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font: inherit;
   min-width: 0;
 }
@@ -48,7 +48,7 @@
 }
 .total {
   padding: 20px;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--honey);
   color: var(--ink);
   margin: 16px 0;
