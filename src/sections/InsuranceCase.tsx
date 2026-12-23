@@ -62,7 +62,7 @@ export default function InsuranceCase() {
           <FieldExample />
         </div>
         <div className={layout.example}>
-          <small>✳　為什麼從這裡開始？</small>
+          <small>✳︎　為什麼從這裡開始？</small>
           <p>
             協助雇主準備投保資料，通常是仲介附帶提供的服務。每多接一件，就多一輪抄寫、核對和掃描。這次先處理最容易重做的地方，讓承辦人把時間留給需要判斷的資料差異。
           </p>

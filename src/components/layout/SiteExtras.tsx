@@ -10,7 +10,7 @@ export function Footer() {
     <footer className={styles.footer}>
       <div className={styles.brand}>
         <a href="/" className="logo">
-          i-design<span>✳</span>
+          i-design<span>✳︎</span>
         </a>
         <p>
           <BrandWord /> 由個人工作室經營，提供全台遠端服務。

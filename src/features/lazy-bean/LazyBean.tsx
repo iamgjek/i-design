@@ -19,7 +19,7 @@ export function LazyBean() {
       >
         <BeanIllustration />
         <img id="pose" src={pose.image} alt="" hidden={!index} />
-        <span className={styles.beanName}>懶豆 Lazy Bean　✳　戳我</span>
+        <span className={styles.beanName}>懶豆 Lazy Bean　✳︎　戳我</span>
         <span key={index} id="beanSays">
           {pose.message}
         </span>

@@ -47,7 +47,7 @@ export default function GuidePage({
           <div className={styles.ticket}>
             <small>
               <BrandWord />
-              　✳　{pricing ? 'MENU' : 'SERVICE'}
+              　✳︎　{pricing ? 'MENU' : 'SERVICE'}
             </small>
             <img src={'/lazy-bean/' + g.pose + '.svg'} alt="" width="260" height="230" />
             <strong>{g.price}</strong>
@@ -69,7 +69,7 @@ export default function GuidePage({
         )}
         {pricing && estimate}
         <div className={styles.example}>
-          <small>✳　{rescue ? '懶豆網店　/　模擬驗收紀錄' : '舉個例子'}</small>
+          <small>✳︎　{rescue ? '懶豆網店　/　模擬驗收紀錄' : '舉個例子'}</small>
           <p>{brandify(g.example)}</p>
           {rescue && (
             <>

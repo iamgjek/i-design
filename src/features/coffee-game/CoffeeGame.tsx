@@ -16,7 +16,7 @@ function Stamps({ earned }: { earned: number[] }) {
             data-testid="inked"
             aria-label={'第' + (i + 1) + '枚已取得'}
           >
-            ✳
+            ✳︎
           </span>
         ) : (
           <span key={tab}>{String(i + 1).padStart(2, '0')}</span>

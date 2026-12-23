@@ -11,7 +11,7 @@ import styles from './Guide.module.css'
 function Cases() {
   return (
     <div className={styles.example}>
-      <small>精選案例　/　人力仲介　✳　文件自動化</small>
+      <small>精選案例　/　人力仲介　✳︎　文件自動化</small>
       <h2 className={styles.feature}>{insurance.name}</h2>
       <p>
         雇主姓名改了一個字，確認表和要保書就得跟著改。把兩張表共用的資料放在一起，承辦人只需要修改一次。
@@ -58,7 +58,7 @@ export default function Company({ page }: { page: CompanyPage }) {
             <div className={styles.ticket}>
               <small>
                 <BrandWord />
-                　✳　{page.label}
+                　✳︎　{page.label}
               </small>
               <img src={'/lazy-bean/' + page.pose + '.svg'} alt="" width="260" height="230" />
               <strong>{page.name}</strong>
