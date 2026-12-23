@@ -49,7 +49,7 @@ export default function Services() {
     <section id="services" className={styles.edit}>
       <small>01　 /　 SERVICES</small>
       <h2>
-        你卡在哪一步？<span>✳</span>
+        你卡在哪一步？<span>✳︎</span>
       </h2>{' '}
       <div className={styles.offers}>
         {services.map(({ label, title, price, description, path, action }, i) => (

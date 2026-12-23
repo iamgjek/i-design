@@ -87,7 +87,7 @@ export default function Header({ path }: { path: string }) {
       }}
     >
       <a className="logo" href={home || '#top'} onClick={close}>
-        i-design<span>✳</span>
+        i-design<span>✳︎</span>
       </a>
       <button
         ref={menu}

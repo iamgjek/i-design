@@ -43,7 +43,7 @@ export default function Profile({ headline }: { headline: string }) {
           </p>
         </div>
         <aside className={styles.ticket} aria-label="懶豆的悄悄話">
-          <small>LAZY BEAN　✳　懶豆偷偷說</small>
+          <small>LAZY BEAN　✳︎　懶豆偷偷說</small>
           <img src="/lazy-bean/coffee.svg" width="260" height="230" alt="懶豆端著咖啡" />
           <blockquote className={profile.quote}>
             「他說他很懶，但為了每天少做五分鐘的工作，他可以花三天寫程式。」
@@ -51,7 +51,7 @@ export default function Profile({ headline }: { headline: string }) {
         </aside>
       </div>
       <div className={styles.example}>
-        <small>✳　從設計師、前端工程師，到產品經理</small>
+        <small>✳︎　從設計師、前端工程師，到產品經理</small>
         <h2 className={styles.feature}>我一直在找更簡單的做法</h2>
         <p>做設計時，我在想，怎麼讓人一看就懂。</p>
         <p>寫程式時，我在想，怎麼讓電腦多做一點。</p>

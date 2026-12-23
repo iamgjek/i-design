@@ -26,7 +26,7 @@ export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
         </div>
         <div className={styles.bill}>
           <small>
-            <BrandWord /> ✳　/　SERVICE MENU
+            <BrandWord /> ✳︎　/　SERVICE MENU
           </small>
           <h3>
             想交給 <BrandWord /> 動手做？

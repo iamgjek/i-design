@@ -16,7 +16,7 @@ export default function About() {
               fontFamily="'Space Grotesk', Arial, sans-serif"
             >
               <textPath href="#ring" textLength="845">
-                i-design ✳ GOOD IDEAS OVER COFFEE ✳ TAIWAN ✳{' '}
+                i-design ✳︎ GOOD IDEAS OVER COFFEE ✳︎ TAIWAN ✳︎{' '}
               </textPath>
             </text>
           </svg>

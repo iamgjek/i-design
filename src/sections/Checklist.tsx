@@ -32,7 +32,7 @@ function Light({ status }: { status: CheckStatus }) {
 
 function DetailRows({ item }: { item: (typeof checkItems)[number] }) {
   const rows = [
-    { key: 'impact', symbol: '✳', label: '影響', text: item.impact },
+    { key: 'impact', symbol: '✳︎', label: '影響', text: item.impact },
     { key: 'next', symbol: '→', label: '下一步', text: item.next },
     { key: 'accept', symbol: '✓', label: '驗收標準', text: item.accept },
   ] as const
@@ -105,7 +105,7 @@ function Report({
           <h3>現在先別做</h3>
           <ul className={css.dont}>
             {dont.map((text) => (
-              <li key={text}>✳ {text}</li>
+              <li key={text}>✳︎ {text}</li>
             ))}
           </ul>
         </>
@@ -234,7 +234,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
   return (
     <div className={css.panel}>
       <div className={css.panelHead}>
-        <span className={css.eyebrow}>WEBSITE CHECKLIST ✳ 八項自查</span>
+        <span className={css.eyebrow}>WEBSITE CHECKLIST ✳︎ 八項自查</span>
         <div
           className={css.chips + (touched.length === 0 ? ' ' + css.chipsIdle : '')}
           role="status"
@@ -376,7 +376,7 @@ export function SampleReport() {
   return (
     <div className={css.sample}>
       <div className={css.sampleHead}>
-        <span className={css.sampleChip}>範例報告 ✳ 品牌與數據皆為模擬</span>
+        <span className={css.sampleChip}>範例報告 ✳︎ 品牌與數據皆為模擬</span>
         <h2>懶豆網店</h2>
         <p className={css.sampleDate}>檢查日期：2026-12-22</p>
         <p className={css.summary}>
