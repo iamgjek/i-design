@@ -158,6 +158,15 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/insights/domain-name',
     '/insights/website-hosting',
     '/insights/google-indexing',
+    '/portfolio',
+    '/portfolio/genius-website',
+    '/portfolio/brand-websites',
+    '/portfolio/dashboard-ui',
+    '/portfolio/mess-book',
+    '/portfolio/logo-design',
+    '/portfolio/esun-icash',
+    '/portfolio/templates-ecommerce',
+    '/portfolio/58play-payment',
   ]
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1])
@@ -258,15 +267,21 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       continue
     }
     if (path === '/privacy') {
-      assert.match(doc, /處理完畢後，<span class=\"brand-word\">i-design<\/span> 會保留詢價信六個月，期滿後手動刪除/)
+      assert.match(
+        doc,
+        /處理完畢後，<span class=\"brand-word\">i-design<\/span> 會保留詢價信六個月，期滿後手動刪除/,
+      )
       continue
     }
     assert.ok(
       doc.includes('href="#main-content"') &&
-        /<main [^>]*id="main-content"[^>]*>[\s\S]*?<details class="[^"]+"( open="")?><summary>/.test(doc),
+        /<main [^>]*id="main-content"[^>]*>[\s\S]*?<details class="[^"]+"( open="")?><summary>/.test(
+          doc,
+        ),
     )
     const type = {
       '/insights': 'CollectionPage',
+      '/portfolio': 'CollectionPage',
       '/cases': 'CollectionPage',
       '/about': 'AboutPage',
       '/faq': 'FAQPage',
@@ -301,6 +316,13 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       if (path === '/cases/insurance-automation')
         assert.ok(doc.includes('虛構資料') && doc.includes('原型'))
       assert.doesNotMatch(doc, /href="[^"]*\.pdf|src="[^"]*\.pdf/i)
+    } else if (path.startsWith('/portfolio/')) {
+      const work = graph.find((item) => item['@type'] === 'CreativeWork')
+      assert.equal(work.url, url)
+      assert.equal(work.image, image)
+      assert.equal(work.datePublished, '2026-12-23')
+      assert.ok(doc.includes('href="/portfolio"'))
+      assert.ok(doc.includes('href="/tools/website-checklist"'))
     } else if (
       path.startsWith('/tools') ||
       ['/website-services', '/workflow-assessment'].includes(path)
@@ -329,7 +351,9 @@ test('site navigation reaches all pages and service cards describe destinations'
         ? '/insights'
         : slug.startsWith('/tools/')
           ? '/tools'
-          : ''
+          : slug.startsWith('/portfolio/')
+            ? '/portfolio'
+            : ''
     if (parent) {
       assert.ok(nav.includes('href="' + parent + '"'))
       assert.ok(
@@ -368,21 +392,16 @@ test('Ian’s introduction, Lazy Bean aside and consultation link are prerendere
   assert.ok(!html.includes('搞不好我也討厭'))
 })
 
-test('the indexed portfolio URL permanently redirects to the canonical profile', () => {
+test('the portfolio page is canonical and listed in the sitemap', () => {
   const config = JSON.parse(readFileSync('vercel.json', 'utf8'))
   assert.equal(config.cleanUrls, true)
   assert.equal(config.trailingSlash, false)
-  assert.deepEqual(
+  assert.equal(
     config.redirects.find((r) => r.source === '/portfolio'),
-    {
-      source: '/portfolio',
-      destination: '/about',
-      permanent: true,
-    },
+    undefined,
   )
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
-  assert.ok(sitemap.includes('<loc>' + site + 'about</loc>'))
-  assert.ok(!sitemap.includes('/portfolio'))
+  assert.ok(sitemap.includes('<loc>' + site + 'portfolio</loc>'))
 })
 
 test('website guides connect readers to each other, the calculator and launch checklist', () => {
@@ -475,9 +494,11 @@ test('early analytics calls remain queued until both external scripts can start'
 test('each public URL has one valid modification date matching its content record', () => {
   const pages = JSON.parse(readFileSync('scripts/pages.json', 'utf8'))
   const dates = Object.fromEntries(
-    [...readFileSync('src/content/articleDates.ts', 'utf8').matchAll(
-      /'([^']+)': \{ published: '([\d-]+)', modified: '([\d-]+)' \}/g,
-    )].map(([, path, , modified]) => [path, modified]),
+    [
+      ...readFileSync('src/content/articleDates.ts', 'utf8').matchAll(
+        /'([^']+)': \{ published: '([\d-]+)', modified: '([\d-]+)' \}/g,
+      ),
+    ].map(([, path, , modified]) => [path, modified]),
   )
   const xml = readFileSync('dist/sitemap.xml', 'utf8')
   const entries = [...xml.matchAll(/<loc>([^<]+)<\/loc><lastmod>([\d-]+)<\/lastmod>/g)]
@@ -511,8 +532,5 @@ test('home sections are sequential and the checklist starts at its first task', 
   ].map((m) => m[1])
   assert.deepEqual(markers, ['01', '02', '03', '04', '05', '06', '07', '08', '09'])
   assert.match(html, /<h2>你可能想問<\/h2>/)
-  assert.match(
-    readFileSync('dist/tools/website-checklist.html', 'utf8'),
-    /id="check-start"/,
-  )
+  assert.match(readFileSync('dist/tools/website-checklist.html', 'utf8'), /id="check-start"/)
 })

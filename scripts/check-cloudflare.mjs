@@ -73,7 +73,6 @@ for (const [path, location, status] of [
   ['/index.html', '/', 308],
   ['/about.html', '/about', 308],
   ['/about/', '/about', 308],
-  ['/portfolio?utm_source=standby', '/about?utm_source=standby', 308],
   ['/ai-website-checkup', '/tools/website-checklist', 301],
 ]) {
   const response = await request(path)

@@ -1,0 +1,256 @@
+.page {
+  width: min(86%, 1180px);
+  margin: auto;
+  padding-bottom: var(--space-8);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: center;
+  gap: 7%;
+  padding: clamp(48px, 6vw, 96px) 0 var(--space-6);
+}
+.mascot {
+  width: min(300px, 100%);
+  height: auto;
+  justify-self: center;
+}
+.crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.5;
+  margin-block: -14px;
+}
+.crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.eyebrow {
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--orange);
+  margin: var(--space-5) 0 var(--space-2);
+}
+.page h1 {
+  margin: 0 0 var(--space-4);
+  text-wrap: balance;
+}
+.lead {
+  font-size: var(--text-lead);
+  line-height: var(--leading-body);
+  margin: 0 0 var(--space-5);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+.actions a:not(:global(.cta)) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  font-weight: 600;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-6);
+}
+.filters button {
+  min-height: var(--tap-size);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+.filters button:hover {
+  background: var(--cream);
+}
+.filters .filterActive {
+  background: var(--ink);
+  color: var(--cream);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: var(--space-5);
+}
+.card {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.visual {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+/* 示意圖佔位：CIS 奶油底 #FBF5E4、墨棕 #281E18、橘 #E8683B */
+.placeholder {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #fbf5e4;
+  color: #281e18;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  text-align: center;
+  border-bottom: 2px solid var(--ink);
+}
+.placeholder img {
+  width: 120px;
+  height: 120px;
+}
+.placeholder strong {
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-tight);
+}
+.sampleChip {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  background: #e8683b;
+  color: #fbf5e4;
+  font-size: var(--text-micro);
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+.cardBody {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+}
+.cardBody h2 {
+  font-size: var(--heading-3);
+  margin: 0;
+  line-height: var(--leading-tight);
+}
+.cardBody p {
+  margin: 0;
+  line-height: var(--leading-body);
+}
+.cardBody a {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+.tags span {
+  font-size: var(--text-micro);
+  font-weight: 700;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: var(--cream);
+}
+.caseHero {
+  padding: clamp(48px, 6vw, 96px) 0 var(--space-5);
+  max-width: 880px;
+}
+.caseHero .tags {
+  margin-top: var(--space-5);
+}
+.page > .placeholder,
+.page > .visual {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  aspect-ratio: 16 / 9;
+}
+.page > .placeholder img {
+  width: 180px;
+  height: 180px;
+}
+.story {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-6);
+  padding: var(--space-7) 0;
+}
+.story h2 {
+  margin: 0 0 var(--space-3);
+}
+.story p {
+  margin: 0;
+  line-height: var(--leading-loose);
+}
+.story .eyebrow {
+  margin-top: 0;
+}
+.ctaBox {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  background: var(--cream);
+  padding: clamp(24px, 4vw, 48px);
+  margin-bottom: var(--space-6);
+}
+.ctaBox h2 {
+  margin: 0 0 var(--space-3);
+}
+.ctaBox p {
+  margin: 0 0 var(--space-5);
+  line-height: var(--leading-body);
+}
+.notes {
+  margin-top: var(--space-7);
+  max-width: 880px;
+}
+.nextCase {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-6);
+}
+.nextCase a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 800px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+  .mascot {
+    width: 200px;
+    justify-self: start;
+  }
+}

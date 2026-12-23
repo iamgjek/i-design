@@ -2,6 +2,7 @@ import { hubs } from './hubs'
 import { stories, insights } from './stories'
 import { companyPages } from './company'
 import { insurance } from './insurance'
+import { portfolioCases, portfolioIndex } from './portfolio'
 import { priceOf, monthly, terms, timing } from './pricing'
 
 export type Guide = {
@@ -352,6 +353,9 @@ export function pageTitle(path: string) {
   if (path === '/404') return '找不到頁面｜i-design'
   if (path === '/tools/website-checklist/sample')
     return '網站自查範例報告｜八項檢查長什麼樣子｜i-design'
+  if (path === portfolioIndex.path) return portfolioIndex.title + '｜i-design'
+  const portfolioCase = portfolioCases.find((c) => c.path === path)
+  if (portfolioCase) return portfolioCase.title + '｜i-design'
   const info = [...hubs, ...companyPages, ...stories, insights].find((p) => p.path === path)
   if (info) return info.title + '｜i-design'
   if (path === insurance.path) return insurance.title + '｜i-design'

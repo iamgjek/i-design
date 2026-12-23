@@ -26,15 +26,15 @@ for (const [from, to] of [
   [site + '/index.html', site + '/'],
   [site + '/about/', site + '/about'],
   [site + '/about.html', site + '/about'],
-  [site + '/portfolio', site + '/about'],
-  [site + '/portfolio' + query, site + '/about' + query],
 ]) {
   test(from, () => check(from, 308, to))
 }
-for (const path of ['/', '/about', '/about' + query, '/sitemap.xml']) {
+for (const path of ['/', '/about', '/about' + query, '/portfolio', '/sitemap.xml']) {
   test('canonical ' + path, () => check(site + path, 200))
 }
 test('unknown paths stay missing', () => check(site + '/missing/redirect-check', 404))
 
-test('old self-check guide sends visitors to the checklist', () => check(site + '/ai-website-checkup', 301, site + '/tools/website-checklist'))
-test('contact reaches the home consultation form', () => check(site + '/contact', 301, site + '/#contact'))
+test('old self-check guide sends visitors to the checklist', () =>
+  check(site + '/ai-website-checkup', 301, site + '/tools/website-checklist'))
+test('contact reaches the home consultation form', () =>
+  check(site + '/contact', 301, site + '/#contact'))

@@ -35,6 +35,16 @@ EXTRA_CARDS = [
     ("insights-ai-search-visibility", "ChatGPT 找不到", "你的品牌？", "AI 搜尋能見度自查", "think"),
     # Copy read from the previous card; not present in social.swift.
     ("ai-website-checkup", "客人在哪一步", "停下來了？", "免費自查  /  從搜尋走到收信", "think"),
+    # Portfolio pages (phase29, 2026-12-23).
+    ("portfolio", "做過的網站", "修好的卡關", "作品集  /  問題、做法與結果", "cheer"),
+    ("portfolio-genius-website", "Genius 官網", "改版與產品單頁", "網站改版案例", "coding"),
+    ("portfolio-brand-websites", "品牌官網", "三種語氣", "精品  /  農場食品  /  企業", "wave"),
+    ("portfolio-dashboard-ui", "儀表板 UI", "複雜資料變好讀", "IoV  /  CDN  /  Asset", "think"),
+    ("portfolio-mess-book", "mess-book", "品牌全案", "VI  /  App  /  網站", "cheer"),
+    ("portfolio-logo-design", "LOGO 設計", "字標與印刷應用", "日日好魚  /  JSDWAY", "coffee"),
+    ("portfolio-esun-icash", "玉山 icash", "活動頁", "金融品牌 RWD 版式", "badge"),
+    ("portfolio-templates-ecommerce", "模板與電商", "小店家也能用", "Google Sites  /  LoveBuy", "wave"),
+    ("portfolio-58play-payment", "58Play", "支付流程設計", "付款表單與信任感", "think"),
 ]
 
 

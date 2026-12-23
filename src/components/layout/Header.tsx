@@ -120,6 +120,7 @@ export default function Header({ path }: { path: string }) {
           { path: '/tools', name: '免費工具中心' },
           { path: '/pricing', name: '服務費用' },
           { path: '/cases', name: '實作案例' },
+          { path: '/portfolio', name: '作品集' },
           { path: '/insights', name: '知識專欄' },
           { path: '/faq', name: '常見問題' },
           { path: '/one-page-website', name: '一頁式網站設計' },
