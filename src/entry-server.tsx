@@ -6,6 +6,9 @@ import App from './app/App'
 import Home from './app/Home'
 import Inner from './app/Inner'
 import { guides, pageTitle } from './content/pages'
+import { articleDates } from './content/articleDates'
+
+export { articleDates }
 
 export const site = 'https://www.i-design.app/'
 export const paths = [
@@ -72,7 +75,10 @@ export function render(path: string) {
   const guide = guides.find((g) => g.path === path)
   const url = new URL(path, site).href
   const image =
-    site + 'social/' + (path === '/' ? 'home' : path.slice(1).replaceAll('/', '-')) + '.jpg?v=20261222'
+    site +
+    'social/' +
+    (path === '/' ? 'home' : path.slice(1).replaceAll('/', '-')) +
+    '.jpg?v=20261222'
   const title = pageTitle(path)
   const description =
     path === '/tools/website-checklist/sample'
@@ -186,6 +192,12 @@ export function render(path: string) {
       url,
       mainEntityOfPage: url,
       author: { '@id': author['@id'] },
+      ...(articleDates[path]
+        ? {
+            datePublished: articleDates[path].published,
+            dateModified: articleDates[path].modified,
+          }
+        : {}),
       publisher,
       inLanguage: 'zh-TW',
     })

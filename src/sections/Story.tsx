@@ -2,6 +2,7 @@ import { BrandWord, brandify } from '../components/layout/Brand'
 import FaqItem from './FaqItem'
 import RelatedLinks from './RelatedLinks'
 import { rescueGuides } from '../content/rescue'
+import { articleDates } from '../content/articleDates'
 import { siteGuides } from '../content/siteGuides'
 import LaunchChecklist from './LaunchChecklist'
 import SiteBudget from './SiteBudget'
@@ -302,6 +303,13 @@ export default function StoryPage({ story }: { story: Story }) {
           <h1>{brandify(story.headline)}</h1>
           <p>{brandify(story.description)}</p>
           {'intro' in story && typeof story.intro === 'string' && <p>{brandify(story.intro)}</p>}
+          {articleDates[story.path] && (
+            <p>
+              發布 {articleDates[story.path].published}
+              {articleDates[story.path].modified !== articleDates[story.path].published &&
+                `　更新 ${articleDates[story.path].modified}`}
+            </p>
+          )}
           <p>
             {column ? '懶豆筆記' : '我的專案手記'}　／　
             <a className={guide.more} href="/about">
