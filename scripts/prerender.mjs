@@ -1,6 +1,6 @@
 import { dirname } from 'node:path'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { render, paths, site } from '../dist-ssr/entry-server.js'
+import { render, paths, site, articleDates } from '../dist-ssr/entry-server.js'
 
 const template = await readFile('dist/index.html', 'utf8')
 // Discover the route chunk and its CSS before the client starts hydration.
@@ -40,7 +40,7 @@ for (const path of [...paths, '/404']) {
 }
 const pages = JSON.parse(await readFile('scripts/pages.json', 'utf8'))
 const urls = paths.map((path) => {
-  const date = pages[path]?.date
+  const date = articleDates[path]?.modified ?? pages[path]?.date
   const lastmod = date ? '<lastmod>' + date + '</lastmod>' : ''
   return '  <url><loc>' + new URL(path, site).href + '</loc>' + lastmod + '</url>'
 })

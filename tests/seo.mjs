@@ -474,11 +474,16 @@ test('early analytics calls remain queued until both external scripts can start'
 
 test('each public URL has one valid modification date matching its content record', () => {
   const pages = JSON.parse(readFileSync('scripts/pages.json', 'utf8'))
+  const dates = Object.fromEntries(
+    [...readFileSync('src/content/articleDates.ts', 'utf8').matchAll(
+      /'([^']+)': \{ published: '([\d-]+)', modified: '([\d-]+)' \}/g,
+    )].map(([, path, , modified]) => [path, modified]),
+  )
   const xml = readFileSync('dist/sitemap.xml', 'utf8')
   const entries = [...xml.matchAll(/<loc>([^<]+)<\/loc><lastmod>([\d-]+)<\/lastmod>/g)]
   assert.equal(entries.length, Object.keys(pages).length)
   for (const [, url, date] of entries) {
-    assert.equal(date, pages[new URL(url).pathname].date)
+    assert.equal(date, dates[new URL(url).pathname] ?? pages[new URL(url).pathname].date)
     assert.equal(new Date(date).toISOString().slice(0, 10), date)
     assert.ok(date <= new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }))
   }
