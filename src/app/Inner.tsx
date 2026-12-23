@@ -11,6 +11,8 @@ import InsuranceCase from '../sections/InsuranceCase'
 import Company from '../sections/Company'
 import GuidePage from '../sections/Guide'
 import { guides } from '../content/pages'
+import { portfolioCases, portfolioIndex } from '../content/portfolio'
+import { PortfolioCasePage, PortfolioList } from '../sections/Portfolio'
 import type { PageProps } from './App'
 export default function Inner({ path, estimate, setSummary }: PageProps) {
   if (path === '/tools/website-checklist/sample')
@@ -32,6 +34,9 @@ export default function Inner({ path, estimate, setSummary }: PageProps) {
         <SampleReport />
       </div>
     )
+  if (path === portfolioIndex.path) return <PortfolioList />
+  const portfolioCase = portfolioCases.find((c) => c.path === path)
+  if (portfolioCase) return <PortfolioCasePage item={portfolioCase} />
   const hub = hubs.find((h) => h.path === path)
   if (hub) return <Hub hub={hub} onSelect={setSummary} />
   const story = stories.find((s) => s.path === path)

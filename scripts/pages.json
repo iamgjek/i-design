@@ -234,5 +234,41 @@
   "/insights/google-indexing": {
     "hash": "d128ca13b378716aa04fa9d616a2794b85cbb5f008d99c7b24af4f3934eda2c3",
     "date": "2026-12-23"
+  },
+  "/portfolio": {
+    "hash": "a01dfd99e30f3143a76d28afa12de95a3972f980a27fd27dfcb1a05eefb7fcb7",
+    "date": "2026-12-23"
+  },
+  "/portfolio/genius-website": {
+    "hash": "7eb9731e1f9434ba60c75d53bf89c27648a75dc66b62ac278cfb2702788108c4",
+    "date": "2026-12-23"
+  },
+  "/portfolio/brand-websites": {
+    "hash": "91729e98db071c72d0a7bfd6348bdc00627aec082819a9f4a42fd11c342a014f",
+    "date": "2026-12-23"
+  },
+  "/portfolio/dashboard-ui": {
+    "hash": "64efcb32110bc5e982a74e10a84f4be3c2a7a3381813ab9681e58402b10d5a4c",
+    "date": "2026-12-23"
+  },
+  "/portfolio/mess-book": {
+    "hash": "b4a0a5308ec34a3e87c06d8f9726140dcb2e84233444ac6c042bbba9ceaa679f",
+    "date": "2026-12-23"
+  },
+  "/portfolio/logo-design": {
+    "hash": "03cd4e2031e64e90482589b0cf8339140920797c53b8962d4d2859ddc318bb0b",
+    "date": "2026-12-23"
+  },
+  "/portfolio/esun-icash": {
+    "hash": "e0bdcb0e15e07ec7376a979cfa8a0bffe9b616bf478332c39a60e53ce49d0b4a",
+    "date": "2026-12-23"
+  },
+  "/portfolio/templates-ecommerce": {
+    "hash": "ad7b0aacb9c74a92c615bb04951011a44a24f308f1a1b97633a8dbc1f5094734",
+    "date": "2026-12-23"
+  },
+  "/portfolio/58play-payment": {
+    "hash": "368ab71d731bdc98851c7042012189a65ccb48fb1a2ad21070358995aa57ebe5",
+    "date": "2026-12-23"
   }
 }

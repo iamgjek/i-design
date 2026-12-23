@@ -5,16 +5,15 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/contact", "destination": "/#contact", "statusCode": 301 },
+    {
+      "source": "/contact",
+      "destination": "/#contact",
+      "statusCode": 301
+    },
     {
       "source": "/ai-website-checkup",
       "destination": "/tools/website-checklist",
       "statusCode": 301
-    },
-    {
-      "source": "/portfolio",
-      "destination": "/about",
-      "permanent": true
     }
   ]
 }

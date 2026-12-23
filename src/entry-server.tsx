@@ -7,6 +7,7 @@ import Home from './app/Home'
 import Inner from './app/Inner'
 import { guides, pageTitle } from './content/pages'
 import { articleDates } from './content/articleDates'
+import { portfolioCases, portfolioIndex } from './content/portfolio'
 
 export { articleDates }
 
@@ -21,6 +22,8 @@ export const paths = [
   ...caseStudies.map((s) => s.path),
   insights.path,
   ...articles.map((s) => s.path),
+  portfolioIndex.path,
+  ...portfolioCases.map((c) => c.path),
 ]
 const organization = {
   '@type': 'Organization',
@@ -73,6 +76,8 @@ export function render(path: string) {
   const column = path === insights.path
   const isArticle = articles.some((s) => s.path === path)
   const guide = guides.find((g) => g.path === path)
+  const portfolioCase = portfolioCases.find((c) => c.path === path)
+  const isPortfolio = path === portfolioIndex.path
   const url = new URL(path, site).href
   const image =
     site +
@@ -83,21 +88,25 @@ export function render(path: string) {
   const description =
     path === '/tools/website-checklist/sample'
       ? '模擬範例：用懶豆網店示範八項網站自查報告的格式，含分類燈號、優先處理順序與驗收標準。做完免費自查會拿到同格式報告。'
-      : hub
-        ? hub.description
-        : path === '/terms'
-          ? '了解 i-design 個人工作室的全台遠端服務、免費諮詢、銀行轉帳、修復驗收、同問題保固及終止退款原則。'
-          : path === '/privacy'
-            ? '了解 i-design 如何使用詢價資料、保留詢價信、使用網站分析及處理資料相關要求。'
-            : info
-              ? info.description
-              : column
-                ? insights.description
-                : story
-                  ? story.description
-                  : guide
-                    ? guide.price + '。' + guide.intro
-                    : '用 AI 做好網站，卻卡在部署、Google 搜尋或表單收信？懶豆協助網站上線、問題排查與後續維護。傳公開網址免費初談，也可以先做八項自查。'
+      : isPortfolio
+        ? portfolioIndex.description
+        : portfolioCase
+          ? portfolioCase.description
+          : hub
+            ? hub.description
+            : path === '/terms'
+              ? '了解 i-design 個人工作室的全台遠端服務、免費諮詢、銀行轉帳、修復驗收、同問題保固及終止退款原則。'
+              : path === '/privacy'
+                ? '了解 i-design 如何使用詢價資料、保留詢價信、使用網站分析及處理資料相關要求。'
+                : info
+                  ? info.description
+                  : column
+                    ? insights.description
+                    : story
+                      ? story.description
+                      : guide
+                        ? guide.price + '。' + guide.intro
+                        : '用 AI 做好網站，卻卡在部署、Google 搜尋或表單收信？懶豆協助網站上線、問題排查與後續維護。傳公開網址免費初談，也可以先做八項自查。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,
@@ -123,6 +132,8 @@ export function render(path: string) {
   if (
     hub ||
     info ||
+    isPortfolio ||
+    portfolioCase ||
     guide ||
     story ||
     column ||
@@ -138,7 +149,9 @@ export function render(path: string) {
           ? [{ name: insights.name, item: site + 'insights' }]
           : story
             ? [{ name: '實作案例', item: site + 'cases' }]
-            : []),
+            : portfolioCase
+              ? [{ name: portfolioIndex.name, item: site + 'portfolio' }]
+              : []),
         {
           name:
             path === '/terms'
@@ -147,7 +160,12 @@ export function render(path: string) {
                 ? '隱私權說明'
                 : path === '/tools/website-checklist/sample'
                   ? '範例報告'
-                  : (hub?.name ?? info?.name ?? guide?.name ?? story?.name ?? insights.name),
+                  : (hub?.name ??
+                    info?.name ??
+                    guide?.name ??
+                    story?.name ??
+                    portfolioCase?.name ??
+                    (isPortfolio ? portfolioIndex.name : insights.name)),
           item: url,
         },
       ].map(({ name, item }, i) => ({
@@ -201,6 +219,22 @@ export function render(path: string) {
       publisher,
       inLanguage: 'zh-TW',
     })
+  if (portfolioCase)
+    graph.push({
+      '@type': 'CreativeWork',
+      name: portfolioCase.name,
+      headline: portfolioCase.title,
+      genre: portfolioCase.tag,
+      image,
+      description,
+      url,
+      mainEntityOfPage: url,
+      author: { '@id': author['@id'] },
+      datePublished: '2026-12-23',
+      dateModified: '2026-12-23',
+      publisher,
+      inLanguage: 'zh-TW',
+    })
   const list = (entries: { name: string; path: string }[]) => ({
     '@type': 'ItemList',
     itemListElement: entries.map((entry, i) => ({
@@ -210,6 +244,18 @@ export function render(path: string) {
       url: new URL(entry.path, site).href,
     })),
   })
+  if (isPortfolio)
+    graph.push({
+      '@type': 'CollectionPage',
+      '@id': url,
+      isPartOf: { '@id': site + '#website' },
+      name: portfolioIndex.name,
+      url,
+      description,
+      publisher,
+      mainEntity: list(portfolioCases),
+      inLanguage: 'zh-TW',
+    })
   if (column)
     graph.push({
       '@type': 'CollectionPage',
