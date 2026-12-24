@@ -204,6 +204,9 @@
   text-decoration: underline;
   text-underline-offset: 5px;
 }
+.toolLinks {
+  margin-bottom: 0;
+}
 .toolLinks a:not(:global(.cta)) {
   font-weight: 500;
 }
@@ -224,7 +227,7 @@
 }
 .toolFaq {
   max-width: 880px;
-  margin: 0 auto;
+  margin: clamp(48px, 6vw, 96px) auto 0;
 }
 .toolFaq summary {
   font-size: var(--text-body-lg);
