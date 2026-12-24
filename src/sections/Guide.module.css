@@ -12,6 +12,9 @@
   align-items: center;
   gap: 7%;
   padding-block: var(--section-gap);
+  /* A split rendered as <section> must not inherit the generic section
+     inline padding; every split aligns to the guide container. */
+  padding-inline: 0;
 }
 /* Adjacent splits share one gap: bottom pad + offset + top pad = --section-gap */
 .split + .split {
@@ -38,8 +41,23 @@
   font-size: var(--text-small);
 }
 .split {
+  position: relative;
   align-items: start;
   grid-template-columns: 1fr 1.65fr;
+  /* The rule lives inside the bottom padding (see ::after), not on the
+     box edge: adjacent splits offset one --section-gap, so an edge border
+     would land exactly on the next block's title. */
+  border-bottom: none;
+}
+/* Divider sits --section-head-gap above the next block's title (the same
+   token as a SectionHead title to its own rule), capped at half the
+   section gap so narrow screens keep it clear of the content above.
+   Total content-to-content spacing stays one --section-gap. */
+.split::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: min(var(--section-head-gap), calc(var(--section-gap) / 2));
   border-bottom: 1px solid;
 }
 .menu {
