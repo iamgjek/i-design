@@ -1,4 +1,5 @@
 import { BrandWord } from '../components/layout/Brand'
+import { CtaButton } from '../components/CtaButton'
 import { track } from '../app/analytics'
 import { LazyBean } from '../features/lazy-bean/LazyBean'
 export default function Hero({ onReview }: { onReview: () => void }) {
@@ -35,8 +36,8 @@ export default function Hero({ onReview }: { onReview: () => void }) {
           你用 AI 做，我幫你上線、被找到、收到詢問。
         </p>{' '}
         <div className={'actions'}>
-          <a
-            className={'cta'}
+          <CtaButton
+            
             href={'#contact'}
             onClick={() => {
               onReview()
@@ -55,7 +56,7 @@ export default function Hero({ onReview }: { onReview: () => void }) {
             </svg>
             {'傳網址，免費確認能不能修 '}
             <b>{'↓'}</b>
-          </a>
+          </CtaButton>
           <a href="/tools/website-checklist">先做免費 8 項自查 →</a>
         </div>
         <aside>免費諮詢 30 分鐘 · 部署 NT$3,000 起 · 單項救援 NT$8,000 起</aside>

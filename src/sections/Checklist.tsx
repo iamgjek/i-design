@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CtaButton } from '../components/CtaButton'
 import { track } from '../app/analytics'
 import { Line } from '../components/layout/Line'
 import {
@@ -313,8 +314,8 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
           )}
           <Report state={state} />
           <div className={css.actions}>
-            <a
-              className={css.actionPrimary}
+            <CtaButton
+              
               href="#contact"
               data-placement="checklist"
               onClick={() => {
@@ -325,7 +326,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
               }}
             >
               帶著結果免費諮詢 ↓
-            </a>
+            </CtaButton>
             <button type="button" className={css.actionLink} onClick={copy}>
               複製摘要
             </button>
@@ -340,7 +341,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
               重新檢查
             </button>
           </div>
-          <a
+          <CtaButton
             className={css.stickyCta}
             href="#contact"
             data-placement="checklist"
@@ -352,7 +353,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
             }}
           >
             帶著結果免費諮詢 ↓
-          </a>
+          </CtaButton>
         </>
       )}
       {notice && <p role="status">{notice}</p>}
@@ -403,9 +404,9 @@ export function SampleReport() {
         <a href="/ai-website-rescue">看 AI 網站卡關救援 →</a>
       </div>
       <div className={css.actions}>
-        <a className="cta" href="/tools/website-checklist">
+        <CtaButton href="/tools/website-checklist">
           做我的免費自查 →
-        </a>
+        </CtaButton>
         <a className={css.actionLink} href="/tools/website-checklist#contact">
           帶著自查結果免費諮詢 →
         </a>

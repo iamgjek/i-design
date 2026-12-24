@@ -128,4 +128,14 @@
   --control: 46px;
   --control-lg: 54px;
   --shadow-button: 4px 5px var(--ink);
+  /* 主 CTA（附圖定版）：橘底膠囊、墨棕粗邊框、右下硬陰影 */
+  --cta-bg: var(--orange);
+  --cta-fg: var(--ink);
+  --cta-border: 2px solid var(--ink);
+  --cta-radius: 999px;
+  --cta-padding: 17px var(--space-5);
+  --cta-padding-compact: var(--space-3) var(--space-5);
+  --cta-shadow: 4px 5px var(--ink);
+  --cta-shadow-hover: 6px 8px var(--ink);
+  --cta-shadow-active: 2px 2px var(--ink);
 }

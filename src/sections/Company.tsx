@@ -1,4 +1,5 @@
 import { BrandWord, brandify } from '../components/layout/Brand'
+import { CtaButton } from '../components/CtaButton'
 import FaqItem from './FaqItem'
 import { SectionHead } from '../components/Section'
 import RelatedLinks from './RelatedLinks'
@@ -45,9 +46,9 @@ export default function Company({ page }: { page: CompanyPage }) {
             lead={brandify(page.description)}
             actions={
               <>
-                <a href="#contact" className="cta">
+                <CtaButton href="#contact">
                   免費諮詢 ↓
-                </a>
+                </CtaButton>
                 {page.path === '/faq' ? (
                   <a href="/pricing">服務費用 →</a>
                 ) : (

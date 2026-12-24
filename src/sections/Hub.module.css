@@ -205,21 +205,6 @@
 .toolLinks a:not(:global(.cta)) {
   font-weight: 500;
 }
-/* 自查頁主 CTA 在報告區，頁面層級的諮詢連結降為文字連結，每頁一個主 CTA */
-.ctaQuiet {
-  background: none;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-  font-size: var(--text-body);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-.ctaQuiet:hover {
-  transform: none;
-  box-shadow: none;
-}
 .toolFaq summary {
   font-size: var(--text-body-lg);
   font-weight: 500;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { CtaButton } from '../CtaButton'
 import styles from './Header.module.css'
 
 export default function Header({ path }: { path: string }) {
@@ -129,9 +130,9 @@ export default function Header({ path }: { path: string }) {
         {link('/about', '關於我')}
         {link(home + '#work', '懶豆的一天')}
       </nav>
-      <a className="talk" href="#contact" onClick={close}>
+      <CtaButton variant="compact" href="#contact" onClick={close}>
         免費諮詢 ↓
-      </a>
+      </CtaButton>
     </header>
   )
 }

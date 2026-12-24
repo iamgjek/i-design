@@ -1,0 +1,96 @@
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: var(--tap-size);
+  padding: var(--cta-padding);
+  border: var(--cta-border);
+  border-radius: var(--cta-radius);
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  box-shadow: var(--cta-shadow);
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.cta:hover {
+  background: var(--honey);
+  color: var(--cta-fg);
+  transform: translate(-2px, -3px);
+  box-shadow: var(--cta-shadow-hover);
+}
+.cta:active {
+  transform: translate(2px, 3px);
+  box-shadow: var(--cta-shadow-active);
+}
+.cta:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.cta:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+.cta svg {
+  width: 24px;
+}
+.cta b {
+  font-size: var(--text-cta-mark);
+}
+.compact {
+  padding: var(--cta-padding-compact);
+  font-size: var(--text-body);
+  white-space: nowrap;
+}
+/* 每頁一個主 CTA：頁面層級諮詢連結降為文字連結時用 */
+.quiet {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: var(--text-body);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.quiet:hover {
+  background: none;
+  transform: none;
+  box-shadow: none;
+}
+@media (max-width: 960px) {
+  .cta {
+    padding: var(--space-3) 17px;
+    gap: var(--space-sm);
+  }
+  .compact {
+    padding: var(--cta-padding-compact);
+  }
+}
+@media (max-width: 800px) {
+  .cta {
+    font-size: var(--text-small);
+  }
+  .compact {
+    font-size: var(--text-eyebrow);
+    padding: var(--space-2) 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta {
+    transition: none;
+  }
+  .cta:hover,
+  .cta:active {
+    transform: none;
+  }
+}
