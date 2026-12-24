@@ -132,7 +132,7 @@
 
 /* ResultBlock */
 .result {
-  border-top: 1px solid var(--ink-16);
+  border-top: var(--divider);
   padding-top: var(--space-5);
 }
 .resultLine {

@@ -1,9 +1,9 @@
 .item {
   padding: 20px 0;
-  border-top: 1px solid var(--ink-25);
+  border-top: var(--divider);
 }
 .item:last-child {
-  border-bottom: 1px solid var(--ink-25);
+  border-bottom: var(--divider);
 }
 .item > summary {
   display: flex;

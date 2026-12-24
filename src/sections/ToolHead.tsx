@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { toolPages } from '../content/hubs'
+import { LinkList, Section, SectionHead } from '../components/Section'
 import css from './ToolHead.module.css'
 
 /* 免費工具五頁共用頁首：breadcrumb → eyebrow → H1 → lead，懶豆小圖右側對齊標題區塊 */
@@ -31,16 +32,9 @@ export function ToolHead({
 export function OtherTools({ current }: { current: string }) {
   const others = toolPages.filter((item) => item.path !== current)
   return (
-    <div className={css.otherTools}>
-      <h2>其他免費工具</h2>
-      <div>
-        {others.map((item) => (
-          <a key={item.path} href={item.path}>
-            <span>{item.name}</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        ))}
-      </div>
-    </div>
+    <Section narrow>
+      <SectionHead title="其他免費工具" variant="editorial" />
+      <LinkList links={others.map((item) => ({ href: item.path, label: item.name }))} />
+    </Section>
   )
 }

@@ -1,3 +1,10 @@
+.section {
+  margin-top: var(--section-gap);
+}
+.narrow {
+  max-width: 880px;
+  margin-inline: auto;
+}
 .head h2 {
   margin: 0;
   text-wrap: balance;
@@ -5,7 +12,7 @@
 .head .editorial {
   font-size: var(--heading-editorial);
   line-height: 1.4;
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--section-head-gap);
 }
 .links a {
   display: flex;
@@ -18,8 +25,11 @@
   line-height: 1.65;
   padding: var(--space-3) 0;
 }
-.links a + a {
-  border-top: 1px dashed var(--ink-25);
+.links a {
+  border-top: var(--divider);
+}
+.links a:last-child {
+  border-bottom: var(--divider);
 }
 .links a:is(:hover, :focus-visible) span:first-child {
   text-decoration: underline;
