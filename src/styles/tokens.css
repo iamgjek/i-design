@@ -8,7 +8,7 @@
  */
 :root {
   --heading-1: clamp(40px, 4.8vw, 92px);
-  --heading-2: clamp(26px, 2.6vw, 38px);
+  --heading-2: clamp(28px, 3.75vw, 72px);
   --heading-3: clamp(20px, 1.8vw, 26px);
   /* Type scale (16px body is the site standard; 17px is emphasis) */
   --text-micro: 12px;

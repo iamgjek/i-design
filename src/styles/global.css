@@ -637,6 +637,7 @@ h1 {
 h2 {
   font-size: var(--heading-2);
   font-weight: 900;
+  line-height: 1.35;
 }
 h3 {
   font-size: var(--heading-3);
