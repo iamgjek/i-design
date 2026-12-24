@@ -157,6 +157,7 @@
 }
 
 .topics {
+  margin-top: var(--head-gap);
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -176,7 +177,7 @@
   color: var(--ink);
 }
 .topic {
-  margin-top: clamp(44px, 6vw, 88px);
+  margin-top: var(--section-gap);
 }
 .topic h2 {
   scroll-margin-top: 110px;

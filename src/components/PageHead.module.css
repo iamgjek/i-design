@@ -4,10 +4,10 @@
   grid-template-columns: 1.55fr 1fr;
   align-items: start;
   gap: 7%;
-  padding: var(--section-gap) 0;
+  padding: var(--section-gap) 0 0;
 }
 .headNarrow {
-  padding: var(--section-gap) 0 40px;
+  padding: var(--section-gap) 0 var(--head-gap);
   max-width: 880px;
 }
 .crumb {
