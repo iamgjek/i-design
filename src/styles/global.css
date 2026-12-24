@@ -187,10 +187,10 @@ aside {
   display: flex;
   overflow: hidden;
   font-weight: bold;
-  font-size: var(--heading-3);
+  font-size: 16px;
   letter-spacing: 0.06em;
   white-space: pre;
-  padding: 21px 0;
+  padding: 14px 0;
 }
 .strip div {
   animation: scroll 40s linear infinite;
