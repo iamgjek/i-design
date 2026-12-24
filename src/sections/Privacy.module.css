@@ -41,9 +41,10 @@
   display: flex;
   gap: 12px;
   align-items: baseline;
-  margin: 0 0 10px;
+  margin: 0 0 16px;
+  font-size: var(--heading-editorial);
 
-  line-height: 1.45;
+  line-height: 1.4;
   letter-spacing: 0;
   text-wrap: balance;
 }

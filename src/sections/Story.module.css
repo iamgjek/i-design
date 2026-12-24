@@ -11,11 +11,19 @@
   background: var(--honey);
   border-radius: 50%;
 }
-.list a h3,
-.reading div h2 {
+.list a h3 {
   line-height: 1.45;
   letter-spacing: 0;
   margin: 12px 0;
+}
+.reading h2 {
+  font-size: var(--heading-editorial);
+  line-height: 1.4;
+  letter-spacing: 0;
+  margin: 48px 0 16px;
+}
+.reading > div:first-child h2 {
+  margin-top: 0;
 }
 .list strong {
   display: block;
@@ -24,13 +32,16 @@
   text-underline-offset: 5px;
 }
 .reading {
-  max-width: 46rem;
+  max-width: 720px;
   margin: auto;
 }
 .reading > div {
   margin-bottom: 40px;
 }
-.reading div p,
+.reading div p {
+  font-size: var(--text-body);
+  line-height: 1.8;
+}
 .list a p {
   font-size: var(--text-body-lg);
   line-height: 1.9;
