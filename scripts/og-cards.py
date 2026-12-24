@@ -22,9 +22,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = 1200, 630
-CREAM = (251, 245, 228)  # #FBF5E4
-INK = (40, 30, 24)  # #281E18
-ORANGE = (232, 104, 59)  # #E8683B
+CREAM = (255, 246, 227)  # #FFF6E3 (CIS v2)
+INK = (41, 29, 22)  # #291D16 (CIS v2)
+ORANGE = (251, 90, 38)  # #FB5A26 (CIS v2)
 FONT_PATH = os.environ.get(
     "OG_FONT", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 )
