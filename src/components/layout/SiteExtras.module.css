@@ -24,7 +24,13 @@
 .brand p {
   margin: var(--space-4) 0 var(--space-1);
 }
-.brand a:last-child {
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+.brand > a:last-of-type,
+.social a {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
