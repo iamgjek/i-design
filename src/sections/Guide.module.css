@@ -1,6 +1,7 @@
 .guide {
   width: min(86%, 1180px);
-  margin: auto;
+  /* Page bottom owns one --section-gap before the navy contact block; inner blocks own top gap only, bottom 0, so gaps never stack or vanish. */
+  margin: 0 auto var(--section-gap);
 }
 .narrowPage {
   width: min(86%, 880px);
@@ -10,7 +11,7 @@
   grid-template-columns: 1.55fr 1fr;
   align-items: center;
   gap: 7%;
-  padding: var(--section-gap) 0;
+  padding: var(--section-gap) 0 0;
 }
 .guide h2 {
   margin: 0;
@@ -22,6 +23,7 @@
   margin: var(--space-3) 0 0;
 }
 .example {
+  margin-top: var(--section-gap);
   background: var(--navy);
   color: var(--cream);
   border-radius: var(--radius-lg);
@@ -99,7 +101,7 @@
 }
 
 .split.related {
-  padding-block: clamp(32px, 4vw, 56px);
+  padding-block: var(--section-gap) 0;
   row-gap: var(--space-4);
 }
 .related a {

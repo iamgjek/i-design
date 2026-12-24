@@ -109,6 +109,8 @@
   --space-8: 64px;
   /* Section rhythm: one gap owns CTA->title and section->section spacing sitewide */
   --section-gap: clamp(48px, 6vw, 96px);
+  /* Page head to first content block (not a section gap; never stacks with --section-gap) */
+  --head-gap: 40px;
   /* SectionHead title to its divider/list */
   --section-head-gap: var(--space-4);
   /* One divider spec for FAQ / link lists / section rules */

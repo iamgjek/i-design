@@ -1,7 +1,7 @@
 .wrap {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  margin: clamp(32px, 5vw, 80px) auto;
+  margin: var(--section-gap) auto 0;
   background: var(--cream);
   color: var(--ink);
   border: 2px solid var(--ink);

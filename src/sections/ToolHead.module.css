@@ -7,7 +7,7 @@
   max-width: 880px;
   margin: 0 auto;
   /* 頂部空白對齊全站 cover/head，breadcrumb 頂部與一般頁一致 */
-  padding: var(--section-gap) 0 40px;
+  padding: var(--section-gap) 0 var(--head-gap);
 }
 .pageHeadText {
   display: grid;

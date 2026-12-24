@@ -4,6 +4,7 @@
 }
 .item:last-child {
   border-bottom: var(--divider);
+  padding-bottom: 0;
 }
 .item > summary {
   display: flex;
