@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Eyebrow } from './PageHead'
 import styles from './Section.module.css'
 
-/** 區塊容器：上距一律 --section-gap，CTA 列與區塊標題間距全站統一，前一區塊不留底距疊加。narrow 為工具頁 880 欄寬。 */
+/** 區塊容器：上下 padding 一律 --section-gap 對稱，相鄰區塊抵銷一倍不疊加。narrow 為工具頁 880 欄寬。 */
 export function Section({
   narrow,
   children,

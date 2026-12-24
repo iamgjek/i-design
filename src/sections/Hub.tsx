@@ -229,7 +229,13 @@ export default function Hub({
         </div>
       )}
       {path === siteCost && <Budget />}
-      <div className={css.links + (isTool ? ' ' + css.toolLinks : '')}>
+      <div
+        className={
+          css.links +
+          (isTool ? ' ' + css.toolLinks : '') +
+          (path === checklist ? ' ' + css.afterSection : '')
+        }
+      >
         {path !== toolsHome && (
           <>
             <a

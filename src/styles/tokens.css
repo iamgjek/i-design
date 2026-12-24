@@ -107,7 +107,8 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
-  /* Section rhythm: one gap owns CTA->title and section->section spacing sitewide */
+  /* Section rhythm: blocks pad symmetrically with --section-gap top and bottom;
+     adjacent blocks offset one gap so content spacing stays a single --section-gap */
   --section-gap: clamp(48px, 6vw, 96px);
   /* Page head to first content block (not a section gap; never stacks with --section-gap) */
   --head-gap: 40px;
