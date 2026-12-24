@@ -63,6 +63,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
     turnstile,
     pending,
     status,
+    failed,
     fallback,
     length,
     setLength,
@@ -145,6 +146,12 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           className={styles.form}
           method="post"
           onSubmit={submit}
+          onKeyDown={(event) => {
+            // Enter in a select/input must not submit early; only the submit button sends.
+            const target = event.target as HTMLElement
+            if (event.key === 'Enter' && target.tagName !== 'TEXTAREA' && target.tagName !== 'BUTTON')
+              event.preventDefault()
+          }}
           onReset={() => {
             setLine(false)
             select(null)
@@ -339,11 +346,13 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           <button type="submit" className="cta" disabled={pending}>
             {pending ? '送出中…' : '送出諮詢'}
           </button>
-          <button type="button" id="copy" onClick={copy} disabled={pending}>
-            複製信件內容
-          </button>
           <div role="status" id="status">
             {status}
+            {failed && (
+              <button type="button" id="copy" onClick={copy} disabled={pending}>
+                送出失敗？複製內容寄到 service@i-design.app
+              </button>
+            )}
           </div>
           <textarea
             hidden={!fallback}
@@ -389,10 +398,13 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               </li>
             </ul>
             <p>未達約定驗收標準，不收該項修復費，另約定的診斷費除外。</p>
+            <p className={styles.contactLine}>
+              也可以直接寄信 <a href="mailto:service@i-design.app">service@i-design.app</a> · LINE{' '}
+              <a href="https://line.me/R/ti/p/@421apuag">@421apuag</a>
+            </p>
           </div>
         </aside>
       </div>
-      <a href="mailto:service@i-design.app">service@i-design.app ↗</a>
     </section>
   )
 }

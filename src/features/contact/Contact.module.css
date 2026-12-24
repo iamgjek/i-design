@@ -97,7 +97,7 @@
 }
 
 :global(#copy) {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   min-height: var(--tap-size);
   text-decoration: underline;
@@ -218,4 +218,15 @@
   .trust {
     padding: 16px;
   }
+}
+
+.trust .contactLine {
+  margin-top: 16px;
+  font-size: var(--text-caption);
+  color: #c9b8a8;
+}
+.contactLine a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

@@ -107,13 +107,7 @@ with sync_playwright() as pw:
   click(submit)
   assert not requests
   for k,v in zip(['nickname','reply','message'],['測試','test@example.com','網站調整']):p.fill('[name='+k+']',v)
-  p.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.draft=t}})")
-  click('#copy');assert 'test@example.com' in p.evaluate('window.draft')
-  p.evaluate("navigator.clipboard.writeText=async()=>{throw Error()};void 0")
-  click('#copy');assert '網站調整' in p.input_value('#fallback')
-  p.fill('[name=message]','   ')
-  p.evaluate("navigator.clipboard.writeText=async t=>window.draft=t;window.draft='';void 0")
-  click('#copy');assert '測試' in p.evaluate('window.draft') and not requests
+  assert p.locator('#copy').count()==0
   p.fill('[name=message]','字'*401)
   assert len(p.input_value('[name=message]'))==400
   p.fill('[name=reply]','test@localhost')
@@ -127,6 +121,16 @@ with sync_playwright() as pw:
    p.eval_on_selector('#letter','f=>{f.requestSubmit();f.requestSubmit()}')
    p.locator('#status',has_text=expected).wait_for()
    if expected!='諮詢已送出':assert p.input_value('[name=message]')=='字'*400
+   if expected=='內容已保留':
+    assert '送出失敗？複製內容寄到 service@i-design.app' in p.inner_text('#status')
+    p.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.draft=t}})")
+    click('#copy');assert 'test@example.com' in p.evaluate('window.draft')
+    assert p.locator('#copy').count()==0
+   if expected=='次數過多':
+    p.evaluate("navigator.clipboard.writeText=async()=>{throw Error()};void 0")
+    click('#copy');assert '字'*400 in p.input_value('#fallback')
+    assert p.locator('#copy').count()==0
+  assert p.locator('#copy').count()==0
   assert len(requests)==3 and all(r==dict(nickname='測試',reply='test@example.com',message='字'*400,source='/') for r in requests)
   assert not p.input_value('[name=message]') and not p.input_value('[name=reply]')
   assert all('Failed to load resource' in e and ('502' in e or '429' in e) for e in errors),errors
