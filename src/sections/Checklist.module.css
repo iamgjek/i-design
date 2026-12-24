@@ -46,6 +46,16 @@
   line-height: 1.6;
   color: var(--ink);
 }
+.panel p,
+.sample p {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.panel .itemText p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgb(41 29 22 / 72%);
+}
 .panelHead {
   display: grid;
   gap: 8px;
