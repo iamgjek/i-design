@@ -1,5 +1,9 @@
 .section {
-  margin-top: var(--section-gap);
+  padding-block: var(--section-gap);
+}
+/* Adjacent sections share one gap: bottom pad + offset + top pad = --section-gap */
+.section + .section {
+  margin-top: calc(-1 * var(--section-gap));
 }
 .narrow {
   max-width: 880px;

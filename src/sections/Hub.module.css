@@ -202,6 +202,10 @@
 .toolLinks {
   margin-bottom: 0;
 }
+/* CTA row right after a Section: its bottom pad already owns the gap */
+.afterSection {
+  margin-top: calc(26px - var(--section-gap));
+}
 .toolLinks a:not(:global(.cta)) {
   font-weight: 500;
 }

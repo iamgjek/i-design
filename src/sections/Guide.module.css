@@ -1,7 +1,7 @@
 .guide {
   width: min(86%, 1180px);
-  /* Page bottom owns one --section-gap before the navy contact block; inner blocks own top gap only, bottom 0, so gaps never stack or vanish. */
-  margin: 0 auto var(--section-gap);
+  /* Last split/Section block owns the bottom --section-gap padding before the navy contact block. */
+  margin: 0 auto;
 }
 .narrowPage {
   width: min(86%, 880px);
@@ -11,7 +11,11 @@
   grid-template-columns: 1.55fr 1fr;
   align-items: center;
   gap: 7%;
-  padding: var(--section-gap) 0 0;
+  padding-block: var(--section-gap);
+}
+/* Adjacent splits share one gap: bottom pad + offset + top pad = --section-gap */
+.split + .split {
+  margin-top: calc(-1 * var(--section-gap));
 }
 .guide h2 {
   margin: 0;
@@ -101,7 +105,6 @@
 }
 
 .split.related {
-  padding-block: var(--section-gap) 0;
   row-gap: var(--space-4);
 }
 .related a {
