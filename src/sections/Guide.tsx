@@ -7,7 +7,9 @@ import { insurance } from '../content/insurance'
 import { infrastructure, primaryGuides, type Guide } from '../content/pages'
 import { Line } from '../components/layout/Line'
 import RateTable from './RateTable'
-import PageHead, { CtaRow, Eyebrow } from '../components/PageHead'
+import PageHead, { CtaRow } from '../components/PageHead'
+import TicketCard from '../components/Ticket'
+import StepsList from '../components/Steps'
 import styles from './Guide.module.css'
 
 export default function GuidePage({
@@ -43,14 +45,17 @@ export default function GuidePage({
             </>
           }
           aside={
-            <div className={styles.ticket}>
-              <Eyebrow>
-                <BrandWord />
-                　✳︎　{pricing ? 'MENU' : 'SERVICE'}
-              </Eyebrow>
-              <img src={'/lazy-bean/' + g.pose + '.svg'} alt="" width="260" height="230" />
+            <TicketCard
+              eyebrow={
+                <>
+                  <BrandWord />
+                  　✳︎　{pricing ? 'MENU' : 'SERVICE'}
+                </>
+              }
+              src={'/lazy-bean/' + g.pose + '.svg'}
+            >
               <strong>{g.price}</strong>
-            </div>
+            </TicketCard>
           }
         />
         {g.path === '/ai-automation' && (
@@ -111,14 +116,10 @@ export default function GuidePage({
         </div>
         <div className={styles.split}>
           <h2>{rescue ? '修好怎麼證明？' : pricing ? '報價前一起確認' : '從哪裡開始？'}</h2>
-          <ol>
-            {g.steps.map(([title, body]) => (
-              <li key={title}>
-                <h3>{title}</h3>
-                <p>{brandify(body)}</p>
-              </li>
-            ))}
-          </ol>
+          <StepsList
+            variant="split"
+            items={g.steps.map(([title, body]) => ({ title, body: brandify(body) }))}
+          />
         </div>
         <div className={styles.split}>
           <SectionHead title="常見問題" variant="editorial" />

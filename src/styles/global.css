@@ -6,7 +6,7 @@ html {
   background: var(--cream);
   color: var(--ink);
   font:
-    16px 'DM Sans',
+    var(--text-body) 'DM Sans',
     Arial,
     'PingFang TC',
     'Microsoft JhengHei',
@@ -64,12 +64,12 @@ header {
   align-items: center;
   min-height: var(--tap-size);
   font:
-    bold 40px/1 'Space Grotesk',
+    bold var(--text-logo)/1 'Space Grotesk',
     Arial;
 }
 .logo span {
   color: var(--orange);
-  font-size: 0.78em;
+  font-size: var(--text-logo-mark);
   display: inline-block;
   vertical-align: top;
   margin-left: var(--space-1);
@@ -115,7 +115,7 @@ section {
 }
 .hero aside {
   font-size: var(--text-caption);
-  color: rgb(41 29 22 / 72%);
+  color: var(--ink-72);
   opacity: 1;
 }
 small {
@@ -188,7 +188,7 @@ p {
   width: 24px;
 }
 .cta b {
-  font-size: 1.4em;
+  font-size: var(--text-cta-mark);
 }
 aside {
   font-size: var(--text-caption);
@@ -198,7 +198,7 @@ aside {
   display: flex;
   overflow: hidden;
   font-weight: bold;
-  font-size: 16px;
+  font-size: var(--text-body);
   letter-spacing: 0.06em;
   white-space: pre;
   padding: 14px 0;
@@ -244,7 +244,7 @@ table {
   border-collapse: collapse;
 }
 td {
-  border-bottom: 1px solid #291d1644;
+  border-bottom: 1px solid var(--ink-27);
 }
 td + td {
   text-align: right;
@@ -289,7 +289,7 @@ footer {
     height: 74px;
   }
   .logo {
-    font-size: 32px;
+    font-size: var(--text-logo-md);
   }
   #menu {
     display: block;
@@ -422,7 +422,7 @@ small {
 em {
   display: block;
   font:
-    700 19px/1.4 'DM Sans',
+    700 var(--text-lead)/1.4 'DM Sans',
     sans-serif;
   margin: var(--space-3) 0;
   overflow-wrap: anywhere;
@@ -447,7 +447,7 @@ em {
 }
 @media (max-width: 380px) {
   .logo {
-    font-size: 27px;
+    font-size: var(--text-logo-sm);
   }
 }
 @media (max-width: 800px) {
@@ -542,7 +542,7 @@ main #about {
 }
 main #price {
   background-color: var(--cream);
-  background-image: radial-gradient(#291d1620 1px, transparent 1px);
+  background-image: radial-gradient(var(--ink-13) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 @media (max-width: 800px) {
@@ -566,7 +566,7 @@ main #price {
 }
 @media (max-width: 360px) {
   .logo {
-    font-size: 24px;
+    font-size: var(--text-logo-xs);
     white-space: nowrap;
   }
   .talk {
@@ -619,7 +619,7 @@ main #price {
   width: 0.75em;
   height: 0.75em;
   margin-right: 0.5em;
-  background: #06c755;
+  background: var(--line-green);
   border-radius: 50%;
   border: 1px solid var(--ink);
 }

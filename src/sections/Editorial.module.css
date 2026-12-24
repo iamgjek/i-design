@@ -20,7 +20,7 @@
 }
 .edit small {
   font:
-    700 13px 'Space Grotesk',
+    700 var(--text-eyebrow) 'Space Grotesk',
     sans-serif;
   letter-spacing: 0.09em;
   color: inherit;
@@ -51,7 +51,7 @@
   background: var(--honey);
 }
 article:first-child .poster {
-  background: #b8d2b5;
+  background: var(--sage);
 }
 .poster svg {
   display: block;
@@ -125,26 +125,6 @@ article:nth-child(3) .poster {
     transform: rotate(360deg);
   }
 }
-.steps {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 28px 0;
-  border-block: 1.5px solid;
-  gap: 14px;
-  counter-reset: n;
-}
-.steps b {
-  font-size: clamp(18px, 1.7vw, 32px);
-}
-.steps span:before {
-  counter-increment: n;
-  content: '0' counter(n);
-  margin-right: 10px;
-  font:
-    bold 13px 'Space Grotesk',
-    sans-serif;
-}
 .prices {
   align-items: start;
   gap: 4vw;
@@ -160,14 +140,14 @@ article:nth-child(3) .poster {
 }
 .coupon h3 {
   font:
-    700 clamp(60px, 7vw, 126px)/1 'Space Grotesk',
+    700 var(--heading-coupon)/1 'Space Grotesk',
     sans-serif;
   letter-spacing: -0.075em;
   margin: 30px 0 16px;
 }
 .coupon em {
   display: block;
-  font: 700 24px sans-serif;
+  font: 700 var(--text-coupon-note) sans-serif;
   letter-spacing: 0;
   margin-top: 16px;
 }
@@ -203,12 +183,6 @@ main .badge {
   border: 2px solid;
   box-shadow: 6px 8px;
 }
-main .steps {
-  padding: 22px 2vw;
-  background: var(--cream);
-  border: 2px solid;
-  border-radius: 999px;
-}
 main .coupon {
   background: var(--honey);
   border: 2px solid;
@@ -223,7 +197,7 @@ main .coupon small {
 }
 main .bill {
   background: var(--paper);
-  box-shadow: 0 12px 32px #351f141a;
+  box-shadow: 0 12px 32px var(--shadow-brown);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   border-top: 8px solid;
 }
@@ -243,16 +217,6 @@ main .bill:after {
   );
 }
 @media (max-width: 960px) {
-  .steps {
-    flex-wrap: wrap;
-  }
-  .steps b {
-    width: 100%;
-  }
-  main .steps {
-    border-radius: var(--radius-lg);
-    padding: 20px;
-  }
   .offers,
   .story,
   .prices,
@@ -307,19 +271,6 @@ main .bill:after {
   .edit article .poster svg {
     height: 160px;
   }
-  .steps {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    font-size: var(--text-caption);
-    gap: 10px;
-  }
-  .steps b {
-    grid-column: span 2;
-  }
-  .steps span:before {
-    display: block;
-    margin-bottom: 4px;
-  }
   .story {
     margin-top: 24px;
   }
@@ -343,7 +294,7 @@ main .bill:after {
   border: 2px solid;
   border-radius: 999px;
   font:
-    700 15px 'Space Grotesk',
+    700 var(--text-small) 'Space Grotesk',
     sans-serif;
   box-shadow: 3px 3px;
   white-space: nowrap;
@@ -395,7 +346,7 @@ main .bill:after {
 }
 .experience strong {
   display: block;
-  font-size: clamp(22px, 2vw, 34px);
+  font-size: var(--text-experience);
 }
 @media (max-width: 800px) {
   .experience {
@@ -443,14 +394,14 @@ main .bill:after {
   min-height: 52px;
   padding: 12px 4px;
   gap: 8px;
-  border-bottom: 1px dashed #291d1666;
+  border-bottom: 1px dashed var(--ink-40);
   font-size: var(--text-body-lg);
   line-height: 1.6;
   font-weight: 600;
 }
 .serviceLinks a::after {
   content: '→' / '';
-  font-size: 1.25em;
+  font-size: var(--text-arrow);
   line-height: 1;
 }
 .serviceLinks a:is(:hover, :focus-visible) {

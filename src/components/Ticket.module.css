@@ -1,0 +1,34 @@
+.ticket {
+  background: var(--honey);
+  border: 2px solid;
+  border-radius: var(--radius-lg);
+  box-shadow: 6px 7px var(--ink);
+  text-align: center;
+  padding: var(--space-5);
+  transform: rotate(2deg);
+  justify-self: center;
+  width: min(100%, 390px);
+}
+.ticket img {
+  display: block;
+  object-fit: contain;
+  width: 100%;
+  margin: var(--space-3) 0;
+}
+.ticket strong {
+  display: block;
+  border-top: 2px dashed;
+  padding-top: var(--space-4);
+  font:
+    bold var(--text-ticket) 'Space Grotesk',
+    sans-serif;
+}
+@media (max-width: 800px) {
+  .ticket {
+    padding: var(--space-4);
+    transform: none;
+  }
+  .ticket img {
+    height: 140px;
+  }
+}

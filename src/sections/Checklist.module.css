@@ -13,37 +13,37 @@
 .sample {
   max-width: 880px;
   margin: 0 auto 64px;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink);
 }
 .panel p,
 .sample p {
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .panel .itemText p {
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.6;
-  color: rgb(41 29 22 / 72%);
+  color: var(--ink-72);
 }
 .panelHead {
   display: grid;
   gap: 8px;
   padding-bottom: 24px;
-  border-bottom: 1px solid rgb(41 29 22 / 16%);
+  border-bottom: 1px solid var(--ink-16);
   margin-bottom: 40px;
 }
 .progressLabel {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.6;
-  color: rgb(41 29 22 / 72%);
+  color: var(--ink-72);
 }
 .progressTrack {
   height: 4px;
   border-radius: 999px;
-  background: rgb(41 29 22 / 14%);
+  background: var(--ink-14);
   overflow: hidden;
 }
 .progressBar {
@@ -55,9 +55,9 @@
 }
 .meta {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.6;
-  color: rgb(41 29 22 / 72%);
+  color: var(--ink-72);
 }
 .meta a {
   display: inline-flex;
@@ -86,7 +86,7 @@
 .groupHead .eyebrow {
   /* breadcrumb 下方固定間距（grid gap 8px + 8px） */
   margin-top: 8px;
-  color: rgb(41 29 22 / 56%);
+  color: var(--ink-56);
 }
 .groupName {
   font-size: var(--text-body-lg);
@@ -99,7 +99,7 @@
   align-items: center;
   gap: 8px 32px;
   padding: 16px 0;
-  border-bottom: 1px solid rgb(41 29 22 / 12%);
+  border-bottom: 1px solid var(--ink-12);
 }
 .itemName {
   margin: 0;
@@ -109,9 +109,9 @@
 }
 .itemText p {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.6;
-  color: rgb(41 29 22 / 72%);
+  color: var(--ink-72);
 }
 .itemControls {
   display: grid;
@@ -123,16 +123,16 @@
   width: 100%;
   font-size: var(--text-small);
   line-height: 1.6;
-  color: rgb(41 29 22 / 72%);
+  color: var(--ink-72);
 }
 .noteToggle {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-size);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.6;
-  color: rgb(41 29 22 / 72%);
+  color: var(--ink-72);
   background: none;
   border: 0;
   cursor: pointer;
@@ -140,9 +140,9 @@
 }
 .guidance {
   margin: 40px 0 0;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.6;
-  color: rgb(41 29 22 / 72%);
+  color: var(--ink-72);
 }
 .reportTitle {
   font-size: var(--heading-editorial);
@@ -157,9 +157,9 @@
 }
 .counts {
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.6;
-  color: rgb(41 29 22 / 72%);
+  color: var(--ink-72);
 }
 .lights {
   list-style: none;
@@ -172,8 +172,8 @@
   justify-content: space-between;
   gap: 16px;
   padding: 8px 0;
-  border-bottom: 1px solid rgb(41 29 22 / 12%);
-  font-size: 14px;
+  border-bottom: 1px solid var(--ink-12);
+  font-size: var(--text-caption);
   line-height: 1.6;
 }
 .lightName {
@@ -181,11 +181,11 @@
   font-weight: 500;
 }
 .light {
-  font-size: 14px;
+  font-size: var(--text-caption);
   font-weight: 500;
   line-height: 1.6;
   white-space: nowrap;
-  color: rgb(41 29 22 / 64%);
+  color: var(--ink-64);
 }
 .light.bad {
   color: var(--orange);
@@ -207,11 +207,11 @@
   grid-template-columns: 32px 1fr;
   gap: 16px;
   padding: 16px 0;
-  border-bottom: 1px solid rgb(41 29 22 / 12%);
+  border-bottom: 1px solid var(--ink-12);
 }
 .topNumber {
   font-family: 'Space Grotesk', Arial, sans-serif;
-  font-size: 17px;
+  font-size: var(--text-body-lg);
   font-weight: 700;
   line-height: 1.6;
   color: var(--orange);
@@ -235,15 +235,15 @@
   padding: 8px 0;
 }
 .detailRow dt {
-  font-size: 14px;
+  font-size: var(--text-caption);
   font-weight: 500;
   line-height: 1.6;
   white-space: nowrap;
-  color: rgb(41 29 22 / 64%);
+  color: var(--ink-64);
 }
 .detailRow dd {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.6;
 }
 .detailRow.impact dt {
@@ -255,12 +255,12 @@
   padding: 0;
   display: grid;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.6;
 }
 .nextStep {
   margin-top: 24px;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .nextStep a {
@@ -286,8 +286,8 @@
   padding: 8px 32px;
   border-radius: 999px;
   background: var(--orange);
-  color: #fff;
-  font-size: 16px;
+  color: var(--white);
+  font-size: var(--text-body);
   font-weight: 700;
   line-height: 1.6;
   text-align: center;
@@ -314,11 +314,11 @@
 }
 .sampleHead {
   padding-bottom: 24px;
-  border-bottom: 1px solid rgb(41 29 22 / 16%);
+  border-bottom: 1px solid var(--ink-16);
   margin-bottom: 24px;
 }
 .sampleChip {
-  font-size: 14px;
+  font-size: var(--text-caption);
   font-weight: 500;
   line-height: 1.6;
   color: var(--orange);
@@ -331,21 +331,21 @@
 }
 .sampleDate {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.6;
-  color: rgb(41 29 22 / 72%);
+  color: var(--ink-72);
 }
 .sampleHead .summary {
   margin-top: 16px;
 }
 .sample > p {
   margin: 0 0 16px;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .detail {
-  border-bottom: 1px solid rgb(41 29 22 / 12%);
-  font-size: 16px;
+  border-bottom: 1px solid var(--ink-12);
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .detail summary {
@@ -364,33 +364,33 @@
   margin: 0 0 8px;
   padding: 0 0 0 16px;
   border-left: 2px solid var(--honey);
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.6;
-  color: rgb(41 29 22 / 72%);
+  color: var(--ink-72);
 }
 .detail .detailRows {
   margin-bottom: 16px;
 }
 .prompt {
   white-space: pre-wrap;
-  border: 1px solid rgb(41 29 22 / 16%);
+  border: 1px solid var(--ink-16);
   border-radius: 8px;
   padding: 16px;
   margin: 0;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.6;
-  background: #fff;
+  background: var(--white);
   color: var(--ink);
 }
 .rescueCard {
   margin-top: 40px;
   padding-top: 24px;
-  border-top: 1px solid rgb(41 29 22 / 16%);
+  border-top: 1px solid var(--ink-16);
   display: grid;
   gap: 8px;
   justify-items: start;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .rescueCard p {
@@ -412,8 +412,8 @@
   padding: 8px 32px;
   border-radius: 999px;
   background: var(--orange);
-  color: #fff;
-  font-size: 16px;
+  color: var(--white);
+  font-size: var(--text-body);
   font-weight: 700;
   line-height: 1.6;
   text-align: center;
@@ -429,7 +429,7 @@
   .itemControls :global([role='radiogroup']) {
     width: 100%;
   }
-.noteToggle {
+  .noteToggle {
     justify-self: start;
   }
   .detailRow {
@@ -461,8 +461,8 @@
     min-height: 48px;
     border-radius: 999px;
     background: var(--orange);
-    color: #fff;
-    font-size: 16px;
+    color: var(--white);
+    font-size: var(--text-body);
     font-weight: 700;
     line-height: 1.6;
     text-align: center;

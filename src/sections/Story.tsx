@@ -1,6 +1,7 @@
 import { BrandWord, brandify } from '../components/layout/Brand'
 import FaqItem from './FaqItem'
 import { SectionHead } from '../components/Section'
+import TicketCard from '../components/Ticket'
 import RelatedLinks from './RelatedLinks'
 import { rescueGuides } from '../content/rescue'
 import { articleDates } from '../content/articleDates'
@@ -28,7 +29,7 @@ import {
   assistant,
   type Story,
 } from '../content/stories'
-import PageHead, { CtaRow, Eyebrow } from '../components/PageHead'
+import PageHead, { CtaRow } from '../components/PageHead'
 import guide from './Guide.module.css'
 import styles from './Story.module.css'
 
@@ -84,13 +85,11 @@ export function Insights() {
           </>
         }
         aside={
-          <aside className={guide.ticket}>
-            <Eyebrow>懶豆筆記　/　GUIDES</Eyebrow>
-            <img src="/lazy-bean/think.svg" width="260" height="230" alt="" />
+          <TicketCard as="aside" eyebrow="懶豆筆記　/　GUIDES" src="/lazy-bean/think.svg">
             <strong>
               {topics.length} 個主題 · {articles.length} 篇指南
             </strong>
-          </aside>
+          </TicketCard>
         }
       />
       <div className={styles.topics} role="navigation" aria-label="文章主題">
@@ -311,27 +310,25 @@ export default function StoryPage({ story }: { story: Story }) {
           </>
         }
         aside={
-          <div className={guide.ticket}>
-            <Eyebrow>{story.label}</Eyebrow>
-            <img width="260" height="230" src={'/lazy-bean/' + story.pose + '.svg'} alt="" />
+          <TicketCard eyebrow={story.label} src={'/lazy-bean/' + story.pose + '.svg'}>
             <strong>{story.name}</strong>
-          </div>
+          </TicketCard>
         }
       >
-          {'intro' in story && typeof story.intro === 'string' && <p>{brandify(story.intro)}</p>}
-          {articleDates[story.path] && (
-            <p>
-              發布 {articleDates[story.path].published}
-              {articleDates[story.path].modified !== articleDates[story.path].published &&
-                `　更新 ${articleDates[story.path].modified}`}
-            </p>
-          )}
+        {'intro' in story && typeof story.intro === 'string' && <p>{brandify(story.intro)}</p>}
+        {articleDates[story.path] && (
           <p>
-            {column ? '懶豆筆記' : '我的專案手記'}　／　
-            <a className={guide.more} href="/about">
-              <BrandWord />
-            </a>
+            發布 {articleDates[story.path].published}
+            {articleDates[story.path].modified !== articleDates[story.path].published &&
+              `　更新 ${articleDates[story.path].modified}`}
           </p>
+        )}
+        <p>
+          {column ? '懶豆筆記' : '我的專案手記'}　／　
+          <a className={guide.more} href="/about">
+            <BrandWord />
+          </a>
+        </p>
       </PageHead>
       <div className={styles.reading}>
         {story.sections.map(([title, text]) => (

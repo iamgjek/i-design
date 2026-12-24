@@ -1,3 +1,4 @@
+import StepsList from '../components/Steps'
 import styles from './Editorial.module.css'
 export default function About() {
   return (
@@ -63,13 +64,11 @@ export default function About() {
           <strong>產業經驗</strong>電商、金融科技、企業軟體與 AI
         </li>
       </ul>
-      <div className={styles.steps}>
-        <b>合作怎麼開始？</b>
-        <span>聊聊困擾</span>
-        <span>確認報價與時程</span>
-        <span>試用與調整</span>
-        <span>驗收與教學</span>
-      </div>
+      <StepsList
+        variant="inline"
+        title="合作怎麼開始？"
+        items={['聊聊困擾', '確認報價與時程', '試用與調整', '驗收與教學']}
+      />
     </section>
   )
 }

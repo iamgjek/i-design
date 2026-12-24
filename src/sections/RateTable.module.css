@@ -35,7 +35,7 @@
 }
 .rates span {
   display: block;
-  font-size: 0.9em;
+  font-size: var(--text-rate-note);
   margin-top: 0.25rem;
 }
 .rates a {

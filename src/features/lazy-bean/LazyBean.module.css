@@ -93,7 +93,7 @@
   border: 2px solid;
   border-radius: 999px;
   font:
-    700 15px 'Space Grotesk',
+    700 var(--text-small) 'Space Grotesk',
     sans-serif;
   box-shadow: 3px 3px;
   white-space: nowrap;
@@ -109,7 +109,7 @@
   border: 2px solid;
   padding: 10px 14px;
   border-radius: 17px 17px 0;
-  background: white;
+  background: var(--white);
   box-shadow: 3px 4px;
 }
 @media (max-width: 960px) {
