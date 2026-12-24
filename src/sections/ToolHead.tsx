@@ -33,7 +33,7 @@ export function OtherTools({ current }: { current: string }) {
   const others = toolPages.filter((item) => item.path !== current)
   return (
     <Section narrow>
-      <SectionHead title="其他免費工具" variant="editorial" />
+      <SectionHead title="其他免費工具" />
       <LinkList links={others.map((item) => ({ href: item.path, label: item.name }))} />
     </Section>
   )

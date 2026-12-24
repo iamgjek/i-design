@@ -79,7 +79,7 @@ export default function Company({ page }: { page: CompanyPage }) {
 
         {groups.map((group) => (
           <div className={styles.split} key={group.title}>
-            <SectionHead title={group.title} variant="editorial" />
+            <SectionHead title={group.title} />
             <div>
               {group.items.map(([q, a]) => (
                 <FaqItem key={q} question={q}>

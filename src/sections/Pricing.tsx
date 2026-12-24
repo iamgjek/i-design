@@ -48,7 +48,7 @@ export function Questions() {
     <section className={styles.edit}>
       <small>08　 /　 FAQ</small>
       <div className={styles.questions}>
-        <SectionHead title="你可能想問" variant="editorial" />
+        <SectionHead title="你可能想問" />
         <div>
           {faq.map(([question, answer]) => (
             <FaqItem key={question} question={question}>

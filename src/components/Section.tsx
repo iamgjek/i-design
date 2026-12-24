@@ -13,20 +13,12 @@ export function Section({
   return <div className={styles.section + (narrow ? ' ' + styles.narrow : '')}>{children}</div>
 }
 
-/** 區塊標題：eyebrow（可選）＋h2。variant editorial 為編輯型 h2（FAQ/文章小節），display 為落地頁大 h2。 */
-export function SectionHead({
-  eyebrow,
-  title,
-  variant = 'display',
-}: {
-  eyebrow?: string
-  title: ReactNode
-  variant?: 'display' | 'editorial'
-}) {
+/** 區塊標題：eyebrow（可選）＋h2。全站區塊 h2 一律展示級 --heading-2（FAQ 亦同）；編輯型 --heading-editorial 只留文章／文件內文小節，不經此元件。 */
+export function SectionHead({ eyebrow, title }: { eyebrow?: string; title: ReactNode }) {
   return (
     <div className={styles.head}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className={variant === 'editorial' ? styles.editorial : undefined}>{title}</h2>
+      <h2>{title}</h2>
     </div>
   )
 }
