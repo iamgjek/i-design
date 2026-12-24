@@ -24,6 +24,7 @@
   font-size: var(--text-small);
   font-weight: 600;
   line-height: 1.5;
+  /* 連結 tap 高度 44px，-14px 抵銷多出的上下空白，讓文字行高與一般頁基準對齊；拿掉會位移，保留 */
   margin-block: -14px;
 }
 .coverNarrow {

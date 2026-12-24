@@ -9,7 +9,9 @@ export default function Profile({ headline }: { headline: string }) {
       <div className={styles.cover}>
         <div>
           <div className={styles.crumb}>
-            <a href="/">首頁</a>　/　關於我
+            <a href="/">首頁</a>
+            <span aria-hidden="true">/</span>
+            <span>關於我</span>
           </div>
           <h1 id="ian">
             {headline}
