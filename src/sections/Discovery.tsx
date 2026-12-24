@@ -49,7 +49,7 @@ const fields = [
   ['每小時人力成本（元）', 200, 100000],
 ] as const
 
-export function Savings({ expanded = false }: { expanded?: boolean }) {
+export function Savings({ expanded = false, tool = false }: { expanded?: boolean; tool?: boolean }) {
   const tracked = useRef(false)
   const [investment, invest] = useState('15000')
   const [values, set] = useState(fields.map(([, n]) => String(n)))
@@ -62,7 +62,7 @@ export function Savings({ expanded = false }: { expanded?: boolean }) {
   const saved = (hours * percent) / 100
   return (
     <details
-      className={css.calc}
+      className={css.calc + (tool ? ' ' + css.toolCalc : '')}
       open={expanded}
       onChange={() => {
         if (!tracked.current) {
@@ -73,6 +73,14 @@ export function Savings({ expanded = false }: { expanded?: boolean }) {
     >
       <summary>算算這件事每年花多少時間</summary>
       <p>一次只算一種工作。下方是示例，請換成你的數字。</p>
+      {tool && (
+        <p className={css.toolLegend}>
+          <span className={css.toolNumber} aria-hidden="true">
+            01
+          </span>
+          工作量與人力成本
+        </p>
+      )}
       <div className={css.inputs}>
         {fields.map(([label, , max], i) => (
           <label key={label}>
@@ -87,6 +95,14 @@ export function Savings({ expanded = false }: { expanded?: boolean }) {
           </label>
         ))}
       </div>
+      {tool && (
+        <p className={css.toolLegend}>
+          <span className={css.toolNumber} aria-hidden="true">
+            02
+          </span>
+          節省比例與導入費
+        </p>
+      )}
       <label>
         假設扣除複核後能省下 {percent}% 的時間
         <input
@@ -108,10 +124,20 @@ export function Savings({ expanded = false }: { expanded?: boolean }) {
             <p>
               每月投入 {hours.toFixed(1)} 小時，預估可省 {saved.toFixed(1)} 小時。
             </p>
-            <strong>
-              每年約省 {Number((saved * 12).toFixed(1))} 小時，時間價值約{' '}
-              {money(Math.round(saved * 12 * cost))}
-            </strong>
+            {tool ? (
+              <p className={css.resultLine}>
+                每年約省{' '}
+                <span className={css.resultNumber}>{Number((saved * 12).toFixed(1))}</span> 小時
+                <span className={css.resultDetail}>
+                  時間價值約 {money(Math.round(saved * 12 * cost))}
+                </span>
+              </p>
+            ) : (
+              <strong>
+                每年約省 {Number((saved * 12).toFixed(1))} 小時，時間價值約{' '}
+                {money(Math.round(saved * 12 * cost))}
+              </strong>
+            )}
             <p>
               {!/^\d{1,9}$/.test(investment)
                 ? '請填入 0 至 999,999,999 元的整數導入費'

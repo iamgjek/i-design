@@ -1,0 +1,83 @@
+/* 免費工具系列視覺統一（2026-12-24 規格）：欄寬 880、H1 上限 64、層級靠字級＋顏色＋間距 */
+.pageHead {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 32px;
+  max-width: 880px;
+  margin: 0 auto;
+  /* 頂部空白對齊全站 cover/head，breadcrumb 頂部與一般頁一致 */
+  padding: clamp(48px, 6vw, 96px) 0 40px;
+}
+.pageHeadText {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.eyebrow {
+  /* breadcrumb 下方固定間距（grid gap 8px + 8px） */
+  margin-top: 8px;
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.6;
+  color: var(--orange);
+}
+.pageTitle {
+  margin: 0;
+  font-size: var(--heading-tool);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.pageSubtitle {
+  margin: 8px 0 0;
+  font-size: var(--text-lead);
+  line-height: 1.7;
+  color: rgb(41 29 22 / 72%);
+}
+.pageMascot {
+  width: clamp(96px, 14vw, 168px);
+  height: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  object-position: bottom;
+  align-self: stretch;
+  flex: none;
+}
+.otherTools {
+  max-width: 880px;
+  margin: 64px auto 0;
+}
+.otherTools h2 {
+  font-size: var(--heading-editorial);
+  line-height: 1.4;
+  margin: 0 0 16px;
+}
+.otherTools a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 0;
+  border-top: 1px solid rgb(41 29 22 / 16%);
+  font-size: var(--text-body-lg);
+  font-weight: 500;
+  line-height: 1.6;
+}
+.otherTools a:last-child {
+  border-bottom: 1px solid rgb(41 29 22 / 16%);
+}
+.otherTools a span:last-child {
+  color: var(--orange);
+}
+@media (max-width: 760px) {
+  .pageHead {
+    padding: 32px 0 24px;
+    gap: 16px;
+  }
+  .pageMascot {
+    width: 80px;
+  }
+}

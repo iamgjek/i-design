@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { track } from '../app/analytics'
 import { Line } from '../components/layout/Line'
 import {
@@ -18,35 +18,13 @@ import {
 } from '../content/checklist'
 import css from './Checklist.module.css'
 
+export { ToolHead as ChecklistHead } from './ToolHead'
+
 const storageKey = 'i-design.checklist.v2'
 const statuses: CheckStatus[] = ['ok', 'bad', 'unknown']
 
 function Light({ status }: { status: CheckStatus }) {
   return <span className={css.light + ' ' + css[status]}>{statusLabel[status]}</span>
-}
-
-export function ChecklistHead({
-  eyebrow,
-  title,
-  subtitle,
-  children,
-}: {
-  eyebrow: string
-  title: string
-  subtitle: string
-  children?: ReactNode
-}) {
-  return (
-    <div className={css.pageHead}>
-      <div className={css.pageHeadText}>
-        {children}
-        <span className={css.eyebrow}>{eyebrow}</span>
-        <h1 className={css.pageTitle}>{title}</h1>
-        <p className={css.pageSubtitle}>{subtitle}</p>
-      </div>
-      <img className={css.pageMascot} src="/lazy-bean/wave.svg" alt="" />
-    </div>
-  )
 }
 
 function DetailRows({ item }: { item: (typeof checkItems)[number] }) {
@@ -96,7 +74,7 @@ function Report({
       <ul className={css.lights}>
         {categories.map((category) => (
           <li key={category}>
-            <strong>{category}</strong>
+            <span className={css.lightName}>{category}</span>
             <Light status={categoryStatus(state, category)} />
           </li>
         ))}
@@ -111,9 +89,9 @@ function Report({
                   {index + 1}
                 </span>
                 <div>
-                  <strong className={css.topTitle}>
+                  <span className={css.topTitle}>
                     {item.name} <Light status={state[item.id].status} />
-                  </strong>
+                  </span>
                   <DetailRows item={item} />
                 </div>
               </li>
@@ -283,7 +261,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
             .map((item) => (
               <div key={item.id} className={css.item}>
                 <div className={css.itemText}>
-                  <strong>{item.name}</strong>
+                  <span className={css.itemName}>{item.name}</span>
                   <p>{item.tip}</p>
                 </div>
                 <div className={css.itemControls}>
@@ -428,7 +406,7 @@ export function SampleReport() {
 指定信箱收到、能直接回覆，才算完成`}</pre>
       <div className={css.rescueCard}>
         <span className={css.eyebrow}>交給懶豆修</span>
-        <strong className={css.rescuePrice}>NT$8,000 起</strong>
+        <span className={css.rescuePrice}>NT$8,000 起</span>
         <p>
           卡住或沒時間處理，可以交給我：取得你的授權後進後台修，交付實測紀錄，同一問題 14
           天保固。先免費諮詢確認範圍與驗收方式。

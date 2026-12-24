@@ -20,23 +20,23 @@
     "date": "2026-12-24"
   },
   "/tools": {
-    "hash": "a5e4f20205004ed1eeb39f0d8fad28139acc1665224aed2c648f23b80d188fdf",
+    "hash": "e69dc29984c763884559f5874895e421865fbf38ffcf53270cb6d0483cfa8d21",
     "date": "2026-12-24"
   },
   "/tools/website-checklist": {
-    "hash": "3789c96ff47b8b2954deb87afe41e270b418358aa3f271838a7cd3dda460ab84",
+    "hash": "0ed7120bf4ad8c67d3469d19e039bf68785f3f9ed62a3c1d6d59369eba763a1f",
     "date": "2026-12-24"
   },
   "/tools/automation-time-calculator": {
-    "hash": "2f66ba3eae1d40e03406b0696ebb8f6c738e9308b666d6b34b67bafb5a35703b",
+    "hash": "22ee5a48a6c85fae3ba24d46e6c658d2985110a2c7120e5dbe0b8b5000749439",
     "date": "2026-12-24"
   },
   "/tools/website-cost-calculator": {
-    "hash": "8ee1d014005071d4db8e0656b4696147bd8e919de80a0aaec00f5f7be3f17c67",
+    "hash": "10329ce5dd7529113b990f95d788291e50a3881089b19061dcbc794bf2ad8af3",
     "date": "2026-12-24"
   },
   "/tools/website-checklist/sample": {
-    "hash": "0464fbfeb357345121762368601d7a1b5a43dc0dd469ecdac020212066a7f04e",
+    "hash": "9952cf26f51d5b374f6fdb4b86fdd6f5f3efea366e94a92bc004d11e6e373e00",
     "date": "2026-12-24"
   },
   "/ai-website-rescue": {
