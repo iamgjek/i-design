@@ -100,12 +100,23 @@ section {
   border-bottom: 1px solid;
 }
 .hero {
-  padding: 3vw 4% 4vw 7%;
-  min-height: min(76svh, 880px);
+  padding: 48px 7% 64px;
+  min-height: min(68svh, 760px);
   border: none;
+  gap: 8%;
 }
 .copy {
-  width: 55%;
+  width: 52%;
+  flex: none;
+}
+.hero .actions {
+  gap: 24px;
+  margin: 32px 0 16px;
+}
+.hero aside {
+  font-size: var(--text-caption);
+  color: rgb(41 29 22 / 72%);
+  opacity: 1;
 }
 small {
   display: block;
@@ -305,8 +316,9 @@ footer {
     flex-direction: column;
   }
   .hero {
-    padding: 42px 6% 16px;
+    padding: 32px 6% 48px;
     display: block;
+    min-height: 0;
   }
   .copy {
     width: 100%;

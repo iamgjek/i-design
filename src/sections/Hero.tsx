@@ -59,16 +59,6 @@ export default function Hero({ onReview }: { onReview: () => void }) {
           <a href="/tools/website-checklist">先做免費八項自查 →</a>
         </div>
         <aside>初談免費 · 部署 NT$3,000 起 · 單項救援 NT$8,000 起</aside>
-        <a
-          className="workLink"
-          href="#daily"
-          onClick={() => {
-            onReview()
-            track('select_service_category', undefined, undefined, 'automation')
-          }}
-        >
-          每天重複的工作太多？看流程自動化 ↓
-        </a>
       </div>{' '}
       <LazyBean />
     </section>

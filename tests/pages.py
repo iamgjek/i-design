@@ -327,7 +327,7 @@ def check_pages(browser):
         page.set_default_timeout(5000)
         page.route('**/*',serve_page)
         page.goto(ORIGIN)
-        page.click('.hero a[href="#daily"]')
+        page.evaluate("document.querySelector('#daily').scrollIntoView()")
         daily=page.locator('#daily')
         daily.locator('button').first.click()
         daily.locator('button').nth(1).click()

@@ -131,9 +131,9 @@
   }
 }
 .actor {
-  width: 47%;
-  margin-left: -2%;
-  padding-top: 30px;
+  width: 40%;
+  margin-left: 0;
+  align-self: center;
 }
 .actor .art {
   display: block;
@@ -166,6 +166,10 @@
   .actor .art {
     margin-bottom: 38px;
   }
+  .actor .art svg {
+    max-height: 280px;
+    margin: 0 auto;
+  }
 }
 
 .actor .pager {
@@ -176,6 +180,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
+  flex: none;
   border-radius: 50%;
   padding: 0;
 }
