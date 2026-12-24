@@ -1,32 +1,43 @@
 import { BrandWord } from '../components/layout/Brand'
 import { insurance } from '../content/insurance'
+import PageHead, { CtaRow, Eyebrow } from '../components/PageHead'
 import styles from './Guide.module.css'
 import profile from './Profile.module.css'
 
 export default function Profile({ headline }: { headline: string }) {
   return (
     <>
-      <div className={styles.cover}>
-        <div>
-          <div className={styles.crumb}>
-            <a href="/">首頁</a>
-            <span aria-hidden="true">/</span>
-            <span>關於我</span>
-          </div>
-          <h1 id="ian">
+      <PageHead
+        crumbs={[{ label: '首頁', href: '/' }, { label: '關於我' }]}
+        titleId="ian"
+        title={
+          <>
             {headline}
             <br />
             <span className={profile.pun}>討厭的「厭」</span>
-          </h1>
-          <p>
+          </>
+        }
+        lead={
+          <>
             <BrandWord /> 是我經營的個人工作室。懶豆是品牌角色，從諮詢到交付都由我本人執行。
-          </p>
-          <div className={styles.actions}>
-            <a className="cta" href="#contact">
-              聊聊你的網站 ↓
-            </a>
-            <a href="/cases">看實作案例 →</a>
-          </div>
+          </>
+        }
+        aside={
+          <aside className={styles.ticket} aria-label="懶豆的悄悄話">
+            <Eyebrow>LAZY BEAN　✳︎　懶豆偷偷說</Eyebrow>
+            <img src="/lazy-bean/coffee.svg" width="260" height="230" alt="懶豆端著咖啡" />
+            <blockquote className={profile.quote}>
+              「他說他很懶，但為了每天少做 5 分鐘的工作，他可以花 3 天寫程式。」
+            </blockquote>
+          </aside>
+        }
+      >
+        <CtaRow>
+          <a className="cta" href="#contact">
+            聊聊你的網站 ↓
+          </a>
+          <a href="/cases">看實作案例 →</a>
+        </CtaRow>
           <p>
             全台遠端服務 · <a href="mailto:service@i-design.app">service@i-design.app</a> ·{' '}
             <a href="/terms">服務條款</a>
@@ -40,18 +51,10 @@ export default function Profile({ headline }: { headline: string }) {
             <li>每天花 2 個小時整理報表，就只為了讓主管看 5 分鐘？</li>
           </ul>
           <p>每當遇到這些事情，我總會忍不住想……</p>
-          <p>
-            <strong>「難道沒有更簡單的做法嗎？」</strong>
-          </p>
-        </div>
-        <aside className={styles.ticket} aria-label="懶豆的悄悄話">
-          <small>LAZY BEAN　✳︎　懶豆偷偷說</small>
-          <img src="/lazy-bean/coffee.svg" width="260" height="230" alt="懶豆端著咖啡" />
-          <blockquote className={profile.quote}>
-            「他說他很懶，但為了每天少做 5 分鐘的工作，他可以花 3 天寫程式。」
-          </blockquote>
-        </aside>
-      </div>
+        <p>
+          <strong>「難道沒有更簡單的做法嗎？」</strong>
+        </p>
+      </PageHead>
       <div className={styles.example}>
         <small>✳︎　從設計師、前端工程師，到產品經理</small>
         <h2 className={styles.feature}>我一直在找更簡單的做法</h2>
@@ -133,12 +136,12 @@ export default function Profile({ headline }: { headline: string }) {
           <p>
             <strong>工作可以認真，但有些事情，真的不用這麼累</strong>
           </p>
-          <div className={styles.actions}>
+          <CtaRow>
             <a className="cta" href="#contact">
               跟 Ian 聊聊 ↓
             </a>
             <a href="/faq">合作前常見問題 →</a>
-          </div>
+          </CtaRow>
         </div>
       </div>
     </>
