@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { track } from '../app/analytics'
 import { Line } from '../components/layout/Line'
 import {
@@ -22,11 +22,30 @@ const storageKey = 'i-design.checklist.v2'
 const statuses: CheckStatus[] = ['ok', 'bad', 'unknown']
 
 function Light({ status }: { status: CheckStatus }) {
+  return <span className={css.light + ' ' + css[status]}>{statusLabel[status]}</span>
+}
+
+export function ChecklistHead({
+  eyebrow,
+  title,
+  subtitle,
+  children,
+}: {
+  eyebrow: string
+  title: string
+  subtitle: string
+  children?: ReactNode
+}) {
   return (
-    <span className={css.light + ' ' + css[status]}>
-      <span aria-hidden="true" className={css.dot} />
-      {statusLabel[status]}
-    </span>
+    <div className={css.pageHead}>
+      <div className={css.pageHeadText}>
+        {children}
+        <span className={css.eyebrow}>{eyebrow}</span>
+        <h1 className={css.pageTitle}>{title}</h1>
+        <p className={css.pageSubtitle}>{subtitle}</p>
+      </div>
+      <img className={css.pageMascot} src="/lazy-bean/wave.svg" alt="" />
+    </div>
   )
 }
 
@@ -65,13 +84,15 @@ function Report({
   return (
     <div className={css.report}>
       {!hideSummary && (
-        <div className={css.summaryCard}>
-          <p className={css.summary} role="status">
-            {summary ?? summarySentence(state)}
-          </p>
-          <img src="/lazy-bean/think.svg" width="96" height="86" alt="" />
-        </div>
+        <p className={css.summary} role="status">
+          {summary ?? summarySentence(state)}
+        </p>
       )}
+      <p className={css.counts}>
+        正常 {checkItems.filter((item) => state[item.id].status === 'ok').length} 項 · 有問題{' '}
+        {checkItems.filter((item) => state[item.id].status === 'bad').length} 項 · 還沒測{' '}
+        {checkItems.filter((item) => state[item.id].status === 'unknown').length} 項
+      </p>
       <ul className={css.lights}>
         {categories.map((category) => (
           <li key={category}>
@@ -85,7 +106,7 @@ function Report({
           <h3>先處理這 {top.length} 件</h3>
           <ol className={css.top}>
             {top.map((item, index) => (
-              <li key={item.id} className={css.topCard}>
+              <li key={item.id} className={css.topItem}>
                 <span className={css.topNumber} aria-hidden="true">
                   {index + 1}
                 </span>
@@ -229,23 +250,25 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
     }
   }
 
-  const counts = (status: CheckStatus) =>
-    checkItems.filter((item) => state[item.id].status === status).length
   return (
     <div className={css.panel}>
       <div className={css.panelHead}>
-        <span className={css.eyebrow}>WEBSITE CHECKLIST ✳︎ 八項自查</span>
+        <p className={css.progressLabel} role="status">
+          已完成 {touched.length} / 8
+        </p>
         <div
-          className={css.chips + (touched.length === 0 ? ' ' + css.chipsIdle : '')}
-          role="status"
+          className={css.progressTrack}
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={8}
+          aria-valuenow={touched.length}
+          aria-label="自查進度"
         >
-          <span className={css.chip + ' ' + css.ok}>● 正常 {counts('ok')}</span>
-          <span className={css.chip + ' ' + css.bad}>● 有問題 {counts('bad')}</span>
-          <span className={css.chip + ' ' + css.unknown}>● 還沒測 {counts('unknown')}</span>
+          <span className={css.progressBar} style={{ width: (touched.length / 8) * 100 + '%' }} />
         </div>
         <p className={css.meta}>
-          已回答 {touched.length} / 8。 紀錄只存在這個頁面，不會上傳。
-          {savedDate && '上次自查：' + savedDate + ''}
+          紀錄只存在這個頁面，不會上傳。
+          {savedDate && '上次自查：' + savedDate + '。'}
           <a href="/tools/website-checklist/sample">先看範例報告 →</a>
         </p>
       </div>
@@ -254,7 +277,6 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
           <legend className={css.groupHead}>
             <span className={css.eyebrow}>0{categoryIndex + 1}</span>
             <span className={css.groupName}>{category}</span>
-            <Light status={categoryStatus(state, category)} />
           </legend>
           {checkItems
             .filter((item) => item.category === category)
@@ -282,7 +304,6 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
                         }
                         onClick={() => choose(item.id, status)}
                       >
-                        {touched.includes(item.id) && state[item.id].status === status ? '● ' : ''}
                         {statusLabel[status]}
                       </button>
                     ))}
@@ -305,7 +326,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
                       className={css.noteToggle}
                       onClick={() => setOpenNotes([...openNotes, item.id])}
                     >
-                      ＋ 加一句實測紀錄
+                      ＋ 加備註
                     </button>
                   )}
                 </div>
@@ -383,7 +404,6 @@ export function SampleReport() {
           有 2 件事已經確認出問題：表單收不到信、Google
           找不到主要服務頁。先修這兩件，廣告和新文章先放著。
         </p>
-        <img src="/lazy-bean/think.svg" width="96" height="86" alt="" />
       </div>
       <Report state={sampleState} hideSummary />
       <h3>八項逐項結果</h3>

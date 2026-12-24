@@ -2,6 +2,9 @@
   width: min(86%, 1180px);
   margin: auto;
 }
+.narrowPage {
+  width: min(86%, 880px);
+}
 .cover,
 .split {
   display: grid;

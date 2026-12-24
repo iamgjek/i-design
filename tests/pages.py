@@ -196,9 +196,9 @@ def check_pages(browser):
                 assert page.locator('main #contact > h2').inner_text() == '免費諮詢'
                 assert '回答第一項，報告就會開始長出來' in page.locator('main').inner_text()
                 for radio in page.get_by_role('radio',name='正常').all(): radio.click()
-                assert '已回答 8 / 8' in page.locator('main').inner_text()
+                assert '已完成 8 / 8' in page.locator('main').inner_text()
                 page.get_by_role('button',name='重新檢查').click()
-                assert '已回答 0 / 8' in page.locator('main').inner_text()
+                assert '已完成 0 / 8' in page.locator('main').inner_text()
             if slug=='tools/website-cost-calculator':
                 page.get_by_role('radio').last.check()
                 assert 'NT$22,200' in page.locator('main').inner_text()
