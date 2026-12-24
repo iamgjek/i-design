@@ -16,7 +16,7 @@ export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
           </h3>
           <p>網站有問題，帶上網址。想省下重複工作，帶一個去掉個資的範例。</p>
           <p>
-            自查免費，初談 {timing.consult}。驗收後同一問題保固 {timing.warranty}。
+            自查免費，首次諮詢 {timing.consult}免費。驗收後同一問題保固 {timing.warranty}。
           </p>
           <p>
             <strong>網站帳號由你掌握</strong>

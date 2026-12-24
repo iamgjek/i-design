@@ -17,7 +17,7 @@ export default function Profile({ headline }: { headline: string }) {
             <span className={profile.pun}>討厭的「厭」</span>
           </h1>
           <p>
-            <BrandWord /> 是我經營的個人工作室。懶豆是品牌角色，從初談到交付都由我本人執行。
+            <BrandWord /> 是我經營的個人工作室。懶豆是品牌角色，從諮詢到交付都由我本人執行。
           </p>
           <div className={styles.actions}>
             <a className="cta" href="#contact">

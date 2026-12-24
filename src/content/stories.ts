@@ -194,7 +194,7 @@ export const risk = {
     ],
   ],
   service: '/ai-automation',
-  action: '了解 AI 與流程自動化',
+  action: '了解 AI 流程自動化',
 }
 
 export const checkout = {
@@ -209,7 +209,7 @@ export const checkout = {
   sections: [
     [
       '先從海外店家能改的地方開始',
-      '日本店家想服務台灣買家，卻未必有工程團隊能串接整套訂單系統。當時我們規劃讓店家在商品頁加入一小段程式，顯示台灣買家可用的購物入口。',
+      '日本店家想服務台灣買家，卻未必有工程團隊能串接整套訂單系統。當時我規劃讓店家在商品頁加入一小段程式，顯示台灣買家可用的購物入口。',
     ],
     [
       '從一個按鈕，追到一張訂單',
@@ -374,7 +374,7 @@ export const assistant = {
     ],
   ],
   service: '/ai-automation',
-  action: '了解 AI 與流程自動化',
+  action: '了解 AI 流程自動化',
 }
 export const caseStories = [
   rescueCase,

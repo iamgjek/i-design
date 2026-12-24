@@ -196,7 +196,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       '個人工作室',
       '全台遠端服務',
       '懶豆是品牌角色',
-      'Ian 本人',
+      '工作室主人本人執行',
       'service@i-design.app',
       'href="/terms"',
     ])

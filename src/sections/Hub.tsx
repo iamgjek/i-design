@@ -169,7 +169,7 @@ export default function Hub({
             <a href="/website-migration">網站搬家 →</a>
             <a href="/website-security">資安防護 →</a>
 
-            <a href="/website-care">每月維護 →</a>
+            <a href="/website-care">外部技術顧問陪跑 →</a>
             <a href={siteCost}>從零建站費用 →</a>
             <a href="/inquiry-follow-up">收信後常忘記跟進？ →</a>
           </div>

@@ -145,7 +145,7 @@ export default function Discovery({
       <h2>哪些工作，天天都在重做？</h2>
       <p>你負責把事情做好，重複的部分交給電腦。選幾個困擾，看看怎麼做、能省多少時間。</p>
       <p>
-        免費初談可以先示範 AI 工具。單項小工具 NT$5,000 起，流程自動化 NT$15,000
+        免費諮詢可以先示範 AI 工具。單項小工具 NT$5,000 起，AI 流程自動化 NT$15,000
         起。收到詢價卻常忘了回，也能串接建檔與提醒。
       </p>
       <div className={css.choices} role="group" aria-label="工作困擾">

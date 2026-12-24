@@ -15,7 +15,7 @@ export function Footer() {
         <p>
           <BrandWord /> 由個人工作室經營，提供全台遠端服務。
           <br />
-          懶豆是品牌角色，實際服務由 Ian 本人執行。
+          懶豆是品牌角色，實際服務由<a href="/about">工作室主人本人執行</a>。
         </p>
         <a href="mailto:service@i-design.app">service@i-design.app</a>
         <br />
@@ -24,7 +24,7 @@ export function Footer() {
       <div>
         <strong>服務項目</strong>
         <a href="/website-services">網站問題與救援</a>
-        <a href="/ai-automation">AI 與流程自動化</a>
+        <a href="/ai-automation">AI 流程自動化</a>
         <a href="/workflow-assessment">免費工作流程評估</a>
         <a href="/custom-development">客製系統開發</a>
         <a href="/technical-consulting">技術顧問</a>
