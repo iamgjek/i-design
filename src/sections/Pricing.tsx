@@ -1,5 +1,6 @@
 import { BrandWord } from '../components/layout/Brand'
 import FaqItem from './FaqItem'
+import { SectionHead } from '../components/Section'
 import styles from './Editorial.module.css'
 import RateTable from './RateTable'
 import { faq, timing } from '../content/pricing'
@@ -47,7 +48,7 @@ export function Questions() {
     <section className={styles.edit}>
       <small>08　 /　 FAQ</small>
       <div className={styles.questions}>
-        <h2>你可能想問</h2>
+        <SectionHead title="你可能想問" variant="editorial" />
         <div>
           {faq.map(([question, answer]) => (
             <FaqItem key={question} question={question}>

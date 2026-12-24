@@ -1,5 +1,6 @@
 import { BrandWord, brandify } from '../components/layout/Brand'
 import FaqItem from './FaqItem'
+import { SectionHead } from '../components/Section'
 import RelatedLinks from './RelatedLinks'
 import { CaseFilter } from './CaseDiscovery'
 import Profile from './Profile'
@@ -72,7 +73,7 @@ export default function Company({ page }: { page: CompanyPage }) {
 
         {groups.map((group) => (
           <div className={styles.split} key={group.title}>
-            <h2>{group.title}</h2>
+            <SectionHead title={group.title} variant="editorial" />
             <div>
               {group.items.map(([q, a]) => (
                 <FaqItem key={q} question={q}>

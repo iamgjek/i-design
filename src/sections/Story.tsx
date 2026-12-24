@@ -1,5 +1,6 @@
 import { BrandWord, brandify } from '../components/layout/Brand'
 import FaqItem from './FaqItem'
+import { SectionHead } from '../components/Section'
 import RelatedLinks from './RelatedLinks'
 import { rescueGuides } from '../content/rescue'
 import { articleDates } from '../content/articleDates'
@@ -350,7 +351,7 @@ export default function StoryPage({ story }: { story: Story }) {
         {story === website && <LaunchChecklist />}
       </div>
       <div className={guide.split}>
-        <h2>常見問題</h2>
+        <SectionHead title="常見問題" variant="editorial" />
         <div>
           {story.faqs.map(([q, a]) => (
             <FaqItem key={q} question={q}>

@@ -1,38 +1,51 @@
 .item {
-  padding: 12px 0;
-  border-top: 1px solid #291d1640;
+  padding: 20px 0;
+  border-top: 1px solid var(--ink-25);
 }
 .item:last-child {
-  border-bottom: 1px solid #291d1640;
+  border-bottom: 1px solid var(--ink-25);
 }
 .item > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   list-style: none;
-  gap: 16px;
-  min-height: 44px;
-  font-size: var(--text-body-lg);
-  line-height: 1.55;
+  gap: var(--space-4);
+  min-height: var(--tap-size);
+  cursor: pointer;
+}
+.item > summary h3 {
+  margin: 0;
+  font-size: var(--text-subhead);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
 }
 .item > summary::after {
   display: grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--honey);
   color: var(--ink);
-  font-size: 22px;
+  font-size: var(--text-subhead);
   line-height: 1;
   content: '＋';
 }
 .item[open] > summary::after {
-  background: var(--navy);
+  background: var(--orange);
   color: var(--cream);
   content: '−';
 }
-.item[open] > summary {
-  color: var(--navy);
+.answer {
+  margin-top: var(--space-3);
+  max-width: 720px;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--ink-72);
+}
+.answer p {
+  margin: 0;
 }

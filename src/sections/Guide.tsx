@@ -1,5 +1,6 @@
 import { BrandWord, brandify } from '../components/layout/Brand'
 import FaqItem from './FaqItem'
+import { SectionHead } from '../components/Section'
 import RelatedLinks from './RelatedLinks'
 import { articles } from '../content/stories'
 import { insurance } from '../content/insurance'
@@ -120,7 +121,7 @@ export default function GuidePage({
           </ol>
         </div>
         <div className={styles.split}>
-          <h2>常見問題</h2>
+          <SectionHead title="常見問題" variant="editorial" />
           <div>
             {g.questions.map(([q, a]) => (
               <FaqItem key={q} question={q}>

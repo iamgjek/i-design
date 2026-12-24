@@ -1,4 +1,5 @@
 import FaqItem from './FaqItem'
+import { SectionHead } from '../components/Section'
 import RelatedLinks from './RelatedLinks'
 import { useState } from 'react'
 
@@ -115,7 +116,7 @@ export default function InsuranceCase() {
           </div>
         </div>
         <div className={layout.split}>
-          <h2>常見問題</h2>
+          <SectionHead title="常見問題" variant="editorial" />
           <div>
             <FaqItem question="沒有 AI，也能自動填寫 PDF 嗎？">
               <p>
