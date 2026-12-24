@@ -15,19 +15,31 @@ export function Footer() {
         <p>
           <BrandWord /> 由個人工作室經營，提供全台遠端服務。
           <br />
-          懶豆是品牌角色，實際服務由<a href="/about">工作室主人本人執行</a>。
+          懶豆是品牌角色，實際服務由<span style={{ whiteSpace: 'nowrap' }}><a href="/about">工作室主人本人執行</a>。</span>
         </p>
         <a href="mailto:service@i-design.app">service@i-design.app</a>
         <br />
         <Line>LINE @421apuag</Line>
+        <div className={styles.social}>
+          <a href="https://www.facebook.com/idesign.lazybean" target="_blank" rel="noopener noreferrer">
+            Facebook
+          </a>
+          <a href="https://www.instagram.com/i.design2027" target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
+          <a href="https://www.threads.com/@i.design2027" target="_blank" rel="noopener noreferrer">
+            Threads
+          </a>
+        </div>
       </div>
       <div>
         <strong>服務項目</strong>
+        <a href="/tools/website-checklist">免費 8 項自查</a>
         <a href="/website-services">網站問題與救援</a>
         <a href="/ai-automation">AI 流程自動化</a>
         <a href="/workflow-assessment">免費工作流程評估</a>
         <a href="/custom-development">客製系統開發</a>
-        <a href="/technical-consulting">技術顧問</a>
+        <a href="/website-care">外部技術顧問陪跑</a>
         <a href="/tools">免費工具中心</a>
       </div>
       <div>
@@ -45,10 +57,7 @@ export function Footer() {
         <a href="/privacy">隱私權說明</a>
       </div>
       <div className={styles.bottom}>
-        <span>
-          © <BrandWord />
-          　/　Taiwan
-        </span>
+        <span>© 2026 i-design · Taiwan Taipei</span>
         <a href="#top">回到頂端 ↑</a>
       </div>
     </footer>
