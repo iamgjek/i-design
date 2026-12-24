@@ -240,12 +240,14 @@ details[open] summary {
 }
 footer {
   border-top: 1px solid;
-  margin-top: 80px;
+  margin-top: 0;
   padding-top: 30px;
   font-size: var(--text-caption);
 }
 #contact {
-  padding-bottom: 40px;
+  /* Unified section spacing: same --section-gap as every Section block,
+     no extra stacking from the generic section padding. */
+  padding: var(--section-gap) 7%;
 }
 @media (max-width: 960px) {
   .wide {
@@ -318,6 +320,9 @@ footer {
   }
   section {
     padding: 70px 6%;
+  }
+  #contact {
+    padding-inline: 6%;
   }
   .strip {
     font-size: var(--text-body);
