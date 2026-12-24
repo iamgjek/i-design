@@ -78,7 +78,7 @@ export default function GuidePage({
                   <b>09:00　查單</b>同一筆 A017，金流已付款，官網卻顯示待付款
                 </li>
                 <li>
-                  <b>10:15　複測</b>修好後在測試環境送兩次相同付款通知，只產生一張出貨單
+                  <b>10:15　複測</b>修好後在測試環境送 2 次相同付款通知，只產生一張出貨單
                 </li>
                 <li>
                   <b>10:20　核對</b>補回 A017，逐筆核對 20 筆付款與 20 張出貨單，無漏單或重複
@@ -105,7 +105,7 @@ export default function GuidePage({
             )}
           {['/ai-automation', '/custom-development', '/inquiry-follow-up'].includes(g.path) && (
             <a className={styles.caseLink} href={insurance.path}>
-              看實作案例　一次填寫兩份投保表單 →
+              看實作案例　一次填寫 2 份投保表單 →
             </a>
           )}
         </div>

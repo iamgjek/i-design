@@ -402,11 +402,11 @@ export function SampleReport() {
         <p className={css.sampleDate}>檢查日期：2026-12-22</p>
         <p className={css.summary}>
           有 2 件事已經確認出問題：表單收不到信、Google
-          找不到主要服務頁。先修這兩件，廣告和新文章先放著。
+          找不到主要服務頁。先修這 2 件，廣告和新文章先放著。
         </p>
       </div>
       <Report state={sampleState} hideSummary />
-      <h3>八項逐項結果</h3>
+      <h3>8 項逐項結果</h3>
       {checkItems.map((item) => (
         <details key={item.id} className={css.detail} open>
           <summary>

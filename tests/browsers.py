@@ -40,7 +40,7 @@ def check(browser, width):
     page.click('footer a[href="/privacy"]')
     page.wait_for_url(ORIGIN + 'privacy')
     page.wait_for_function("window.dataLayer.some(e=>e[1]==='view_privacy')")
-    expect(page.locator('main')).to_contain_text('六個月')
+    expect(page.locator('main')).to_contain_text('6 個月')
     paragraphs = page.locator('main > div:first-child h2 + p')
     assert paragraphs.count() == 5
     # Keep the final privacy paragraph clear of the dark contact section.

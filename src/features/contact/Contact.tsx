@@ -324,7 +324,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               onChange={(event) => setLength(event.target.value.length)}
               placeholder={
                 isWorkflow
-                  ? '每天要花兩小時，把 LINE 訂單整理到 Excel'
+                  ? '每天要花 2 小時，把 LINE 訂單整理到 Excel'
                   : '我用 AI 做好網站，表單顯示成功，信箱卻沒收到信'
               }
             />

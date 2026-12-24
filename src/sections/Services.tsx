@@ -90,7 +90,7 @@ export default function Services() {
           <h3>已有網站</h3>
           <div>
             <a href="/website-services">依網站問題找解法</a>
-            <a href="/tools/website-checklist">開始八項自查</a>
+            <a href="/tools/website-checklist">開始 8 項自查</a>
             <a href="/website-deployment">部署上線</a>
             <a href="/website-migration">網站搬家</a>
             <a href="/website-security">資安防護</a>

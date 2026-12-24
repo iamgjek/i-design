@@ -33,9 +33,9 @@ export default function Profile({ headline }: { headline: string }) {
             我討厭日復一日的重複工作，討厭繁瑣的流程，尤其討厭明明電腦就能做的事情，卻還要人來做。
           </p>
           <ul className={profile.list}>
-            <li>同一份資料，為什麼要填三次？</li>
-            <li>改一個價格，為什麼要更新五個地方？</li>
-            <li>每天花兩個小時整理報表，就只為了讓主管看五分鐘？</li>
+            <li>同一份資料，為什麼要填 3 次？</li>
+            <li>改一個價格，為什麼要更新 5 個地方？</li>
+            <li>每天花 2 個小時整理報表，就只為了讓主管看 5 分鐘？</li>
           </ul>
           <p>每當遇到這些事情，我總會忍不住想……</p>
           <p>
@@ -46,7 +46,7 @@ export default function Profile({ headline }: { headline: string }) {
           <small>LAZY BEAN　✳︎　懶豆偷偷說</small>
           <img src="/lazy-bean/coffee.svg" width="260" height="230" alt="懶豆端著咖啡" />
           <blockquote className={profile.quote}>
-            「他說他很懶，但為了每天少做五分鐘的工作，他可以花三天寫程式。」
+            「他說他很懶，但為了每天少做 5 分鐘的工作，他可以花 3 天寫程式。」
           </blockquote>
         </aside>
       </div>
@@ -75,9 +75,9 @@ export default function Profile({ headline }: { headline: string }) {
         </div>
         <div>
           <p>懶豆的咖啡杯造型，靈感來自 Buy Me a Coffee。至於牠愛吐槽的個性，嗯……這點隨我。</p>
-          <p>牠最怕聽到的三個字是「再貼上」，最愛聽的三個字是「下班囉」。</p>
+          <p>牠最怕聽到的 3 個字是「再貼上」，最愛聽的 3 個字是「下班囉」。</p>
           <p>
-            想像一下，下午四點半，快遞已經掃了十九箱。你正拿著兩張清單，從第一筆訂單開始對。懶豆探頭看了一眼，問我：「少了一箱，為什麼要把另外十九箱也查一遍？」
+            想像一下，下午 4 點半，快遞已經掃了 19 箱。你正拿著 2 張清單，從第一筆訂單開始對。懶豆探頭看了一眼，問我：「少了一箱，為什麼要把另外 19 箱也查一遍？」
           </p>
           <p>這就是我們的分工。懶豆負責問，我負責讓系統把單號對好，只提醒你去找漏掉的那一箱。</p>
           <p>
@@ -110,7 +110,7 @@ export default function Profile({ headline }: { headline: string }) {
             讀到服務內容，或是確認每一封詢價信都寄得到。
           </p>
           <p>也可能只是改一張 Excel、調整一個流程，就能解決困擾你好幾年的問題。</p>
-          <p>如果一行公式就能搞定，我也不想花三個月幫你開發一套系統。</p>
+          <p>如果一行公式就能搞定，我也不想花 3 個月幫你開發一套系統。</p>
           <p>
             <strong>畢竟，我很懶</strong>
           </p>
