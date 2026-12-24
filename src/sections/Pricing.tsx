@@ -19,7 +19,7 @@ export default function Pricing({ estimate }: { estimate: React.ReactNode }) {
             自查免費，初談 {timing.consult}。驗收後同一問題保固 {timing.warranty}。
           </p>
           <p>
-            <strong>網站帳號由你掌握。</strong>
+            <strong>網站帳號由你掌握</strong>
             先用公開資訊判斷，確認合作再授予我必要權限。修改前先備份，驗收後你可以移除權限。
           </p>
           <a href="#contact">填寫諮詢表單 ↓</a>

@@ -81,7 +81,7 @@ export default function Profile({ headline }: { headline: string }) {
           </p>
           <p>這就是我們的分工。懶豆負責問，我負責讓系統把單號對好，只提醒你去找漏掉的那一箱。</p>
           <p>
-            <strong>省下來的時間，你想多陪客人聊兩句，或跟懶豆一起準時下班，都很好。</strong>
+            <strong>省下來的時間，你想多陪客人聊兩句，或跟懶豆一起準時下班，都很好</strong>
           </p>
           <a className={styles.more} href="/#work">
             體驗懶豆的一天，找回漏掉的訂單 →
@@ -112,7 +112,7 @@ export default function Profile({ headline }: { headline: string }) {
           <p>也可能只是改一張 Excel、調整一個流程，就能解決困擾你好幾年的問題。</p>
           <p>如果一行公式就能搞定，我也不想花三個月幫你開發一套系統。</p>
           <p>
-            <strong>畢竟，我很懶。</strong>
+            <strong>畢竟，我很懶</strong>
           </p>
           <a className={styles.more} href={insurance.path}>
             看我怎麼處理重複填表 →
@@ -129,7 +129,7 @@ export default function Profile({ headline }: { headline: string }) {
             讓老闆有時間想想生意，讓員工可以準時下班，也讓一個人創業的你，不必活得像一整間公司。
           </p>
           <p>
-            <strong>工作可以認真，但有些事情，真的不用這麼累。</strong>
+            <strong>工作可以認真，但有些事情，真的不用這麼累</strong>
           </p>
           <div className={styles.actions}>
             <a className="cta" href="#contact">

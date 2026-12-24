@@ -10,7 +10,7 @@
   color: var(--navy);
 }
 .panel legend {
-  font-size: 1.2rem;
+  font-size: var(--text-body-lg);
   padding: 0 8px;
 }
 .meter,

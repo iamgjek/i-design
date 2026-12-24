@@ -138,7 +138,7 @@ export function Assistant() {
             <small>其他路徑與站點維持原設定。</small>
           </>
         ) : (
-          '尚未選站，沒有待確認的變更。'
+          '尚未選站，沒有待確認的變更'
         )}
       </div>
       {site && (

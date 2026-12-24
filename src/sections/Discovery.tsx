@@ -114,16 +114,16 @@ export function Savings({ expanded = false }: { expanded?: boolean }) {
             </strong>
             <p>
               {!/^\d{1,9}$/.test(investment)
-                ? '請填入 0 至 999,999,999 元的整數導入費。'
+                ? '請填入 0 至 999,999,999 元的整數導入費'
                 : saved > 0
                   ? '理論回收期約 ' +
                     (Number(investment) / (saved * cost)).toFixed(1) +
                     ' 個月（導入費 ÷ 每月節省的工時價值）'
-                  : '沒有節省工時，無法估算回收期。'}
+                  : '沒有節省工時，無法估算回收期'}
             </p>
           </>
         ) : (
-          '請填寫範圍內的正整數，每月最多 31 天。'
+          '請填寫範圍內的正整數，每月最多 31 天'
         )}
       </div>
       <p>這是時間換算的價值，未扣除導入與維護費，也不代表實際少付的薪資。</p>
@@ -165,7 +165,7 @@ export default function Discovery({
         ))}
       </div>
       <div role="status">
-        {selected.length > 0 ? '已選 ' + selected.length + ' 項，先從一件小事試試。' : ''}
+        {selected.length > 0 ? '已選 ' + selected.length + ' 項，先從一件小事試試' : ''}
       </div>
       {selected.map((i) => {
         const [name, tip, item] = tasks[i]
@@ -189,8 +189,8 @@ export default function Discovery({
               selected.length
                 ? '我想預約免費諮詢，想改善的問題有「' +
                     selected.map((i) => tasks[i][0]).join('」、「') +
-                    '」。'
-                : '我想預約免費諮詢，討論如何減少日常重複工作。',
+                    '」'
+                : '我想預約免費諮詢，討論如何減少日常重複工作',
             )
           }
         >

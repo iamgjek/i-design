@@ -9,7 +9,7 @@ h1 .pun {
   border-left: 4px solid var(--orange);
 }
 .list li {
-  font-size: clamp(16px, 1.28vw, 20px);
+  font-size: var(--text-body);
   line-height: 1.65;
   padding: 4px 0 4px 18px;
 }
@@ -17,7 +17,7 @@ h1 .pun {
   border-top: 2px dashed;
   margin: 0;
   padding: 18px 0 0;
-  font-size: clamp(17px, 1.45vw, 21px);
+  font-size: var(--text-body-lg);
   font-weight: bold;
   line-height: 1.65;
   text-align: left;

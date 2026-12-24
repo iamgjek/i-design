@@ -79,9 +79,9 @@ export function Tools() {
           <span>
             {
               [
-                '八個問題，找出優先確認的三件事。',
-                '把每天重複的幾分鐘，換算成一年的工時。',
-                '分開算建置費、第一年預算和每年續費。',
+                '八個問題，找出優先確認的三件事',
+                '把每天重複的幾分鐘，換算成一年的工時',
+                '分開算建置費、第一年預算和每年續費',
               ][i]
             }
           </span>
@@ -147,7 +147,7 @@ export default function Hub({
             ))}
             <a href={checklist}>
               <h3>還不確定？免費自查 →</h3>
-              <span>先用八個問題確認網站現況。</span>
+              <span>先用八個問題確認網站現況</span>
             </a>
           </div>
           <div className={css.links}>

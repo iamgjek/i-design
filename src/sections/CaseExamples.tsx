@@ -66,10 +66,10 @@ export function WarehouseExample() {
                 </li>
               ))}
             </ul>
-            <small>黃色為取出量，米白為剩餘量。每格滿板 100 件。</small>
+            <small>黃色為取出量，米白為剩餘量。每格滿板 100 件</small>
           </>
         ) : (
-          '請輸入 0 到 ' + capacity + ' 之間的整數。'
+          '請輸入 0 到 ' + capacity + ' 之間的整數'
         )}
       </div>
     </>
