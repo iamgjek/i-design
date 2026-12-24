@@ -99,11 +99,6 @@
 }
 
 /* 免費工具視覺統一：去卡片分隔線＋編號、標籤 17/500、結果數字 40 橘、粗體只留 H1/結果/主 CTA */
-.toolH2 {
-  font-size: var(--heading-editorial);
-  line-height: 1.4;
-  margin: 48px 0 16px;
-}
 .toolList .cards {
   display: block;
   margin: 0;
@@ -116,13 +111,13 @@
   align-content: start;
   background: none;
   border: 0;
-  border-top: 1px solid var(--ink-16);
+  border-top: var(--divider);
   border-radius: 0;
   padding: 24px 0;
   counter-increment: tool;
 }
 .toolList .cards a:last-child {
-  border-bottom: 1px solid var(--ink-16);
+  border-bottom: var(--divider);
 }
 .toolList .cards a::before {
   content: counter(tool, decimal-leading-zero);
@@ -156,7 +151,7 @@
 }
 .toolPanel {
   max-width: 880px;
-  margin: 0 auto 48px;
+  margin: 0 auto;
   font-size: var(--text-body);
   line-height: 1.75;
 }
@@ -165,7 +160,7 @@
   min-width: 0;
   padding: 24px 0;
   margin: 0;
-  border-top: 1px solid var(--ink-16);
+  border-top: var(--divider);
 }
 .toolLegend {
   display: flex;
@@ -224,10 +219,6 @@
 .ctaQuiet:hover {
   transform: none;
   box-shadow: none;
-}
-.toolFaq {
-  max-width: 880px;
-  margin: clamp(48px, 6vw, 96px) auto 0;
 }
 .toolFaq summary {
   font-size: var(--text-body-lg);

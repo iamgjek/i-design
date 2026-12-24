@@ -10,7 +10,7 @@
   grid-template-columns: 1.55fr 1fr;
   align-items: center;
   gap: 7%;
-  padding: clamp(48px, 6vw, 96px) 0;
+  padding: var(--section-gap) 0;
 }
 .guide h2 {
   margin: 0;

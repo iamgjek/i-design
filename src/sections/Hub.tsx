@@ -1,5 +1,5 @@
 import FaqItem from './FaqItem'
-import { SectionHead } from '../components/Section'
+import { Section, SectionHead } from '../components/Section'
 import { useState } from 'react'
 import {
   hubs,
@@ -164,7 +164,7 @@ export default function Hub({
       )}
       {path === toolsHome && (
         <>
-          <h2 className={css.toolH2}>選一項工具開始</h2>
+          <SectionHead title="選一項工具開始" variant="editorial" />
           <div className={css.toolList}>
             <Tools />
           </div>
@@ -213,11 +213,13 @@ export default function Hub({
           <div id="check-start">
             <Check onSelect={onSelect} />
           </div>
-          <h2 className={css.toolH2}>先走一次客人的詢問流程</h2>
-          <p>
-            挑一個希望客人找到的服務頁。先在 Search Console
-            確認收錄，再用手機從該頁送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。卡住的步驟先別選「正常」。
-          </p>
+          <Section narrow>
+            <SectionHead title="先走一次客人的詢問流程" variant="editorial" />
+            <p>
+              挑一個希望客人找到的服務頁。先在 Search Console
+              確認收錄，再用手機從該頁送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。卡住的步驟先別選「正常」。
+            </p>
+          </Section>
         </>
       )}
       {path === timeCost && (
@@ -261,16 +263,29 @@ export default function Hub({
           免費諮詢 ↓
         </a>
       </div>
-      <div className={isTool ? css.toolFaq : guide.split}>
-        <SectionHead title="常見問題" variant="editorial" />
-        <div>
-          {questions.map(([q, a]) => (
-            <FaqItem key={q} question={q}>
-              <p>{a}</p>
-            </FaqItem>
-          ))}
+      {isTool ? (
+        <Section narrow>
+          <SectionHead title="常見問題" variant="editorial" />
+          <div className={css.toolFaq}>
+            {questions.map(([q, a]) => (
+              <FaqItem key={q} question={q}>
+                <p>{a}</p>
+              </FaqItem>
+            ))}
+          </div>
+        </Section>
+      ) : (
+        <div className={guide.split}>
+          <SectionHead title="常見問題" variant="editorial" />
+          <div>
+            {questions.map(([q, a]) => (
+              <FaqItem key={q} question={q}>
+                <p>{a}</p>
+              </FaqItem>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       {isTool && path !== toolsHome && <OtherTools current={path} />}
     </div>
   )
