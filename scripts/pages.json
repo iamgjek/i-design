@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "f8d2528f717d9b773ebb150830160817d2f2a5982081e8509a35c5e851d2633d",
-    "date": "2026-12-24"
+    "hash": "4546eb0b28878d60bba0ad11d5cf4cb1abad4fb2a197c487e290f0f5c55b38fc",
+    "date": "2026-12-25"
   },
   "/privacy": {
     "hash": "99d8daadfeaeeee67345e1856d79ac9a837476525d77c90d51d0a2d880cbdc5b",
@@ -16,8 +16,8 @@
     "date": "2026-12-24"
   },
   "/workflow-assessment": {
-    "hash": "6e0be2fc6ee5fbce2dc0b14efe37fe9a328be8521b6a726ce8a4f6b898cbd992",
-    "date": "2026-12-24"
+    "hash": "5234e606e2b4c2355c7ec97ae1ed9a2b67445656e93f56f18895d3bc0bf474a4",
+    "date": "2026-12-25"
   },
   "/tools": {
     "hash": "e69dc29984c763884559f5874895e421865fbf38ffcf53270cb6d0483cfa8d21",
@@ -28,12 +28,12 @@
     "date": "2026-12-24"
   },
   "/tools/automation-time-calculator": {
-    "hash": "22ee5a48a6c85fae3ba24d46e6c658d2985110a2c7120e5dbe0b8b5000749439",
-    "date": "2026-12-24"
+    "hash": "57acf18968cea32a16798e1886143fda3a1572e0d93ec0dec5029e8ca032a461",
+    "date": "2026-12-25"
   },
   "/tools/website-cost-calculator": {
-    "hash": "10329ce5dd7529113b990f95d788291e50a3881089b19061dcbc794bf2ad8af3",
-    "date": "2026-12-24"
+    "hash": "76de367ec9ef468453396f2cba10e3b3dd0d61ceccf39725211bd6297e18b509",
+    "date": "2026-12-25"
   },
   "/tools/website-checklist/sample": {
     "hash": "9952cf26f51d5b374f6fdb4b86fdd6f5f3efea366e94a92bc004d11e6e373e00",

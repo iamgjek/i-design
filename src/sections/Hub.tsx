@@ -18,6 +18,7 @@ import Discovery, { Savings } from './Discovery'
 import { Check } from './Checklist'
 import { OtherTools, ToolHead } from './ToolHead'
 import PageHead, { Breadcrumb } from '../components/PageHead'
+import { FormField, ResultBlock, ResultDetail, ResultLine, ResultNumber, SegmentedControl } from '../components/Form'
 import css from './Hub.module.css'
 import guide from './Guide.module.css'
 
@@ -35,19 +36,17 @@ function Budget() {
           </span>
           想做哪一種網站？
         </legend>
-        <div className={css.pills} role="radiogroup" aria-label="想做哪一種網站？">
-          {(['一頁式網站', '企業形象網站'] as const).map((k) => (
-            <label key={k} className={css.pill}>
-              <input
-                type="radio"
-                name="kind"
-                checked={kind === k}
-                onChange={() => choose(k)}
-              />
-              {k} · {money(rates[k])} 起
-            </label>
-          ))}
-        </div>
+        <SegmentedControl
+          variant="pills"
+          name="kind"
+          ariaLabel="想做哪一種網站？"
+          options={(['一頁式網站', '企業形象網站'] as const).map((k) => ({
+            value: k,
+            label: k + ' · ' + money(rates[k]) + ' 起',
+          }))}
+          value={kind}
+          onChange={choose}
+        />
       </fieldset>
       <div className={css.toolGroup}>
         <p className={css.toolLegend}>
@@ -58,35 +57,33 @@ function Budget() {
         </p>
         <div className={css.toolInputs}>
           {['網域年費', '主機月費'].map((n, i) => (
-            <label key={n} className={css.toolLabel}>
-              {n}（元）
+            <FormField key={n} label={n + '（元）'}>
               <input
-                className={css.toolInput}
                 type="number"
                 min="0"
                 max="9999999"
                 value={fees[i]}
                 onChange={(e) => set(fees.map((v, j) => (i === j ? e.target.value : v)))}
               />
-            </label>
+            </FormField>
           ))}
         </div>
       </div>
-      <div className={css.toolResult} role="status">
+      <ResultBlock live>
         {valid ? (
           <>
-            <p className={css.resultLine}>
-              第 1 年約 <span className={css.resultNumber}>{money(annual + rates[kind])}</span> 起
-            </p>
-            <p className={css.resultDetail}>
+            <ResultLine>
+              第 1 年約 <ResultNumber>{money(annual + rates[kind])}</ResultNumber> 起
+            </ResultLine>
+            <ResultDetail>
               建置起價 {money(rates[kind])} ＋ 網域與主機每年 {money(annual)}
               。第 2 年起按相同費率，每年約 {money(annual)}。
-            </p>
+            </ResultDetail>
           </>
         ) : (
           '請輸入 0 至 9,999,999 的整數。'
         )}
-      </div>
+      </ResultBlock>
       <p className={css.toolNote}>年費與月費預填示例，可自行修改。未含額外開發、維護與第三方用量。</p>
       <a className={css.toolLink} href={kind === '一頁式網站' ? '/one-page-website' : '/web-design'}>
         了解{kind}規劃 →

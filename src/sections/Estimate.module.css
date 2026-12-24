@@ -68,8 +68,7 @@
   height: 20px;
   accent-color: var(--navy);
 }
-.extra,
-.row {
+.extra {
   border-top: 1px dashed;
   padding-block: 12px;
 }
@@ -87,12 +86,6 @@
   font-size: var(--text-body);
   line-height: 1.7;
   margin: 10px 0 18px;
-}
-.row {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 .result a,
 .reset {

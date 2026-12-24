@@ -1,5 +1,6 @@
 import { BrandWord } from '../components/layout/Brand'
 import { useState } from 'react'
+import { FormField, ResultBlock, ResultDetail, ResultLine, ResultNumber } from '../components/Form'
 import css from './SiteBudget.module.css'
 
 const features = [
@@ -74,8 +75,7 @@ export default function SiteBudget() {
     return (
       <div className={css.grid}>
         {keys.filter(active).map((k) => (
-          <label key={k}>
-            {defaults[k][0]}
+          <FormField key={k} label={defaults[k][0]}>
             <input
               type="text"
               inputMode="decimal"
@@ -84,7 +84,7 @@ export default function SiteBudget() {
               aria-invalid={invalid(k)}
               onChange={(e) => setEdits({ ...edits, [k]: e.target.value })}
             />
-          </label>
+          </FormField>
         ))}
       </div>
     )
@@ -162,20 +162,23 @@ export default function SiteBudget() {
           'mailPrice',
         ])}
       </details>
-      <div className={css.total} aria-live="polite">
-        {valid ? (
-          <>
-            <span>每年合計</span>
-            <strong>{money(yearly)}</strong>
-            <div>
-              每月 {money(monthly)} × 12 ＋ 網域 {money(value('domain'))}
-            </div>
-            <div>月費已含超額用量 {money(usage)}</div>
-          </>
-        ) : (
-          '請檢查金額、用量和展開的單價設定。請填 0 到 9999999，最多 2 位小數，封數限整數'
-        )}
-      </div>
+      <ResultBlock className={css.total}>
+        <div aria-live="polite">
+          {valid ? (
+            <>
+              <ResultLine>
+                每年合計 <ResultNumber>{money(yearly)}</ResultNumber>
+              </ResultLine>
+              <ResultDetail>
+                每月 {money(monthly)} × 12 ＋ 網域 {money(value('domain'))}
+              </ResultDetail>
+              <ResultDetail>月費已含超額用量 {money(usage)}</ResultDetail>
+            </>
+          ) : (
+            '請檢查金額、用量和展開的單價設定。請填 0 到 9999999，最多 2 位小數，封數限整數'
+          )}
+        </div>
+      </ResultBlock>
       <p>
         假設每月用量相同，僅計入上方金額。未含一次性建置、人工維護及稅金。切換情境會保留輸入，隱藏項目不計費。
       </p>

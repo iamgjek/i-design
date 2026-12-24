@@ -16,6 +16,7 @@ import {
   type CheckState,
   type CheckStatus,
 } from '../content/checklist'
+import { FormField, ResultNumber, SegmentedControl } from '../components/Form'
 import css from './Checklist.module.css'
 
 export { ToolHead as ChecklistHead } from './ToolHead'
@@ -261,34 +262,22 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
             .map((item) => (
               <div key={item.id} className={css.item}>
                 <div className={css.itemText}>
-                  <span className={css.itemName}>{item.name}</span>
+                  <h3 className={css.itemName}>{item.name}</h3>
                   <p>{item.tip}</p>
                 </div>
                 <div className={css.itemControls}>
-                  <div className={css.choices} role="radiogroup" aria-label={item.name}>
-                    {statuses.map((status) => (
-                      <button
-                        key={status}
-                        type="button"
-                        role="radio"
-                        aria-checked={touched.includes(item.id) && state[item.id].status === status}
-                        className={
-                          css.choice +
-                          ' ' +
-                          css[status] +
-                          (touched.includes(item.id) && state[item.id].status === status
-                            ? ' ' + css.selected
-                            : '')
-                        }
-                        onClick={() => choose(item.id, status)}
-                      >
-                        {statusLabel[status]}
-                      </button>
-                    ))}
-                  </div>
+                  <SegmentedControl
+                    ariaLabel={item.name}
+                    options={statuses.map((status) => ({
+                      value: status,
+                      label: statusLabel[status],
+                      tone: status === 'bad' ? ('alert' as const) : undefined,
+                    }))}
+                    value={touched.includes(item.id) ? state[item.id].status : null}
+                    onChange={(status) => choose(item.id, status)}
+                  />
                   {openNotes.includes(item.id) ? (
-                    <label className={css.note}>
-                      實測紀錄（選填，不要填密碼或客戶個資）
+                    <FormField label="實測紀錄（選填，不要填密碼或客戶個資）" className={css.note}>
                       <input
                         type="text"
                         data-clarity-mask="true"
@@ -297,7 +286,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
                         value={state[item.id].note}
                         onChange={(e) => note(item.id, e.target.value)}
                       />
-                    </label>
+                    </FormField>
                   ) : (
                     <button
                       type="button"
@@ -406,7 +395,7 @@ export function SampleReport() {
 指定信箱收到、能直接回覆，才算完成`}</pre>
       <div className={css.rescueCard}>
         <span className={css.eyebrow}>交給懶豆修</span>
-        <span className={css.rescuePrice}>NT$8,000 起</span>
+        <ResultNumber>NT$8,000 起</ResultNumber>
         <p>
           卡住或沒時間處理，可以交給我：取得你的授權後進後台修，交付實測紀錄，同一問題 14
           天保固。先免費諮詢確認範圍與驗收方式。

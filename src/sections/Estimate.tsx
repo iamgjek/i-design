@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { track } from '../app/analytics'
 import { rates, money } from '../content/pricing'
+import { ResultRow } from '../components/Form'
 import styles from './Estimate.module.css'
 
 const goals = [
@@ -211,15 +212,8 @@ export default function Estimate({ onSelect }: { onSelect: (summary: string) => 
             <>
               <h3>{option[1]}</h3>
               <p>{option[3]}</p>
-              <div className={styles.row}>
-                核心需求 <span>{money(base)}</span>
-              </div>
-              {extra && (
-                <div className={styles.row}>
-                  {group.extra}
-                  <span>＋{money(rates[group.extra])}</span>
-                </div>
-              )}
+              <ResultRow label="核心需求" value={money(base)} />
+              {extra && <ResultRow label={group.extra} value={'＋' + money(rates[group.extra])} />}
               <strong>{money(total)} 起</strong>
               <p>按獨立項目起價加總，未計主機、第三方用量及維護費。實際範圍與費用另行確認。</p>
             </>

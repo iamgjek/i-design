@@ -3,6 +3,7 @@ import { track } from '../app/analytics'
 import { insurance } from '../content/insurance'
 import { shop, voice, warehouse, members, assistant } from '../content/stories'
 import { money } from '../content/pricing'
+import { FormField, ResultBlock, ResultDetail, ResultLine, ResultNumber } from '../components/Form'
 import css from './Discovery.module.css'
 
 const tasks = [
@@ -83,8 +84,7 @@ export function Savings({ expanded = false, tool = false }: { expanded?: boolean
       )}
       <div className={css.inputs}>
         {fields.map(([label, , max], i) => (
-          <label key={label}>
-            {label}
+          <FormField key={label} label={label}>
             <input
               type="number"
               min="1"
@@ -92,7 +92,7 @@ export function Savings({ expanded = false, tool = false }: { expanded?: boolean
               value={values[i]}
               onChange={(e) => set(values.map((v, k) => (i === k ? e.target.value : v)))}
             />
-          </label>
+          </FormField>
         ))}
       </div>
       {tool && (
@@ -103,8 +103,7 @@ export function Savings({ expanded = false, tool = false }: { expanded?: boolean
           節省比例與導入費
         </p>
       )}
-      <label>
-        假設扣除複核後能省下 {percent}% 的時間
+      <FormField label={'假設扣除複核後能省下 ' + percent + '% 的時間'}>
         <input
           type="range"
           min="0"
@@ -113,11 +112,10 @@ export function Savings({ expanded = false, tool = false }: { expanded?: boolean
           value={percent}
           onChange={(e) => change(Number(e.target.value))}
         />
-      </label>
-      <label>
-        預估導入費（元）
+      </FormField>
+      <FormField label="預估導入費（元）">
         <input type="number" min="0" value={investment} onChange={(e) => invest(e.target.value)} />
-      </label>
+      </FormField>
       <div role="status">
         {valid ? (
           <>
@@ -125,13 +123,12 @@ export function Savings({ expanded = false, tool = false }: { expanded?: boolean
               每月投入 {hours.toFixed(1)} 小時，預估可省 {saved.toFixed(1)} 小時。
             </p>
             {tool ? (
-              <p className={css.resultLine}>
-                每年約省{' '}
-                <span className={css.resultNumber}>{Number((saved * 12).toFixed(1))}</span> 小時
-                <span className={css.resultDetail}>
-                  時間價值約 {money(Math.round(saved * 12 * cost))}
-                </span>
-              </p>
+              <ResultBlock className={css.resultInner}>
+                <ResultLine>
+                  每年約省 <ResultNumber>{Number((saved * 12).toFixed(1))}</ResultNumber> 小時
+                </ResultLine>
+                <ResultDetail>時間價值約 {money(Math.round(saved * 12 * cost))}</ResultDetail>
+              </ResultBlock>
             ) : (
               <strong>
                 每年約省 {Number((saved * 12).toFixed(1))} 小時，時間價值約{' '}
