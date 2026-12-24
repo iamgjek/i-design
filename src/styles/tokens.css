@@ -112,7 +112,9 @@
   --section-gap: clamp(48px, 6vw, 96px);
   /* Page head to first content block (not a section gap; never stacks with --section-gap) */
   --head-gap: 40px;
-  /* SectionHead title to its divider/list (32px; 16px read as crowding the rule) */
+  /* Divider to the title it heads: SectionHead title to its divider/list,
+     and a split block's bottom rule to the next block's title
+     (32px; 16px read as crowding the rule) */
   --section-head-gap: var(--space-6);
   /* One divider spec for FAQ / link lists / section rules */
   --divider: 1px solid var(--ink-16);
