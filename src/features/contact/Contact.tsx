@@ -146,6 +146,12 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           className={styles.form}
           method="post"
           onSubmit={submit}
+          onKeyDown={(event) => {
+            // Enter in a select/input must not submit early; only the submit button sends.
+            const target = event.target as HTMLElement
+            if (event.key === 'Enter' && target.tagName !== 'TEXTAREA' && target.tagName !== 'BUTTON')
+              event.preventDefault()
+          }}
           onReset={() => {
             setLine(false)
             select(null)
