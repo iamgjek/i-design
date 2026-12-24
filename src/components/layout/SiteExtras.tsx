@@ -15,7 +15,7 @@ export function Footer() {
         <p>
           <BrandWord /> 由個人工作室經營，提供全台遠端服務。
           <br />
-          懶豆是品牌角色，實際服務由<a href="/about">工作室主人本人執行</a>。
+          懶豆是品牌角色，實際服務由<span style={{ whiteSpace: 'nowrap' }}><a href="/about">工作室主人本人執行</a>。</span>
         </p>
         <a href="mailto:service@i-design.app">service@i-design.app</a>
         <br />
