@@ -68,10 +68,6 @@
   :global(#top .logo) {
     font-size: var(--text-logo-tablet);
   }
-  :global(#top .talk) {
-    font-size: var(--text-caption);
-    padding: var(--space-3) var(--space-3);
-  }
 }
 @media (max-width: 800px) {
   .nav .group {

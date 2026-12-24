@@ -1,4 +1,5 @@
 import FaqItem from './FaqItem'
+import { CtaButton } from '../components/CtaButton'
 import { SectionHead } from '../components/Section'
 import RelatedLinks from './RelatedLinks'
 import { useState } from 'react'
@@ -54,9 +55,9 @@ export default function InsuranceCase() {
           }
           lead="在人力仲介的工作裡，同一位雇主的姓名得分別填進確認表和要保書。只要改了一個字，就得記得回頭找出每一份文件。"
           actions={
-            <a className="cta" href="#contact">
+            <CtaButton href="#contact">
               聊聊你的表單 ↓
-            </a>
+            </CtaButton>
           }
           aside={<FieldExample />}
         >

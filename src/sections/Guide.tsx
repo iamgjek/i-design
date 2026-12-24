@@ -1,4 +1,5 @@
 import { BrandWord, brandify } from '../components/layout/Brand'
+import { CtaButton } from '../components/CtaButton'
 import FaqItem from './FaqItem'
 import { SectionHead } from '../components/Section'
 import RelatedLinks from './RelatedLinks'
@@ -30,9 +31,9 @@ export default function GuidePage({
           lead={brandify(g.intro)}
           actions={
             <>
-              <a className="cta" href="#contact">
+              <CtaButton href="#contact">
                 {rescue ? '說說你卡在哪一步 ↓' : '免費諮詢 ↓'}
-              </a>
+              </CtaButton>
               <Line>{pricing ? 'LINE 詢問報價' : '用 LINE 詢問'}</Line>
               {rescue ? (
                 <>

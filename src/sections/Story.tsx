@@ -1,4 +1,5 @@
 import { BrandWord, brandify } from '../components/layout/Brand'
+import { CtaButton } from '../components/CtaButton'
 import FaqItem from './FaqItem'
 import { SectionHead } from '../components/Section'
 import TicketCard from '../components/Ticket'
@@ -78,9 +79,9 @@ export function Insights() {
         lead={brandify(insights.description)}
         actions={
           <>
-            <a className="cta" href="#contact">
+            <CtaButton href="#contact">
               免費諮詢 ↓
-            </a>
+            </CtaButton>
             <a href="/cases">實作案例 →</a>
           </>
         }
@@ -108,9 +109,9 @@ export function Insights() {
         </section>
       ))}
       <CtaRow>
-        <a className="cta" href="/ai-website-rescue">
+        <CtaButton href="/ai-website-rescue">
           找人修網站 →
-        </a>
+        </CtaButton>
         <a href="/tools/website-checklist">先做免費 8 項自查 →</a>
       </CtaRow>
       <div className={guide.split}>
@@ -296,9 +297,9 @@ export default function StoryPage({ story }: { story: Story }) {
         lead={brandify(story.description)}
         actions={
           <>
-            <a className="cta" href="#contact">
+            <CtaButton href="#contact">
               聊聊類似需求 ↓
-            </a>
+            </CtaButton>
             <a href="#example">
               {story === website
                 ? '試算營運費 ↓'

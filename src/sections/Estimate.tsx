@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { CtaButton } from '../components/CtaButton'
 import { track } from '../app/analytics'
 import { rates, money } from '../content/pricing'
 import { ResultRow } from '../components/Form'
@@ -227,8 +228,8 @@ export default function Estimate({ onSelect }: { onSelect: (summary: string) => 
         </div>
         {group && option ? (
           <>
-            <a
-              className={styles.action}
+            <CtaButton
+              
               href="#contact"
               data-placement="estimate"
               onClick={() =>
@@ -246,7 +247,7 @@ export default function Estimate({ onSelect }: { onSelect: (summary: string) => 
               }
             >
               帶著試算結果免費諮詢 ↓
-            </a>
+            </CtaButton>
             <a href={option[2]}>了解服務內容 →</a>
           </>
         ) : (

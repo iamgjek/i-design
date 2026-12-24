@@ -1,4 +1,5 @@
 import { BrandWord } from './Brand'
+import { CtaButton } from '../CtaButton'
 import { useEffect, useState } from 'react'
 
 import { companyPages } from '../../content/company'
@@ -134,9 +135,9 @@ export function NotFound() {
       <small>404　/　PAGE NOT FOUND</small>
       <h1>糟糕，懶豆把這一頁藏起來了</h1>
       <p>可能是網址打錯，也可能是牠又偷懶了。</p>
-      <a className="cta" href="/">
+      <CtaButton href="/">
         回到首頁 →
-      </a>
+      </CtaButton>
       <a href="/#contact">找我幫忙 →</a>
     </main>
   )

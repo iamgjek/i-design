@@ -1,4 +1,5 @@
 import styles from './CoffeeGame.module.css'
+import { CtaButton } from '../../components/CtaButton'
 import { poses } from '../lazy-bean/poses'
 import { finalScene } from './gameReducer'
 import { useCoffeeGame } from './useCoffeeGame'
@@ -112,9 +113,9 @@ export default function CoffeeGame() {
           <div id="play">
             {last ? (
               <>
-                <a className="cta" href="/ai-website-rescue">
+                <CtaButton href="/ai-website-rescue">
                   付款後漏單，看看怎麼修 →
-                </a>
+                </CtaButton>
                 <a className={styles.follow} href="/ai-automation">
                   每天手動對單，看看怎麼省 →
                 </a>

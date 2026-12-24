@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { CtaButton } from '../components/CtaButton'
 import { track } from '../app/analytics'
 import { insurance } from '../content/insurance'
 import { shop, voice, warehouse, members, assistant } from '../content/stories'
@@ -204,8 +205,8 @@ export default function Discovery({
       })}
       <Savings />
       <div className={css.links}>
-        <a
-          className="cta"
+        <CtaButton
+         
           href="#contact"
           onClick={() =>
             onSelect(
@@ -218,7 +219,7 @@ export default function Discovery({
           }
         >
           預約免費流程評估 ↓
-        </a>
+        </CtaButton>
         <a href="/ai-automation">看哪些工作能自動化 →</a>
         <a href="/inquiry-follow-up">看詢價流程 →</a>
         <a href="/custom-development">了解客製系統開發 →</a>

@@ -1,4 +1,5 @@
 import { BrandWord } from '../components/layout/Brand'
+import { CtaButton } from '../components/CtaButton'
 import { insurance } from '../content/insurance'
 import PageHead, { CtaRow } from '../components/PageHead'
 import TicketCard from '../components/Ticket'
@@ -38,9 +39,9 @@ export default function Profile({ headline }: { headline: string }) {
         }
       >
         <CtaRow>
-          <a className="cta" href="#contact">
+          <CtaButton href="#contact">
             聊聊你的網站 ↓
-          </a>
+          </CtaButton>
           <a href="/cases">看實作案例 →</a>
         </CtaRow>
         <p>
@@ -144,9 +145,9 @@ export default function Profile({ headline }: { headline: string }) {
             <strong>工作可以認真，但有些事情，真的不用這麼累</strong>
           </p>
           <CtaRow>
-            <a className="cta" href="#contact">
+            <CtaButton href="#contact">
               跟 Ian 聊聊 ↓
-            </a>
+            </CtaButton>
             <a href="/faq">合作前常見問題 →</a>
           </CtaRow>
         </div>

@@ -1,4 +1,5 @@
 import FaqItem from './FaqItem'
+import { CtaButton } from '../components/CtaButton'
 import { Section, SectionHead } from '../components/Section'
 import { useState } from 'react'
 import {
@@ -178,9 +179,9 @@ export default function Hub({
       {path === website && (
         <>
           <div className={css.links}>
-            <a className="cta" href="/ai-website-rescue">
+            <CtaButton href="/ai-website-rescue">
               網站卡關了？看看怎麼修 →
-            </a>
+            </CtaButton>
             <a href={checklist}>先免費自查 →</a>
           </div>
           <h2>依網站問題找解法</h2>
@@ -259,9 +260,9 @@ export default function Hub({
             </a>
           </>
         )}
-        <a className={'cta' + (path === checklist ? ' ' + css.ctaQuiet : '')} href="#contact">
+        <CtaButton variant={path === checklist ? 'quiet' : 'default'} href="#contact">
           免費諮詢 ↓
-        </a>
+        </CtaButton>
       </div>
       {isTool ? (
         <Section narrow>

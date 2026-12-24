@@ -1,4 +1,5 @@
 import { caseStudies } from '../../content/stories'
+import { CtaButton } from '../../components/CtaButton'
 import { timing } from '../../content/pricing'
 import { Line } from '../../components/layout/Line'
 import { useRef, useState } from 'react'
@@ -344,9 +345,9 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             </a>
           </p>
           {turnstile.enabled && <div ref={turnstile.container} />}
-          <button type="submit" className="cta" disabled={pending}>
+          <CtaButton type="submit" disabled={pending}>
             {pending ? '送出中…' : '送出諮詢'}
-          </button>
+          </CtaButton>
           <div role="status" id="status">
             {status}
             {failed && (
