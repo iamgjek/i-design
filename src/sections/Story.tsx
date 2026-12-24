@@ -33,16 +33,11 @@ import styles from './Story.module.css'
 export function ReadingList({ items }: { items: Story[] }) {
   return (
     <div className={styles.list}>
-      {items.map((item) => (
+      {items.map((item, index) => (
         <a href={item.path} key={item.path}>
-          <img
-            loading="lazy"
-            decoding="async"
-            src={'/lazy-bean/' + item.pose + '.svg'}
-            alt=""
-            width="112"
-            height="112"
-          />
+          <span className={styles.number} aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
           <div>
             <small>{item.label}</small>
             <h3>{item.headline}</h3>
