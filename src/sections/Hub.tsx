@@ -165,7 +165,7 @@ export default function Hub({
       )}
       {path === toolsHome && (
         <>
-          <SectionHead title="選一項工具開始" variant="editorial" />
+          <SectionHead level={3} title="選一項工具開始" />
           <div className={css.toolList}>
             <Tools />
           </div>
@@ -215,7 +215,7 @@ export default function Hub({
             <Check onSelect={onSelect} />
           </div>
           <Section narrow>
-            <SectionHead title="先走一次客人的詢問流程" variant="editorial" />
+            <SectionHead level={3} title="先走一次客人的詢問流程" />
             <p>
               挑一個希望客人找到的服務頁。先在 Search Console
               確認收錄，再用手機從該頁送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。卡住的步驟先別選「正常」。
@@ -266,7 +266,7 @@ export default function Hub({
       </div>
       {isTool ? (
         <Section narrow>
-          <SectionHead title="常見問題" variant="editorial" />
+          <SectionHead level={3} title="常見問題" />
           <div className={css.toolFaq}>
             {questions.map(([q, a]) => (
               <FaqItem key={q} question={q}>
@@ -277,7 +277,7 @@ export default function Hub({
         </Section>
       ) : (
         <div className={guide.split}>
-          <SectionHead title="常見問題" variant="editorial" />
+          <SectionHead title="常見問題" />
           <div>
             {questions.map(([q, a]) => (
               <FaqItem key={q} question={q}>

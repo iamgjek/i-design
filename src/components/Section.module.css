@@ -6,13 +6,16 @@
   margin-inline: auto;
 }
 .head h2 {
-  margin: 0;
+  font-size: var(--heading-2);
+  line-height: 1.35;
+  margin: 0 0 var(--section-head-gap);
   text-wrap: balance;
 }
-.head .editorial {
-  font-size: var(--heading-editorial);
-  line-height: 1.4;
-  margin-bottom: var(--section-head-gap);
+.head h3 {
+  font-size: var(--heading-3);
+  line-height: 1.45;
+  margin: 0 0 var(--section-head-gap);
+  text-wrap: balance;
 }
 .links a {
   display: flex;

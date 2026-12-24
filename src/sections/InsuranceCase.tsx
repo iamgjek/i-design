@@ -115,7 +115,7 @@ export default function InsuranceCase() {
           </div>
         </div>
         <div className={layout.split}>
-          <SectionHead title="常見問題" variant="editorial" />
+          <SectionHead title="常見問題" />
           <div>
             <FaqItem question="沒有 AI，也能自動填寫 PDF 嗎？">
               <p>

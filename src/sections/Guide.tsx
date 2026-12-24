@@ -123,7 +123,7 @@ export default function GuidePage({
           />
         </div>
         <div className={styles.split}>
-          <SectionHead title="常見問題" variant="editorial" />
+          <SectionHead title="常見問題" />
           <div>
             {g.questions.map(([q, a]) => (
               <FaqItem key={q} question={q}>

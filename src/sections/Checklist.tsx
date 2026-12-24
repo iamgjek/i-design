@@ -366,7 +366,7 @@ export function SampleReport() {
     <div className={css.sample}>
       <div className={css.sampleHead}>
         <span className={css.sampleChip}>範例報告 ✳︎ 品牌與數據皆為模擬</span>
-        <h2>懶豆網店</h2>
+        <h3 className={css.sampleTitle}>懶豆網店</h3>
         <p className={css.sampleDate}>檢查日期：2026-12-22</p>
         <p className={css.summary}>
           有 2 件事已經確認出問題：表單收不到信、Google

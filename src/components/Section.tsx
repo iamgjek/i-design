@@ -13,20 +13,21 @@ export function Section({
   return <div className={styles.section + (narrow ? ' ' + styles.narrow : '')}>{children}</div>
 }
 
-/** 區塊標題：eyebrow（可選）＋h2。variant editorial 為編輯型 h2（FAQ/文章小節），display 為落地頁大 h2。 */
+/** 區塊標題：eyebrow（可選）＋標題。預設 h2 展示級 --heading-2；工具頁區塊標題用 level={3}（h3 級 --heading-3，使用者定版）。編輯型 --heading-editorial 只留文章／文件內文小節，不經此元件。 */
 export function SectionHead({
   eyebrow,
   title,
-  variant = 'display',
+  level = 2,
 }: {
   eyebrow?: string
   title: ReactNode
-  variant?: 'display' | 'editorial'
+  level?: 2 | 3
 }) {
+  const Heading = level === 3 ? 'h3' : 'h2'
   return (
     <div className={styles.head}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className={variant === 'editorial' ? styles.editorial : undefined}>{title}</h2>
+      <Heading>{title}</Heading>
     </div>
   )
 }

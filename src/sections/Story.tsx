@@ -349,7 +349,7 @@ export default function StoryPage({ story }: { story: Story }) {
         {story === website && <LaunchChecklist />}
       </div>
       <div className={guide.split}>
-        <SectionHead title="常見問題" variant="editorial" />
+        <SectionHead title="常見問題" />
         <div>
           {story.faqs.map(([q, a]) => (
             <FaqItem key={q} question={q}>
