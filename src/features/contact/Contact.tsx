@@ -4,6 +4,7 @@ import { Line } from '../../components/layout/Line'
 import { useRef, useState } from 'react'
 import { track } from '../../app/analytics'
 import { FormField } from '../../components/Form'
+import StepsList from '../../components/Steps'
 import styles from './Contact.module.css'
 import { limits, choices, workIssues, websiteIssues } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
@@ -94,9 +95,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           {summary && (
             <p>
               {summary}　
-              {length
-                ? '請核對下方需求，選定的問題與下方欄位會一併寄出'
-                : '可用下方按鈕帶入需求'}
+              {length ? '請核對下方需求，選定的問題與下方欄位會一併寄出' : '可用下方按鈕帶入需求'}
             </p>
           )}
         </>
@@ -150,7 +149,11 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           onKeyDown={(event) => {
             // Enter in a select/input must not submit early; only the submit button sends.
             const target = event.target as HTMLElement
-            if (event.key === 'Enter' && target.tagName !== 'TEXTAREA' && target.tagName !== 'BUTTON')
+            if (
+              event.key === 'Enter' &&
+              target.tagName !== 'TEXTAREA' &&
+              target.tagName !== 'BUTTON'
+            )
               event.preventDefault()
           }}
           onReset={() => {
@@ -362,13 +365,16 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           />
         </form>
         <aside className={styles.aside}>
-          <div className={styles.steps}>
+          <div className={styles.card}>
             <h3>送出後，接下來怎麼做？</h3>
-            <ol>
-              <li>免費諮詢，先了解哪一步卡住了</li>
-              <li>列出處理範圍、費用和驗收方式</li>
-              <li>你同意後才開始，完成後一起測試</li>
-            </ol>
+            <StepsList
+              variant="plain"
+              items={[
+                '免費諮詢，先了解哪一步卡住了',
+                '列出處理範圍、費用和驗收方式',
+                '你同意後才開始，完成後一起測試',
+              ]}
+            />
             <p>帳號由你保管。免費諮詢只需要公開資訊，請別傳密碼或金鑰。</p>
           </div>
           <div className={styles.trust}>

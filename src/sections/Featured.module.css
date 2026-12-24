@@ -15,7 +15,7 @@
 }
 .heading small {
   font:
-    700 13px 'Space Grotesk',
+    700 var(--text-eyebrow) 'Space Grotesk',
     sans-serif;
   letter-spacing: 0.09em;
   color: var(--honey);

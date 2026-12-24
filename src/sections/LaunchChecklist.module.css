@@ -32,7 +32,7 @@
   margin-top: 6px;
 }
 .row + .row {
-  border-top: 1px dashed #291d1655;
+  border-top: 1px dashed var(--ink-33);
   padding-top: 14px;
 }
 .row label {

@@ -7,7 +7,8 @@ import Profile from './Profile'
 import { questions, type CompanyPage } from '../content/company'
 import { insurance } from '../content/insurance'
 
-import PageHead, { Eyebrow } from '../components/PageHead'
+import PageHead from '../components/PageHead'
+import TicketCard from '../components/Ticket'
 import styles from './Guide.module.css'
 
 function Cases() {
@@ -16,7 +17,8 @@ function Cases() {
       <small>精選案例　/　人力仲介　✳︎　文件自動化</small>
       <h2 className={styles.feature}>{insurance.name}</h2>
       <p>
-        雇主姓名改了一個字，確認表和要保書就得跟著改。把 2 張表共用的資料放在一起，承辦人只需要修改一次。
+        雇主姓名改了一個字，確認表和要保書就得跟著改。把 2
+        張表共用的資料放在一起，承辦人只需要修改一次。
       </p>
       <p>
         進入案例頁就能試著改一次姓名，看看 2 份表單如何同步更新。文中也說明為什麼 OCR
@@ -54,14 +56,17 @@ export default function Company({ page }: { page: CompanyPage }) {
               </>
             }
             aside={
-              <div className={styles.ticket}>
-                <Eyebrow>
-                  <BrandWord />
-                  　✳︎　{page.label}
-                </Eyebrow>
-                <img src={'/lazy-bean/' + page.pose + '.svg'} alt="" width="260" height="230" />
+              <TicketCard
+                eyebrow={
+                  <>
+                    <BrandWord />
+                    　✳︎　{page.label}
+                  </>
+                }
+                src={'/lazy-bean/' + page.pose + '.svg'}
+              >
                 <strong>{page.name}</strong>
-              </div>
+              </TicketCard>
             }
           />
         )}

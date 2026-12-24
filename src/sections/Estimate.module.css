@@ -79,7 +79,7 @@
 .result strong {
   display: block;
   color: var(--honey);
-  font-size: clamp(23px, 2.5vw, 38px);
+  font-size: var(--text-estimate);
   font-variant-numeric: tabular-nums;
 }
 .result p {

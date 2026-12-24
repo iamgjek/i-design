@@ -1,6 +1,6 @@
 :global(#work) .counter > div > small {
   font:
-    700 13px 'Space Grotesk',
+    700 var(--text-eyebrow) 'Space Grotesk',
     sans-serif;
   letter-spacing: 0.09em;
 }
@@ -24,19 +24,19 @@
 .stamps span {
   display: grid;
   place-items: center;
-  border: 2px dashed #fff6e388;
+  border: 2px dashed var(--cream-53);
   border-radius: 50%;
   width: 64px;
   height: 64px;
   font:
-    700 20px 'Space Grotesk',
+    700 var(--text-subhead) 'Space Grotesk',
     sans-serif;
 }
 .stamps .inked {
   background: var(--honey);
   color: var(--ink);
   border: 5px double var(--navy);
-  font-size: 34px;
+  font-size: var(--text-stamp);
   animation: stamp 0.35s both;
 }
 @keyframes stamp {
@@ -94,7 +94,7 @@
 }
 :global(#play) button:disabled,
 .ticket {
-  background: #ffe1ac;
+  background: var(--game-ticket);
   box-shadow: none;
   cursor: default;
   color: var(--ink);
@@ -112,7 +112,7 @@
 :global(#reply) {
   font-weight: 600;
   margin-top: 20px;
-  color: #943410;
+  color: var(--game-reply);
 }
 :global(#reply):empty {
   margin: 0;
@@ -147,7 +147,7 @@
     font-size: var(--text-small);
   }
   .stamps .inked {
-    font-size: 23px;
+    font-size: var(--text-stamp-sm);
   }
   .board p,
   :global(#reply),
@@ -196,13 +196,13 @@
   transition: background 0.7s;
 }
 .set[data-scene='1'] {
-  background: #ffc765;
+  background: var(--game-scene-1);
 }
 .set[data-scene='2'] {
-  background: #ff9366;
+  background: var(--game-scene-2);
 }
 .set[data-scene='3'] {
-  background: #a9a6d9;
+  background: var(--game-scene-3);
 }
 .sun {
   position: absolute;
@@ -211,7 +211,7 @@
   width: 21%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #fff4c7;
+  background: var(--game-sun);
   transition: top 0.8s;
 }
 [data-scene='1'] .sun {
@@ -227,7 +227,7 @@
   content: '';
   position: absolute;
   inset: 77% 0 0;
-  background: #ce8758;
+  background: var(--game-ground);
   border-top: 3px solid var(--ink);
   z-index: -1;
 }
@@ -244,7 +244,7 @@
   top: 36%;
   right: 5%;
   width: 43%;
-  background: white;
+  background: var(--white);
   color: var(--ink);
   border: 2px solid;
   box-shadow: 3px 4px;
@@ -386,7 +386,7 @@
   transform: translateY(-3px) rotate(-4deg);
 }
 :global(#play) .option.picked {
-  background: #ffce68;
+  background: var(--game-picked);
   outline: 2px solid var(--ink);
 }
 :global(#play) .option.picked:after,
@@ -397,14 +397,14 @@
   top: 5px;
   border-radius: 50%;
   background: var(--navy);
-  color: #fff;
+  color: var(--white);
   width: 23px;
   line-height: 23px;
   font-size: var(--text-body);
 }
 :global(#play) .option.miss:after {
   content: '×';
-  background: #a43f23;
+  background: var(--game-miss);
 }
 :global(#play) .option:focus-visible {
   outline: 3px solid var(--navy);
@@ -491,7 +491,7 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  background: #ffebbf;
+  background: var(--game-order);
   padding: 12px 14px;
   border: 1.5px dashed;
   border-radius: var(--radius-md);

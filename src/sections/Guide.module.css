@@ -21,31 +21,6 @@
   line-height: var(--leading-body);
   margin: var(--space-3) 0 0;
 }
-.ticket {
-  background: var(--honey);
-  border: 2px solid;
-  border-radius: var(--radius-lg);
-  box-shadow: 6px 7px var(--ink);
-  text-align: center;
-  padding: var(--space-5);
-  transform: rotate(2deg);
-  justify-self: center;
-  width: min(100%, 390px);
-}
-.ticket img {
-  display: block;
-  object-fit: contain;
-  width: 100%;
-  margin: var(--space-3) 0;
-}
-.ticket strong {
-  display: block;
-  border-top: 2px dashed;
-  padding-top: var(--space-4);
-  font:
-    bold clamp(22px, 2.2vw, 32px) 'Space Grotesk',
-    sans-serif;
-}
 .example {
   background: var(--navy);
   color: var(--cream);
@@ -61,21 +36,6 @@
   grid-template-columns: 1fr 1.65fr;
   border-bottom: 1px solid;
 }
-.split ol {
-  margin: 0;
-  padding-left: 1.8rem;
-}
-.split li::marker {
-  font:
-    bold 20px 'Space Grotesk',
-    sans-serif;
-}
-.split li + li {
-  margin-top: 30px;
-}
-.split h3 {
-  margin: 0;
-}
 .menu {
   margin-bottom: 56px;
 }
@@ -89,13 +49,6 @@
   .split {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
-  }
-  .ticket {
-    padding: var(--space-4);
-    transform: none;
-  }
-  .ticket img {
-    height: 140px;
   }
 }
 .caseLink {
@@ -163,14 +116,14 @@
   overflow-wrap: anywhere;
 }
 .related a + a {
-  border-top: 1px dashed #291d1655;
+  border-top: 1px dashed var(--ink-33);
 }
 .related a:is(:hover, :focus-visible) span:first-child {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .related a span:last-child {
-  font-size: 1.25em;
+  font-size: var(--text-arrow);
   line-height: 1;
 }
 

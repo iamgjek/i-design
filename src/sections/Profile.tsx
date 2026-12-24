@@ -1,6 +1,7 @@
 import { BrandWord } from '../components/layout/Brand'
 import { insurance } from '../content/insurance'
-import PageHead, { CtaRow, Eyebrow } from '../components/PageHead'
+import PageHead, { CtaRow } from '../components/PageHead'
+import TicketCard from '../components/Ticket'
 import styles from './Guide.module.css'
 import profile from './Profile.module.css'
 
@@ -23,13 +24,17 @@ export default function Profile({ headline }: { headline: string }) {
           </>
         }
         aside={
-          <aside className={styles.ticket} aria-label="懶豆的悄悄話">
-            <Eyebrow>LAZY BEAN　✳︎　懶豆偷偷說</Eyebrow>
-            <img src="/lazy-bean/coffee.svg" width="260" height="230" alt="懶豆端著咖啡" />
+          <TicketCard
+            as="aside"
+            ariaLabel="懶豆的悄悄話"
+            eyebrow="LAZY BEAN　✳︎　懶豆偷偷說"
+            src="/lazy-bean/coffee.svg"
+            alt="懶豆端著咖啡"
+          >
             <blockquote className={profile.quote}>
               「他說他很懶，但為了每天少做 5 分鐘的工作，他可以花 3 天寫程式。」
             </blockquote>
-          </aside>
+          </TicketCard>
         }
       >
         <CtaRow>
@@ -38,19 +43,19 @@ export default function Profile({ headline }: { headline: string }) {
           </a>
           <a href="/cases">看實作案例 →</a>
         </CtaRow>
-          <p>
-            全台遠端服務 · <a href="mailto:service@i-design.app">service@i-design.app</a> ·{' '}
-            <a href="/terms">服務條款</a>
-          </p>
-          <p>
-            我討厭日復一日的重複工作，討厭繁瑣的流程，尤其討厭明明電腦就能做的事情，卻還要人來做。
-          </p>
-          <ul className={profile.list}>
-            <li>同一份資料，為什麼要填 3 次？</li>
-            <li>改一個價格，為什麼要更新 5 個地方？</li>
-            <li>每天花 2 個小時整理報表，就只為了讓主管看 5 分鐘？</li>
-          </ul>
-          <p>每當遇到這些事情，我總會忍不住想……</p>
+        <p>
+          全台遠端服務 · <a href="mailto:service@i-design.app">service@i-design.app</a> ·{' '}
+          <a href="/terms">服務條款</a>
+        </p>
+        <p>
+          我討厭日復一日的重複工作，討厭繁瑣的流程，尤其討厭明明電腦就能做的事情，卻還要人來做。
+        </p>
+        <ul className={profile.list}>
+          <li>同一份資料，為什麼要填 3 次？</li>
+          <li>改一個價格，為什麼要更新 5 個地方？</li>
+          <li>每天花 2 個小時整理報表，就只為了讓主管看 5 分鐘？</li>
+        </ul>
+        <p>每當遇到這些事情，我總會忍不住想……</p>
         <p>
           <strong>「難道沒有更簡單的做法嗎？」</strong>
         </p>
@@ -82,7 +87,9 @@ export default function Profile({ headline }: { headline: string }) {
           <p>懶豆的咖啡杯造型，靈感來自 Buy Me a Coffee。至於牠愛吐槽的個性，嗯……這點隨我。</p>
           <p>牠最怕聽到的 3 個字是「再貼上」，最愛聽的 3 個字是「下班囉」。</p>
           <p>
-            想像一下，下午 4 點半，快遞已經掃了 19 箱。你正拿著 2 張清單，從第一筆訂單開始對。懶豆探頭看了一眼，問我：「少了一箱，為什麼要把另外 19 箱也查一遍？」
+            想像一下，下午 4 點半，快遞已經掃了 19 箱。你正拿著 2
+            張清單，從第一筆訂單開始對。懶豆探頭看了一眼，問我：「少了一箱，為什麼要把另外 19
+            箱也查一遍？」
           </p>
           <p>這就是我們的分工。懶豆負責問，我負責讓系統把單號對好，只提醒你去找漏掉的那一箱。</p>
           <p>

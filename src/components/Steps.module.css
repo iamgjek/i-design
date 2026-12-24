@@ -1,0 +1,83 @@
+/* split：Guide／案例頁編號步驟（原 Guide.module.css .split ol） */
+.split {
+  margin: 0;
+  padding-left: 1.8rem;
+}
+.split li::marker {
+  font:
+    bold var(--text-subhead) 'Space Grotesk',
+    sans-serif;
+}
+.split li + li {
+  margin-top: 30px;
+}
+.split h3 {
+  margin: 0;
+}
+
+/* plain：Contact 深底卡片內的純文字步驟 */
+.plain {
+  padding-left: 1.4em;
+}
+.plain li {
+  margin: 14px 0;
+}
+.plain li::marker {
+  color: var(--warning-soft);
+  font-weight: 700;
+}
+
+/* inline：About 橫向步驟（原 Editorial.module.css .steps，含 main 內膠囊版） */
+.inline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 0;
+  border-block: 1.5px solid;
+  gap: 14px;
+  counter-reset: n;
+}
+.inline b {
+  font-size: var(--text-steps-title);
+}
+.inline span:before {
+  counter-increment: n;
+  content: '0' counter(n);
+  margin-right: 10px;
+  font:
+    bold var(--text-eyebrow) 'Space Grotesk',
+    sans-serif;
+}
+:global(main) .inline {
+  padding: 22px 2vw;
+  background: var(--cream);
+  border: 2px solid;
+  border-radius: 999px;
+}
+@media (max-width: 960px) {
+  .inline {
+    flex-wrap: wrap;
+  }
+  .inline b {
+    width: 100%;
+  }
+  :global(main) .inline {
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+}
+@media (max-width: 660px) {
+  .inline {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-size: var(--text-caption);
+    gap: 10px;
+  }
+  .inline b {
+    grid-column: span 2;
+  }
+  .inline span:before {
+    display: block;
+    margin-bottom: 4px;
+  }
+}

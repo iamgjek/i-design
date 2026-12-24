@@ -4,6 +4,7 @@ import RelatedLinks from './RelatedLinks'
 import { useState } from 'react'
 
 import PageHead from '../components/PageHead'
+import StepsList from '../components/Steps'
 import layout from './Guide.module.css'
 import styles from './InsuranceCase.module.css'
 
@@ -60,7 +61,8 @@ export default function InsuranceCase() {
           aside={<FieldExample />}
         >
           <p>
-            我把這 2 張表共用的欄位集中在一個畫面。承辦人核對一次，系統再把資料放到各自的位置，連同附件匯出
+            我把這 2
+            張表共用的欄位集中在一個畫面。承辦人核對一次，系統再把資料放到各自的位置，連同附件匯出
             PDF。
           </p>
         </PageHead>
@@ -76,27 +78,23 @@ export default function InsuranceCase() {
             <br />
             到交給保險經紀人
           </h2>
-          <ol>
-            <li>
-              <h3>把重複欄位找出來</h3>
-              <p>
-                原本收到多份表單後，承辦人要對照證件逐份填寫。現在先在平台整理雇主和看護工的資料。2 張表即使欄位位置不同，也能共用同一筆輸入
-              </p>
-            </li>
-            <li>
-              <h3>把有疑問的地方留給人看</h3>
-              <p>
-                我另外做了 OCR
-                文字辨識原型，比對護照、居留證與聘僱許可函。例如 2 份文件上的姓名拼法不同，就標出差異，讓承辦人回到原件確認
-              </p>
-            </li>
-            <li>
-              <h3>一次整理要交付的文件</h3>
-              <p>
-                原本要逐張掃描、整理檔案。平台可以產出登打需求確認表與要保書，將上傳的附件接在要保書後面。承辦人核對內容並完成必要的簽章程序後，再交給經紀人
-              </p>
-            </li>
-          </ol>
+          <StepsList
+            variant="split"
+            items={[
+              {
+                title: '把重複欄位找出來',
+                body: '原本收到多份表單後，承辦人要對照證件逐份填寫。現在先在平台整理雇主和看護工的資料。2 張表即使欄位位置不同，也能共用同一筆輸入',
+              },
+              {
+                title: '把有疑問的地方留給人看',
+                body: '我另外做了 OCR 文字辨識原型，比對護照、居留證與聘僱許可函。例如 2 份文件上的姓名拼法不同，就標出差異，讓承辦人回到原件確認',
+              },
+              {
+                title: '一次整理要交付的文件',
+                body: '原本要逐張掃描、整理檔案。平台可以產出登打需求確認表與要保書，將上傳的附件接在要保書後面。承辦人核對內容並完成必要的簽章程序後，再交給經紀人',
+              },
+            ]}
+          />
         </div>
         <div className={layout.split}>
           <h2>做到哪一步了？</h2>
@@ -126,7 +124,8 @@ export default function InsuranceCase() {
             </FaqItem>
             <FaqItem question="公司也有很多表單，從哪一張開始？">
               <p>
-                挑 2 張經常一起填的空白表單，把重複欄位圈起來，再找一個常退回修改的例子。免費諮詢只需描述流程，請勿傳送證件、印鑑或真實客戶資料。
+                挑 2
+                張經常一起填的空白表單，把重複欄位圈起來，再找一個常退回修改的例子。免費諮詢只需描述流程，請勿傳送證件、印鑑或真實客戶資料。
               </p>
             </FaqItem>
           </div>
