@@ -1,0 +1,31 @@
+.head h2 {
+  margin: 0;
+  text-wrap: balance;
+}
+.head .editorial {
+  font-size: var(--heading-editorial);
+  line-height: 1.4;
+  margin-bottom: var(--space-5);
+}
+.links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 48px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.65;
+  padding: var(--space-3) 0;
+  }
+.links a + a {
+  border-top: 1px dashed var(--ink-25);
+}
+.links a:is(:hover, :focus-visible) span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.links a span:last-child {
+  font-size: 1.25em;
+  line-height: 1;
+}

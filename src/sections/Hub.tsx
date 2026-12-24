@@ -1,4 +1,5 @@
 import FaqItem from './FaqItem'
+import { SectionHead } from '../components/Section'
 import { useState } from 'react'
 import {
   hubs,
@@ -264,7 +265,7 @@ export default function Hub({
         </a>
       </div>
       <div className={isTool ? css.toolFaq : guide.split}>
-        <h2 className={isTool ? css.toolH2 : undefined}>常見問題</h2>
+        <SectionHead title="常見問題" variant="editorial" />
         <div>
           {questions.map(([q, a]) => (
             <FaqItem key={q} question={q}>

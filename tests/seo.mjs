@@ -277,7 +277,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
         assert.equal(entity.length, 15)
         for (const question of entity)
           assert.ok(
-            doc.includes('<summary>' + question.name + '</summary>') &&
+            doc.includes('<summary><h3>' + question.name + '</h3></summary>') &&
               doc.includes('<p>' + question.acceptedAnswer.text + '</p>'),
           )
       }
@@ -510,7 +510,7 @@ test('home sections are sequential and the checklist starts at its first task', 
       .matchAll(/<(?:small|h2)[^>]*>(0\d)　/g),
   ].map((m) => m[1])
   assert.deepEqual(markers, ['01', '02', '03', '04', '05', '06', '07', '08', '09'])
-  assert.match(html, /<h2>你可能想問<\/h2>/)
+  assert.match(html, /<h2[^>]*>你可能想問<\/h2>/)
   assert.match(
     readFileSync('dist/tools/website-checklist.html', 'utf8'),
     /id="check-start"/,
