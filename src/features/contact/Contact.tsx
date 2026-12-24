@@ -3,6 +3,7 @@ import { timing } from '../../content/pricing'
 import { Line } from '../../components/layout/Line'
 import { useRef, useState } from 'react'
 import { track } from '../../app/analytics'
+import { FormField } from '../../components/Form'
 import styles from './Contact.module.css'
 import { limits, choices, workIssues, websiteIssues } from '../../../shared/contact.js'
 import { useContactForm } from './useContactForm'
@@ -176,8 +177,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             setFallback('')
           }}
         >
-          <label>
-            怎麼稱呼你？
+          <FormField variant="contact" label="怎麼稱呼你？">
             <input
               name="nickname"
               autoComplete="name"
@@ -186,9 +186,8 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               required
               readOnly={pending}
             />
-          </label>
-          <label>
-            希望怎麼回覆？
+          </FormField>
+          <FormField variant="contact" label="希望怎麼回覆？">
             <select
               disabled={pending}
               value={line ? 'line' : 'email'}
@@ -197,10 +196,9 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               <option value="email">Email</option>
               <option value="line">LINE ID</option>
             </select>
-          </label>
+          </FormField>
           {line ? (
-            <label>
-              LINE ID（請允許透過 ID 加入好友）
+            <FormField variant="contact" label="LINE ID（請允許透過 ID 加入好友）">
               <input
                 key="line"
                 name="lineId"
@@ -210,10 +208,9 @@ export default function Contact({ path, summary }: { path: string; summary: stri
                 required
                 readOnly={pending}
               />
-            </label>
+            </FormField>
           ) : (
-            <label>
-              回覆信箱
+            <FormField variant="contact" label="回覆信箱">
               <input
                 key="email"
                 type="email"
@@ -224,10 +221,9 @@ export default function Contact({ path, summary }: { path: string; summary: stri
                 required
                 readOnly={pending}
               />
-            </label>
+            </FormField>
           )}
-          <label>
-            你想解決什麼問題？
+          <FormField variant="contact" label="你想解決什麼問題？">
             <select
               name="issue"
               value={issue}
@@ -247,9 +243,8 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               </optgroup>
               <option>其他需求</option>
             </select>
-          </label>
-          <label>
-            公開網址（選填，請移除問號後的參數）
+          </FormField>
+          <FormField variant="contact" label="公開網址（選填，請移除問號後的參數）">
             <input
               type="text"
               autoComplete="url"
@@ -261,35 +256,32 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               name="website"
               readOnly={pending}
             />
-          </label>
+          </FormField>
           {isWorkflow ? (
-            <label>
-              目前使用的工具（選填）
+            <FormField variant="contact" label="目前使用的工具（選填）">
               <select name="tool" disabled={pending}>
                 <option value="">請選擇</option>
                 {choices.tool.map((i) => (
                   <option key={i}>{i}</option>
                 ))}
               </select>
-            </label>
+            </FormField>
           ) : (
             <>
-              <label>
-                使用裝置（選填）
+              <FormField variant="contact" label="使用裝置（選填）">
                 <select name="device" disabled={pending}>
                   <option value="">請選擇</option>
                   {choices.device.map((i) => (
                     <option key={i}>{i}</option>
                   ))}
                 </select>
-              </label>
+              </FormField>
             </>
           )}
           {checklist && (
-            <label>
-              自查摘要（隨表單送出）
+            <FormField variant="contact" label="自查摘要（隨表單送出）">
               <textarea name="checklist" value={summary} readOnly />
-            </label>
+            </FormField>
           )}
           {!checklist && (source || summary) && !length && (
             <button
@@ -319,11 +311,17 @@ export default function Contact({ path, summary }: { path: string; summary: stri
                   : '用這個案例開頭，接著寫需求 ↓'}
             </button>
           )}
-          <label>
-            補充說明（選填）
-            <span className={styles.count}>
-              {length} / {limits.message}
-            </span>
+          <FormField
+            variant="contact"
+            label={
+              <>
+                補充說明（選填）
+                <span className={styles.count}>
+                  {length} / {limits.message}
+                </span>
+              </>
+            }
+          >
             <textarea
               name="message"
               maxLength={limits.message}
@@ -335,7 +333,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
                   : '我用 AI 做好網站，表單顯示成功，信箱卻沒收到信'
               }
             />
-          </label>
+          </FormField>
           <p>
             請勿填寫密碼或付款資訊。
             <a className={styles.privacy} href="/privacy" target="_blank" rel="noopener">

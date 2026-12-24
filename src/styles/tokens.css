@@ -24,12 +24,17 @@
   --text-lead: 19px;
   /* Subhead: FAQ question / item name, one level sitewide */
   --text-subhead: 20px;
+  /* Result number: tool output, second only to h1 */
+  --text-result: 40px;
   --leading-tight: 1.4;
   --leading-body: 1.75;
   --leading-loose: 1.9;
   --ink: #291d16;
   --ink-72: rgb(41 29 22 / 72%);
+  --ink-64: rgb(41 29 22 / 64%);
+  --ink-32: rgb(41 29 22 / 32%);
   --ink-25: rgb(41 29 22 / 25%);
+  --ink-16: rgb(41 29 22 / 16%);
   --orange: #fb5a26;
   --cream: #fff6e3;
   --blue: #4a6b82;
