@@ -6,6 +6,7 @@ import { insurance } from '../content/insurance'
 import { infrastructure, primaryGuides, type Guide } from '../content/pages'
 import { Line } from '../components/layout/Line'
 import RateTable from './RateTable'
+import PageHead, { CtaRow, Eyebrow } from '../components/PageHead'
 import styles from './Guide.module.css'
 
 export default function GuidePage({
@@ -20,16 +21,12 @@ export default function GuidePage({
   return (
     <>
       <div className={styles.guide}>
-        <div className={styles.cover}>
-          <div>
-            <div className={styles.crumb}>
-              <a href="/">首頁</a>
-              <span aria-hidden="true">/</span>
-              <span>{g.name}</span>
-            </div>
-            <h1>{g.name}</h1>
-            <p>{brandify(g.intro)}</p>
-            <div className={styles.actions}>
+        <PageHead
+          crumbs={[{ label: '首頁', href: '/' }, { label: g.name }]}
+          title={g.name}
+          lead={brandify(g.intro)}
+          actions={
+            <>
               <a className="cta" href="#contact">
                 {rescue ? '說說你卡在哪一步 ↓' : '免費諮詢 ↓'}
               </a>
@@ -42,23 +39,25 @@ export default function GuidePage({
               ) : (
                 !pricing && <a href="/pricing">比較服務費用 →</a>
               )}
+            </>
+          }
+          aside={
+            <div className={styles.ticket}>
+              <Eyebrow>
+                <BrandWord />
+                　✳︎　{pricing ? 'MENU' : 'SERVICE'}
+              </Eyebrow>
+              <img src={'/lazy-bean/' + g.pose + '.svg'} alt="" width="260" height="230" />
+              <strong>{g.price}</strong>
             </div>
-          </div>
-          <div className={styles.ticket}>
-            <small>
-              <BrandWord />
-              　✳︎　{pricing ? 'MENU' : 'SERVICE'}
-            </small>
-            <img src={'/lazy-bean/' + g.pose + '.svg'} alt="" width="260" height="230" />
-            <strong>{g.price}</strong>
-          </div>
-        </div>
+          }
+        />
         {g.path === '/ai-automation' && (
-          <div className={styles.actions}>
+          <CtaRow>
             <a href="/workflow-assessment">免費工作流程評估 →</a>
             <a href="/tools/automation-time-calculator">算算能省多少工時 →</a>
             <a href="/inquiry-follow-up">收到詢價後怎麼追蹤？ →</a>
-          </div>
+          </CtaRow>
         )}
 
         {pricing && (

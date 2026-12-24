@@ -5,7 +5,6 @@
 .narrowPage {
   width: min(86%, 880px);
 }
-.cover,
 .split {
   display: grid;
   grid-template-columns: 1.55fr 1fr;
@@ -13,70 +12,14 @@
   gap: 7%;
   padding: clamp(48px, 6vw, 96px) 0;
 }
-.cover {
-  align-items: start;
-}
-.crumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-3);
-  font-size: var(--text-small);
-  font-weight: 600;
-  line-height: 1.5;
-  /* 連結 tap 高度 44px，-14px 抵銷多出的上下空白，讓文字行高與一般頁基準對齊；拿掉會位移，保留 */
-  margin-block: -14px;
-}
-.coverNarrow {
-  max-width: 880px;
-  padding: clamp(48px, 6vw, 96px) 0 40px;
-}
-.crumb a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-size);
-}
-.actions a:not(:global(.cta)) {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-size);
-}
-.crumb a,
-.actions a:not(:global(.cta)) {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-.guide h1 {
-  margin: 26px 0 20px;
-  text-wrap: balance;
-}
 .guide h2 {
   margin: 0;
   text-wrap: balance;
-}
-.cover p {
-  font-size: var(--text-lead);
-  line-height: 1.7;
 }
 .guide p {
   font-size: var(--text-body);
   line-height: var(--leading-body);
   margin: var(--space-3) 0 0;
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) 28px;
-  font-weight: bold;
-}
-.actions {
-  margin-top: var(--space-6);
-}
-.actions a:not(:global(.cta)) {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
 }
 .ticket {
   background: var(--honey);
@@ -143,7 +86,6 @@
 }
 
 @media (max-width: 800px) {
-  .cover,
   .split {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
@@ -233,7 +175,7 @@
 }
 
 /* Inline sentence links: expand hit area to 44px without shifting lines */
-.cover p a {
+.guide p a {
   padding-block: 12px;
   margin-block: -12px;
 }

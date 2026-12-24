@@ -1,0 +1,74 @@
+/* PageHead／Breadcrumb／Eyebrow／CtaRow 共用樣式，只用 token，視覺對照現行定版 */
+.cover {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: start;
+  gap: 7%;
+  padding: clamp(48px, 6vw, 96px) 0;
+}
+.headNarrow {
+  padding: clamp(48px, 6vw, 96px) 0 40px;
+  max-width: 880px;
+}
+.crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.5;
+  /* 連結 tap 高度 44px，-14px 抵銷多出的上下空白，讓文字行高與一般頁基準對齊；拿掉會位移，保留 */
+  margin-block: -14px;
+}
+.crumbItem {
+  display: inline-flex;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+.crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.eyebrow {
+  display: block;
+  font:
+    bold var(--text-eyebrow) / 1.6 'Space Grotesk',
+    Arial;
+  letter-spacing: 1.7px;
+}
+.cover .title,
+.headNarrow .title {
+  font-size: var(--heading-1);
+  margin: 26px 0 20px;
+  text-wrap: balance;
+}
+.cover .lead,
+.headNarrow .lead {
+  font-size: var(--text-lead);
+  line-height: 1.7;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) 28px;
+  font-weight: bold;
+  margin-top: var(--space-6);
+}
+.actions a:not(:global(.cta)) {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 800px) {
+  .cover {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}

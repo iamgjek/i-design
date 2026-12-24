@@ -294,7 +294,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
         assert.equal(article.author['@id'], site + 'about#ian')
         assert.ok(doc.includes('懶豆筆記'))
         assert.ok(doc.includes('href="/about"><span class="brand-word">i-design</span></a>'))
-        assert.ok(doc.includes('<h1>' + article.headline + '</h1>'))
+        assert.ok(new RegExp('<h1[^>]*>' + article.headline.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</h1>').test(doc))
         assert.equal(article.articleSection, '知識專欄')
       }
       assert.equal(article.image, image)

@@ -16,6 +16,7 @@ import { track } from '../app/analytics'
 import Discovery, { Savings } from './Discovery'
 import { Check } from './Checklist'
 import { OtherTools, ToolHead } from './ToolHead'
+import PageHead, { Breadcrumb } from '../components/PageHead'
 import css from './Hub.module.css'
 import guide from './Guide.module.css'
 
@@ -143,36 +144,25 @@ export default function Hub({
               : description
           }
         >
-          <div className={guide.crumb}>
-            <a href="/">首頁</a>
-            {path !== toolsHome && (
-              <>
-                <span aria-hidden="true">/</span>
-                <a href={toolsHome}>免費工具</a>
-              </>
-            )}
-            <span aria-hidden="true">/</span>
-            <span>{name}</span>
-          </div>
+          <Breadcrumb
+            items={[
+              { label: '首頁', href: '/' },
+              ...(path !== toolsHome ? [{ label: '免費工具', href: toolsHome }] : []),
+              { label: name },
+            ]}
+          />
         </ToolHead>
       ) : (
-        <div className={css.head}>
-          <div>
-            <div className={guide.crumb}>
-              <a href="/">首頁</a>
-              {path.startsWith('/tools/') && (
-                <>
-                  <span aria-hidden="true">/</span>
-                  <a href={toolsHome}>免費工具</a>
-                </>
-              )}
-              <span aria-hidden="true">/</span>
-              <span>{name}</span>
-            </div>
-            <h1>{name}</h1>
-            <p>{description}</p>
-          </div>
-        </div>
+        <PageHead
+          variant="narrow"
+          crumbs={[
+            { label: '首頁', href: '/' },
+            ...(path.startsWith('/tools/') ? [{ label: '免費工具', href: toolsHome }] : []),
+            { label: name },
+          ]}
+          title={name}
+          lead={description}
+        />
       )}
       {path === toolsHome && (
         <>

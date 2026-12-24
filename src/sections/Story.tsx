@@ -27,6 +27,7 @@ import {
   assistant,
   type Story,
 } from '../content/stories'
+import PageHead, { CtaRow, Eyebrow } from '../components/PageHead'
 import guide from './Guide.module.css'
 import styles from './Story.module.css'
 
@@ -69,30 +70,28 @@ const topics: { id: string; title: string; label: string; items: Story[] }[] = [
 export function Insights() {
   return (
     <div className={guide.guide}>
-      <div className={guide.cover}>
-        <div>
-          <div className={guide.crumb}>
-            <a href="/">首頁</a>
-            <span aria-hidden="true">/</span>
-            <span>{insights.name}</span>
-          </div>
-          <h1>{insights.name}</h1>
-          <p>{brandify(insights.description)}</p>
-          <div className={guide.actions}>
+      <PageHead
+        crumbs={[{ label: '首頁', href: '/' }, { label: insights.name }]}
+        title={insights.name}
+        lead={brandify(insights.description)}
+        actions={
+          <>
             <a className="cta" href="#contact">
               免費諮詢 ↓
             </a>
             <a href="/cases">實作案例 →</a>
-          </div>
-        </div>
-        <aside className={guide.ticket}>
-          <small>懶豆筆記　/　GUIDES</small>
-          <img src="/lazy-bean/think.svg" width="260" height="230" alt="" />
-          <strong>
-            {topics.length} 個主題 · {articles.length} 篇指南
-          </strong>
-        </aside>
-      </div>
+          </>
+        }
+        aside={
+          <aside className={guide.ticket}>
+            <Eyebrow>懶豆筆記　/　GUIDES</Eyebrow>
+            <img src="/lazy-bean/think.svg" width="260" height="230" alt="" />
+            <strong>
+              {topics.length} 個主題 · {articles.length} 篇指南
+            </strong>
+          </aside>
+        }
+      />
       <div className={styles.topics} role="navigation" aria-label="文章主題">
         {topics.map((t) => (
           <a key={t.id} href={'#' + t.id}>
@@ -108,12 +107,12 @@ export function Insights() {
           <ReadingList items={t.items} />
         </section>
       ))}
-      <div className={guide.actions}>
+      <CtaRow>
         <a className="cta" href="/ai-website-rescue">
           找人修網站 →
         </a>
         <a href="/tools/website-checklist">先做免費 8 項自查 →</a>
-      </div>
+      </CtaRow>
       <div className={guide.split}>
         <h2>讀完怎麼開始？</h2>
         <div>
@@ -288,15 +287,36 @@ export default function StoryPage({ story }: { story: Story }) {
   const parent = column ? insights : { path: '/cases', name: '實作案例' }
   return (
     <div className={guide.guide}>
-      <div className={guide.cover}>
-        <div>
-          <div className={guide.crumb}>
-            <a href="/">首頁</a>
-            <span aria-hidden="true">/</span>
-            <a href={parent.path}>{parent.name}</a>
+      <PageHead
+        crumbs={[
+          { label: '首頁', href: '/' },
+          { label: parent.name, href: parent.path },
+        ]}
+        title={brandify(story.headline)}
+        lead={brandify(story.description)}
+        actions={
+          <>
+            <a className="cta" href="#contact">
+              聊聊類似需求 ↓
+            </a>
+            <a href="#example">
+              {story === website
+                ? '試算營運費 ↓'
+                : 'checks' in story
+                  ? '做個自我檢查 ↓'
+                  : '試試看 ↓'}
+            </a>
+            {story === website && <a href="#launch">上線檢查表 ↓</a>}
+          </>
+        }
+        aside={
+          <div className={guide.ticket}>
+            <Eyebrow>{story.label}</Eyebrow>
+            <img width="260" height="230" src={'/lazy-bean/' + story.pose + '.svg'} alt="" />
+            <strong>{story.name}</strong>
           </div>
-          <h1>{brandify(story.headline)}</h1>
-          <p>{brandify(story.description)}</p>
+        }
+      >
           {'intro' in story && typeof story.intro === 'string' && <p>{brandify(story.intro)}</p>}
           {articleDates[story.path] && (
             <p>
@@ -311,26 +331,7 @@ export default function StoryPage({ story }: { story: Story }) {
               <BrandWord />
             </a>
           </p>
-          <div className={guide.actions}>
-            <a className="cta" href="#contact">
-              聊聊類似需求 ↓
-            </a>
-            <a href="#example">
-              {story === website
-                ? '試算營運費 ↓'
-                : 'checks' in story
-                  ? '做個自我檢查 ↓'
-                  : '試試看 ↓'}
-            </a>
-            {story === website && <a href="#launch">上線檢查表 ↓</a>}
-          </div>
-        </div>
-        <div className={guide.ticket}>
-          <small>{story.label}</small>
-          <img width="260" height="230" src={'/lazy-bean/' + story.pose + '.svg'} alt="" />
-          <strong>{story.name}</strong>
-        </div>
-      </div>
+      </PageHead>
       <div className={styles.reading}>
         {story.sections.map(([title, text]) => (
           <div key={title}>

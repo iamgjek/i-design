@@ -6,6 +6,7 @@ import Profile from './Profile'
 import { questions, type CompanyPage } from '../content/company'
 import { insurance } from '../content/insurance'
 
+import PageHead, { Eyebrow } from '../components/PageHead'
 import styles from './Guide.module.css'
 
 function Cases() {
@@ -35,16 +36,12 @@ export default function Company({ page }: { page: CompanyPage }) {
         {page.path === '/about' ? (
           <Profile headline={page.headline} />
         ) : (
-          <div className={styles.cover}>
-            <div>
-              <div className={styles.crumb}>
-                <a href="/">首頁</a>
-                <span aria-hidden="true">/</span>
-                <span>{page.name}</span>
-              </div>
-              <h1>{page.headline}</h1>
-              <p>{brandify(page.description)}</p>
-              <div className={styles.actions}>
+          <PageHead
+            crumbs={[{ label: '首頁', href: '/' }, { label: page.name }]}
+            title={page.headline}
+            lead={brandify(page.description)}
+            actions={
+              <>
                 <a href="#contact" className="cta">
                   免費諮詢 ↓
                 </a>
@@ -53,17 +50,19 @@ export default function Company({ page }: { page: CompanyPage }) {
                 ) : (
                   <a href="/faq">合作前常見問題 →</a>
                 )}
+              </>
+            }
+            aside={
+              <div className={styles.ticket}>
+                <Eyebrow>
+                  <BrandWord />
+                  　✳︎　{page.label}
+                </Eyebrow>
+                <img src={'/lazy-bean/' + page.pose + '.svg'} alt="" width="260" height="230" />
+                <strong>{page.name}</strong>
               </div>
-            </div>
-            <div className={styles.ticket}>
-              <small>
-                <BrandWord />
-                　✳︎　{page.label}
-              </small>
-              <img src={'/lazy-bean/' + page.pose + '.svg'} alt="" width="260" height="230" />
-              <strong>{page.name}</strong>
-            </div>
-          </div>
+            }
+          />
         )}
         {page.path === '/cases' && (
           <CaseFilter>

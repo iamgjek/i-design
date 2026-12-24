@@ -2,6 +2,7 @@ import FaqItem from './FaqItem'
 import RelatedLinks from './RelatedLinks'
 import { useState } from 'react'
 
+import PageHead from '../components/PageHead'
 import layout from './Guide.module.css'
 import styles from './InsuranceCase.module.css'
 
@@ -36,35 +37,32 @@ export default function InsuranceCase() {
   return (
     <>
       <div className={layout.guide}>
-        <div className={layout.cover}>
-          <div>
-            <div className={layout.crumb}>
-              <a href="/">首頁</a>
-              <span aria-hidden="true">/</span>
-              <a href="/cases">實作案例</a>
-              <span aria-hidden="true">/</span>
-              <span>投保文件</span>
-            </div>
-            <h1>
+        <PageHead
+          crumbs={[
+            { label: '首頁', href: '/' },
+            { label: '實作案例', href: '/cases' },
+            { label: '投保文件' },
+          ]}
+          title={
+            <>
               外籍看護工投保，
               <br />
               同一份資料要填幾次？
-            </h1>
-            <p>
-              在人力仲介的工作裡，同一位雇主的姓名得分別填進確認表和要保書。只要改了一個字，就得記得回頭找出每一份文件。
-            </p>
-            <p>
-              我把這 2 張表共用的欄位集中在一個畫面。承辦人核對一次，系統再把資料放到各自的位置，連同附件匯出
-              PDF。
-            </p>
-            <div className={layout.actions}>
-              <a className="cta" href="#contact">
-                聊聊你的表單 ↓
-              </a>
-            </div>
-          </div>
-          <FieldExample />
-        </div>
+            </>
+          }
+          lead="在人力仲介的工作裡，同一位雇主的姓名得分別填進確認表和要保書。只要改了一個字，就得記得回頭找出每一份文件。"
+          actions={
+            <a className="cta" href="#contact">
+              聊聊你的表單 ↓
+            </a>
+          }
+          aside={<FieldExample />}
+        >
+          <p>
+            我把這 2 張表共用的欄位集中在一個畫面。承辦人核對一次，系統再把資料放到各自的位置，連同附件匯出
+            PDF。
+          </p>
+        </PageHead>
         <div className={layout.example}>
           <small>✳︎　為什麼從這裡開始？</small>
           <p>
