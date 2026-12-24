@@ -97,7 +97,7 @@ export function render(path: string) {
                   ? story.description
                   : guide
                     ? guide.price + '。' + guide.intro
-                    : '用 AI 做好網站，卻卡在部署、Google 搜尋或表單收信？懶豆協助網站上線、問題排查與後續維護。傳公開網址免費初談，也可以先做八項自查。'
+                    : '用 AI 做好網站，卻卡在部署、Google 搜尋或表單收信？懶豆協助網站上線、問題排查與後續維護。傳公開網址免費諮詢，也可以先做八項自查。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,

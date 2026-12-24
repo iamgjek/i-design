@@ -82,11 +82,11 @@ export default function Contact({ path, summary }: { path: string; summary: stri
       {review ? (
         <>
           {work ? (
-            <p>說說平常怎麼做、一天幾次、用哪些工具。初談免費，可以先用去掉個資的範例討論。</p>
+            <p>說說平常怎麼做、一天幾次、用哪些工具。免費諮詢，可以先用去掉個資的範例討論。</p>
           ) : (
             <>
               <p>先聊 30 分鐘。帶上網址，說說哪一步不順，或是你想改善的工作流程。</p>
-              <p>自查與初談免費，確認修復範圍、費用和驗收方式後再開始。</p>
+              <p>自查與諮詢免費，確認修復範圍、費用和驗收方式後再開始。</p>
             </>
           )}
           {summary && (
@@ -99,7 +99,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           )}
         </>
       ) : checklist ? (
-        <p>自查摘要會隨表單送出。未勾選代表尚待確認。</p>
+        <p>自查摘要會隨表單送出。還沒測代表尚待確認。</p>
       ) : summary ? (
         <>
           <p>{summary}</p>
@@ -111,7 +111,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
         </>
       ) : rescue ? (
         <p>
-          貼上公開網址，說說你在哪一步卡住、原本希望看到什麼結果。初談免費，先確認處理範圍和驗收方式。
+          貼上公開網址，說說你在哪一步卡住、原本希望看到什麼結果。免費諮詢，先確認處理範圍和驗收方式。
         </p>
       ) : source ? (
         <p>正在看「{source.name}」。免費諮詢時，先說說目前怎麼做、哪一步最花時間就好。</p>
@@ -120,7 +120,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           <p>
             每天最不想重做的事是什麼？說來聽聽，搞不好我也討厭。
             <br />
-            我們一起找出可以省下的步驟。
+            我陪你一起找出可以省下的步驟。
           </p>
         </>
       ) : (
@@ -324,7 +324,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               onChange={(event) => setLength(event.target.value.length)}
               placeholder={
                 isWorkflow
-                  ? '每天要花兩小時，把 LINE 訂單整理到 Excel'
+                  ? '每天要花 2 小時，把 LINE 訂單整理到 Excel'
                   : '我用 AI 做好網站，表單顯示成功，信箱卻沒收到信'
               }
             />
@@ -358,11 +358,11 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           <div className={styles.steps}>
             <h3>送出後，接下來怎麼做？</h3>
             <ol>
-              <li>免費初談，先了解哪一步卡住了</li>
+              <li>免費諮詢，先了解哪一步卡住了</li>
               <li>列出處理範圍、費用和驗收方式</li>
               <li>你同意後才開始，完成後一起測試</li>
             </ol>
-            <p>帳號由你保管。初談只需要公開資訊，請別傳密碼或金鑰。</p>
+            <p>帳號由你保管。免費諮詢只需要公開資訊，請別傳密碼或金鑰。</p>
           </div>
           <div className={styles.trust}>
             <img

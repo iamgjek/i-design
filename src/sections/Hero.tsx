@@ -56,9 +56,9 @@ export default function Hero({ onReview }: { onReview: () => void }) {
             {'傳網址，免費確認能不能修 '}
             <b>{'↓'}</b>
           </a>
-          <a href="/tools/website-checklist">先做免費八項自查 →</a>
+          <a href="/tools/website-checklist">先做免費 8 項自查 →</a>
         </div>
-        <aside>初談免費 · 部署 NT$3,000 起 · 單項救援 NT$8,000 起</aside>
+        <aside>免費諮詢 30 分鐘 · 部署 NT$3,000 起 · 單項救援 NT$8,000 起</aside>
       </div>{' '}
       <LazyBean />
     </section>

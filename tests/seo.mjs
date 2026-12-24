@@ -196,7 +196,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       '個人工作室',
       '全台遠端服務',
       '懶豆是品牌角色',
-      'Ian 本人',
+      '工作室主人本人執行',
       'service@i-design.app',
       'href="/terms"',
     ])
@@ -258,7 +258,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       continue
     }
     if (path === '/privacy') {
-      assert.match(doc, /處理完畢後，<span class=\"brand-word\">i-design<\/span> 會保留詢價信六個月，期滿後手動刪除/)
+      assert.match(doc, /處理完畢後，<span class=\"brand-word\">i-design<\/span> 會保留詢價信 6 個月，期滿後手動刪除/)
       continue
     }
     assert.ok(
@@ -343,7 +343,7 @@ test('site navigation reaches all pages and service cards describe destinations'
   assert.doesNotMatch(html, /看看費用|aria-label="網站導覽"/)
   for (const [path, label] of [
     ['/web-design', '企業網站'],
-    ['/tools/website-checklist', '開始八項自查'],
+    ['/tools/website-checklist', '開始 8 項自查'],
     ['/ai-website-rescue', '看修復與驗收方式'],
     ['/inquiry-follow-up', '看詢價流程'],
     ['/website-care', '看陪跑內容'],
@@ -359,7 +359,7 @@ test('Ian’s introduction, Lazy Bean aside and consultation link are prerendere
   for (const phrase of [
     '討厭的「厭」',
     '我一直在找更簡單的做法',
-    '他可以花三天寫程式',
+    '他可以花 3 天寫程式',
     '跟 Ian 聊聊',
     '搞不好我也討厭',
   ])

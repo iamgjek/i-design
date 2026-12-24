@@ -50,7 +50,7 @@ export default function CoffeeGame() {
           <small>07　 /　 懶豆的一天　·　電商出貨篇</small>
           <h2 id="gameTitle">已經付款了，怎麼還沒出貨？</h2>
           <p className={styles.intro}>
-            網店店長懶豆今天有 20 筆訂單。客人阿晴買了兩個保溫杯，錢扣了，倉庫卻找不到她的出貨單。
+            網店店長懶豆今天有 20 筆訂單。客人阿晴買了 2 個保溫杯，錢扣了，倉庫卻找不到她的出貨單。
           </p>
           <p className={styles.intro}>
             跟著 A017 這筆訂單，從付款查到快遞收件。每關親手答對就能集一枚章。

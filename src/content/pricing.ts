@@ -6,7 +6,7 @@ export const rates = {
   詢價不漏接: 15000,
   實用小工具: 5000,
   一頁式網站: 8000,
-  流程自動化: 15000,
+  'AI 流程自動化': 15000,
   企業形象網站: 18000,
   產品原型: 20000,
   客製管理系統: 35000,
@@ -18,7 +18,7 @@ export const groups = [
   {
     title: '網站上線與救援',
     rows: [
-      ['免費網站自查', '八項互動清單', '/tools/website-checklist'],
+      ['免費網站自查', '8 項互動清單', '/tools/website-checklist'],
       ['網站部署上線', '單一前端、網域與 HTTPS', '/website-deployment'],
       ['AI 網站卡關救援', '單項修復與實測紀錄', '/ai-website-rescue'],
       ['網站搬家與遷移', '備份、切換與轉址驗收', '/website-migration'],
@@ -32,7 +32,7 @@ export const groups = [
       ['免費工作流程評估', '找出重複步驟', '/workflow-assessment'],
       ['詢價不漏接', '建檔、通知與跟進提醒', '/inquiry-follow-up'],
       ['實用小工具', '改善單一工作步驟', '/ai-automation'],
-      ['流程自動化', '串接工具與資料', '/ai-automation'],
+      ['AI 流程自動化', '串接工具與資料', '/ai-automation'],
     ],
   },
   {
@@ -57,7 +57,7 @@ const acceptance = '未達約定驗收標準，不收該項修復費，另約定
 export const serviceTerms = [
   [
     '服務範圍與初談',
-    `提供網站救援、部署、建置、維護與流程自動化等全台遠端服務。收到詢問後 ${reply}初次回覆，首次免費諮詢 ${consult}。合作前先確認處理項目、交付內容與驗收標準。`,
+    `提供網站救援、部署、建置、維護與 AI 流程自動化等全台遠端服務。收到詢問後 ${reply}初次回覆，首次免費諮詢 ${consult}。合作前先確認處理項目、交付內容與驗收標準。`,
   ],
   [
     '報價與付款',
@@ -106,7 +106,7 @@ export function terms(page: 'home' | 'pricing' | 'rescue' | 'faq'): [string, str
     ],
     pricing: [
       [
-        '初談怎麼算？工期從哪天開始？',
+        '免費諮詢怎麼算？工期從哪天開始？',
         `首次諮詢 ${consult}免費，收到需求後 ${reply}回覆。一般單項修復約 ${repair}，從問題確認後起算。`,
       ],
       ['修復費包含保固嗎？', `同一問題享驗收後 ${warranty}保固。${acceptance}`],
@@ -134,7 +134,7 @@ export function terms(page: 'home' | 'pricing' | 'rescue' | 'faq'): [string, str
     ...variants[page],
     [
       '需要把帳號密碼交給你嗎？',
-      '初談只需要公開資訊。實作時由你邀請必要權限，先備份並確認還原方式。網域與主機由你掌握，交接後可移除授權。',
+      '免費諮詢只需要公開資訊。實作時由你邀請必要權限，先備份並確認還原方式。網域與主機由你掌握，交接後可移除授權。',
     ],
   ]
 }

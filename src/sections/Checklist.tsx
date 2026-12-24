@@ -267,7 +267,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
           <span className={css.progressBar} style={{ width: (touched.length / 8) * 100 + '%' }} />
         </div>
         <p className={css.meta}>
-          紀錄只存在這個頁面，不會上傳。
+          紀錄只存在你的瀏覽器，不會上傳；清除瀏覽資料就會消失。
           {savedDate && '上次自查：' + savedDate + '。'}
           <a href="/tools/website-checklist/sample">先看範例報告 →</a>
         </p>
@@ -402,11 +402,11 @@ export function SampleReport() {
         <p className={css.sampleDate}>檢查日期：2026-12-22</p>
         <p className={css.summary}>
           有 2 件事已經確認出問題：表單收不到信、Google
-          找不到主要服務頁。先修這兩件，廣告和新文章先放著。
+          找不到主要服務頁。先修這 2 件，廣告和新文章先放著。
         </p>
       </div>
       <Report state={sampleState} hideSummary />
-      <h3>八項逐項結果</h3>
+      <h3>8 項逐項結果</h3>
       {checkItems.map((item) => (
         <details key={item.id} className={css.detail} open>
           <summary>
@@ -431,7 +431,7 @@ export function SampleReport() {
         <strong className={css.rescuePrice}>NT$8,000 起</strong>
         <p>
           卡住或沒時間處理，可以交給我：取得你的授權後進後台修，交付實測紀錄，同一問題 14
-          天保固。先免費初談確認範圍與驗收方式。
+          天保固。先免費諮詢確認範圍與驗收方式。
         </p>
         <a href="/ai-website-rescue">看 AI 網站卡關救援 →</a>
       </div>

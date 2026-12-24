@@ -112,7 +112,7 @@ def check_pages(browser):
                 demo.locator('#land').fill('999')
                 assert '找不到' in demo.inner_text()
             if slug=='cases/membership-rebuild':
-                for expected in ['發現 2 筆','兩筆餘額都相符','先看總額']:
+                for expected in ['發現 2 筆','2 筆餘額都相符','先看總額']:
                     demo.locator('button').click()
                     assert expected in demo.inner_text()
             if slug=='cases/ai-site-assistant':

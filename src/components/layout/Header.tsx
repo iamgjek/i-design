@@ -107,7 +107,7 @@ export default function Header({ path }: { path: string }) {
           { path: '/website-migration', name: '網站搬家與遷移' },
           { path: '/website-security', name: '網站資安與防護' },
 
-          { path: '/website-care', name: '每月維護' },
+          { path: '/website-care', name: '外部技術顧問陪跑' },
         ])}
         {group('AI 自動化', [
           { path: '/workflow-assessment', name: '免費工作流程評估' },

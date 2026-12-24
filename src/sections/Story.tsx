@@ -117,7 +117,7 @@ export function Insights() {
         <a className="cta" href="/ai-website-rescue">
           找人修網站 →
         </a>
-        <a href="/tools/website-checklist">先做免費八項自查 →</a>
+        <a href="/tools/website-checklist">先做免費 8 項自查 →</a>
       </div>
       <div className={guide.split}>
         <h2>讀完怎麼開始？</h2>
@@ -128,7 +128,7 @@ export function Insights() {
           <FaqItem question="可以先看一個實例嗎？">
             <p>
               <a className={guide.more} href="/cases/insurance-automation">
-                看兩份投保文件怎麼共用資料 →
+                看 2 份投保文件怎麼共用資料 →
               </a>
             </p>
           </FaqItem>
@@ -191,7 +191,7 @@ function Example({ story }: { story: Story }) {
       ) : story === shop ? (
         <>
           <small>虛構商品　/　規格練習</small>
-          <h2>有一款沒賣，還要列四行嗎？</h2>
+          <h2>有一款沒賣，還要列 4 行嗎？</h2>
           <button type="button" aria-pressed={changed} onClick={() => setChanged(!changed)}>
             {changed ? '恢復深藍 500 ml' : '移除深藍 500 ml'}
           </button>
@@ -213,13 +213,13 @@ function Example({ story }: { story: Story }) {
         <>
           <small>AI 摘要示範　/　固定範例</small>
           <h2>這筆紀錄能直接排回電嗎？</h2>
-          <p>摘要草稿「明天下午兩點回電。」</p>
+          <p>摘要草稿「明天下午 2 點回電。」</p>
           <button type="button" aria-expanded={changed} onClick={() => setChanged(!changed)}>
             {changed ? '收起複核結果' : '對照原話'}
           </button>
           <p role="status">
             {changed
-              ? '「兩點到三點我在開會。」這段是不能打的時間。保留「明天下午，避開 14:00–15:00」，實際時段待確認。'
+              ? '「2 點到 3 點我在開會。」這段是不能打的時間。保留「明天下午，避開 14:00–15:00」，實際時段待確認。'
               : ''}
           </p>
         </>
@@ -287,7 +287,7 @@ export default function StoryPage({ story }: { story: Story }) {
   for (const item of related ?? [])
     links.push({ href: item.path, label: (column ? '試試案例　' : '延伸閱讀　') + item.name })
   if (column) {
-    links.push({ href: '/tools/website-checklist', label: '先做免費八項自查' })
+    links.push({ href: '/tools/website-checklist', label: '先做免費 8 項自查' })
     links.push({ href: insights.path, label: '更多知識專欄' })
   }
   const parent = column ? insights : { path: '/cases', name: '實作案例' }

@@ -4,7 +4,7 @@
 
 ## 免費工具
 
-- [免費網站自查表](https://www.i-design.app/tools/website-checklist)：八項三態自查，親自實測後產生檢查報告，紀錄只存在頁面、不會上傳。
+- [免費網站自查表](https://www.i-design.app/tools/website-checklist)：8 項三態自查，親自實測後產生檢查報告，紀錄只存在頁面、不會上傳。
 - [網站自查範例報告](https://www.i-design.app/tools/website-checklist/sample)：模擬範例，示範自查報告格式。
 
 ## 服務與公開起價

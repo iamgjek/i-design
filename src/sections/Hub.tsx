@@ -54,10 +54,10 @@ function Budget() {
       <div role="status">
         {valid ? (
           <>
-            <strong>第一年約 {money(annual + rates[kind])} 起</strong>
+            <strong>第 1 年約 {money(annual + rates[kind])} 起</strong>
             <p>
               建置起價 {money(rates[kind])} ＋ 網域與主機每年 {money(annual)}
-              。第二年起按相同費率，每年約 {money(annual)}。
+              。第 2 年起按相同費率，每年約 {money(annual)}。
             </p>
           </>
         ) : (
@@ -79,9 +79,9 @@ export function Tools() {
           <span>
             {
               [
-                '八個問題，找出優先確認的三件事',
+                '8 個問題，找出優先確認的 3 件事',
                 '把每天重複的幾分鐘，換算成一年的工時',
-                '分開算建置費、第一年預算和每年續費',
+                '分開算建置費、第 1 年預算和每年續費',
               ][i]
             }
           </span>
@@ -105,7 +105,7 @@ export default function Hub({
         <ChecklistHead
           eyebrow="WEBSITE CHECKLIST"
           title={name}
-          subtitle="八個問題，親自測過再回答。做完拿到一份檢查報告。"
+          subtitle="8 個問題，親自測過再回答。做完拿到一份檢查報告。"
         >
           <div className={guide.crumb}>
             <a href="/">首頁</a>
@@ -161,7 +161,7 @@ export default function Hub({
             ))}
             <a href={checklist}>
               <h3>還不確定？免費自查 →</h3>
-              <span>先用八個問題確認網站現況</span>
+              <span>先用 8 個問題確認網站現況</span>
             </a>
           </div>
           <div className={css.links}>
@@ -169,7 +169,7 @@ export default function Hub({
             <a href="/website-migration">網站搬家 →</a>
             <a href="/website-security">資安防護 →</a>
 
-            <a href="/website-care">每月維護 →</a>
+            <a href="/website-care">外部技術顧問陪跑 →</a>
             <a href={siteCost}>從零建站費用 →</a>
             <a href="/inquiry-follow-up">收信後常忘記跟進？ →</a>
           </div>

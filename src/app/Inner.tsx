@@ -19,7 +19,7 @@ export default function Inner({ path, estimate, setSummary }: PageProps) {
         <ChecklistHead
           eyebrow="WEBSITE CHECKLIST"
           title="網站自查範例報告"
-          subtitle="八項檢查做完會拿到什麼？先看一份模擬報告，再決定要不要開始。"
+          subtitle="8 項檢查做完會拿到什麼？先看一份模擬報告，再決定要不要開始。"
         >
           <div className={guideStyles.crumb}>
             <a href="/">首頁</a>

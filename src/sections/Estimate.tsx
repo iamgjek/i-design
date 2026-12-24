@@ -40,7 +40,7 @@ const goals = [
       ],
       ['想加強網站防護', '網站資安與防護', '/website-security', '單項防護設定與正常流程複測'],
     ],
-    extra: '流程自動化',
+    extra: 'AI 流程自動化',
     detail: '',
   },
   {
@@ -59,7 +59,7 @@ const goals = [
         '讓每項服務都有自己的案例與詢價入口',
       ],
     ],
-    extra: '流程自動化',
+    extra: 'AI 流程自動化',
     detail: '另外把詢價資料整理成每日清單',
   },
   {
@@ -79,7 +79,7 @@ const goals = [
       ],
       [
         '定時抓資料並發通知',
-        '流程自動化',
+        'AI 流程自動化',
         '/ai-automation',
         '先釐清觸發條件、通知對象與失敗時的處理方式',
       ],
@@ -227,7 +227,7 @@ export default function Estimate({ onSelect }: { onSelect: (summary: string) => 
             <>
               <h3>先選目標，再選使用情境</h3>
               <p>不用留聯絡資料，就能查看參考起價。</p>
-              <a href="/website-care">需要每月維護？了解顧問陪跑 →</a>
+              <a href="/website-care">需要每月維護？了解外部技術顧問陪跑 →</a>
             </>
           )}
         </div>
