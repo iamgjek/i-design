@@ -11,6 +11,12 @@
   margin: 0 0 var(--section-head-gap);
   text-wrap: balance;
 }
+.head h3 {
+  font-size: var(--heading-3);
+  line-height: 1.45;
+  margin: 0 0 var(--section-head-gap);
+  text-wrap: balance;
+}
 .links a {
   display: flex;
   justify-content: space-between;
