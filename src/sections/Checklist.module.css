@@ -1,5 +1,7 @@
 /* 自查頁版面（2026-12-24 規格）：單欄 880、字級 32/17/16/14、行高 1.6、間距 8 倍數 */
 .eyebrow {
+  /* breadcrumb 下方固定間距（grid gap 8px + 8px） */
+  margin-top: 8px;
   font-family: 'Space Grotesk', Arial, sans-serif;
   font-size: 14px;
   font-weight: 700;
@@ -14,7 +16,8 @@
   gap: 32px;
   max-width: 880px;
   margin: 0 auto;
-  padding: 48px 0 32px;
+  /* 頂部空白對齊全站 cover/head：clamp(48px, 6vw, 96px)，breadcrumb 頂部與一般頁一致 */
+  padding: clamp(48px, 6vw, 96px) 0 32px;
 }
 .pageHeadText {
   display: grid;
@@ -113,6 +116,8 @@
   margin-bottom: 8px;
 }
 .groupHead .eyebrow {
+  /* breadcrumb 下方固定間距（grid gap 8px + 8px） */
+  margin-top: 8px;
   color: rgb(41 29 22 / 56%);
 }
 .groupName {
