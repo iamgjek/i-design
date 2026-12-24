@@ -24,6 +24,12 @@
 .brand p {
   margin: var(--space-4) 0 var(--space-1);
 }
+.brand p a {
+  display: inline;
+  min-height: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .social {
   display: flex;
   flex-wrap: wrap;
