@@ -7,7 +7,7 @@
  *   360/380/480/500/540/600/640/660/720/760/880/900/1020 (single-component tuning)
  */
 :root {
-  --heading-1: clamp(32px, 3.6vw, 52px);
+  --heading-1: clamp(40px, 4.8vw, 92px);
   --heading-2: clamp(26px, 2.6vw, 38px);
   --heading-3: clamp(20px, 1.8vw, 26px);
   /* Type scale (16px body is the site standard; 17px is emphasis) */

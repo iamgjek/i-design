@@ -632,6 +632,7 @@ main #price {
 
 h1 {
   font-size: var(--heading-1);
+  line-height: 1.3;
 }
 h2 {
   font-size: var(--heading-2);
