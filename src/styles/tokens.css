@@ -12,6 +12,8 @@
   --heading-3: clamp(20px, 1.8vw, 26px);
   /* Editorial h2: article/case body sections (display h2 stays --heading-2) */
   --heading-editorial: clamp(24px, 2vw, 32px);
+  /* Tool page h1: shared by the five free-tool pages, capped below homepage h1 */
+  --heading-tool: clamp(36px, 3.33vw, 64px);
   /* Type scale (16px body is the site standard; 17px is emphasis) */
   --text-micro: 12px;
   --text-eyebrow: 13px;

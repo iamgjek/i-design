@@ -14,10 +14,10 @@ import { rescueGuides } from '../content/rescue'
 import { money, rates } from '../content/pricing'
 import { track } from '../app/analytics'
 import Discovery, { Savings } from './Discovery'
-import { Check, ChecklistHead } from './Checklist'
+import { Check } from './Checklist'
+import { OtherTools, ToolHead } from './ToolHead'
 import css from './Hub.module.css'
 import guide from './Guide.module.css'
-import forms from './Discovery.module.css'
 
 function Budget() {
   const [kind, choose] = useState<keyof typeof rates>('一頁式網站')
@@ -25,22 +25,41 @@ function Budget() {
   const valid = fees.every((v) => /^\d{1,7}$/.test(v))
   const annual = Number(fees[0]) + 12 * Number(fees[1])
   return (
-    <div className={css.panel}>
-      <fieldset>
-        <legend>想做哪一種網站？</legend>
-        {(['一頁式網站', '企業形象網站'] as const).map((k) => (
-          <label key={k}>
-            <input type="radio" name="kind" checked={kind === k} onChange={() => choose(k)} />
-            {k} · {money(rates[k])} 起
-          </label>
-        ))}
+    <div className={css.toolPanel}>
+      <fieldset className={css.toolGroup}>
+        <legend className={css.toolLegend}>
+          <span className={css.toolNumber} aria-hidden="true">
+            01
+          </span>
+          想做哪一種網站？
+        </legend>
+        <div className={css.pills} role="radiogroup" aria-label="想做哪一種網站？">
+          {(['一頁式網站', '企業形象網站'] as const).map((k) => (
+            <label key={k} className={css.pill}>
+              <input
+                type="radio"
+                name="kind"
+                checked={kind === k}
+                onChange={() => choose(k)}
+              />
+              {k} · {money(rates[k])} 起
+            </label>
+          ))}
+        </div>
       </fieldset>
-      <div className={forms.calc}>
-        <div className={forms.inputs}>
+      <div className={css.toolGroup}>
+        <p className={css.toolLegend}>
+          <span className={css.toolNumber} aria-hidden="true">
+            02
+          </span>
+          網域與主機費用
+        </p>
+        <div className={css.toolInputs}>
           {['網域年費', '主機月費'].map((n, i) => (
-            <label key={n}>
+            <label key={n} className={css.toolLabel}>
               {n}（元）
               <input
+                className={css.toolInput}
                 type="number"
                 min="0"
                 max="9999999"
@@ -51,11 +70,13 @@ function Budget() {
           ))}
         </div>
       </div>
-      <div role="status">
+      <div className={css.toolResult} role="status">
         {valid ? (
           <>
-            <strong>第 1 年約 {money(annual + rates[kind])} 起</strong>
-            <p>
+            <p className={css.resultLine}>
+              第 1 年約 <span className={css.resultNumber}>{money(annual + rates[kind])}</span> 起
+            </p>
+            <p className={css.resultDetail}>
               建置起價 {money(rates[kind])} ＋ 網域與主機每年 {money(annual)}
               。第 2 年起按相同費率，每年約 {money(annual)}。
             </p>
@@ -64,8 +85,10 @@ function Budget() {
           '請輸入 0 至 9,999,999 的整數。'
         )}
       </div>
-      <p>年費與月費預填示例，可自行修改。未含額外開發、維護與第三方用量。</p>
-      <a href={kind === '一頁式網站' ? '/one-page-website' : '/web-design'}>了解{kind}規劃 →</a>
+      <p className={css.toolNote}>年費與月費預填示例，可自行修改。未含額外開發、維護與第三方用量。</p>
+      <a className={css.toolLink} href={kind === '一頁式網站' ? '/one-page-website' : '/web-design'}>
+        了解{kind}規劃 →
+      </a>
     </div>
   )
 }
@@ -99,22 +122,39 @@ export default function Hub({
 }) {
   const { path, name, description, questions } = hub
   const work = path === workflow || path === timeCost
+  const isTool = path === toolsHome || path.startsWith('/tools/')
+  const toolEyebrow =
+    path === toolsHome
+      ? 'FREE TOOLS'
+      : path === checklist
+        ? 'WEBSITE CHECKLIST'
+        : path === timeCost
+          ? 'AUTOMATION TIME CALCULATOR'
+          : 'WEBSITE COST CALCULATOR'
   return (
-    <div className={guide.guide + (path === checklist ? ' ' + guide.narrowPage : '')}>
-      {path === checklist ? (
-        <ChecklistHead
-          eyebrow="WEBSITE CHECKLIST"
+    <div className={guide.guide + (isTool ? ' ' + guide.narrowPage : '')}>
+      {isTool ? (
+        <ToolHead
+          eyebrow={toolEyebrow}
           title={name}
-          subtitle="8 個問題，親自測過再回答。做完拿到一份檢查報告。"
+          subtitle={
+            path === checklist
+              ? '8 個問題，親自測過再回答。做完拿到一份檢查報告。'
+              : description
+          }
         >
           <div className={guide.crumb}>
             <a href="/">首頁</a>
-            <span aria-hidden="true">/</span>
-            <a href={toolsHome}>免費工具</a>
+            {path !== toolsHome && (
+              <>
+                <span aria-hidden="true">/</span>
+                <a href={toolsHome}>免費工具</a>
+              </>
+            )}
             <span aria-hidden="true">/</span>
             <span>{name}</span>
           </div>
-        </ChecklistHead>
+        </ToolHead>
       ) : (
         <div className={css.head}>
           <div>
@@ -136,10 +176,14 @@ export default function Hub({
       )}
       {path === toolsHome && (
         <>
-          <h2>選一項工具開始</h2>
-          <Tools />
+          <h2 className={css.toolH2}>選一項工具開始</h2>
+          <div className={css.toolList}>
+            <Tools />
+          </div>
           <p>
-            <a href="/tools/website-checklist/sample">先看範例報告 →</a>
+            <a className={css.toolLink} href="/tools/website-checklist/sample">
+              先看範例報告 →
+            </a>
           </p>
         </>
       )}
@@ -181,7 +225,7 @@ export default function Hub({
           <div id="check-start">
             <Check onSelect={onSelect} />
           </div>
-          <h2>先走一次客人的詢問流程</h2>
+          <h2 className={css.toolH2}>先走一次客人的詢問流程</h2>
           <p>
             挑一個希望客人找到的服務頁。先在 Search Console
             確認收錄，再用手機從該頁送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。卡住的步驟先別選「正常」。
@@ -189,12 +233,12 @@ export default function Hub({
         </>
       )}
       {path === timeCost && (
-        <div className={css.panel}>
-          <Savings expanded />
+        <div className={css.toolPanel}>
+          <Savings expanded tool />
         </div>
       )}
       {path === siteCost && <Budget />}
-      <div className={css.links}>
+      <div className={css.links + (isTool ? ' ' + css.toolLinks : '')}>
         {path !== toolsHome && (
           <>
             <a
@@ -225,12 +269,12 @@ export default function Hub({
             </a>
           </>
         )}
-        <a className="cta" href="#contact">
+        <a className={'cta' + (path === checklist ? ' ' + css.ctaQuiet : '')} href="#contact">
           免費諮詢 ↓
         </a>
       </div>
-      <div className={guide.split}>
-        <h2>常見問題</h2>
+      <div className={isTool ? css.toolFaq : guide.split}>
+        <h2 className={isTool ? css.toolH2 : undefined}>常見問題</h2>
         <div>
           {questions.map(([q, a]) => (
             <FaqItem key={q} question={q}>
@@ -239,6 +283,7 @@ export default function Hub({
           ))}
         </div>
       </div>
+      {isTool && path !== toolsHome && <OtherTools current={path} />}
     </div>
   )
 }

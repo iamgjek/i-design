@@ -1,5 +1,6 @@
 import Hub from '../sections/Hub'
-import { ChecklistHead, SampleReport } from '../sections/Checklist'
+import { SampleReport } from '../sections/Checklist'
+import { OtherTools, ToolHead } from '../sections/ToolHead'
 import guideStyles from '../sections/Guide.module.css'
 import { hubs } from '../content/hubs'
 import { stories, insights } from '../content/stories'
@@ -16,7 +17,7 @@ export default function Inner({ path, estimate, setSummary }: PageProps) {
   if (path === '/tools/website-checklist/sample')
     return (
       <div className={guideStyles.guide + ' ' + guideStyles.narrowPage}>
-        <ChecklistHead
+        <ToolHead
           eyebrow="WEBSITE CHECKLIST"
           title="網站自查範例報告"
           subtitle="8 項檢查做完會拿到什麼？先看一份模擬報告，再決定要不要開始。"
@@ -28,8 +29,9 @@ export default function Inner({ path, estimate, setSummary }: PageProps) {
             <span aria-hidden="true">/</span>
             <span>範例報告</span>
           </div>
-        </ChecklistHead>
+        </ToolHead>
         <SampleReport />
+        <OtherTools current="/tools/website-checklist" />
       </div>
     )
   const hub = hubs.find((h) => h.path === path)
