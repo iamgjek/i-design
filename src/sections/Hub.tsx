@@ -14,7 +14,7 @@ import { rescueGuides } from '../content/rescue'
 import { money, rates } from '../content/pricing'
 import { track } from '../app/analytics'
 import Discovery, { Savings } from './Discovery'
-import { Check } from './Checklist'
+import { Check, ChecklistHead } from './Checklist'
 import css from './Hub.module.css'
 import guide from './Guide.module.css'
 import forms from './Discovery.module.css'
@@ -100,26 +100,40 @@ export default function Hub({
   const { path, name, description, questions } = hub
   const work = path === workflow || path === timeCost
   return (
-    <div className={guide.guide}>
-      <div className={path === checklist ? guide.coverNarrow : css.head}>
-        <div>
+    <div className={guide.guide + (path === checklist ? ' ' + guide.narrowPage : '')}>
+      {path === checklist ? (
+        <ChecklistHead
+          eyebrow="WEBSITE CHECKLIST"
+          title={name}
+          subtitle="八個問題，親自測過再回答。做完拿到一份檢查報告。"
+        >
           <div className={guide.crumb}>
             <a href="/">首頁</a>
-            {path.startsWith('/tools/') && (
-              <>
-                <span aria-hidden="true">/</span>
-                <a href={toolsHome}>免費工具</a>
-              </>
-            )}
+            <span aria-hidden="true">/</span>
+            <a href={toolsHome}>免費工具</a>
             <span aria-hidden="true">/</span>
             <span>{name}</span>
           </div>
-          <h1>{name}</h1>
-          <p>
-            {path === checklist ? '八個問題，親自測過再回答。做完拿到一份檢查報告。' : description}
-          </p>
+        </ChecklistHead>
+      ) : (
+        <div className={css.head}>
+          <div>
+            <div className={guide.crumb}>
+              <a href="/">首頁</a>
+              {path.startsWith('/tools/') && (
+                <>
+                  <span aria-hidden="true">/</span>
+                  <a href={toolsHome}>免費工具</a>
+                </>
+              )}
+              <span aria-hidden="true">/</span>
+              <span>{name}</span>
+            </div>
+            <h1>{name}</h1>
+            <p>{description}</p>
+          </div>
         </div>
-      </div>
+      )}
       {path === toolsHome && (
         <>
           <h2>選一項工具開始</h2>
