@@ -78,7 +78,7 @@ export function render(path: string) {
     site +
     'social/' +
     (path === '/' ? 'home' : path.slice(1).replaceAll('/', '-')) +
-    '.jpg?v=20261222'
+    '.jpg?v=20261224'
   const title = pageTitle(path)
   const description =
     path === '/tools/website-checklist/sample'
