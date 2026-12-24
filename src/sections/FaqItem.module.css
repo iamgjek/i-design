@@ -10,11 +10,21 @@
   align-items: center;
   justify-content: space-between;
   list-style: none;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-height: var(--tap-size);
   cursor: pointer;
 }
+.item > summary::before {
+  flex: none;
+  color: var(--orange);
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: var(--text-subhead);
+  font-weight: 700;
+  line-height: 1;
+  content: '✳︎';
+}
 .item > summary h3 {
+  flex: 1;
   margin: 0;
   font-size: var(--text-subhead);
   font-weight: 600;
@@ -22,6 +32,7 @@
   color: var(--ink);
 }
 .item > summary::after {
+  margin-left: var(--space-1);
   display: grid;
   place-items: center;
   flex: none;
@@ -33,6 +44,9 @@
   font-size: var(--text-subhead);
   line-height: 1;
   content: '＋';
+}
+.item[open] > summary h3 {
+  color: var(--orange);
 }
 .item[open] > summary::after {
   background: var(--orange);
