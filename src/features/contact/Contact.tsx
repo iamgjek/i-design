@@ -93,8 +93,8 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             <p>
               {summary}　
               {length
-                ? '請核對下方需求，選定的問題與下方欄位會一併寄出。'
-                : '可用下方按鈕帶入需求。'}
+                ? '請核對下方需求，選定的問題與下方欄位會一併寄出'
+                : '可用下方按鈕帶入需求'}
             </p>
           )}
         </>
@@ -105,8 +105,8 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           <p>{summary}</p>
           <p>
             {length
-              ? '送出前請確認下方需求欄位，選定的問題與下方欄位會一併寄出。'
-              : '點選下方按鈕，將試算結果加入需求欄位。'}
+              ? '送出前請確認下方需求欄位，選定的問題與下方欄位會一併寄出'
+              : '點選下方按鈕，將試算結果加入需求欄位'}
           </p>
         </>
       ) : rescue ? (
@@ -324,8 +324,8 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               onChange={(event) => setLength(event.target.value.length)}
               placeholder={
                 isWorkflow
-                  ? '每天要花兩小時，把 LINE 訂單整理到 Excel。'
-                  : '我用 AI 做好網站，表單顯示成功，信箱卻沒收到信。'
+                  ? '每天要花兩小時，把 LINE 訂單整理到 Excel'
+                  : '我用 AI 做好網站，表單顯示成功，信箱卻沒收到信'
               }
             />
           </label>
@@ -358,9 +358,9 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           <div className={styles.steps}>
             <h3>送出後，接下來怎麼做？</h3>
             <ol>
-              <li>免費初談，先了解哪一步卡住了。</li>
-              <li>列出處理範圍、費用和驗收方式。</li>
-              <li>你同意後才開始，完成後一起測試。</li>
+              <li>免費初談，先了解哪一步卡住了</li>
+              <li>列出處理範圍、費用和驗收方式</li>
+              <li>你同意後才開始，完成後一起測試</li>
             </ol>
             <p>帳號由你保管。初談只需要公開資訊，請別傳密碼或金鑰。</p>
           </div>

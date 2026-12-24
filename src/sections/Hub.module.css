@@ -38,7 +38,7 @@
   margin: 0;
 }
 .panel strong {
-  font-size: clamp(21px, 1.9vw, 30px);
+  font-size: var(--heading-3);
 }
 .panel {
   max-width: 900px;
@@ -55,7 +55,7 @@
 }
 .panel legend,
 .panel summary {
-  font-size: 22px;
+  font-size: var(--text-body-lg);
   font-weight: bold;
   cursor: pointer;
 }

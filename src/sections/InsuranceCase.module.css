@@ -38,7 +38,7 @@
   font-size: var(--text-eyebrow);
 }
 .sheets strong {
-  font-size: 20px;
+  font-size: var(--text-body-lg);
   color: var(--navy);
 }
 .demo button:hover {

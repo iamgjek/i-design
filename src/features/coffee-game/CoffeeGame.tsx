@@ -38,10 +38,10 @@ export default function CoffeeGame() {
   function feedback() {
     if (last)
       return earned.length === finalScene
-        ? '三枚章集滿！找回漏單、避免重複出貨、通知客人。'
-        : '親手' + progress + '　·　選還沒完成的關卡補章。'
+        ? '三枚章集滿！找回漏單、避免重複出貨、通知客人'
+        : '親手' + progress + '　·　選還沒完成的關卡補章'
     if (solved) return (manualWin ? progress + ' · ' : '') + current.result
-    return wrong !== null ? current.miss + ' 再選一次。' : ''
+    return wrong !== null ? current.miss + ' 再選一次' : ''
   }
   return (
     <section id="work" aria-labelledby="gameTitle">

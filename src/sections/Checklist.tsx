@@ -222,10 +222,10 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(text)
-      setNotice('摘要已複製。')
+      setNotice('摘要已複製')
       track('website_check_copy', undefined, 'checklist')
     } catch {
-      setNotice('複製失敗，請改用下載摘要。')
+      setNotice('複製失敗，請改用下載摘要')
     }
   }
 
@@ -245,7 +245,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
         </div>
         <p className={css.meta}>
           已回答 {touched.length} / 8。 紀錄只存在這個頁面，不會上傳。
-          {savedDate && '上次自查：' + savedDate + '。'}
+          {savedDate && '上次自查：' + savedDate + ''}
           <a href="/tools/website-checklist/sample">先看範例報告 →</a>
         </p>
       </div>
@@ -405,7 +405,7 @@ export function SampleReport() {
 請幫我逐段排查：前端送出、後端驗證、寄信服務、收件信箱，
 每段告訴我怎麼驗證、看哪個紀錄，不要直接改設定。
 修好後我要用手機送一筆有日期的測試，
-指定信箱收到、能直接回覆，才算完成。`}</pre>
+指定信箱收到、能直接回覆，才算完成`}</pre>
       <div className={css.rescueCard}>
         <span className={css.eyebrow}>交給懶豆修</span>
         <strong className={css.rescuePrice}>NT$8,000 起</strong>

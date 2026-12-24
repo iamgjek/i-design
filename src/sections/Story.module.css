@@ -32,7 +32,7 @@
 }
 .reading div p,
 .list a p {
-  font-size: 1.0625rem;
+  font-size: var(--text-body-lg);
   line-height: 1.9;
 }
 .demo {
@@ -84,7 +84,7 @@
   }
   .reading div p,
   .list a p {
-    font-size: 1rem;
+    font-size: var(--text-body);
   }
 }
 .demo .field {
@@ -95,7 +95,7 @@
   background: var(--cream);
   color: var(--ink);
   font: inherit;
-  font-size: 18px;
+  font-size: var(--text-body);
   border-radius: var(--radius-sm);
   margin: 8px 0 16px;
 }

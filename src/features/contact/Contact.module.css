@@ -14,18 +14,18 @@
 :global(#contact) > p {
   max-width: 800px;
   margin: 0 0 8px;
-  font-size: clamp(16px, 1.2vw, 18px);
+  font-size: var(--text-body);
   line-height: 1.75;
   letter-spacing: 0.025em;
   text-wrap: pretty;
 }
 :global(#contact) > h2 + p {
-  font-size: clamp(17px, 1.35vw, 20px);
+  font-size: var(--text-body-lg);
   line-height: 1.65;
 }
 :global(#contact) > :global(.lineLink) {
   margin: 8px 0 6px;
-  font-size: clamp(17px, 1.25vw, 19px);
+  font-size: var(--text-body-lg);
   line-height: 1.5;
   letter-spacing: 0.02em;
 }

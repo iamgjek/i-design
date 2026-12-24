@@ -8,7 +8,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-size);
-  font-size: 0.9375rem;
+  font-size: var(--text-small);
   color: var(--navy);
 }
 .policy h1 {
@@ -18,7 +18,7 @@
 }
 .policy p {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-body);
   line-height: 1.85;
   letter-spacing: 0.015em;
 }

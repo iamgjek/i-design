@@ -12,7 +12,7 @@
   list-style: none;
   gap: 16px;
   min-height: 44px;
-  font-size: clamp(16px, 1.35vw, 19px);
+  font-size: var(--text-body-lg);
   line-height: 1.55;
 }
 .item > summary::after {

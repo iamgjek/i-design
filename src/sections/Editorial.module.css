@@ -26,7 +26,7 @@
   color: inherit;
 }
 .edit p {
-  font-size: clamp(16px, 1.22vw, 21px);
+  font-size: var(--text-body);
   line-height: 1.8;
 }
 .edit h3 {
@@ -444,7 +444,7 @@ main .bill:after {
   padding: 12px 4px;
   gap: 8px;
   border-bottom: 1px dashed #291d1666;
-  font-size: clamp(16px, 1.15vw, 19px);
+  font-size: var(--text-body-lg);
   line-height: 1.6;
   font-weight: 600;
 }

@@ -32,13 +32,13 @@ export function useContactForm(path: string) {
     const data = read()
     if (!data) return track('form_error', 'invalid')
     if (turnstile.enabled && !turnstile.token.current) {
-      setStatus('安全驗證尚未完成，請稍候再試，或複製內容直接寄信。')
+      setStatus('安全驗證尚未完成，請稍候再試，或複製內容直接寄信')
       return
     }
     sending.current = true
     setPending(true)
     setFallback('')
-    setStatus('正在送出，請稍候。')
+    setStatus('正在送出，請稍候')
     try {
       const response = await fetch('/api/send-email', {
         method: 'POST',
@@ -52,17 +52,17 @@ export function useContactForm(path: string) {
       })
       if (response.status === 429) {
         track('form_error', 'rate_limited')
-        setStatus('送出次數過多，請稍後再試。')
+        setStatus('送出次數過多，請稍後再試')
         return
       }
       if (!response.ok || (await response.json()).success !== true) throw new Error()
       track('generate_lead')
       form.current?.reset()
       setLength(0)
-      setStatus('諮詢已送出，謝謝你！我會透過你留下的聯絡方式回覆。')
+      setStatus('諮詢已送出，謝謝你！我會透過你留下的聯絡方式回覆')
     } catch {
       track('form_error', 'delivery')
-      setStatus('無法確認是否送出，內容已保留。請稍後再試，或複製內容直接寄信。')
+      setStatus('無法確認是否送出，內容已保留。請稍後再試，或複製內容直接寄信')
     } finally {
       if (turnstile.enabled) turnstile.reset()
       sending.current = false
@@ -80,7 +80,7 @@ export function useContactForm(path: string) {
       setStatus('已複製，請貼到信件並寄給 service@i-design.app')
     } catch {
       setFallback(text)
-      setStatus('請手動複製下方內容。')
+      setStatus('請手動複製下方內容')
     }
   }
 

@@ -124,7 +124,7 @@ i {
 }
 h1 {
   letter-spacing: -0.06em;
-  line-height: 1.19;
+  line-height: 1.35;
   margin: 2.3vw 0 2vw;
   font-weight: 900;
   -webkit-text-stroke: 0.022em;
@@ -141,8 +141,8 @@ h1 svg {
   left: 0;
 }
 p {
-  font-size: clamp(17px, 1.38vw, 24px);
-  line-height: 1.8;
+  font-size: var(--text-body);
+  line-height: 1.75;
   letter-spacing: 0.02em;
 }
 .actions {
@@ -161,7 +161,7 @@ p {
 .cta {
   border: 2px solid var(--ink);
   font-weight: bold;
-  font-size: clamp(16px, 1.24vw, 22px);
+  font-size: var(--text-body-lg);
   border-radius: 999px;
   gap: 13px;
   padding: 17px var(--space-5);
@@ -187,7 +187,7 @@ aside {
   display: flex;
   overflow: hidden;
   font-weight: bold;
-  font-size: 22px;
+  font-size: var(--heading-3);
   letter-spacing: 0.06em;
   white-space: pre;
   padding: 21px 0;
@@ -204,11 +204,12 @@ aside {
   }
 }
 h2 {
-  line-height: 1.25;
+  line-height: 1.4;
   letter-spacing: -0.045em;
   margin: var(--space-5) 0 60px;
 }
 h3 {
+  line-height: 1.45;
   margin: 20px 0;
 }
 details {
@@ -221,7 +222,7 @@ details {
   padding: var(--space-5) 0;
 }
 article b {
-  font-size: 2vw;
+  font-size: var(--text-body-lg);
 }
 article p {
   width: 55%;
@@ -239,7 +240,7 @@ td + td {
 }
 summary {
   cursor: pointer;
-  font-size: 20px;
+  font-size: var(--text-body-lg);
   font-weight: bold;
 }
 details[open] summary {
@@ -349,7 +350,7 @@ footer {
     display: block;
   }
   article b {
-    font-size: 23px;
+    font-size: var(--text-body-lg);
   }
   article p {
     width: auto;
@@ -390,7 +391,7 @@ small,
 }
 .strip div {
   letter-spacing: -0.02em;
-  font-size: clamp(21px, 2vw, 36px);
+  font-size: var(--heading-3);
 }
 .cta,
 .talk {

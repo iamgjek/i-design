@@ -104,7 +104,7 @@
   left: 0;
   width: 55%;
   font-weight: 700;
-  font-size: clamp(14px, 1.14vw, 21px);
+  font-size: var(--text-body);
   text-align: left;
   border: 2px solid;
   padding: 10px 14px;

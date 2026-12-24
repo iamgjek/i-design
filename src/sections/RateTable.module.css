@@ -9,7 +9,7 @@
   text-align: left;
   background: var(--honey);
   padding: 0.45rem 0.7rem;
-  font-size: 1.1rem;
+  font-size: var(--text-body-lg);
   font-weight: bold;
   line-height: 1.5;
 }
@@ -20,7 +20,7 @@
   line-height: 1.5;
   border-bottom: 1px dashed;
   white-space: normal;
-  font-size: clamp(15px, 1.2vw, 20px);
+  font-size: var(--text-body);
   overflow-wrap: anywhere;
 }
 .rates td:first-child {

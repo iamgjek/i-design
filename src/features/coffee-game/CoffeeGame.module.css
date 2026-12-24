@@ -159,7 +159,7 @@
 .board :global(#reply) + a:global(.cta) {
   margin-top: 20px;
   max-width: 100%;
-  font-size: clamp(15px, 1.2vw, 18px);
+  font-size: var(--text-body-lg);
   padding: 13px 16px;
 }
 .transport,
@@ -250,7 +250,7 @@
   box-shadow: 3px 4px;
   padding: 12px;
   border-radius: 16px 16px 16px 0;
-  font-size: clamp(16px, 1.35vw, 22px);
+  font-size: var(--text-body-lg);
   line-height: 1.5;
   transform: rotate(3deg);
 }
@@ -373,7 +373,7 @@
   position: relative;
   padding: 10px 4px;
   min-width: 0;
-  font-size: clamp(16px, 1.15vw, 20px);
+  font-size: var(--text-body);
   line-height: 1.35;
 }
 .option svg {
@@ -457,7 +457,7 @@
   margin: 8px 0;
   max-width: 32em;
   line-height: 1.65;
-  font-size: clamp(16px, 1.2vw, 20px);
+  font-size: var(--text-body);
 }
 .skip {
   display: inline-flex;
