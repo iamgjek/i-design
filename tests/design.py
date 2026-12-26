@@ -1,0 +1,262 @@
+"""Check every prerendered route, including 404, on mobile and desktop Chrome."""
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / 'dist'
+OUT = ROOT / 'test-results' / 'design'
+ORIGIN = 'https://localhost/'
+PAGES = {('/' if file.name == 'index.html' else '/' + file.relative_to(DIST).with_suffix('').as_posix()): file
+         for file in sorted(DIST.rglob('*.html'))}
+
+
+def serve(route):
+    if not route.request.url.startswith(ORIGIN):
+        return route.fulfill(body='', content_type='text/css')
+    path = urlsplit(route.request.url).path
+    route.fulfill(path=PAGES.get(path, DIST / path.lstrip('/')))
+
+
+def check_contrast(locator):
+    ratio = locator.evaluate(r"""el => {
+        const luminance = color => {
+            const [r, g, b] = color.match(/\d+/g).map(n => n / 255)
+                .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+            return r * .2126 + g * .7152 + b * .0722 + .05
+        }
+        const fg = luminance(getComputedStyle(el).color)
+        while (getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)') el = el.parentElement
+        const bg = luminance(getComputedStyle(el).backgroundColor)
+        return Math.max(fg, bg) / Math.min(fg, bg)
+    }""")
+    assert ratio >= 4.5, ratio
+
+
+def inspect(page, path, widths):
+    page.goto(ORIGIN + path[1:])
+    page.evaluate("""async () => {
+      await document.fonts.ready
+      await Promise.all([...document.images].map(img => { img.loading = 'eager'; return img.decode() }))
+    }""")
+    assert page.locator('h1').count() == 1 and page.locator('h1').is_visible()
+    levels = page.locator('h1,h2,h3,h4,h5,h6').evaluate_all("els => els.map(e => +e.tagName[1])")
+    assert all(b <= a + 1 for a, b in zip(levels, levels[1:])), levels
+    if path not in ('/', '/404'):
+        trail = page.get_by_role('navigation', name='麵包屑')
+        assert trail.count() == 1
+        assert trail.evaluate("""el => {
+          const schema = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)
+          const items = schema['@graph'].find(o => o['@type'] === 'BreadcrumbList').itemListElement
+          const labels = [...el.querySelectorAll('a,[aria-current=page]')]
+          return labels.length === items.length && labels.every((label, i) =>
+            label.textContent === items[i].name &&
+            (i === items.length - 1 ? label.matches('[aria-current=page]') : label.matches('a')) &&
+            new URL(label.href || location.href).pathname === new URL(items[i].item).pathname)
+        }""")
+        if path.startswith('/tools'):
+            assert trail.locator('a,[aria-current=page]').nth(1).inner_text() == '免費工具中心'
+            assert trail.locator('[aria-current=page]').inner_text() == page.locator('h1').inner_text()
+    for width in widths:
+        page.set_viewport_size({'width': width, 'height': {393: 852, 402: 874}.get(width, 900)})
+        problems = page.evaluate("""width => {
+          const issues = []
+          if (document.documentElement.scrollWidth > width) issues.push('page overflow')
+          for (const el of document.querySelectorAll('h1,h2,h3,main .cta,main [role=radiogroup]')) {
+            const r = el.getBoundingClientRect()
+            if (r.width && (r.left < -1 || r.right > width + 1 || el.scrollWidth > el.clientWidth + 2))
+              issues.push(el.textContent.trim().slice(0,30))
+          }
+          const rect = el => el.getBoundingClientRect()
+          for (const ticket of document.querySelectorAll('[data-ticket]')) {
+            const style = getComputedStyle(ticket)
+            if (style.backgroundColor !== 'rgb(255, 191, 81)' || style.opacity !== '1')
+              issues.push('ticket color ' + style.backgroundColor + ' opacity ' + style.opacity)
+          }
+          const tool = document.querySelector('[data-page-head=tool]')
+          if (tool) {
+            const panel = tool.nextElementSibling
+            const faq = panel.nextElementSibling
+            const heading = tool.querySelector('h1')
+            const mascot = rect(tool.querySelector('img'))
+            const eyebrow = rect(tool.querySelector('small'))
+            const expected = Math.min(width * .86, 1180)
+            if (Math.abs(rect(tool).width - expected) > 1 ||
+                Math.abs(rect(panel).width - Math.min(expected, 880)) > 1 ||
+                Math.abs(rect(panel).top - rect(tool).bottom - 40) > 1)
+              issues.push('tool panel geometry')
+            if (Math.abs(parseFloat(getComputedStyle(heading).fontSize) -
+                Math.min(92, Math.max(40, width * .048))) > .1) issues.push('tool title size')
+            if (mascot.left < eyebrow.right - 1 && mascot.bottom > eyebrow.top && mascot.top < eyebrow.bottom)
+              issues.push('mascot overlap')
+            if (faq.querySelector('summary h3')) {
+              const title = faq.querySelector('h2')
+              const question = faq.querySelector('details')
+              if (Math.abs(parseFloat(getComputedStyle(title).fontSize) -
+                  Math.min(72, Math.max(28, width * .0375))) > .1) issues.push('FAQ heading size')
+              if (width <= 800 ? Math.abs(rect(question).top - rect(title).bottom - 32) > 1 :
+                  rect(question).left <= rect(title).right) issues.push('FAQ layout')
+            }
+          }
+          const cover = document.querySelector('[data-page-head=cover]')
+          if (cover && cover.nextElementSibling) {
+            const gap = rect(cover.nextElementSibling).top - rect(cover).bottom
+            const minimum = parseFloat(getComputedStyle(cover).getPropertyValue('--head-gap'))
+            if (gap < minimum - 1) issues.push('cover gap ' + gap)
+            const card = cover.lastElementChild
+            if (rect(cover.nextElementSibling).top - rect(card).bottom < 24)
+              issues.push('card too close to content')
+          }
+          for (const block of document.querySelectorAll('[data-section]')) {
+            const title = block.querySelector(':scope > div:first-child > h2')
+            const list = title?.parentElement.nextElementSibling
+            if (!list || !list.matches('div:has(> a), div:has(> details)')) continue
+            const gap = rect(list).top - rect(title).bottom
+            if (Math.abs(gap - 32) > 1) issues.push('title gap ' + gap)
+            if (!list.matches('div:has(> a)')) continue
+            if ([...list.children].some(a => getComputedStyle(a).borderTopStyle !== 'solid'))
+              issues.push('inconsistent link rules')
+            const prev = block.previousElementSibling
+            const faq = prev?.querySelector('details:last-child')
+            if (faq) {
+              const actual = rect(title).top - rect(faq).bottom
+              const expected = parseFloat(getComputedStyle(block).paddingTop)
+              if (Math.abs(actual - expected) > 1) issues.push('FAQ gap ' + actual)
+              if (getComputedStyle(prev, '::after').content !== 'none') issues.push('extra rule')
+            }
+          }
+          return issues
+        }""", width)
+        if path in ('/about', '/insights', '/cases/ai-website-inquiry') and width in (402, 1440):
+            ticket = page.locator('[data-ticket]')
+            check_contrast(ticket.locator('small'))
+            ticket.evaluate('el => el.scrollIntoView({block:"center"})')
+            page.screenshot(path=OUT / f'{path.split("/")[-1]}-ticket-{width}.png')
+            page.evaluate('scrollTo(0,0)')
+        if path == '/about':
+            meta = page.locator('[data-page-head] a[href="/terms"]').locator('..')
+            assert meta.locator('a').evaluate_all("""links => links.length === 2 && links.every(a => {
+                const r = document.createRange()
+                r.selectNodeContents(a)
+                return r.getClientRects().length === 1 && a.offsetHeight >= 44
+            })"""), width
+            if width in (402, 1440):
+                page.screenshot(path=OUT / f'about-meta-{width}.png')
+        if path.startswith('/tools') and path != '/tools/website-checklist':
+            actions = page.locator('[data-tool-actions]')
+            assert actions.count() == 1 and actions.locator('.cta').count() == 1
+            assert actions.locator('a,button').evaluate_all("""els => els.every(el =>
+                el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth + 1)"""), width
+            if path.endswith('-calculator'):
+                assert actions.locator('button').evaluate_all("""els => els.length === 3 &&
+                    els.every(e => e.offsetTop === els[0].offsetTop && Math.abs(e.offsetWidth - els[0].offsetWidth) <= 1)""")
+            if width in (402, 1440):
+                actions.evaluate('el => scrollBy(0, el.getBoundingClientRect().top - 290)')
+                page.screenshot(path=OUT / f'{path.split("/")[-1]}-actions-{width}.png')
+                page.evaluate('scrollTo(0,0)')
+        if problems:
+            yield width, problems
+    if path in ('/cases/ai-website-inquiry', '/tools/website-checklist'):
+        if path.startswith('/cases'):
+            page.locator('[data-page-head=cover]').evaluate(
+                'el => scrollBy(0, el.getBoundingClientRect().bottom - 450)')
+            page.screenshot(path=OUT / f'case-header-{width}.png')
+        related = page.locator('[data-section]').last
+        assert related.locator('h2').inner_text() in ('延伸閱讀與相關服務', '其他免費工具')
+        related.evaluate('el => scrollBy(0, el.getBoundingClientRect().top - 140)')
+        page.screenshot(path=OUT / f'{path.split("/")[-1]}-related-{width}.png')
+        page.evaluate('scrollTo(0,0)')
+    if path.startswith('/tools'):
+        assert page.locator('main h2').count()
+        if path != '/tools':
+            reading = page.locator('[data-section]').filter(has_text='延伸閱讀與相關服務')
+            assert reading.locator('a').count() >= 2
+            assert page.locator('[data-section]').last.locator('h2').inner_text() == '其他免費工具'
+            reading.evaluate('el => scrollBy(0, el.getBoundingClientRect().top - 120)')
+            page.screenshot(path=OUT / f'{path.split("/")[-1]}-links-{width}.png')
+            page.evaluate('scrollTo(0,0)')
+        check_contrast(page.locator('[data-page-head=tool] small'))
+        if path == '/tools/website-cost-calculator':
+            field = page.locator('main fieldset + div input').first
+            assert field.evaluate('e => [getComputedStyle(e).height,getComputedStyle(e).borderRadius]') == ['48px','12px']
+        if path == '/tools/website-checklist/sample':
+            findings = page.locator('main details:has(> dl)')
+            assert findings.count() == 8 and findings.first.evaluate('e=>e.open')
+            findings.first.locator('summary').click()
+            assert not findings.first.evaluate('e=>e.open')
+            findings.first.locator('summary').click()
+            page.locator('main h2').first.evaluate('el => scrollBy(0, el.getBoundingClientRect().top - 120)')
+            page.screenshot(path=OUT / f'sample-results-{width}.png')
+            page.evaluate('scrollTo(0,0)')
+        if path == '/tools/website-checklist':
+            page.get_by_role('radio').nth(1).check()
+            page.locator('#check-start').evaluate('el => el.scrollIntoView()')
+            page.screenshot(path=OUT / f'checklist-form-{width}.png')
+            page.get_by_role('button', name='自查報告', exact=True).click()
+            page.get_by_role('heading', name='你的自查報告').wait_for()
+            assert not page.get_by_role('radio').count()
+            assert page.locator('#check-start details').count() == 1
+            assert page.locator('#check-start [data-placement=checklist]').count() == 1
+            assert page.locator('#check-start [data-placement=checklist]').evaluate(
+                "el => getComputedStyle(el).position !== 'fixed'")
+            assert page.locator('[data-section] a[href="#contact"]').count() == 1
+            reading = page.locator('[data-section]').filter(has_text='延伸閱讀與相關服務')
+            assert reading.locator('a').count() == 2
+            toolbar = page.get_by_role('group', name='報告操作')
+            for report_width in widths:
+                page.set_viewport_size({'width': report_width, 'height': {393: 852, 402: 874}.get(report_width, 900)})
+                assert page.evaluate('document.documentElement.scrollWidth') == report_width, report_width
+                assert toolbar.locator('button').evaluate_all("""buttons => {
+                    const boxes = buttons.map(b => b.getBoundingClientRect())
+                    return boxes.length === 3 && boxes.every(b => b.height >= 44 &&
+                        b.top === boxes[0].top && Math.abs(b.width - boxes[0].width) < 1)
+                }"""), report_width
+                if report_width in (393, 402, 1440):
+                    toolbar.evaluate('el => scrollBy(0, el.getBoundingClientRect().top - 190)')
+                    page.screenshot(path=OUT / f'checklist-actions-{report_width}.png')
+                    reading.evaluate('el => scrollBy(0, el.getBoundingClientRect().top - 140)')
+                    page.screenshot(path=OUT / f'checklist-reading-{report_width}.png')
+            page.locator('#check-start').evaluate('el => el.scrollIntoView()')
+            page.screenshot(path=OUT / f'checklist-report-{width}.png')
+            assert page.evaluate('document.documentElement.scrollWidth') == width
+            page.get_by_role('button', name='自查清單').click()
+            assert page.get_by_role('radio').nth(1).is_checked()
+            page.evaluate('scrollTo(0,0)')
+        faq = page.locator('details:has(>summary h3)').first
+        if faq.count():
+            question = faq.locator('summary h3')
+            check_contrast(question)
+            faq.locator('summary').press('Enter')
+            assert faq.evaluate("e => e.open")
+            check_contrast(question)
+            faq.screenshot(path=OUT / f'{path.split("/")[-1]}-{width}-faq.png')
+            page.evaluate('scrollTo(0,0)')
+        page.screenshot(path=OUT / f'{path.split("/")[-1]}-{width}.png')
+
+
+if __name__ == '__main__':
+    OUT.mkdir(parents=True, exist_ok=True)
+    assert '/' in PAGES and '/tools/website-checklist' in PAGES
+    errors = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROME'))
+        for mobile, widths in [(True, [320, 360, 390, 402, 393]), (False, [760, 800, 801, 960, 1200, 1600, 1440])]:
+            page = browser.new_page(is_mobile=mobile, has_touch=mobile, reduced_motion='reduce',
+                                    viewport={'width': widths[-1], 'height': 900})
+            page.route('**/*', serve)
+            page.set_default_timeout(5000)
+            page.on('pageerror', lambda e: errors.append((page.url, str(e))))
+            for slug in PAGES:
+                try:
+                    for issue in inspect(page, slug, widths):
+                        errors.append((slug, issue))
+                except Exception as exc:
+                    errors.append((slug, widths, str(exc)[:300]))
+            page.close()
+            print(len(PAGES), 'pages at', widths, 'errors:', len(errors), flush=True)
+        browser.close()
+    for error in errors:
+        print(error)
+    assert not errors

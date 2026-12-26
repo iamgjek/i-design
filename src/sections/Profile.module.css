@@ -45,3 +45,26 @@ h1 .pun {
   display: block;
   margin: 6px auto 0 10px;
 }
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  font-size: var(--text-small);
+  margin-block: var(--space-5);
+  border-block: var(--divider);
+  padding-block: var(--space-1);
+}
+.meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .meta a:last-child {
+    flex-basis: 100%;
+  }
+}

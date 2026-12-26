@@ -115,7 +115,6 @@ section {
 .hero aside {
   font-size: var(--text-caption);
   color: var(--ink-72);
-  opacity: 1;
 }
 small {
   display: block;
@@ -167,10 +166,6 @@ p {
   min-height: var(--tap-size);
   text-decoration: underline;
   text-underline-offset: 5px;
-}
-aside {
-  font-size: var(--text-caption);
-  opacity: 0.78;
 }
 .strip {
   display: flex;
@@ -314,9 +309,6 @@ footer {
   }
   .actions > a + a {
     font-size: var(--text-caption);
-  }
-  aside {
-    font-size: var(--text-micro);
   }
   section {
     padding: 70px 6%;
@@ -479,9 +471,6 @@ article:focus-within svg {
 }
 summary::-webkit-details-marker {
   display: none;
-}
-#check-start {
-  scroll-margin-top: 110px;
 }
 main article {
   border: 2px solid;

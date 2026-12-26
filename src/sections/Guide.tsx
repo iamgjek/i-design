@@ -26,7 +26,7 @@ export default function GuidePage({
     <>
       <div className={styles.guide}>
         <PageHead
-          crumbs={[{ label: '首頁', href: '/' }, { label: g.name }]}
+          path={g.path}
           title={g.name}
           lead={brandify(g.intro)}
           actions={

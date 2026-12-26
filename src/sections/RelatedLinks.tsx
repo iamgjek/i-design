@@ -1,5 +1,4 @@
-import { LinkList, SectionHead, type ListLink } from '../components/Section'
-import styles from './Guide.module.css'
+import { LinkList, Section, SectionHead, type ListLink } from '../components/Section'
 
 export default function RelatedLinks({
   title = '相關連結',
@@ -10,9 +9,9 @@ export default function RelatedLinks({
 }) {
   if (!links.length) return null
   return (
-    <div className={`${styles.split} ${styles.related}`}>
-      <SectionHead title={title} />
+    <Section>
+      <SectionHead size="compact" title={title} />
       <LinkList links={links} />
-    </div>
+    </Section>
   )
 }

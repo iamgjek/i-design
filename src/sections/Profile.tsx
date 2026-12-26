@@ -10,7 +10,7 @@ export default function Profile({ headline }: { headline: string }) {
   return (
     <>
       <PageHead
-        crumbs={[{ label: '首頁', href: '/' }, { label: '關於我' }]}
+        path="/about"
         titleId="ian"
         title={
           <>
@@ -44,10 +44,11 @@ export default function Profile({ headline }: { headline: string }) {
           </CtaButton>
           <a href="/cases">看實作案例 →</a>
         </CtaRow>
-        <p>
-          全台遠端服務 · <a href="mailto:service@i-design.app">service@i-design.app</a> ·{' '}
+        <div className={profile.meta}>
+          <span>全台遠端服務</span>
           <a href="/terms">服務條款</a>
-        </p>
+          <a href="mailto:service@i-design.app">service@i-design.app</a>
+        </div>
         <p>
           我討厭日復一日的重複工作，討厭繁瑣的流程，尤其討厭明明電腦就能做的事情，卻還要人來做。
         </p>

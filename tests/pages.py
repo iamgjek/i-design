@@ -194,11 +194,56 @@ def check_pages(browser):
                 assert page.locator('#work-topics').is_visible()
             if slug=='tools/website-checklist':
                 assert page.locator('main #contact > h2').inner_text() == '免費諮詢'
-                assert '回答第一項，報告就會開始長出來' in page.locator('main').inner_text()
+                report = page.get_by_role('button', name='自查報告', exact=True)
+                assert report.is_disabled()
+                assert page.get_by_role('heading', name='你的自查報告').count() == 0
+                groups = page.get_by_role('radiogroup')
+                first = groups.first.get_by_role('radio')
+                first.first.focus()
+                page.keyboard.press('ArrowRight')
+                assert first.nth(1).is_checked() and first.nth(1).evaluate('el => el === document.activeElement')
+                page.keyboard.press('Tab')
+                assert not groups.first.evaluate('el => el.contains(document.activeElement)')
+                page.get_by_role('button', name='加備註').first.click()
+                note = page.get_by_label('實測紀錄（選填，不要填密碼或客戶個資）')
+                note.fill('測試用備註')
+                report.click()
+                assert groups.count() == 0
+                assert '另有 7 項未填' in page.locator('#check-start').inner_text()
+                assert '測試用備註' in page.locator('#check-start').inner_text()
+                page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+                    value: {writeText: async text => {window.copied = text}}
+                })""")
+                page.get_by_role('button', name='複製摘要').click()
+                page.get_by_text('摘要已複製', exact=True).wait_for()
+                assert page.evaluate('window.copied')
+                page.get_by_role('button', name='修改答案').click()
+                assert note.input_value() == '測試用備註'
+                groups.nth(1).get_by_role('radio').first.check()
+                assert first.nth(1).is_checked()
                 for radio in page.get_by_role('radio',name='正常').all(): radio.click()
                 assert '已完成 8 / 8' in page.locator('main').inner_text()
+                page.get_by_role('button',name='查看自查報告').click()
+                assert '8 項都正常' in page.locator('#check-start').inner_text()
+                assert page.locator('#check-start details').count() == 8
                 page.get_by_role('button',name='重新檢查').click()
                 assert '已完成 0 / 8' in page.locator('main').inner_text()
+            if slug.endswith('-calculator'):
+                page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+                    value: {writeText: async text => {window.copied = text}}
+                })""")
+                field = page.locator('main input[type=number]').first
+                default = field.input_value()
+                field.fill('')
+                copy = page.get_by_role('button', name='複製摘要')
+                assert copy.is_disabled()
+                field.fill('12')
+                copy.click()
+                assert ('每年約省' if 'automation' in slug else '網域年費 NT$12') in page.evaluate('window.copied')
+                page.get_by_role('button', name='修改數值').click()
+                assert page.evaluate("document.activeElement.matches('input')")
+                page.get_by_role('button', name='重新試算').click()
+                assert field.input_value() == default
             if slug=='tools/website-cost-calculator':
                 page.get_by_role('radio').last.check()
                 assert 'NT$22,200' in page.locator('main').inner_text()
@@ -217,9 +262,18 @@ def check_pages(browser):
                 assert page.evaluate('document.documentElement.scrollWidth') == width
             if slug=='website-services':
                 assert page.locator('main a.cta').first.get_attribute('href')=='/ai-website-rescue'
+            if slug == 'tools/website-checklist':
+                assert not page.locator('#check-start a[href="#contact"]').count()
+                first.nth(1).check()
+                report.click()
+            event_start = len(events(page))
             page.click('main a.cta[href="#contact"]')
+            clicks = [row[1] for row in events(page)[event_start:]]
+            assert clicks.count('click_consultation') == 1, clicks
+            if slug == 'tools/website-checklist':
+                assert clicks.count('website_check_share') == 1, clicks
+                assert '未填 7 項' in page.locator('#contact textarea[name=checklist]').input_value()
             assert page.url.endswith('#contact')
-            assert [e for e in events(page) if e[1]!='estimate_view'][-1][1] == 'click_consultation'
         assert not errors, errors
         print('Guides PASS', width)
         page.close()
