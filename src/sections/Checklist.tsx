@@ -130,7 +130,8 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
 
   const today = savedDate || new Date().toLocaleDateString('en-CA')
   const text = reportText(state, today, data)
-  const pending = data.bad.length + data.unknown.length
+  // Keep the share metric comparable with earlier reports, including unanswered items.
+  const pending = checkItems.length - data.ok.length
 
   return (
     <div id="check-start" className={css.panel} ref={startPanel} tabIndex={-1}>
