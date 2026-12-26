@@ -3,9 +3,6 @@
   /* Last split/Section block owns the bottom --section-gap padding before the navy contact block. */
   margin: 0 auto;
 }
-.narrowPage {
-  width: min(86%, 880px);
-}
 .split {
   display: grid;
   grid-template-columns: 1.55fr 1fr;
@@ -15,6 +12,17 @@
   /* A split rendered as <section> must not inherit the generic section
      inline padding; every split aligns to the guide container. */
   padding-inline: 0;
+}
+/* The cover already separates its ticket from the first content block. */
+[data-page-head="cover"] + .split {
+  padding-top: 0;
+}
+/* A following Section owns the gap. FAQ and link lists already draw their own rules. */
+.split:has(+ [data-section]) {
+  padding-bottom: 0;
+}
+.split:has(+ [data-section])::after {
+  content: none;
 }
 /* Adjacent splits share one gap: bottom pad + offset + top pad = --section-gap */
 .split + .split {
@@ -120,34 +128,6 @@
   margin-bottom: 6px;
   font-size: var(--text-body-lg);
   font-variant-numeric: tabular-nums;
-}
-
-.split.related {
-  row-gap: var(--space-4);
-}
-.related a {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-4);
-  min-height: 48px;
-  padding: var(--space-3) 0;
-  font-size: var(--text-body);
-  font-weight: 600;
-  line-height: 1.65;
-  text-wrap: pretty;
-  overflow-wrap: anywhere;
-}
-.related a + a {
-  border-top: 1px dashed var(--ink-33);
-}
-.related a:is(:hover, :focus-visible) span:first-child {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.related a span:last-child {
-  font-size: var(--text-arrow);
-  line-height: 1;
 }
 
 /* Inline sentence links: expand hit area to 44px without shifting lines */

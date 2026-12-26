@@ -70,14 +70,14 @@ export function FloatingContact() {
   useEffect(() => {
     const hero = document.querySelector('.hero') ?? document.querySelector('h1')
     const contact = document.getElementById('contact')
-    const game = document.getElementById('work')
+    const interactive = document.querySelector('#work, [data-page-head="tool"] + [data-section]')
     if (!hero || !contact) return
     const update = () => {
-      const gameBox = game?.getBoundingClientRect()
+      const box = interactive?.getBoundingClientRect()
       setShow(
         hero.getBoundingClientRect().bottom <= 0 &&
           contact.getBoundingClientRect().top > window.innerHeight &&
-          !(gameBox && gameBox.top < window.innerHeight && gameBox.bottom > 0),
+          !(box && box.top < window.innerHeight && box.bottom > 0),
       )
     }
     const mobile = window.matchMedia('(max-width: 800px)')

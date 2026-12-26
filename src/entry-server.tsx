@@ -1,3 +1,4 @@
+import { breadcrumbs } from './content/breadcrumbs'
 import { hubs } from './content/hubs'
 import { articles, caseStudies, insights } from './content/stories'
 import { companyPages, questions } from './content/company'
@@ -132,29 +133,11 @@ export function render(path: string) {
   ) {
     graph.push({
       '@type': 'BreadcrumbList',
-      itemListElement: [
-        { name: '首頁', item: site },
-        ...(isArticle
-          ? [{ name: insights.name, item: site + 'insights' }]
-          : story
-            ? [{ name: '實作案例', item: site + 'cases' }]
-            : []),
-        {
-          name:
-            path === '/terms'
-              ? '服務條款'
-              : path === '/privacy'
-                ? '隱私權說明'
-                : path === '/tools/website-checklist/sample'
-                  ? '範例報告'
-                  : (hub?.name ?? info?.name ?? guide?.name ?? story?.name ?? insights.name),
-          item: url,
-        },
-      ].map(({ name, item }, i) => ({
+      itemListElement: breadcrumbs(path).map(({ label, href }, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        name,
-        item,
+        name: label,
+        item: new URL(href, site).href,
       })),
     })
     if (guide && path !== '/pricing') {

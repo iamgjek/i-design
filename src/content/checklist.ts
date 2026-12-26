@@ -115,74 +115,70 @@ export type CheckState = Record<string, { status: CheckStatus; note: string }>
 export const emptyState = (): CheckState =>
   Object.fromEntries(checkItems.map((item) => [item.id, { status: 'unknown', note: '' }]))
 
-export function categoryStatus(state: CheckState, category: string): CheckStatus {
-  const items = checkItems.filter((item) => item.category === category)
-  if (items.some((item) => state[item.id].status === 'bad')) return 'bad'
-  if (items.some((item) => state[item.id].status === 'unknown')) return 'unknown'
-  return 'ok'
-}
-
-export function summarySentence(state: CheckState): string {
-  const bad = checkItems.filter((item) => state[item.id].status === 'bad').length
-  const unknown = checkItems.filter((item) => state[item.id].status === 'unknown').length
-  if (bad) return `有 ${bad} 件事已經確認出問題。先修最影響接單的那件，其他先放著。`
-  if (unknown)
-    return `網站可能沒壞，但有 ${unknown} 件事你還沒親自證明。客人找不找得到你、聯絡不聯絡得上，現在是猜的。`
-  return '8 項都親自確認正常。改版、換主機或換人交接後，記得再測一次。'
-}
-
-/** Red first, then yellow; within a light, impact order (array order). */
-export function topThree(state: CheckState): CheckItem[] {
-  const bad = checkItems.filter((item) => state[item.id].status === 'bad')
-  const unknown = checkItems.filter((item) => state[item.id].status === 'unknown')
-  return [...bad, ...unknown].slice(0, 3)
-}
-
-export function dontList(state: CheckState): string[] {
-  return checkItems
+// Unanswered items are separate from an explicit「還沒測」answer.
+export function buildReport(state: CheckState, touched: string[]) {
+  const items = checkItems.filter((item) => touched.includes(item.id))
+  const missing = checkItems.length - items.length
+  const byStatus = (status: CheckStatus) => items.filter((item) => state[item.id].status === status)
+  const bad = byStatus('bad')
+  const unknown = byStatus('unknown')
+  const ok = byStatus('ok')
+  const priority = [...bad, ...unknown].slice(0, 3)
+  const later = items
     .filter((item) => item.dont?.when.includes(state[item.id].status))
     .map((item) => item.dont!.text)
     .slice(0, 3)
+  const summary = bad.length
+    ? `已確認 ${bad.length} 項問題。先處理最影響客人聯絡你的項目。`
+    : unknown.length
+      ? `有 ${unknown.length} 項還沒測。先依照下方步驟實測，再回來更新答案。`
+      : missing
+        ? '已填的項目都正常。繼續完成其餘檢查。'
+        : '8 項都正常。改版、換主機或換人交接後，記得再測一次。'
+  return { items, missing, priority, later, summary, bad, unknown, ok }
 }
 
-export function reportText(state: CheckState, date: string): string {
+export type CheckReport = ReturnType<typeof buildReport>
+
+export function reportText(state: CheckState, date: string, report: CheckReport): string {
+  const { items, missing, priority, later, summary } = report
   const lines = [
     '網站自查報告（' + date + '）',
-    summarySentence(state),
-    '',
-    ...categories.map((category) => category + '：' + statusLabel[categoryStatus(state, category)]),
-    '',
-    '逐項結果',
-    ...checkItems.map((item) => {
-      const entry = state[item.id]
-      return (
-        '・' +
-        item.name +
-        '｜' +
-        statusLabel[entry.status] +
-        (entry.note.trim() ? '｜實測紀錄：' + entry.note.trim() : '')
-      )
+    `已填 ${items.length} / 8，未填 ${missing} 項`,
+    summary,
+    ...categories.flatMap((category) => {
+      const group = items.filter((item) => item.category === category)
+      return group.length
+        ? [
+            '',
+            category,
+            ...group.map((item) => {
+              const entry = state[item.id]
+              return (
+                '・' +
+                item.name +
+                '｜' +
+                statusLabel[entry.status] +
+                (entry.note.trim() ? '｜實測紀錄：' + entry.note.trim() : '')
+              )
+            }),
+          ]
+        : []
     }),
   ]
-  const top = topThree(state)
-  if (top.length) {
-    lines.push('', '先處理這 ' + top.length + ' 件')
-    top.forEach((item, i) => {
+  if (priority.length) {
+    lines.push('', '優先處理')
+    priority.forEach((item, i) => {
       lines.push(i + 1 + '. ' + item.name, '   下一步：' + item.next, '   驗收：' + item.accept)
     })
   }
-  const dont = dontList(state)
-  if (dont.length) lines.push('', '現在先別做', ...dont.map((text) => '・' + text))
+  if (later.length) lines.push('', '可以先緩緩', ...later.map((text) => '・' + text))
   return lines.join('\n')
 }
 
 /** Compact summary carried into the contact form (starts with 網站自查：). */
-export function formSummary(state: CheckState): string {
-  const counts = (status: CheckStatus) =>
-    checkItems.filter((item) => state[item.id].status === status)
-  const bad = counts('bad')
-  const unknown = counts('unknown')
-  const ok = counts('ok')
+export function formSummary(state: CheckState, report: CheckReport): string {
+  const { bad, unknown, ok, missing, items } = report
   const parts = [
     '網站自查：正常 ' +
       ok.length +
@@ -192,9 +188,10 @@ export function formSummary(state: CheckState): string {
       unknown.length +
       ' 項。',
   ]
+  if (missing) parts.push('未填 ' + missing + ' 項。')
   if (bad.length) parts.push('有問題：' + bad.map((item) => item.name).join('、') + '。')
   if (unknown.length) parts.push('還沒測：' + unknown.map((item) => item.name).join('、') + '。')
-  const notes = checkItems.filter((item) => state[item.id].note.trim())
+  const notes = items.filter((item) => state[item.id].note.trim())
   if (notes.length)
     parts.push(
       '實測紀錄：' +

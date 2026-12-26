@@ -74,14 +74,12 @@ export function Insights() {
   return (
     <div className={guide.guide}>
       <PageHead
-        crumbs={[{ label: '首頁', href: '/' }, { label: insights.name }]}
+        path={insights.path}
         title={insights.name}
         lead={brandify(insights.description)}
         actions={
           <>
-            <CtaButton href="#contact">
-              免費諮詢 ↓
-            </CtaButton>
+            <CtaButton href="#contact">免費諮詢 ↓</CtaButton>
             <a href="/cases">實作案例 →</a>
           </>
         }
@@ -109,9 +107,7 @@ export function Insights() {
         </section>
       ))}
       <CtaRow>
-        <CtaButton href="/ai-website-rescue">
-          找人修網站 →
-        </CtaButton>
+        <CtaButton href="/ai-website-rescue">找人修網站 →</CtaButton>
         <a href="/tools/website-checklist">先做免費 8 項自查 →</a>
       </CtaRow>
       <div className={guide.split}>
@@ -280,26 +276,20 @@ export default function StoryPage({ story }: { story: Story }) {
   if (story.path === '/insights/line-orders')
     links.push({ href: '/insights/order-inbox', label: '又收到採購單，怎麼避免重複出貨？' })
   for (const item of related ?? [])
-    links.push({ href: item.path, label: (column ? '試試案例　' : '延伸閱讀　') + item.name })
+    links.push({ href: item.path, label: column ? '試試案例　' + item.name : item.name })
   if (column) {
     links.push({ href: '/tools/website-checklist', label: '先做免費 8 項自查' })
     links.push({ href: insights.path, label: '更多知識專欄' })
   }
-  const parent = column ? insights : { path: '/cases', name: '實作案例' }
   return (
     <div className={guide.guide}>
       <PageHead
-        crumbs={[
-          { label: '首頁', href: '/' },
-          { label: parent.name, href: parent.path },
-        ]}
+        path={story.path}
         title={brandify(story.headline)}
         lead={brandify(story.description)}
         actions={
           <>
-            <CtaButton href="#contact">
-              聊聊類似需求 ↓
-            </CtaButton>
+            <CtaButton href="#contact">聊聊類似需求 ↓</CtaButton>
             <a href="#example">
               {story === website
                 ? '試算營運費 ↓'

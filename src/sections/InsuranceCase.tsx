@@ -1,3 +1,4 @@
+import { insurance } from '../content/insurance'
 import FaqItem from './FaqItem'
 import { CtaButton } from '../components/CtaButton'
 import { SectionHead } from '../components/Section'
@@ -41,11 +42,7 @@ export default function InsuranceCase() {
     <>
       <div className={layout.guide}>
         <PageHead
-          crumbs={[
-            { label: '首頁', href: '/' },
-            { label: '實作案例', href: '/cases' },
-            { label: '投保文件' },
-          ]}
+          path={insurance.path}
           title={
             <>
               外籍看護工投保，

@@ -4,15 +4,8 @@
   padding: clamp(20px, 4vw, 52px) 0 clamp(48px, 7vw, 80px);
   overflow-wrap: anywhere;
 }
-.back {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-size);
-  font-size: var(--text-small);
-  color: var(--navy);
-}
 .policy h1 {
-  margin: 12px 0 20px;
+  margin: 26px 0 20px;
 
   letter-spacing: -0.03em;
 }

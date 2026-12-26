@@ -12,8 +12,7 @@
   --heading-3: clamp(20px, 1.8vw, 26px);
   /* Editorial h2: article/document body sections and report-internal heads only; every section h2 (incl. FAQ) is --heading-2 via SectionHead */
   --heading-editorial: clamp(24px, 2vw, 32px);
-  /* Tool page h1: shared by the five free-tool pages, capped below homepage h1 */
-  --heading-tool: clamp(36px, 3.33vw, 64px);
+  --content-narrow: 880px;
   /* Type scale (16px body is the site standard; 17px is emphasis) */
   --text-micro: 12px;
   --text-eyebrow: 13px;
@@ -90,6 +89,7 @@
   --game-picked: #ffce68;
   --game-miss: #a43f23;
   --game-order: #ffebbf;
+  --orange-text: #ad370f; /* 深橘文字，搭配奶油底或紙白底 */
   --orange: #fb5a26;
   --cream: #fff6e3;
   --blue: #4a6b82;
@@ -129,6 +129,8 @@
   --danger-soft: #f6c9b8;
   --tap-size: 44px;
   /* Control heights: paper-card demo / standard form / large-type demo */
+  --field-height: 48px;
+  --field-radius: 12px;
   --control-sm: 44px;
   --control: 46px;
   --control-lg: 54px;

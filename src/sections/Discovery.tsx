@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import ToolActions from './ToolActions'
 import { CtaButton } from '../components/CtaButton'
 import { track } from '../app/analytics'
 import { insurance } from '../content/insurance'
@@ -51,7 +52,20 @@ const fields = [
   ['每小時人力成本（元）', 200, 100000],
 ] as const
 
-export function Savings({ expanded = false, tool = false }: { expanded?: boolean; tool?: boolean }) {
+export function Savings({
+  expanded = false,
+  tool = false,
+}: {
+  expanded?: boolean
+  tool?: boolean
+}) {
+  const calc = useRef<HTMLDetailsElement>(null)
+  function edit() {
+    if (!calc.current) return
+    calc.current.open = true
+    calc.current.querySelector('input')?.focus()
+    calc.current.scrollIntoView({ block: 'start' })
+  }
   const tracked = useRef(false)
   const [investment, invest] = useState('15000')
   const [values, set] = useState(fields.map(([, n]) => String(n)))
@@ -62,96 +76,124 @@ export function Savings({ expanded = false, tool = false }: { expanded?: boolean
   )
   const hours = (jobs * minutes * days) / 60
   const saved = (hours * percent) / 100
+  const validFee = /^\d{1,9}$/.test(investment)
+  const payback = !validFee
+    ? '請填入 0 至 999,999,999 元的整數導入費'
+    : saved > 0
+      ? '理論回收期約 ' +
+        (Number(investment) / (saved * cost)).toFixed(1) +
+        ' 個月（導入費 ÷ 每月節省的工時價值）'
+      : '沒有節省工時，無法估算回收期'
   return (
-    <details
-      className={css.calc + (tool ? ' ' + css.toolCalc : '')}
-      open={expanded}
-      onChange={() => {
-        if (!tracked.current) {
-          track('automation_calculate')
-          tracked.current = true
-        }
-      }}
-    >
-      <summary>算算這件事每年花多少時間</summary>
-      <p>一次只算一種工作。下方是示例，請換成你的數字。</p>
-      {tool && (
-        <p className={css.toolLegend}>
-          <span className={css.toolNumber} aria-hidden="true">
-            01
-          </span>
-          工作量與人力成本
-        </p>
-      )}
-      <div className={css.inputs}>
-        {fields.map(([label, , max], i) => (
-          <FormField key={label} label={label}>
-            <input
-              type="number"
-              min="1"
-              max={max}
-              value={values[i]}
-              onChange={(e) => set(values.map((v, k) => (i === k ? e.target.value : v)))}
-            />
-          </FormField>
-        ))}
-      </div>
-      {tool && (
-        <p className={css.toolLegend}>
-          <span className={css.toolNumber} aria-hidden="true">
-            02
-          </span>
-          節省比例與導入費
-        </p>
-      )}
-      <FormField label={'假設扣除複核後能省下 ' + percent + '% 的時間'}>
-        <input
-          type="range"
-          min="0"
-          max="100"
-          step="5"
-          value={percent}
-          onChange={(e) => change(Number(e.target.value))}
-        />
-      </FormField>
-      <FormField label="預估導入費（元）">
-        <input type="number" min="0" value={investment} onChange={(e) => invest(e.target.value)} />
-      </FormField>
-      <div role="status">
-        {valid ? (
-          <>
-            <p>
-              每月投入 {hours.toFixed(1)} 小時，預估可省 {saved.toFixed(1)} 小時。
-            </p>
-            {tool ? (
-              <ResultBlock className={css.resultInner}>
-                <ResultLine>
-                  每年約省 <ResultNumber>{Number((saved * 12).toFixed(1))}</ResultNumber> 小時
-                </ResultLine>
-                <ResultDetail>時間價值約 {money(Math.round(saved * 12 * cost))}</ResultDetail>
-              </ResultBlock>
-            ) : (
-              <strong>
-                每年約省 {Number((saved * 12).toFixed(1))} 小時，時間價值約{' '}
-                {money(Math.round(saved * 12 * cost))}
-              </strong>
-            )}
-            <p>
-              {!/^\d{1,9}$/.test(investment)
-                ? '請填入 0 至 999,999,999 元的整數導入費'
-                : saved > 0
-                  ? '理論回收期約 ' +
-                    (Number(investment) / (saved * cost)).toFixed(1) +
-                    ' 個月（導入費 ÷ 每月節省的工時價值）'
-                  : '沒有節省工時，無法估算回收期'}
-            </p>
-          </>
-        ) : (
-          '請填寫範圍內的正整數，每月最多 31 天'
+    <>
+      <details
+        ref={calc}
+        className={css.calc + (tool ? ' ' + css.toolCalc : '')}
+        open={expanded}
+        onChange={() => {
+          if (!tracked.current) {
+            track('automation_calculate')
+            tracked.current = true
+          }
+        }}
+      >
+        <summary>算算這件事每年花多少時間</summary>
+        <p>一次只算一種工作。下方是示例，請換成你的數字。</p>
+        {tool && (
+          <p className={css.toolLegend}>
+            <span className={css.toolNumber} aria-hidden="true">
+              01
+            </span>
+            工作量與人力成本
+          </p>
         )}
-      </div>
-      <p>這是時間換算的價值，未扣除導入與維護費，也不代表實際少付的薪資。</p>
-    </details>
+        <div className={css.inputs}>
+          {fields.map(([label, , max], i) => (
+            <FormField key={label} label={label}>
+              <input
+                type="number"
+                min="1"
+                max={max}
+                value={values[i]}
+                onChange={(e) => set(values.map((v, k) => (i === k ? e.target.value : v)))}
+              />
+            </FormField>
+          ))}
+        </div>
+        {tool && (
+          <p className={css.toolLegend}>
+            <span className={css.toolNumber} aria-hidden="true">
+              02
+            </span>
+            節省比例與導入費
+          </p>
+        )}
+        <FormField label={'假設扣除複核後能省下 ' + percent + '% 的時間'}>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value={percent}
+            onChange={(e) => change(Number(e.target.value))}
+          />
+        </FormField>
+        <FormField label="預估導入費（元）">
+          <input
+            type="number"
+            min="0"
+            value={investment}
+            onChange={(e) => invest(e.target.value)}
+          />
+        </FormField>
+        <div role="status">
+          {valid ? (
+            <>
+              <p>
+                每月投入 {hours.toFixed(1)} 小時，預估可省 {saved.toFixed(1)} 小時。
+              </p>
+              {tool ? (
+                <ResultBlock className={css.resultInner}>
+                  <ResultLine>
+                    每年約省 <ResultNumber>{Number((saved * 12).toFixed(1))}</ResultNumber> 小時
+                  </ResultLine>
+                  <ResultDetail>時間價值約 {money(Math.round(saved * 12 * cost))}</ResultDetail>
+                </ResultBlock>
+              ) : (
+                <strong>
+                  每年約省 {Number((saved * 12).toFixed(1))} 小時，時間價值約{' '}
+                  {money(Math.round(saved * 12 * cost))}
+                </strong>
+              )}
+              <p>{payback}</p>
+            </>
+          ) : (
+            '請填寫範圍內的正整數，每月最多 31 天'
+          )}
+        </div>
+        <p>這是時間換算的價值，未扣除導入與維護費，也不代表實際少付的薪資。</p>
+      </details>
+      {tool && (
+        <ToolActions
+          result={{
+            kind: 'calculator',
+            edit,
+            reset: () => {
+              set(fields.map(([, n]) => String(n)))
+              invest('15000')
+              change(70)
+              edit()
+            },
+            text:
+              valid && validFee
+                ? `自動化工時試算｜每月投入 ${hours.toFixed(1)} 小時，預估節省 ${percent}%，每年約省 ${Number((saved * 12).toFixed(1))} 小時，時間價值約 ${money(Math.round(saved * 12 * cost))}。導入費 ${money(+investment)}，${payback}。`
+                : '',
+          }}
+        >
+          <CtaButton href="#contact">免費諮詢 ↓</CtaButton>
+        </ToolActions>
+      )}
+    </>
   )
 }
 
@@ -206,7 +248,6 @@ export default function Discovery({
       <Savings />
       <div className={css.links}>
         <CtaButton
-         
           href="#contact"
           onClick={() =>
             onSelect(

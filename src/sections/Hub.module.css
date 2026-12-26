@@ -125,7 +125,7 @@
   font-family: 'Space Grotesk', Arial, sans-serif;
   font-size: var(--text-small);
   font-weight: 700;
-  color: var(--orange);
+  color: var(--orange-text);
   padding-top: 4px;
 }
 .toolList .cards a:hover,
@@ -150,8 +150,6 @@
   color: var(--ink-72);
 }
 .toolPanel {
-  max-width: 880px;
-  margin: 0 auto;
   font-size: var(--text-body);
   line-height: 1.75;
 }
@@ -187,35 +185,6 @@
 .toolNote {
   margin: 16px 0;
   font-size: var(--text-caption);
-  line-height: 1.75;
-  color: var(--ink-72);
-}
-.toolLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-size);
-  font-size: var(--text-body);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-.toolLinks {
-  margin-bottom: 0;
-}
-/* CTA row right after a Section: its bottom pad already owns the gap */
-.afterSection {
-  margin-top: calc(26px - var(--section-gap));
-}
-.toolLinks a:not(:global(.cta)) {
-  font-weight: 500;
-}
-.toolFaq summary {
-  font-size: var(--text-body-lg);
-  font-weight: 500;
-  line-height: 1.6;
-}
-.toolFaq p {
-  font-size: var(--text-body);
   line-height: 1.75;
   color: var(--ink-72);
 }

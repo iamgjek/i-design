@@ -1,3 +1,4 @@
+import { Breadcrumb } from '../components/PageHead'
 import { BrandWord, brandify } from '../components/layout/Brand'
 import { serviceTerms } from '../content/pricing'
 import styles from './Privacy.module.css'
@@ -27,9 +28,7 @@ const sections = [
 export default function Privacy({ terms }: { terms: boolean }) {
   return (
     <div className={styles.policy}>
-      <a className={styles.back} href="/">
-        ← 回到首頁
-      </a>
+      <Breadcrumb path={terms ? '/terms' : '/privacy'} />
       <h1>{terms ? '服務條款' : '隱私權說明'}</h1>
       {terms ? (
         <p>

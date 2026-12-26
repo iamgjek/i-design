@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { ReactNode } from 'react'
 import styles from './Form.module.css'
 
@@ -46,40 +47,28 @@ export function SegmentedControl<T extends string>({
   variant?: 'joined' | 'pills'
   name?: string
 }) {
-  if (variant === 'pills')
-    return (
-      <div className={styles.pills} role="radiogroup" aria-label={ariaLabel}>
-        {options.map((option) => (
-          <label key={option.value} className={styles.pill}>
-            <input
-              type="radio"
-              name={name}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    )
+  const id = useId()
+  const joined = variant === 'joined'
   return (
-    <div className={styles.joined} role="radiogroup" aria-label={ariaLabel}>
+    <div className={styles[variant]} role="radiogroup" aria-label={ariaLabel}>
       {options.map((option) => (
-        <button
+        <label
           key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={value === option.value}
           className={
-            styles.segment +
-            (value === option.value
-              ? ' ' + styles.selected + (option.tone === 'alert' ? ' ' + styles.alert : '')
-              : '')
+            joined
+              ? styles.segment + (option.tone === 'alert' ? ' ' + styles.alert : '')
+              : styles.pill
           }
-          onClick={() => onChange(option.value)}
         >
+          <input
+            type="radio"
+            name={name ?? id}
+            value={option.value}
+            checked={value === option.value}
+            onChange={() => onChange(option.value)}
+          />
           {option.label}
-        </button>
+        </label>
       ))}
     </div>
   )

@@ -1,25 +1,36 @@
 .section {
   padding-block: var(--section-gap);
 }
+/* The tool header supplies the first gap. The next split or Section supplies the last. */
+[data-page-head="tool"] + .section {
+  padding-block: 0;
+}
+[data-page-head="tool"] + .section + .section {
+  margin-top: 0;
+}
 /* Adjacent sections share one gap: bottom pad + offset + top pad = --section-gap */
 .section + .section {
   margin-top: calc(-1 * var(--section-gap));
 }
 .narrow {
-  max-width: 880px;
+  max-width: var(--content-narrow);
   margin-inline: auto;
 }
-.head h2 {
+.head > :is(h2, h3) {
   font-size: var(--heading-2);
   line-height: 1.35;
-  margin: 0 0 var(--section-head-gap);
+  margin: 0;
   text-wrap: balance;
 }
-.head h3 {
+/* Split layouts own their grid gap. Stacked sections own the title-to-list gap. */
+.section > .head {
+  padding-bottom: var(--section-head-gap);
+}
+.head .compact {
+  letter-spacing: normal;
+  font-weight: 700;
   font-size: var(--heading-3);
   line-height: 1.45;
-  margin: 0 0 var(--section-head-gap);
-  text-wrap: balance;
 }
 .links a {
   display: flex;
@@ -31,8 +42,8 @@
   font-weight: 600;
   line-height: 1.65;
   padding: var(--space-3) 0;
-}
-.links a {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
   border-top: var(--divider);
 }
 .links a:last-child {

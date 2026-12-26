@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react'
 import styles from './PageHead.module.css'
 
-export type Crumb = { label: ReactNode; href?: string }
+import { breadcrumbs } from '../content/breadcrumbs'
 
-/** 全站 breadcrumb：items 陣列，最後一項不給 href 即為目前頁 */
-export function Breadcrumb({ items }: { items: Crumb[] }) {
+export function Breadcrumb({ path }: { path: string }) {
   return (
-    <div className={styles.crumb}>
-      {items.map((item, index) => (
-        <span key={index} className={styles.crumbItem}>
+    <div role="navigation" aria-label="麵包屑" className={styles.crumb}>
+      {breadcrumbs(path).map(({ href, label }, index) => (
+        <span key={href} className={styles.crumbItem}>
           {index > 0 && <span aria-hidden="true">/</span>}
-          {item.href ? <a href={item.href}>{item.label}</a> : <span>{item.label}</span>}
+          {href === path ? <span aria-current="page">{label}</span> : <a href={href}>{label}</a>}
         </span>
       ))}
     </div>
@@ -29,10 +28,10 @@ export function CtaRow({ children }: { children: ReactNode }) {
 
 /**
  * 全站內頁頁首：Breadcrumb＋Eyebrow＋H1（--heading-1）＋lead＋CTA，懶豆 ticket 由 aside 傳入。
- * variant="narrow" 為無 aside 的窄欄頁首（工具 hub 等）；工具頁自查 ToolHead 待 phase40 merge 後整合。
+ * narrow 為窄欄頁首，tool 在共用頁首右側保留小懶豆。
  */
 export default function PageHead({
-  crumbs,
+  path,
   eyebrow,
   title,
   titleId,
@@ -42,20 +41,20 @@ export default function PageHead({
   variant = 'cover',
   children,
 }: {
-  crumbs: Crumb[]
+  path: string
   eyebrow?: ReactNode
   title: ReactNode
   titleId?: string
   lead?: ReactNode
   actions?: ReactNode
   aside?: ReactNode
-  variant?: 'cover' | 'narrow'
+  variant?: 'cover' | 'narrow' | 'tool'
   children?: ReactNode
 }) {
   return (
-    <div className={variant === 'narrow' ? styles.headNarrow : styles.cover}>
+    <div data-page-head={variant} className={styles[variant]}>
       <div>
-        <Breadcrumb items={crumbs} />
+        <Breadcrumb path={path} />
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         <h1 id={titleId} className={styles.title}>
           {title}
@@ -64,7 +63,11 @@ export default function PageHead({
         {children}
         {actions && <CtaRow>{actions}</CtaRow>}
       </div>
-      {aside}
+      {variant === 'tool' ? (
+        <img className={styles.mascot} src="/lazy-bean/wave.svg" alt="" />
+      ) : (
+        aside
+      )}
     </div>
   )
 }

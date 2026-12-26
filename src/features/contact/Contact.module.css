@@ -107,6 +107,8 @@
   align-items: start;
 }
 .aside {
+  font-size: var(--text-caption);
+  opacity: 0.78;
   display: grid;
   gap: 20px;
   margin-top: 24px;
@@ -171,4 +173,10 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+@media (max-width: 800px) {
+  .aside {
+    font-size: var(--text-micro);
+  }
 }

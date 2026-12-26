@@ -9,7 +9,7 @@ dist=Path('../dist')
 def serve(route):
  url=route.request.url
  if url.startswith('https://localhost/'):
-  file=url.split('localhost/')[1] or 'index.html'
+  file=url.split('localhost/')[1].split('?')[0] or 'index.html'
   route.fulfill(path=dist/('website-services.html' if file=='website-services' else file))
  else:route.fulfill(body='',content_type='text/css')
 def check_contact_spacing(page):
@@ -40,7 +40,7 @@ with sync_playwright() as pw:
   def analytics_route(route):
    url = route.request.url
    if url.startswith(origin):
-    route.fulfill(path=dist / (url[len(origin):] or 'index.html'))
+    route.fulfill(path=dist / (url[len(origin):].split('?')[0] or 'index.html'))
    elif 'googletagmanager.com' in url or 'google-analytics.com' in url:
     trackers.append(url)
     route.fulfill(body='', content_type='application/javascript')

@@ -4,6 +4,13 @@ export const toolsHome = '/tools'
 export const checklist = '/tools/website-checklist'
 export const timeCost = '/tools/automation-time-calculator'
 export const siteCost = '/tools/website-cost-calculator'
+export const sampleReport = {
+  path: checklist + '/sample',
+  name: '網站自查範例報告',
+  eyebrow: 'WEBSITE CHECKLIST',
+  description: '8 項檢查做完會拿到什麼？先看一份模擬報告，再決定要不要開始。',
+  questions: [],
+}
 export const hubs = [
   {
     path: website,
@@ -35,6 +42,7 @@ export const hubs = [
   },
   {
     path: toolsHome,
+    eyebrow: 'FREE TOOLS',
     name: '免費工具中心',
     title: '免費工具中心｜網站自查、建站費用與自動化工時試算',
     description: '先挑一個你想回答的問題。3 個工具都能直接使用，不用註冊或留下聯絡資料。',
@@ -45,6 +53,7 @@ export const hubs = [
   },
   {
     path: checklist,
+    eyebrow: 'WEBSITE CHECKLIST',
     name: '網站自查表',
     title: '免費網站自查表｜8 項檢查找出優先改善項目',
     description:
@@ -59,6 +68,7 @@ export const hubs = [
   },
   {
     path: timeCost,
+    eyebrow: 'AUTOMATION TIME CALCULATOR',
     name: '自動化工時試算',
     title: '流程自動化工時與成本試算｜估算一年能省下多少時間',
     description:
@@ -70,6 +80,7 @@ export const hubs = [
   },
   {
     path: siteCost,
+    eyebrow: 'WEBSITE COST CALCULATOR',
     name: '網站費用試算',
     title: '網站設計費用試算｜一頁式與企業網站第 1 年預算',
     description:

@@ -9,6 +9,9 @@
   justify-self: center;
   width: min(100%, 390px);
 }
+.ticket > small {
+  color: var(--navy);
+}
 .ticket img {
   display: block;
   object-fit: contain;

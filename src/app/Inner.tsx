@@ -1,9 +1,5 @@
 import Hub from '../sections/Hub'
-import { SampleReport } from '../sections/Checklist'
-import { OtherTools, ToolHead } from '../sections/ToolHead'
-import { Breadcrumb } from '../components/PageHead'
-import guideStyles from '../sections/Guide.module.css'
-import { hubs } from '../content/hubs'
+import { hubs, sampleReport } from '../content/hubs'
 import { stories, insights } from '../content/stories'
 import StoryPage, { Insights } from '../sections/Story'
 import Privacy from '../sections/Privacy'
@@ -15,27 +11,7 @@ import GuidePage from '../sections/Guide'
 import { guides } from '../content/pages'
 import type { PageProps } from './App'
 export default function Inner({ path, estimate, setSummary }: PageProps) {
-  if (path === '/tools/website-checklist/sample')
-    return (
-      <div className={guideStyles.guide + ' ' + guideStyles.narrowPage}>
-        <ToolHead
-          eyebrow="WEBSITE CHECKLIST"
-          title="網站自查範例報告"
-          subtitle="8 項檢查做完會拿到什麼？先看一份模擬報告，再決定要不要開始。"
-        >
-          <Breadcrumb
-            items={[
-              { label: '首頁', href: '/' },
-              { label: '網站自查表', href: '/tools/website-checklist' },
-              { label: '範例報告' },
-            ]}
-          />
-        </ToolHead>
-        <SampleReport />
-        <OtherTools current="/tools/website-checklist" />
-      </div>
-    )
-  const hub = hubs.find((h) => h.path === path)
+  const hub = path === sampleReport.path ? sampleReport : hubs.find((h) => h.path === path)
   if (hub) return <Hub hub={hub} onSelect={setSummary} />
   const story = stories.find((s) => s.path === path)
   const info = companyPages.find((p) => p.path === path)

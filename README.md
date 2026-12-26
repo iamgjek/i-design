@@ -2,6 +2,8 @@
 
 台灣中小企業與工作室的網站設計、流程自動化與客製系統開發服務。首頁使用 React 19、TypeScript 與 Vite。正式網址為 https://www.i-design.app/ 。
 
+[設計指南](doc/design/README.md)涵蓋品牌規格、頁面組合、共用元件與驗收清單。
+
 ## 開發
 
 使用 Node.js 24 與 npm。執行 `npm ci` 後以 `npm run dev` 開啟本機網站。Vite 開發伺服器掛載同一份 Vercel 聯絡 API。`npm run preview` 只提供已建置的靜態檔案。

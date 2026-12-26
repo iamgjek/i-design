@@ -41,7 +41,7 @@ export default function Company({ page }: { page: CompanyPage }) {
           <Profile headline={page.headline} />
         ) : (
           <PageHead
-            crumbs={[{ label: '首頁', href: '/' }, { label: page.name }]}
+            path={page.path}
             title={page.headline}
             lead={brandify(page.description)}
             actions={

@@ -46,11 +46,11 @@
   content: '＋';
 }
 .item[open] > summary h3 {
-  color: var(--orange);
+  color: var(--orange-text);
 }
 .item[open] > summary::after {
   background: var(--orange);
-  color: var(--cream);
+  color: var(--ink);
   content: '−';
 }
 .answer {

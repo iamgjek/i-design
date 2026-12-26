@@ -1,129 +1,29 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CtaButton } from '../components/CtaButton'
 import { track } from '../app/analytics'
-import { Line } from '../components/layout/Line'
+import ToolActions from './ToolActions'
 import {
   categories,
-  categoryStatus,
+  buildReport,
   checkItems,
-  dontList,
   emptyState,
   formSummary,
   reportText,
   sampleState,
   statusLabel,
-  summarySentence,
-  topThree,
   type CheckState,
   type CheckStatus,
 } from '../content/checklist'
 import { FormField, ResultNumber, SegmentedControl } from '../components/Form'
+import ReportSheet from './CheckReport'
 import css from './Checklist.module.css'
-
-export { ToolHead as ChecklistHead } from './ToolHead'
 
 const storageKey = 'i-design.checklist.v2'
 const statuses: CheckStatus[] = ['ok', 'bad', 'unknown']
 
-function Light({ status }: { status: CheckStatus }) {
-  return <span className={css.light + ' ' + css[status]}>{statusLabel[status]}</span>
-}
-
-function DetailRows({ item }: { item: (typeof checkItems)[number] }) {
-  const rows = [
-    { key: 'impact', symbol: '✳︎', label: '影響', text: item.impact },
-    { key: 'next', symbol: '→', label: '下一步', text: item.next },
-    { key: 'accept', symbol: '✓', label: '驗收標準', text: item.accept },
-  ] as const
-  return (
-    <dl className={css.detailRows}>
-      {rows.map((row) => (
-        <div key={row.key} className={css.detailRow + ' ' + css[row.key]}>
-          <dt>
-            <span aria-hidden="true">{row.symbol}</span> {row.label}
-          </dt>
-          <dd>{row.text}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-function Report({
-  state,
-  summary,
-  hideSummary,
-}: {
-  state: CheckState
-  summary?: string
-  hideSummary?: boolean
-}) {
-  const top = topThree(state)
-  const dont = dontList(state)
-  const allOk = checkItems.every((item) => state[item.id].status === 'ok')
-  return (
-    <div className={css.report}>
-      {!hideSummary && (
-        <p className={css.summary} role="status">
-          {summary ?? summarySentence(state)}
-        </p>
-      )}
-      <p className={css.counts}>
-        正常 {checkItems.filter((item) => state[item.id].status === 'ok').length} 項 · 有問題{' '}
-        {checkItems.filter((item) => state[item.id].status === 'bad').length} 項 · 還沒測{' '}
-        {checkItems.filter((item) => state[item.id].status === 'unknown').length} 項
-      </p>
-      <ul className={css.lights}>
-        {categories.map((category) => (
-          <li key={category}>
-            <span className={css.lightName}>{category}</span>
-            <Light status={categoryStatus(state, category)} />
-          </li>
-        ))}
-      </ul>
-      {top.length > 0 && (
-        <>
-          <h3>先處理這 {top.length} 件</h3>
-          <ol className={css.top}>
-            {top.map((item, index) => (
-              <li key={item.id} className={css.topItem}>
-                <span className={css.topNumber} aria-hidden="true">
-                  {index + 1}
-                </span>
-                <div>
-                  <span className={css.topTitle}>
-                    {item.name} <Light status={state[item.id].status} />
-                  </span>
-                  <DetailRows item={item} />
-                </div>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
-      {dont.length > 0 && (
-        <>
-          <h3>現在先別做</h3>
-          <ul className={css.dont}>
-            {dont.map((text) => (
-              <li key={text}>✳︎ {text}</li>
-            ))}
-          </ul>
-        </>
-      )}
-      {allOk && (
-        <p className={css.nextStep}>
-          下一步可以考慮：<a href="/inquiry-follow-up">詢價自動建檔與跟進提醒 →</a>
-        </p>
-      )}
-    </div>
-  )
-}
-
 export function Check({ onSelect }: { onSelect: (s: string) => void }) {
   const [state, setState] = useState<CheckState>(emptyState)
   const [savedDate, setSavedDate] = useState('')
-  const [notice, setNotice] = useState('')
   const [started, setStarted] = useState(false)
   const [touched, setTouched] = useState<string[]>([])
   const [openNotes, setOpenNotes] = useState<string[]>([])
@@ -156,6 +56,18 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
       /* storage unavailable */
     }
   }, [])
+
+  const [view, setView] = useState<'check' | 'report'>('check')
+  const startPanel = useRef<HTMLDivElement>(null)
+  function switchView(next: typeof view) {
+    setView(next)
+    requestAnimationFrame(() => {
+      startPanel.current?.focus({ preventScroll: true })
+      startPanel.current?.scrollIntoView({ block: 'start' })
+    })
+  }
+  const data = buildReport(state, touched)
+  const hasReport = view === 'report'
 
   function save(next: CheckState, nextTouched = touched) {
     const date = new Date().toLocaleDateString('en-CA')
@@ -204,10 +116,10 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
     const next = emptyState()
     setState(next)
     setTouched([])
+    switchView('check')
     setOpenNotes([])
     setStarted(false)
     setSavedDate('')
-    setNotice('')
     onSelect('')
     try {
       localStorage.removeItem(storageKey)
@@ -216,110 +128,137 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
     }
   }
 
-  const today = new Date().toLocaleDateString('en-CA')
-  const text = reportText(state, today)
-  const pending = checkItems.filter((item) => state[item.id].status !== 'ok').length
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text)
-      setNotice('摘要已複製')
-      track('website_check_copy', undefined, 'checklist')
-    } catch {
-      setNotice('複製失敗，請改用下載摘要')
-    }
-  }
+  const today = savedDate || new Date().toLocaleDateString('en-CA')
+  const text = reportText(state, today, data)
+  // Keep the share metric comparable with earlier reports, including unanswered items.
+  const pending = checkItems.length - data.ok.length
 
   return (
-    <div className={css.panel}>
-      <div className={css.panelHead}>
-        <p className={css.progressLabel} role="status">
-          已完成 {touched.length} / 8
-        </p>
-        <div
-          className={css.progressTrack}
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={8}
-          aria-valuenow={touched.length}
-          aria-label="自查進度"
+    <div id="check-start" className={css.panel} ref={startPanel} tabIndex={-1}>
+      <div className={css.switcher} role="group" aria-label="自查與報告">
+        <button type="button" aria-pressed={!hasReport} onClick={() => switchView('check')}>
+          自查清單
+        </button>
+        <button
+          type="button"
+          aria-pressed={hasReport}
+          disabled={!touched.length}
+          onClick={() => switchView('report')}
         >
-          <span className={css.progressBar} style={{ width: (touched.length / 8) * 100 + '%' }} />
-        </div>
-        <p className={css.meta}>
-          紀錄只存在你的瀏覽器，不會上傳；清除瀏覽資料就會消失。
-          {savedDate && '上次自查：' + savedDate + '。'}
-          <a href="/tools/website-checklist/sample">先看範例報告 →</a>
-        </p>
+          自查報告
+        </button>
       </div>
-      {categories.map((category, categoryIndex) => (
-        <fieldset key={category} className={css.group}>
-          <legend className={css.groupHead}>
-            <span className={css.eyebrow}>0{categoryIndex + 1}</span>
-            <span className={css.groupName}>{category}</span>
-          </legend>
-          {checkItems
-            .filter((item) => item.category === category)
-            .map((item) => (
-              <div key={item.id} className={css.item}>
-                <div className={css.itemText}>
-                  <h3 className={css.itemName}>{item.name}</h3>
-                  <p>{item.tip}</p>
-                </div>
-                <div className={css.itemControls}>
-                  <SegmentedControl
-                    ariaLabel={item.name}
-                    options={statuses.map((status) => ({
-                      value: status,
-                      label: statusLabel[status],
-                      tone: status === 'bad' ? ('alert' as const) : undefined,
-                    }))}
-                    value={touched.includes(item.id) ? state[item.id].status : null}
-                    onChange={(status) => choose(item.id, status)}
-                  />
-                  {openNotes.includes(item.id) ? (
-                    <FormField label="實測紀錄（選填，不要填密碼或客戶個資）" className={css.note}>
-                      <input
-                        type="text"
-                        data-clarity-mask="true"
-                        maxLength={80}
-                        placeholder={item.placeholder}
-                        value={state[item.id].note}
-                        onChange={(e) => note(item.id, e.target.value)}
+      {!hasReport ? (
+        <>
+          <div className={css.panelHead}>
+            <div className={css.line}>
+              <strong role="status">已完成 {touched.length} / 8</strong>
+              <a href="/tools/website-checklist/sample">先看範例報告 →</a>
+            </div>
+            <div
+              className={css.progressTrack}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={8}
+              aria-valuenow={touched.length}
+              aria-label="自查進度"
+            >
+              {checkItems.map((item, i) => (
+                <span key={item.id} className={i < touched.length ? css.filled : undefined} />
+              ))}
+            </div>
+            <p className={css.meta}>
+              {touched.length
+                ? '答案保存在此瀏覽器，可隨時回來修改。'
+                : '填完一項就能預覽報告。答案只保存在此瀏覽器。'}
+            </p>
+            <details className={css.help}>
+              <summary>第一次自查，從哪裡開始？</summary>
+              <p>
+                挑一個希望客人找到的服務頁。先在 Search Console
+                確認收錄，再用手機送一筆有日期的詢問。核對信箱裡的測試代號，直接回覆，確認對方也收得到。還沒親自確認的項目就選「還沒測」。
+              </p>
+            </details>
+          </div>
+          {categories.map((category, categoryIndex) => (
+            <fieldset key={category} className={css.group}>
+              <legend>
+                <h2 className={css.groupHead}>
+                  <span className={css.index}>0{categoryIndex + 1}</span>
+                  <span className={css.groupName}>{category}</span>
+                </h2>
+              </legend>
+              {checkItems
+                .filter((item) => item.category === category)
+                .map((item) => (
+                  <div key={item.id} className={css.item}>
+                    <div className={css.itemText}>
+                      <h3 className={css.itemName}>{item.name}</h3>
+                      <p>{item.tip}</p>
+                    </div>
+                    <div className={css.itemControls}>
+                      <SegmentedControl
+                        ariaLabel={item.name}
+                        options={statuses.map((status) => ({
+                          value: status,
+                          label: statusLabel[status],
+                          tone: status === 'bad' ? ('alert' as const) : undefined,
+                        }))}
+                        value={touched.includes(item.id) ? state[item.id].status : null}
+                        onChange={(status) => choose(item.id, status)}
                       />
-                    </FormField>
-                  ) : (
-                    <button
-                      type="button"
-                      className={css.noteToggle}
-                      onClick={() => setOpenNotes([...openNotes, item.id])}
-                    >
-                      ＋ 加備註
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-        </fieldset>
-      ))}
-      {touched.length === 0 ? (
-        <p className={css.guidance}>回答第一項，報告就會開始長出來。</p>
+                      {openNotes.includes(item.id) ? (
+                        <FormField
+                          label="實測紀錄（選填，不要填密碼或客戶個資）"
+                          className={css.note}
+                        >
+                          <input
+                            type="text"
+                            data-clarity-mask="true"
+                            maxLength={80}
+                            placeholder={item.placeholder}
+                            value={state[item.id].note}
+                            onChange={(e) => note(item.id, e.target.value)}
+                          />
+                        </FormField>
+                      ) : (
+                        <button
+                          type="button"
+                          className={css.noteToggle}
+                          onClick={() => setOpenNotes([...openNotes, item.id])}
+                        >
+                          ＋ 加備註
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+            </fieldset>
+          ))}
+          <div className={css.finish}>
+            <span>{data.missing ? '還有 ' + data.missing + ' 項未填' : '8 項都填好了'}</span>
+            <CtaButton disabled={!touched.length} onClick={() => switchView('report')}>
+              {data.missing ? '預覽自查報告 →' : '查看自查報告 →'}
+            </CtaButton>
+          </div>
+        </>
       ) : (
         <>
-          <h3 className={css.reportTitle}>你的自查報告</h3>
-          {touched.length < 8 && (
-            <p className={css.guidance}>
-              已回答 {touched.length} / 8，還剩 {8 - touched.length} 項。答完，報告完整展開。
-            </p>
-          )}
-          <Report state={state} />
-          <div className={css.actions}>
+          <ReportSheet state={state} date={today} report={data} />
+          <ToolActions
+            result={{
+              kind: 'report',
+              text,
+              edit: () => switchView('check'),
+              reset,
+              copied: () => track('website_check_copy', undefined, 'checklist'),
+            }}
+          >
             <CtaButton
-              
               href="#contact"
               data-placement="checklist"
               onClick={() => {
-                onSelect(formSummary(state))
+                onSelect(formSummary(state, data))
                 track('website_check_share', undefined, 'checklist', undefined, pending, {
                   share_entry: 'main',
                 })
@@ -327,36 +266,9 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
             >
               帶著結果免費諮詢 ↓
             </CtaButton>
-            <button type="button" className={css.actionLink} onClick={copy}>
-              複製摘要
-            </button>
-            <span
-              onClick={() => {
-                void navigator.clipboard?.writeText(text).catch(() => {})
-              }}
-            >
-              <Line>用 LINE 討論（先複製摘要）</Line>
-            </span>
-            <button type="button" className={css.actionLink} onClick={reset}>
-              重新檢查
-            </button>
-          </div>
-          <CtaButton
-            className={css.stickyCta}
-            href="#contact"
-            data-placement="checklist"
-            onClick={() => {
-              onSelect(formSummary(state))
-              track('website_check_share', undefined, 'checklist', undefined, pending, {
-                share_entry: 'sticky',
-              })
-            }}
-          >
-            帶著結果免費諮詢 ↓
-          </CtaButton>
+          </ToolActions>
         </>
       )}
-      {notice && <p role="status">{notice}</p>}
     </div>
   )
 }
@@ -364,36 +276,25 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
 export function SampleReport() {
   return (
     <div className={css.sample}>
-      <div className={css.sampleHead}>
-        <span className={css.sampleChip}>範例報告 ✳︎ 品牌與數據皆為模擬</span>
-        <h3 className={css.sampleTitle}>懶豆網店</h3>
-        <p className={css.sampleDate}>檢查日期：2026-12-22</p>
-        <p className={css.summary}>
-          有 2 件事已經確認出問題：表單收不到信、Google
-          找不到主要服務頁。先修這 2 件，廣告和新文章先放著。
-        </p>
-      </div>
-      <Report state={sampleState} hideSummary />
-      <h3>8 項逐項結果</h3>
-      {checkItems.map((item) => (
-        <details key={item.id} className={css.detail} open>
-          <summary>
-            <span>{item.name}</span>
-            <Light status={sampleState[item.id].status} />
-          </summary>
-          <blockquote className={css.evidence}>
-            證據（模擬實測紀錄）：{sampleState[item.id].note}
-          </blockquote>
-          <DetailRows item={item} />
-        </details>
-      ))}
-      <h3>想自己修？先把問題交給 AI</h3>
-      <p>以表單收不到信為例，可以直接貼給你的 AI 工具：</p>
-      <pre className={css.prompt}>{`我的網站表單送出後顯示成功，但指定信箱收不到信。
+      <ReportSheet
+        state={sampleState}
+        date="2026-12-22"
+        report={buildReport(sampleState, Object.keys(sampleState))}
+        sample
+      />
+      <ToolActions>
+        <CtaButton href="/tools/website-checklist">做我的免費自查 →</CtaButton>
+        <a href="/tools/website-checklist#contact">免費諮詢 →</a>
+      </ToolActions>
+      <details className={css.help}>
+        <summary>想自己修？先把問題交給 AI</summary>
+        <p>以表單收不到信為例，可以直接貼給你的 AI 工具：</p>
+        <pre className={css.prompt}>{`我的網站表單送出後顯示成功，但指定信箱收不到信。
 請幫我逐段排查：前端送出、後端驗證、寄信服務、收件信箱，
 每段告訴我怎麼驗證、看哪個紀錄，不要直接改設定。
 修好後我要用手機送一筆有日期的測試，
 指定信箱收到、能直接回覆，才算完成`}</pre>
+      </details>
       <div className={css.rescueCard}>
         <span className={css.eyebrow}>交給懶豆修</span>
         <ResultNumber>NT$8,000 起</ResultNumber>
@@ -401,15 +302,6 @@ export function SampleReport() {
           卡住或沒時間處理，可以交給我：取得你的授權後進後台修，交付實測紀錄，同一問題 14
           天保固。先免費諮詢確認範圍與驗收方式。
         </p>
-        <a href="/ai-website-rescue">看 AI 網站卡關救援 →</a>
-      </div>
-      <div className={css.actions}>
-        <CtaButton href="/tools/website-checklist">
-          做我的免費自查 →
-        </CtaButton>
-        <a className={css.actionLink} href="/tools/website-checklist#contact">
-          帶著自查結果免費諮詢 →
-        </a>
       </div>
     </div>
   )

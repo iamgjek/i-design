@@ -1,14 +1,25 @@
 /* PageHead／Breadcrumb／Eyebrow／CtaRow 共用樣式，只用 token，視覺對照現行定版 */
-.cover {
+.cover,
+.tool {
   display: grid;
   grid-template-columns: 1.55fr 1fr;
   align-items: start;
   gap: 7%;
   padding: var(--section-gap) 0 0;
+  /* Sibling margins collapse to the larger gap when the next block has its own margin. */
+  margin-bottom: var(--head-gap);
 }
-.headNarrow {
+.narrow {
   padding: var(--section-gap) 0 var(--head-gap);
-  max-width: 880px;
+  max-width: var(--content-narrow);
+}
+.tool {
+  grid-template-columns: minmax(0, 1fr) clamp(96px, 14vw, 168px);
+  gap: var(--space-6);
+}
+.mascot {
+  width: 100%;
+  align-self: center;
 }
 .crumb {
   display: flex;
@@ -18,10 +29,12 @@
   font-size: var(--text-small);
   font-weight: 600;
   line-height: 1.5;
+  overflow-wrap: anywhere;
   /* 連結 tap 高度 44px，-14px 抵銷多出的上下空白，讓文字行高與一般頁基準對齊；拿掉會位移，保留 */
   margin-block: -14px;
 }
 .crumbItem {
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   column-gap: var(--space-3);
@@ -33,6 +46,12 @@
   text-decoration: underline;
   text-underline-offset: 5px;
 }
+.tool .eyebrow {
+  color: var(--orange-text);
+}
+.crumb + .eyebrow {
+  margin-top: var(--space-5);
+}
 .eyebrow {
   display: block;
   font:
@@ -40,14 +59,16 @@
     Arial;
   letter-spacing: 1.7px;
 }
+.tool .title,
 .cover .title,
-.headNarrow .title {
+.narrow .title {
   font-size: var(--heading-1);
   margin: 26px 0 20px;
   text-wrap: balance;
 }
+.tool .lead,
 .cover .lead,
-.headNarrow .lead {
+.narrow .lead {
   font-size: var(--text-lead);
   line-height: 1.7;
 }
@@ -67,6 +88,28 @@
   text-underline-offset: 5px;
 }
 @media (max-width: 800px) {
+  .tool {
+    grid-template-columns: minmax(0, 1fr) var(--space-8);
+    gap: var(--space-4);
+  }
+  .tool > div {
+    display: contents;
+  }
+  .tool :is(.crumb, .title, .lead) {
+    grid-column: 1 / -1;
+  }
+  .tool .eyebrow {
+    align-self: center;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .tool .title,
+  .tool .lead {
+    margin: 0;
+  }
+  .mascot {
+    grid-area: 2 / 2;
+  }
   .cover {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);

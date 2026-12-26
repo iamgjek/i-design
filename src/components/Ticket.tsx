@@ -19,7 +19,7 @@ export default function TicketCard({
   children: ReactNode
 }) {
   return (
-    <Tag className={styles.ticket} aria-label={ariaLabel}>
+    <Tag data-ticket="" className={styles.ticket} aria-label={ariaLabel}>
       <Eyebrow>{eyebrow}</Eyebrow>
       <img src={src} alt={alt} width="260" height="230" />
       {children}
