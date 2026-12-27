@@ -10,6 +10,8 @@ type EventName =
   | 'website_check_complete'
   | 'website_check_finish'
   | 'website_check_sample_view'
+  | 'website_check_sample_visible'
+  | 'website_check_report_view'
   | 'automation_calculate'
   | 'tool_to_service'
   | 'select_service_category'
