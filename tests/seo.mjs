@@ -103,6 +103,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/website-services',
     '/workflow-assessment',
     '/tools',
+    '/tools/website-checkup',
     '/tools/website-checklist',
     '/tools/website-checklist/sample',
     '/tools/automation-time-calculator',

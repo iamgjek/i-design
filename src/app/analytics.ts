@@ -6,6 +6,10 @@ import { guides } from '../content/pages'
 
 type EventName =
   | (typeof companyPages)[number]['event']
+  | 'checkup_visible'
+  | 'checkup_click'
+  | 'checkup_signup'
+  | 'checkup_error'
   | 'website_check_start'
   | 'website_check_complete'
   | 'website_check_finish'

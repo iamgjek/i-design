@@ -16,6 +16,7 @@ import {
 } from '../content/checklist'
 import { FormField, ResultNumber, SegmentedControl } from '../components/Form'
 import ReportSheet from './CheckReport'
+import { Preview } from './Checkup'
 import css from './Checklist.module.css'
 
 const storageKey = 'i-design.checklist.v2'
@@ -155,6 +156,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
               <strong role="status">已完成 {touched.length} / 8</strong>
               <a href="/tools/website-checklist/sample">先看範例報告 →</a>
             </div>
+            <Preview position="checklist" />
             <div
               className={css.progressTrack}
               role="progressbar"
@@ -267,6 +269,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
               帶著結果免費諮詢 ↓
             </CtaButton>
           </ToolActions>
+          <Preview position="report" />
         </>
       )}
     </div>

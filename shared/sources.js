@@ -2,6 +2,7 @@ export const sources = Object.freeze({
   '/website-services': '網站問題與救援',
   '/workflow-assessment': '免費工作流程評估',
   '/tools': '免費工具中心',
+  '/tools/website-checkup': '網站自動巡檢',
   '/tools/website-checklist': '網站自查表',
   '/tools/website-checklist/sample': '自查範例報告',
   '/tools/automation-time-calculator': '自動化工時試算',

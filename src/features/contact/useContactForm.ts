@@ -3,7 +3,8 @@ import { useRef, useState } from 'react'
 import { useTurnstile } from './useTurnstile'
 import { contactText, validateContact } from '../../../shared/contact.js'
 
-export function useContactForm(path: string) {
+export function useContactForm(path: string, signup = false) {
+  const errorEvent = signup ? 'checkup_error' : 'form_error'
   const form = useRef<HTMLFormElement>(null)
   const turnstile = useTurnstile()
   const sending = useRef(false)
@@ -31,7 +32,7 @@ export function useContactForm(path: string) {
     event.preventDefault()
     if (sending.current) return
     const data = read()
-    if (!data) return track('form_error', 'invalid')
+    if (!data) return track(errorEvent, 'invalid')
     if (turnstile.enabled && !turnstile.token.current) {
       setFailed(true)
       setStatus('安全驗證尚未完成，請稍候再試')
@@ -54,18 +55,22 @@ export function useContactForm(path: string) {
         signal: AbortSignal.timeout(turnstile.enabled ? 15000 : 12000),
       })
       if (response.status === 429) {
-        track('form_error', 'rate_limited')
+        track(errorEvent, 'rate_limited')
         setFailed(true)
         setStatus('送出次數過多，請稍後再試')
         return
       }
       if (!response.ok || (await response.json()).success !== true) throw new Error()
-      track('generate_lead')
+      track(signup ? 'checkup_signup' : 'generate_lead')
       form.current?.reset()
       setLength(0)
-      setStatus('諮詢已送出，謝謝你！我會透過你留下的聯絡方式回覆')
+      setStatus(
+        signup
+          ? '已收到登記，免費報告上線時會寄信通知你。'
+          : '諮詢已送出，謝謝你！我會透過你留下的聯絡方式回覆',
+      )
     } catch {
-      track('form_error', 'delivery')
+      track(errorEvent, 'delivery')
       setFailed(true)
       setStatus('無法確認是否送出，內容已保留。請稍後再試')
     } finally {

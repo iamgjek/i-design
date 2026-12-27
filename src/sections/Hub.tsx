@@ -5,6 +5,7 @@ import ToolActions from './ToolActions'
 import { useRef, useState } from 'react'
 import {
   hubs,
+  checkup,
   toolPages,
   toolsHome,
   sampleReport,
@@ -18,6 +19,7 @@ import { rescueGuides } from '../content/rescue'
 import { money, rates } from '../content/pricing'
 import { track } from '../app/analytics'
 import Discovery, { Savings } from './Discovery'
+import { Checkup, Preview } from './Checkup'
 import { Check, SampleReport } from './Checklist'
 import RelatedLinks from './RelatedLinks'
 import PageHead from '../components/PageHead'
@@ -122,7 +124,7 @@ function Budget() {
     </div>
   )
 }
-export function Tools() {
+export function Tools({ showPreview = false } = {}) {
   return (
     <div className={css.cards}>
       {toolPages.map((item, i) => (
@@ -140,6 +142,7 @@ export function Tools() {
           </span>
         </a>
       ))}
+      {showPreview && <Preview position="tools" />}
     </div>
   )
 }
@@ -147,6 +150,7 @@ function service(href: string, label: string) {
   return { href, label, onClick: () => track('tool_to_service') }
 }
 const toolReading: Record<string, import('../components/Section').ListLink[]> = {
+  [checkup]: [{ href: sampleReport.path, label: '看 8 項手動自查範例' }],
   [checklist]: [
     { href: '/cases/ai-website-inquiry', label: '看詢價表單驗收案例' },
     service('/ai-website-rescue', '看網站修復與驗收方式'),
@@ -180,7 +184,7 @@ export default function Hub({
         <>
           <SectionHead title="選一項工具開始" />
           <div className={css.toolList}>
-            <Tools />
+            <Tools showPreview />
           </div>
           <ToolActions>
             <CtaButton href="#contact">免費諮詢 ↓</CtaButton>
@@ -219,6 +223,7 @@ export default function Hub({
         </>
       )}
       {path === workflow && <Discovery standalone onSelect={onSelect} />}
+      {path === checkup && <Checkup />}
       {path === checklist && <Check onSelect={onSelect} />}
       {path === timeCost && (
         <div className={css.toolPanel}>
@@ -251,7 +256,7 @@ export default function Hub({
           path === checklist ? '逐項檢查網站，隨時切換到報告，看看哪些問題該先處理。' : description
         }
       />
-      {isTool ? <Section narrow>{content}</Section> : content}
+      {isTool ? <Section narrow={path !== checkup}>{content}</Section> : content}
       {questions.length > 0 && (
         <div className={guide.split}>
           <SectionHead title="常見問題" />

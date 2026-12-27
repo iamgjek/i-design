@@ -1,6 +1,7 @@
 export const website = '/website-services'
 export const workflow = '/workflow-assessment'
 export const toolsHome = '/tools'
+export const checkup = '/tools/website-checkup'
 export const checklist = '/tools/website-checklist'
 export const timeCost = '/tools/automation-time-calculator'
 export const siteCost = '/tools/website-cost-calculator'
@@ -45,10 +46,35 @@ export const hubs = [
     eyebrow: 'FREE TOOLS',
     name: '免費工具中心',
     title: '免費工具中心｜網站自查、建站費用與自動化工時試算',
-    description: '先挑一個你想回答的問題。3 個工具都能直接使用，不用註冊或留下聯絡資料。',
+    description: '前三項工具可直接使用，免註冊。第 4 項網站自動巡檢即將推出，可先看報告範例。',
     questions: [
-      ['會收到推銷信嗎？', '工具不要求填寫信箱。需要進一步討論時，再自行送出諮詢。'],
+      [
+        '會收到推銷信嗎？',
+        '前三項工具都免填信箱。若登記網站自動巡檢的上線通知，只會收到一次通知。',
+      ],
       ['試算可以當報價嗎？', '結果提供初步預算參考，確切範圍與報價會在合作前確認。'],
+    ],
+  },
+  {
+    path: checkup,
+    eyebrow: 'COMING SOON',
+    name: '網站自動巡檢',
+    title: '網站自動巡檢即將推出｜六項巡檢範例與上線通知',
+    description:
+      '客人能順利打開網頁、找到聯絡方式、送出詢問嗎？巡檢報告會標出問題出在哪一頁，並告訴你怎麼修、修完怎麼確認。',
+    questions: [
+      [
+        '免費報告會檢查哪些項目？',
+        '首版預計檢查一個公開頁面能否開啟、最多 5 個站內連結，以及標題、摘要和標準網址。其他項目將分階段開放。',
+      ],
+      [
+        '巡檢會送出我的表單嗎？',
+        '免費檢查只會開啟公開頁面。後續若要測試表單，我們會先取得站主同意，約定測試內容和收件方式。',
+      ],
+      [
+        '可以定期收到報告嗎？',
+        '規劃中的每週巡檢會比對前後兩次結果，異常經複查後再通知。點選「上線通知我」只會收到一次 Email。',
+      ],
     ],
   },
   {
@@ -59,7 +85,10 @@ export const hubs = [
     description:
       '網站能打開，客人也能順利找到你嗎？勾選已親自確認的項目，再查看前 3 件待確認的事。這份自查不會自動掃描網站。',
     questions: [
-      ['選「還沒測」代表故障嗎？', '不代表故障，只代表還沒確認。建議先按提示親自測一次，再改選「正常」或「有問題」，並記下裝置、時間與結果。'],
+      [
+        '選「還沒測」代表故障嗎？',
+        '不代表故障，只代表還沒確認。建議先按提示親自測一次，再改選「正常」或「有問題」，並記下裝置、時間與結果。',
+      ],
       [
         '什麼時候需要付費救援？',
         '如果修不好或沒時間處理，告訴我哪一步卡住。我會先和你約好驗收標準，接手修復，再交付實測紀錄。',
@@ -91,4 +120,4 @@ export const hubs = [
     ],
   },
 ]
-export const toolPages = hubs.filter((h) => h.path.startsWith('/tools/'))
+export const toolPages = hubs.filter((h) => h.path !== checkup && h.path.startsWith('/tools/'))
