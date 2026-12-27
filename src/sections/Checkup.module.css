@@ -1,0 +1,134 @@
+.preview,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.preview {
+  justify-content: space-between;
+  margin: 16px 0;
+  padding: 14px 18px;
+  border-left: 4px solid var(--orange-text);
+  background: #ffbf5126;
+  color: var(--ink);
+  font-size: var(--text-caption);
+  line-height: 1.65;
+}
+.preview small,
+.report small {
+  color: var(--orange-text);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.preview:hover b {
+  text-decoration: underline;
+}
+.wrap {
+  display: grid;
+  gap: clamp(36px, 5vw, 72px);
+  color: var(--ink);
+  line-height: 1.65;
+}
+.wrap h2 {
+  font-size: var(--heading-editorial);
+  margin: 8px 0;
+}
+.wrap p {
+  margin: 8px 0;
+  font-size: var(--text-body-lg);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.checks {
+  display: grid;
+  column-gap: clamp(32px, 5vw, 80px);
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+}
+.checks li {
+  border-top: var(--divider);
+  padding: 22px 0 16px;
+}
+.checks h3 {
+  margin: 0;
+  font-size: var(--text-subhead);
+  line-height: 1.5;
+}
+.checks h3::before {
+  content: counter(list-item, decimal-leading-zero);
+  font:
+    700 var(--text-small) 'Space Grotesk',
+    Arial,
+    sans-serif;
+  color: var(--orange-text);
+  margin-right: 12px;
+}
+.wrap form {
+  width: min(100%, 680px);
+  margin-inline: auto;
+}
+@media (min-width: 961px) {
+  .checks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 960px) {
+  .wrap {
+    max-width: 680px;
+    margin-inline: auto;
+  }
+  .checks h3 {
+    font-size: var(--text-body-lg);
+  }
+  .wrap p {
+    font-size: var(--text-body);
+  }
+}
+.report {
+  border: 2px solid var(--ink);
+  box-shadow: 5px 5px var(--ink);
+  padding: clamp(16px, 4vw, 36px);
+  background: #fffdf7;
+}
+.status {
+  display: inline-block;
+  background: var(--honey);
+  padding: 0 8px;
+  margin-right: 10px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-small);
+}
+.status[data-status='正常'] {
+  background: var(--success-soft);
+}
+.status[data-status='優先修復'] {
+  color: var(--cream);
+  background: var(--ink);
+}
+.row {
+  margin: 18px 0 10px;
+}
+.row input,
+.row button {
+  border: 2px solid var(--ink);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  font: inherit;
+}
+.row input {
+  flex: 2 1 240px;
+  min-width: 0;
+  background: white;
+  color: var(--ink);
+}
+.row button {
+  flex: 1 1 auto;
+  background: var(--ink);
+  color: var(--cream);
+  font-weight: 700;
+}
+.row button:hover {
+  background: var(--orange-text);
+}

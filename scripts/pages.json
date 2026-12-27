@@ -20,12 +20,16 @@
     "date": "2026-12-26"
   },
   "/tools": {
-    "hash": "67b9beba4dfbe8c9eea5560d46eb52d944a97f77edc461e94d3cb38746e05f43",
-    "date": "2026-12-26"
+    "hash": "51986e4644213a4d85124b879716a64abb1bbec7b90060ff0763e47ff6863d17",
+    "date": "2026-12-27"
+  },
+  "/tools/website-checkup": {
+    "hash": "32dd85a62e99b91cc81f814ed6e1f79d9164cf82cf9ac16b6dba9045972f70a1",
+    "date": "2026-12-27"
   },
   "/tools/website-checklist": {
-    "hash": "293e1d4294101a4ad2383fd47bd76db2c2a2916ab0a2372c166ce317c0d06106",
-    "date": "2026-12-26"
+    "hash": "27698dfa15377051da22118177cdda2fb3d84180a87e08c169b82f7472d2f22b",
+    "date": "2026-12-27"
   },
   "/tools/automation-time-calculator": {
     "hash": "8fcfb562a3a3af56e6c79f844b912de1c515d63b18f61a7c588f4fde59dfd74c",
