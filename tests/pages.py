@@ -13,7 +13,7 @@ def serve_page(route):
         route.fulfill(body='', content_type='application/javascript' if 'gtag' in url or 'clarity.ms/tag/' in url else 'text/css')
         return
     name = url[len(ORIGIN):].split('?')[0] or 'index.html'
-    route.fulfill(path=DIST / (name + '.html' if name in ROUTES + ['privacy'] else name))
+    route.fulfill(path=DIST / (name + '.html' if name in ROUTES + ['privacy', 'tools/website-checklist/sample'] else name))
 
 
 def events(page):
@@ -207,7 +207,15 @@ def check_pages(browser):
                 page.get_by_role('button', name='加備註').first.click()
                 note = page.get_by_label('實測紀錄（選填，不要填密碼或客戶個資）')
                 note.fill('測試用備註')
+                names = [e[1] for e in events(page)]
+                assert names.count('website_check_status') == names.count('website_check_start') == 1
+                assert 'website_check_report_view' not in names
                 report.click()
+                page.wait_for_function("dataLayer.some(e=>e[1]==='website_check_report_view')")
+                report.click()  # already active
+                views = [e[2] for e in events(page) if e[1]=='website_check_report_view']
+                assert len(views) == 1 and views[0]['answered_count'] == 1 and views[0]['report_stage'] == 'partial'
+                assert '測試用備註' not in str(events(page))
                 assert groups.count() == 0
                 assert '另有 7 項未填' in page.locator('#check-start').inner_text()
                 assert '測試用備註' in page.locator('#check-start').inner_text()
@@ -224,6 +232,10 @@ def check_pages(browser):
                 for radio in page.get_by_role('radio',name='正常').all(): radio.click()
                 assert '已完成 8 / 8' in page.locator('main').inner_text()
                 page.get_by_role('button',name='查看自查報告').click()
+                page.wait_for_function("dataLayer.some(e=>e[1]==='website_check_report_view' && e[2].report_stage==='complete')")
+                views = [e[2] for e in events(page) if e[1]=='website_check_report_view']
+                assert len(views) == 2 and views[1]['answered_count'] == 8
+                assert not any(e[1].startswith('website_check_sample') for e in events(page))
                 assert '8 項都正常' in page.locator('#check-start').inner_text()
                 assert page.locator('#check-start details').count() == 8
                 page.get_by_role('button',name='重新檢查').click()
@@ -274,6 +286,15 @@ def check_pages(browser):
                 assert clicks.count('website_check_share') == 1, clicks
                 assert '未填 7 項' in page.locator('#contact textarea[name=checklist]').input_value()
             assert page.url.endswith('#contact')
+        page.goto(ORIGIN + 'tools/website-checklist/sample')
+        page.wait_for_function("dataLayer.some(e=>e[1]==='website_check_sample_view')")
+        summary = page.locator('main h2 + p').first
+        summary.scroll_into_view_if_needed()
+        page.wait_for_function("dataLayer.some(e=>e[1]==='website_check_sample_visible')")
+        page.locator('footer').scroll_into_view_if_needed()
+        summary.scroll_into_view_if_needed()
+        assert [e[1] for e in events(page) if e[1].startswith('website_check_')] == [
+            'website_check_sample_view', 'website_check_sample_visible']
         assert not errors, errors
         print('Guides PASS', width)
         page.close()
