@@ -166,7 +166,15 @@ def check_pages(browser):
                 page.locator('#volume').press('End')
                 assert '省下 38 小時' in page.locator('#example').inner_text()
             event = 'view_case' if slug.startswith('cases/') else 'view_article' if slug.startswith('insights/') else {'insights':'view_insights','cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing'}.get(slug, 'view_service')
-            assert [e for e in events(page) if e[1]!="estimate_view"] == [['event', event,
+            expected_position = {'tools': 'tools', 'tools/website-checklist': 'checklist'}.get(slug)
+            if expected_position:
+                page.locator('main a[href="/tools/website-checkup"]').scroll_into_view_if_needed()
+                page.wait_for_function("dataLayer.some(e=>e[1]==='checkup_visible')")
+            recorded = events(page)
+            previews = [e[2] for e in recorded if e[1] == 'checkup_visible']
+            assert previews == ([{'service_path': '/' + slug, 'preview_position': expected_position}]
+                                if expected_position else [])
+            assert [e for e in recorded if e[1] not in ('estimate_view', 'checkup_visible')] == [['event', event,
                                      {'service_path': '/' + slug}]]
             if slug=='cases':
                 listing = page.locator('#case-list')
