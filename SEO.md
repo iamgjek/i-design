@@ -6,9 +6,9 @@
 
 ## API 授權
 
-只在 GitHub Actions 的 Repository secrets 設定。不要把金鑰貼到程式碼、聊天或日誌。
+Google 使用 GitHub OIDC 短期權杖。Bing 金鑰僅存放於 GitHub Repository secrets。
 
-- GSC_SERVICE_ACCOUNT_JSON 使用已啟用 Search Console API 的服務帳戶 JSON。該帳戶須取得 sc-domain:i-design.app 所需權限。
+- Google Workload Identity Federation 限定此儲存庫 main 分支的 indexnow.yml。github-seo 服務帳戶須有 sc-domain:i-design.app 完整使用者或擁有者權限。
 - BING_WEBMASTER_API_KEY 使用有權管理 https://www.i-design.app/ 的 Bing Webmaster API 金鑰。
 
 未設定時，對應步驟會列明缺少授權。登入網站管理後台不會授權 Actions。若正式站 Sitemap 或 robots.txt 比對失敗，先核對正式部署及 CDN 回應，再從 main 重跑。IndexNow 獨立依建置結果送出。週報只記錄在 Actions，沒有另外寄信。
