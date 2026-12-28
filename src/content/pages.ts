@@ -355,6 +355,7 @@ export function pageTitle(path: string) {
   const info = [...hubs, ...companyPages, ...stories, insights].find((p) => p.path === path)
   if (info) return info.title + '｜i-design'
   if (path === insurance.path) return insurance.title + '｜i-design'
+  if (path === '/') return 'i-design 懶豆｜AI 網站卡關救援，幫客人找得到你'
   return (
     (guides.find((g) => g.path === path)?.title ??
       'AI 網站卡關救援｜網站上線、Google 搜不到、表單收不到信') + '｜i-design'

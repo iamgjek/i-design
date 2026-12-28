@@ -16,7 +16,7 @@ export const companyPages = [
   {
     path: '/about',
     name: '關於我',
-    title: '關於 Ian｜網站設計、前端開發與產品管理經驗',
+    title: '關於 i-design 懶豆與 Ian｜做網站二十多年，網站設計與產品管理經驗',
     type: 'AboutPage',
     event: 'view_about',
     pose: 'coffee',

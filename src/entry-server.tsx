@@ -26,12 +26,13 @@ export const paths = [
 const organization = {
   '@type': 'Organization',
   '@id': site + '#organization',
-  name: 'i-design',
+  name: 'i-design 懶豆',
+  alternateName: ['懶豆', 'i-design'],
   url: site,
   logo: site + 'avatar.png',
   email: 'service@i-design.app',
   description:
-    'i-design 是提供全台遠端服務的個人工作室，由工作室主人親自執行網站救援、部署、維護與流程自動化。懶豆是品牌角色。',
+    'i-design 懶豆，幫用 AI 做網站的人修卡關。個人工作室提供全台遠端服務，由工作室主人親自執行網站救援、部署、維護與流程自動化，懶豆是品牌角色。',
   areaServed: 'TW',
   sameAs: [
     'https://www.facebook.com/idesign.lazybean',
@@ -83,7 +84,7 @@ export function render(path: string) {
   const title = pageTitle(path)
   const description =
     path === '/tools/website-checklist/sample'
-      ? '模擬範例：用懶豆網店示範八項網站自查報告的格式，含分類燈號、優先處理順序與驗收標準。做完免費自查會拿到同格式報告。'
+      ? '模擬範例：用懶豆網店示範 8 項網站自查報告的格式，含分類燈號、優先處理順序與驗收標準。做完免費自查會拿到同格式報告。'
       : hub
         ? hub.description
         : path === '/terms'
@@ -98,7 +99,7 @@ export function render(path: string) {
                   ? story.description
                   : guide
                     ? guide.price + '。' + guide.intro
-                    : '用 AI 做好網站，卻卡在部署、Google 搜尋或表單收信？懶豆協助網站上線、問題排查與後續維護。傳公開網址免費諮詢，也可以先做八項自查。'
+                    : 'i-design 懶豆，幫用 AI 做網站的人修卡關：部署上線、Google 搜不到、表單收不到信，實測驗收。先做免費 8 項自查，AI 網站卡關救援 NT$8,000 起。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,
@@ -106,7 +107,8 @@ export function render(path: string) {
       '@type': 'WebSite',
       '@id': site + '#website',
       url: site,
-      name: 'i-design',
+      name: 'i-design 懶豆',
+      alternateName: ['懶豆', 'i-design'],
       inLanguage: 'zh-TW',
       publisher,
     },

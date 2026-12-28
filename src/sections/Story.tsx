@@ -348,6 +348,9 @@ export default function StoryPage({ story }: { story: Story }) {
           ))}
         </div>
       </div>
+      <p>
+        <a href="/">i-design 懶豆</a>，幫用 AI 做網站的人修卡關
+      </p>
       <RelatedLinks title="延伸閱讀與相關服務" links={links} />
     </div>
   )
