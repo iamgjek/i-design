@@ -33,9 +33,11 @@ jobs:
         run: npm run build:cloudflare && python tests/cloudflare_browser.py
       - name: Verify production redirects after rollout
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          PRODUCTION_CHECK_TOKEN: ${{ secrets.PRODUCTION_CHECK_TOKEN }}
         run: |
           for attempt in 1 2 3 4; do
-            node --test tests/redirects.mjs && exit 0
+            node scripts/check-live.mjs --redirects && exit 0
             if [ "$attempt" != 4 ]; then sleep 15; fi
           done
           exit 1

@@ -1,0 +1,82 @@
+// Fixed production assertions only. No caller-supplied destination, headers or body.
+import { siteChecks } from './site-assertions.mjs'
+import { redirects } from './redirect-cases.mjs'
+import pages from './pages.json'
+import assert from 'node:assert/strict'
+import { timingSafeEqual, createHash } from 'node:crypto'
+const base = new URL('https://www.i-design.app/')
+const hash = (data) => createHash('sha256').update(data).digest('hex')
+const request = (path, options = {}) =>
+  fetch(new URL(path, base), { redirect: 'manual', signal: AbortSignal.timeout(12000), ...options })
+export default {
+  async fetch(req, env) {
+    const auth = req.headers.get('Authorization') || ''
+    if (
+      !env.CHECK_TOKEN ||
+      req.method !== 'POST' ||
+      !timingSafeEqual(Buffer.from(hash(auth)), Buffer.from(hash('Bearer ' + env.CHECK_TOKEN)))
+    )
+      return new Response(null, { status: 404 })
+    const op = new URL(req.url).pathname.slice(1)
+    const { checkIndex, checkPage, checkRoutes, seenNonces } = siteChecks({
+      base,
+      request,
+      production: true,
+    })
+    const paths = Object.keys(pages)
+    try {
+      if (op === 'discovery') {
+        const map = await request('/sitemap.xml')
+        assert.equal(map.status, 200)
+        checkIndex(map, '/sitemap.xml')
+        const xml = (await map.text()).trim()
+        const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, raw]) => {
+          const u = new URL(raw)
+          assert.equal(u.origin, base.origin)
+          return u.pathname
+        })
+        assert.deepEqual(urls.sort(), paths.sort())
+        const robots = await request('/robots.txt')
+        assert.equal(robots.status, 200)
+        assert.ok((await robots.text()).includes('Sitemap: ' + base + 'sitemap.xml'))
+        return Response.json({ ok: true, digest: hash(xml), count: urls.length })
+      }
+      if (op === 'routes') {
+        const check = await request('/api/checkup')
+        assert.equal(check.status, 405)
+        assert.equal(check.headers.get('x-content-type-options'), 'nosniff')
+        await checkRoutes()
+      } else if (op === 'redirects') {
+        for (const [from, status, target] of redirects) {
+          const res = await request(from)
+          await res.body?.cancel()
+          assert.equal(res.status, status, from)
+          const loc = res.headers.get('location')
+          if (target) assert.ok([target].flat().includes(new URL(loc, from).href), from)
+          else assert.equal(loc, null)
+        }
+      } else if (/^page-\d{1,3}$/.test(op)) {
+        const path = paths[Number(op.slice(5))]
+        if (!path) return new Response(null, { status: 404 })
+        await checkPage(path)
+        return Response.json({
+          ok: true,
+          pathHash: hash(path),
+          nonceHash: hash([...seenNonces][0]),
+        })
+      } else return new Response(null, { status: 404 })
+      return Response.json({ ok: true })
+    } catch (e) {
+      console.error('Check failed', op, e.name)
+      return Response.json(
+        {
+          ok: false,
+          op,
+          code: e.code || e.name,
+          status: typeof e.actual === 'number' ? e.actual : undefined,
+        },
+        { status: 502 },
+      )
+    }
+  },
+}

@@ -1,3 +1,4 @@
+import { discovery } from './check-live.mjs'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync, appendFileSync, existsSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -40,6 +41,10 @@ async function request(url, options = {}) {
 async function verify() {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
+      if (env.PRODUCTION_CHECK_TOKEN) {
+        const count = await discovery()
+        return '正式站與本次建置一致，共 ' + count + ' 個網址'
+      }
       const xml = await (await request(feed)).text()
       if (xml.trim() !== read('dist/sitemap.xml').trim()) throw Error('Sitemap mismatch')
       const robots = await (await request(root + 'robots.txt')).text()
