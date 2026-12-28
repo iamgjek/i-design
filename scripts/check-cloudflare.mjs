@@ -21,7 +21,24 @@ async function request(path, options = {}) {
     redirect: 'manual',
     signal: AbortSignal.timeout(15000),
     ...options,
+    headers: {
+      'User-Agent': 'i-design-deployment-check/1.0 (+https://www.i-design.app/)',
+      Accept: path.endsWith('.xml') ? 'application/xml,text/xml' : '*/*',
+      ...options.headers,
+    },
   })
+  if (response.status === 403 && !path.startsWith('/api/')) {
+    console.error(
+      'Access denied',
+      path,
+      'ray',
+      response.headers.get('cf-ray'),
+      'mitigation',
+      response.headers.get('cf-mitigated'),
+      'type',
+      response.headers.get('content-type'),
+    )
+  }
   return response
 }
 function checkIndex(response, path) {

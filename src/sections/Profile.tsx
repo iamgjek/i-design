@@ -38,18 +38,18 @@ export default function Profile({ headline }: { headline: string }) {
           </TicketCard>
         }
       >
-        <p>我從網路泡沫化之前就開始做網站了。Delta、矽品的第一代網站，都是我設計的。</p>
-        <p>
-          一路走過入口網站、Flash、手機版、響應式，到現在大家用 AI
-          做網站。從血氣方剛的少年郎，變成沈穩內斂的中年男子，網站的坑，我大概都踩過一輪了。
-        </p>
-        <p>現在想把這些年累積的經驗，分享給正在卡關的你。</p>
         <CtaRow>
           <CtaButton href="#contact">
             聊聊你的網站 ↓
           </CtaButton>
           <a href="/cases">看實作案例 →</a>
         </CtaRow>
+        <p>我從網路泡沫化之前就開始做網站了。Delta、矽品的第一代網站，都是我設計的。</p>
+        <p>
+          一路走過入口網站、Flash、手機版、響應式，到現在大家用 AI
+          做網站。從血氣方剛的少年郎，變成沈穩內斂的中年男子，網站的坑，我大概都踩過一輪了。
+        </p>
+        <p>現在想把這些年累積的經驗，分享給正在卡關的你。</p>
         <div className={profile.meta}>
           <span>全台遠端服務</span>
           <a href="/terms">服務條款</a>
