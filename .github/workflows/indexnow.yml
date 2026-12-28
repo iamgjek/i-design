@@ -54,7 +54,7 @@ jobs:
         continue-on-error: true
         with:
           workload_identity_provider: projects/402695008710/locations/global/workloadIdentityPools/idesign-seo/providers/github
-          service_account: github-seo@i-design-518307.iam.gserviceaccount.com
+          service_account: github-search@i-design-518307.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/webmasters
           create_credentials_file: false
