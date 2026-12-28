@@ -1,6 +1,7 @@
 export const website = '/website-services'
 export const workflow = '/workflow-assessment'
 export const toolsHome = '/tools'
+export const websiteAudit = '/tools/website-audit'
 export const checkup = '/tools/website-checkup'
 export const checklist = '/tools/website-checklist'
 export const timeCost = '/tools/automation-time-calculator'
@@ -59,13 +60,39 @@ export const hubs = [
     path: checkup,
     eyebrow: 'COMING SOON',
     name: '網站自動巡檢',
-    title: '網站自動巡檢即將推出｜六項巡檢範例與上線通知',
+    title: '網站自動巡檢即將推出｜免費檢查六項網站設定，預覽 Email 報告',
     description:
-      '客人能順利打開網頁、找到聯絡方式、送出詢問嗎？巡檢報告會標出問題出在哪一頁，並告訴你怎麼修、修完怎麼確認。',
+      '客人找得到聯絡方式嗎？用手機看，詢價按鈕有沒有被擋住？免費巡檢會檢查一個公開網頁，把檢查結果和優先修復建議寄到你的信箱。',
+    questions: [
+      [
+        '上線後，怎麼收到免費巡檢報告？',
+        '填入一個公開網址和 Email，在 15 分鐘內開啟驗證信，按下「確認並開始巡檢」。看到排隊成功的訊息後就能關閉頁面，檢查完成會寄來完整報告。請保留郵件，方便日後回看。',
+      ],
+      [
+        '只有一頁、沒有詢問表單，也能檢查嗎？',
+        '可以。像是點「聯絡我們」會跳到同一頁下方，巡檢會確認對應區塊是否存在，也會找出 Email、電話或 LINE 連結。實際點擊和收信仍需自行確認。',
+      ],
+      [
+        '免費巡檢有次數限制嗎？',
+        '每天最多受理 20 份申請，每個信箱在 24 小時內最多申請 2 次。當天檢測額度用完會提前截止，請明天再來。',
+      ],
+      [
+        '登記後會定期收到報告嗎？',
+        '「上線通知我」只會在開放時寄一封通知。免費巡檢每次檢查一個網頁，想比較修改前後的差異，可以用同一個網址再申請一次。',
+      ],
+    ],
+  },
+  {
+    path: websiteAudit,
+    eyebrow: 'WEBSITE CHECKUP',
+    name: '網站自動巡檢',
+    title: '免費網站自動巡檢｜檢查連結、搜尋設定與網站回應速度',
+    description:
+      '輸入公開網址，驗證信箱後就能收到一份檢查清單，看看網頁能否開啟、連結是否失效，以及下一步該怎麼做。',
     questions: [
       [
         '免費報告會檢查哪些項目？',
-        '首版預計檢查一個公開頁面能否開啟、最多 5 個站內連結，以及標題、摘要和標準網址。其他項目將分階段開放。',
+        '免費版檢查一個公開頁面的聯絡方式、最多 5 個站內網址、頁內導覽、搜尋設定、回應速度與基本防護，並以瀏覽器模擬手機和電腦版面。',
       ],
       [
         '巡檢會送出我的表單嗎？',
@@ -73,7 +100,7 @@ export const hubs = [
       ],
       [
         '可以定期收到報告嗎？',
-        '規劃中的每週巡檢會比對前後兩次結果，異常經複查後再通知。點選「上線通知我」只會收到一次 Email。',
+        '目前提供單次檢查。日後可在信箱搜尋網站名稱與「網站巡檢報告」回看。',
       ],
     ],
   },
@@ -120,4 +147,6 @@ export const hubs = [
     ],
   },
 ]
-export const toolPages = hubs.filter((h) => h.path !== checkup && h.path.startsWith('/tools/'))
+export const toolPages = hubs.filter(
+  (h) => h.path !== websiteAudit && h.path !== checkup && h.path.startsWith('/tools/'),
+)

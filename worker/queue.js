@@ -1,0 +1,138 @@
+import { audit, checkLinks, publicPage } from './audit.js'
+import { layout } from './browser.js'
+import { deliver } from './checkup.js'
+import { report } from './report.js'
+import { mailLayout, homepage } from '../shared/mail-layout.js'
+
+// Run acquisition and mail delivery on separate ticks to keep each CPU budget independent.
+// A crashed browser run keeps its reservation and is never launched twice.
+const claim = `UPDATE checkup_jobs SET
+ state=CASE WHEN state IN ('links','checking') THEN 'checking' WHEN state='queued' THEN 'reading' WHEN state='layout' THEN 'running' ELSE 'sending' END,
+ started=CASE WHEN state='layout' THEN unixepoch() ELSE started END,
+ attempts=attempts+(state='layout'), sends=sends+(state IN ('ready','sending','running')),
+ available=unixepoch()+180
+ WHERE token=(
+ SELECT token FROM checkup_jobs
+ WHERE state IN ('queued','reading','links','checking','layout','running','ready','sending') AND available<=unixepoch()
+ AND (state!='layout' OR (
+   NOT EXISTS (SELECT 1 FROM checkup_jobs WHERE started>unixepoch()-25 OR (state='running' AND available>unixepoch()))
+   AND (SELECT coalesce(sum(browser_ms),0) FROM checkup_jobs WHERE state!='layout' AND started>unixepoch()-86400)+24000<=480000
+ ))
+ ORDER BY state='queued',queued,rowid LIMIT 1)
+ RETURNING *, (SELECT page FROM checkup_requests WHERE token=checkup_jobs.token) AS page,
+ (SELECT address FROM checkup_requests WHERE token=checkup_jobs.token) AS address,
+ (SELECT paused FROM checkup_capacity) AS paused`
+
+function unavailable(date) {
+  const title = '這次無法完成網站巡檢'
+  const description = '請確認網站可公開開啟，明天再來試試。'
+  return {
+    subject: '【i-design】' + title,
+    text: title + '。' + description,
+    html: mailLayout({
+      date,
+      label: '網站巡檢',
+      headline: title,
+      content: '',
+      footer: {
+        title: '稍後再試',
+        description,
+        button: '查看網站自查表',
+        href: homepage + 'tools/website-checklist',
+        helpHtml: '如果需要協助，請直接回覆這封信。',
+        note: '本次沒有產生完整報告。',
+      },
+    }),
+  }
+}
+async function finish(db, token, state) {
+  await db.batch([
+    db.prepare('UPDATE checkup_jobs SET state=?,result=NULL WHERE token=?').bind(state, token),
+    db.prepare('UPDATE checkup_requests SET address=NULL,page=NULL WHERE token=?').bind(token),
+  ])
+}
+export async function processNext(env, inspect = audit, send = deliver) {
+  const db = env.CHECKUP_DB
+  if (
+    !env.BROWSER ||
+    !env.RESEND_API_KEY ||
+    !env.RESEND_FROM_EMAIL ||
+    env.CHECKUP_ENABLED === 'false' ||
+    env.CONTACT_ENABLED !== 'true'
+  )
+    return
+  const job = await db.prepare(claim).first()
+  if (!job) return
+  const { token } = job
+  const record = job
+  console.log('checkup_stage', job.state)
+  const page = publicPage(record?.page)
+  if (!record?.address || !page) return finish(db, token, 'failed')
+  if (job.state === 'sending') {
+    try {
+      const date = new Date(job.queued * 1000 + 28800000).toISOString().slice(0, 10)
+      const message = job.result ? report(JSON.parse(job.result), date) : unavailable(date)
+      await send(env, record.address, token, message, !!job.result)
+    } catch {
+      if (job.sends < 3) return
+      console.error('checkup delivery failed')
+      return finish(db, token, 'failed')
+    }
+    if (job.result) console.log('checkup_report_sent')
+    return finish(db, token, job.result ? 'sent' : 'unavailable')
+  }
+
+  if (job.state === 'reading') {
+    const base = job.paused ? null : await inspect(page).catch(() => null)
+    await db
+      .prepare(
+        "UPDATE checkup_jobs SET state=?,result=?,available=0,browser_ms=?,started=? WHERE token=? AND state='reading'",
+      )
+      .bind(
+        base ? (base.targets?.length ? 'links' : 'layout') : 'ready',
+        base ? JSON.stringify(base) : null,
+        base ? 24000 : 0,
+        base ? null : job.queued,
+        token,
+      )
+      .run()
+    return
+  }
+  const base = JSON.parse(job.result)
+  if (job.state === 'checking') {
+    if (!job.paused) base.links = await checkLinks(base)
+    delete base.targets
+    await db
+      .prepare(
+        "UPDATE checkup_jobs SET state='layout',result=?,available=0 WHERE token=? AND state='checking'",
+      )
+      .bind(JSON.stringify(base), token)
+      .run()
+    return
+  }
+  const result = job.paused
+    ? { daily: true }
+    : await layout(env.BROWSER, base.url).catch(() => ({ ms: 24000 }))
+  if (result.daily && !job.paused) {
+    await db
+      .prepare(
+        'INSERT OR REPLACE INTO checkup_pause(id,until_time) VALUES(1,(unixepoch()/86400+1)*86400)',
+      )
+      .run()
+  }
+  if (result.busy && job.attempts < 4 && result.delay <= 300) {
+    await db
+      .prepare("UPDATE checkup_jobs SET state='layout',available=unixepoch()+? WHERE token=?")
+      .bind(result.delay, token)
+      .run()
+    return
+  }
+  if (result.views) console.log('checkup_completed')
+  const saved = result.daily ? null : JSON.stringify({ ...base, views: result.views })
+  await db
+    .prepare(
+      "UPDATE checkup_jobs SET state='ready',result=?,browser_ms=?,available=0 WHERE token=? AND state='running'",
+    )
+    .bind(saved, result.daily || result.busy ? 0 : result.ms, token)
+    .run()
+}

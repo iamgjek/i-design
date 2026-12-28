@@ -37,11 +37,41 @@ function checkIndex(response, path) {
     path + ' should be noindex',
   )
 }
+const seenNonces = new Set()
+function checkSecurity(response, html, path) {
+  const headers = response.headers
+  assert.equal(headers.get('x-content-type-options'), 'nosniff', path)
+  assert.match(headers.get('strict-transport-security') || '', /^max-age=31536000$/, path)
+  const header = process.argv.includes('--report-only')
+    ? 'content-security-policy-report-only'
+    : 'content-security-policy'
+  const policy = headers.get(header) || ''
+  assert.ok(
+    !headers.has(
+      header.endsWith('only') ? 'content-security-policy' : 'content-security-policy-report-only',
+    ),
+    path,
+  )
+  const nonce = policy.match(/'nonce-([a-zA-Z0-9+/]{24})'/)?.[1]
+  assert.ok(nonce && !seenNonces.has(nonce), path + ' fresh nonce')
+  seenNonces.add(nonce)
+  assert.doesNotMatch(policy, /script-src[^;]*'unsafe-(inline|eval)'/)
+  assert.match(policy, /script-src-attr 'none'/)
+  for (const id of ['ga4', 'clarity-tag'])
+    assert.ok(html.includes('id="' + id + '" nonce="' + nonce + '"'), path + ' ' + id)
+  assert.doesNotMatch(html, /\sonload="/i)
+}
 async function checkPage(path) {
   const response = await request(path)
   assert.equal(response.status, 200, path)
   checkIndex(response, path)
   const html = await response.text()
+  if (production) {
+    checkSecurity(response, html, path)
+    if (path === '/tools/website-audit') assert.match(html, /id="audit"/)
+    else assert.doesNotMatch(html, /<a [^>]*href="[^"]*\/tools\/website-audit/, path)
+    if (path === '/tools/website-checkup') assert.match(html, /上線通知我/)
+  }
   if (production)
     assert.doesNotMatch(
       html,
@@ -63,6 +93,12 @@ const urls = Array.from((await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g),
   return url.pathname
 })
 assert.ok(urls.length > 0)
+if (production) {
+  assert.ok(urls.includes('/tools/website-audit'))
+  const check = await request('/api/checkup')
+  assert.equal(check.status, 405, 'Checkup API must be deployed and POST-only')
+  assert.equal(check.headers.get('x-content-type-options'), 'nosniff')
+}
 if (!quick) assert.deepEqual([...urls].sort(), Object.keys(state).sort())
 for (const path of quick ? ['/', '/about', '/tools/website-checklist'] : urls) await checkPage(path)
 const robots = await request('/robots.txt')

@@ -9,9 +9,33 @@
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api", "/api/*"],
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/social/*",
+      "!/lazy-bean/*",
+      "!/favicon.ico",
+      "!/favicon.svg",
+      "!/avatar.png",
+      "!/sitemap.xml",
+      "!/robots.txt",
+    ],
   },
+  "browser": { "binding": "BROWSER" },
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "CHECKUP_DB",
+      "database_name": "i-design-checkup",
+      "database_id": "29b75d79-7afd-49d3-9580-7d213347b39b",
+    },
+  ],
   "ratelimits": [
+    {
+      "name": "CHECKUP_RATE_LIMIT",
+      "namespace_id": "815423",
+      "simple": { "limit": 3, "period": 60 },
+    },
     {
       "name": "CONTACT_RATE_LIMIT",
       "namespace_id": "815422",

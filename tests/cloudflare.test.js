@@ -125,7 +125,9 @@ test('Cloudflare contact Worker: no real Turnstile or Resend calls', async (t) =
       assert.deepEqual(payload.to, ['receiver@example.com'])
       assert.match(payload.subject, /關於 Ian/)
       assert.match(payload.text, /回覆信箱：qa@example.com/)
-      assert.equal(payload.html, undefined)
+      assert.ok(payload.html.includes('href="https://www.i-design.app/"'))
+      assert.ok(payload.html.includes('lazy-bean/wave-mail.png'))
+      assert.ok(payload.html.includes('寫信給對方'))
       assert.equal(
         mail.headers['Idempotency-Key'],
         'contact/' + createHash('sha256').update(mail.body).digest('hex'),
@@ -150,4 +152,15 @@ test('routing: unknown APIs return 404; non-API fallback uses static assets', as
     ASSETS: { fetch: async () => new Response('404 page', { status: 404 }) },
   })
   assert.equal(fallback.status, 404)
+})
+
+test('API headers prevent MIME sniffing and restrict active content', async () => {
+  const response = await worker.fetch(new Request(origin + '/api/send-email'), env)
+  assert.equal(response.headers.get('strict-transport-security'), 'max-age=31536000')
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+  assert.match(
+    response.headers.get('content-security-policy') ||
+      response.headers.get('content-security-policy-report-only'),
+    /default-src 'none'/,
+  )
 })

@@ -36,7 +36,13 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_API_TOKEN }}
-        run: npx --yes wrangler@4.176.0 deploy --config wrangler.production.jsonc
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          # A rerun of an older workflow must not replace a newer production build.
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          test "$current" = "$GITHUB_SHA" || { echo "Refusing to deploy a superseded main revision"; exit 1; }
+          npx --yes wrangler@4.176.0 deploy --config wrangler.production.jsonc --keep-vars
       - name: Verify public production after cutover
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_PRODUCTION_LIVE == 'true'
         run: |

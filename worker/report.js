@@ -1,0 +1,320 @@
+import { escape, homepage, mailLayout, taipeiDate } from '../shared/mail-layout.js'
+
+const checkupUrl = homepage + 'tools/website-checkup#checkup'
+const contactUrl = homepage + '?from=checkup#contact'
+const followUp = '輸入同一個網址，對照兩次報告，看看哪些問題已經解決。'
+
+function findings({ flags, links, missing, url, entry, elapsed, meta = {}, views = [] }) {
+  const ok = links.filter((link) => link.status === '正常').length
+  const secure = url.startsWith('https:')
+  const check = '待確認'
+  const state = (value) => (value ? '正常' : check)
+  const canonical = meta.canonical === url
+  const slow = elapsed > 800
+  const contacts = []
+  const form = views.find((v) => v.inquiry)?.inquiry
+  if (form)
+    contacts.push([
+      '疑似詢問表單',
+      (form.button
+        ? form.disabled
+          ? '送出按鈕目前停用，可能需先填完資料。'
+          : '找到送出按鈕。'
+        : '未辨識到標準送出按鈕。') + (form.required ? '有標示必填欄位。' : '未見標準必填標記。'),
+      form.button && !form.disabled ? '已找到' : check,
+    ])
+  const noindex = flags.noindex || views.some((v) => v.noindex)
+  const h1 = views.length ? views.some((v) => v.h1) : flags.h1
+  for (const [key, label] of [
+    ['email', 'Email'],
+    ['phone', '電話'],
+    ['line', 'LINE'],
+  ]) {
+    if (views.some((v) => v[key])) {
+      const invalid = views.some((v) =>
+        key === 'email' ? v.invalidEmail : key === 'line' && v.invalidLine,
+      )
+      contacts.push([
+        label + ' 連結',
+        invalid ? '連結格式或目的地需複查。' : '已辨識連結，未驗證是否能聯絡到本人。',
+        invalid ? check : '已找到',
+      ])
+    }
+  }
+  const anchors = new Map()
+  const labels = new Map([
+    ['#main-content', '主要內容'],
+    ['#about', '關於我們'],
+    ['#services', '服務項目'],
+    ['#work', '作品與案例'],
+    ['#contact', '聯絡區塊'],
+    ['#top', '頁首'],
+  ])
+  for (const v of views)
+    for (const [hash, exists] of v.anchors) {
+      if (/^#[^\s<>]{1,100}$/.test(hash)) anchors.set(hash, exists && anchors.get(hash) !== false)
+    }
+  const targets = [...anchors].slice(0, 10)
+  const total = links.length + targets.length
+  const layout = []
+  let issue = false
+  for (const v of views) {
+    const fits = v.scroll <= v.width
+    issue ||= !fits || v.cta?.clear === false
+    layout.push([
+      (v.width === 375 ? '手機' : '電腦') + ' · ' + v.width + ' px',
+      '頁面寬度 ' + v.scroll + ' px。',
+      fits ? '無橫向溢出' : '超出螢幕',
+    ])
+    if (v.images) {
+      issue = true
+      layout.push([
+        v.width + ' px 圖片顯示',
+        v.images + ' 張圖片載入失敗，請確認商品或服務圖片。',
+        check,
+      ])
+    }
+    if (v.cta) {
+      const small = v.cta.width < 24 || v.cta.height < 24
+      issue ||= small || v.cta.disabled
+      layout.push([
+        '「' + v.cta.label + '」',
+        '首屏按鈕尺寸 ' + v.cta.width + ' × ' + v.cta.height + ' px。',
+        !v.cta.clear
+          ? '可能被遮住'
+          : v.cta.disabled
+            ? '目前停用'
+            : small
+              ? '尺寸偏小'
+              : '中心未遮擋',
+      ])
+    } else layout.push(['首屏聯絡按鈕', '未辨識到可抽查的按鈕，請自行確認。', '未測試'])
+  }
+  return [
+    [
+      '訪客聯絡方式',
+      contacts.length && !contacts.some((c) => c[2] === check) ? '已找到' : check,
+      contacts.length
+        ? contacts
+        : [['聯絡入口', '沒有辨識到常見的表單、Email、電話或 LINE 連結。', check]],
+      '本次未送出表單或寄信測試收件。',
+    ],
+    [
+      '連結與導覽',
+      total && ok === links.length && targets.every(([, yes]) => yes) ? total + ' 項通過' : check,
+      [
+        ...links.map((link) => [link.path, '', link.status, new URL(url).origin + link.path]),
+        ...targets.map(([hash, yes]) => [
+          (labels.get(hash) || '頁內連結') + ' ' + hash,
+          '',
+          yes ? '目標存在' : '找不到目標',
+          url + hash,
+        ]),
+      ],
+      total
+        ? '抽查 ' +
+          links.length +
+          ' 個站內網址及 ' +
+          targets.length +
+          ' 個頁內導覽目標。未測試捲動動畫。'
+        : '未找到可抽查的連結。',
+    ],
+    [
+      '搜尋引擎看到的資料',
+      state(flags.title && flags.description && canonical && !noindex && h1),
+      [
+        [
+          '搜尋收錄設定',
+          noindex
+            ? '發現 noindex 或 none 指示，若希望公開搜尋此頁，請核對設定。'
+            : '抽查未見禁止收錄指示，仍需由搜尋引擎決定是否收錄。',
+          state(!noindex),
+        ],
+        ['頁面主標題', h1 ? '已找到 H1 主標題。' : '未找到可辨識的 H1 主標題。', state(h1)],
+        ['網頁標題', meta.title || '未找到網頁標題。', state(flags.title)],
+        ['搜尋摘要', meta.description || '未找到搜尋摘要。', state(flags.description)],
+        [
+          '標準網址',
+          meta.canonical
+            ? meta.canonical +
+              (canonical ? '，與開啟的網址相同。' : '，請確認是否要讓搜尋引擎優先收錄此網址。')
+            : '未找到可核對的標準網址。',
+          state(canonical),
+        ],
+      ],
+      '搜尋結果可能採用不同的摘要，實際收錄狀況請到 Google Search Console 確認。',
+    ],
+    [
+      '手機與電腦版面',
+      views.length ? (issue || views.some((v) => !v.cta) ? check : '抽查通過') : '未完成',
+      layout,
+      views.length
+        ? '以瀏覽器模擬兩種視窗寬度，檢查頁面寬度及首屏聯絡按鈕中心。未實際點擊。'
+        : '本次瀏覽器未完成檢測，請另用手機和電腦確認版面。',
+    ],
+    [
+      '上線與速度',
+      slow ? '建議複測' : '正常',
+      [
+        ['網站入口', entry && entry !== url ? '從 ' + entry + ' 轉到 ' + url : url, '可開啟'],
+        [
+          '收到網站回應',
+          '實測 ' + (elapsed / 1000).toFixed(2) + ' 秒 · 建議 0.8 秒內',
+          slow ? '建議複測' : '正常',
+        ],
+        [
+          '查看 PageSpeed Insights',
+          '可用 PageSpeed Insights 分別測試手機與電腦。',
+          '另行測試',
+          'https://pagespeed.web.dev/analysis?url=' + encodeURIComponent(url),
+        ],
+      ],
+      '回應時間從巡檢節點發出請求算起，包含轉址。畫面完整顯示還需要下載圖片和執行程式。',
+    ],
+    [
+      '資安基本檢查',
+      state(secure && !flags.mixed && !missing.length),
+      [
+        ['加密連線', secure ? '本次透過 HTTPS 開啟頁面。' : '本次連線未加密。', state(secure)],
+        [
+          '圖片與外部檔案',
+          flags.mixed ? '發現使用 HTTP 的資源網址。' : '抽查的資源網址未見 HTTP 連結。',
+          state(!flags.mixed),
+        ],
+        ...[
+          ['強制使用加密連線', 'Strict-Transport-Security'],
+          ['限制外部內容來源', 'Content-Security-Policy'],
+          ['檔案類型保護', 'X-Content-Type-Options'],
+        ].map(([label, key]) => [
+          label,
+          key,
+          missing.includes(key)
+            ? key === 'Content-Security-Policy' && flags.reportOnly
+              ? '僅觀察模式'
+              : '待確認'
+            : '已偵測',
+        ]),
+      ],
+      '僅核對基本設定，未驗證完整防護效果。調整後請複測表單與第三方服務。',
+    ],
+  ]
+}
+
+function section([title, state, items, note], index) {
+  const tone = (value) =>
+    /已偵測|正常|通過|可開啟|已找到|中心未遮擋|無橫向溢出|目標存在/.test(value)
+      ? ['pass', '#24573a']
+      : /未完成|未測試|另行測試/.test(value)
+        ? ['muted', '#645649']
+        : ['accent', '#a63d13']
+  return `<tr><td style="padding:24px 0;border-top:2px solid #37281e">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="table-layout:fixed">
+  <tr><td style="font-size:18px;line-height:26px;font-weight:bold"><span class="accent" style="color:#ab3d13;font-size:14px">0${index + 1}　</span>${title}</td>
+  <td width="82" align="right"><strong class="tile ${tone(state)[0]}" style="display:inline-block;padding:4px 7px;font-size:13px;background:#f4eee4;border-radius:6px;color:${tone(state)[1]}">${state}</strong></td></tr>
+  ${items
+    .map(
+      ([name, detail, status, href]) => `<tr>
+  <td style="padding:14px 0 5px;font-size:16px;line-height:24px;font-weight:bold;word-break:break-all">${href ? '<a style="color:#933816" href="' + escape(href) + '">' + escape(name) + '</a>' : escape(name)}</td>
+  <td class="${tone(status)[0]}" align="right" style="font-size:14px;font-weight:bold;padding:14px 0 5px;color:${tone(status)[1]}">${status}</td></tr>
+  <tr><td class="muted" colspan="2" style="border-bottom:1px solid #e8ded0;color:#605245;line-height:24px;font-size:15px;padding-bottom:10px;overflow-wrap:anywhere;word-break:break-word">${escape(detail)}</td></tr>`,
+    )
+    .join('')}
+  </table><p class="muted" style="margin:14px 0 0;font-size:14px;line-height:23px;color:#645649">${escape(note)}</p></td></tr>`
+}
+
+export function report(result, date = taipeiDate()) {
+  const { hostname, pathname } = new URL(result.url)
+  const rows = findings(result)
+  const broken = result.links.filter((link) => link.status === '找不到頁面')
+  const passed = rows.filter(([, status]) => /正常|通過|已找到/.test(status)).length
+  const failed = Number(broken.length > 0)
+  const review = 6 - passed - failed
+  const views = result.views || []
+  const steps = []
+  if (views.some((v) => v.cta && (!v.cta.clear || v.cta.disabled)))
+    steps.push(['訪客可能無法按下聯絡按鈕', '請依第 04 項的螢幕寬度，確認按鈕未被遮住或停用。'])
+  if (broken.length) steps.push(['訪客可能在途中離開', '請先更新第 02 項列出的失效連結。'])
+  if (rows[0][1] === '待確認')
+    steps.push(['客戶找得到你嗎？', '請核對第 01 項的聯絡入口，用手機送出測試詢問並確認收件。'])
+  if (result.flags.noindex || views.some((v) => v.noindex))
+    steps.push([
+      '搜尋可能找不到這一頁',
+      '若這是公開服務頁，請確認第 03 項禁止收錄設定是否符合預期。',
+    ])
+  if (rows[3][1] !== '抽查通過' && !views.some((v) => v.cta && (!v.cta.clear || v.cta.disabled)))
+    steps.push([
+      '確認訪客看到的畫面',
+      views.some((v) => v.images)
+        ? '部分圖片載入失敗，請依第 04 項複查。'
+        : '請依第 04 項複查頁面寬度與聯絡入口。',
+    ])
+  if (rows[1][1] === '待確認' && !broken.length)
+    steps.push(['確認導覽', '請逐一開啟主要選單，確認能抵達預期位置。'])
+  if (rows[2][1] !== '正常' && !result.flags.noindex && !views.some((v) => v.noindex))
+    steps.push(['讓客戶認出你的網站', '核對第 03 項的標題、摘要和網址。'])
+  if (result.elapsed > 800) steps.push(['訪客可能需要等待', '換個時段再測一次網站回應時間。'])
+  if (rows[5][1] !== '正常') steps.push(['請維護人員複查', '依第 06 項核對連線及瀏覽器防護設定。'])
+  const headline = broken.length
+    ? '發現 ' + broken.length + ' 個連結找不到頁面'
+    : review
+      ? '網站可開啟，還有 ' + review + ' 項建議確認'
+      : '本次六項抽查均通過'
+  const summary = steps.length
+    ? '懶豆建議先處理以下事項，詳細結果見下方檢查紀錄。'
+    : '懶豆提醒你，網站更新後記得再檢查一次。'
+  if (!steps.length) steps.push(['最後確認收件', '請親自送出一筆測試詢問，確認通知有送達。'])
+  const scores = [
+    [passed, '項通過', '#246249', 'pass'],
+    [review, '項建議確認', '#9e3f18', 'accent'],
+    [failed, '項需修復', '#594637', 'muted'],
+  ]
+  const subject = '【i-design】' + hostname + ' 網站巡檢報告'
+  const text = [
+    subject,
+    date,
+    result.url,
+    headline,
+    scores.map(([n, label]) => n + label).join('　'),
+    summary,
+    ...steps.slice(0, 3).map((step) => step.join('　')),
+    ...rows.map(([title, state, items, note], i) =>
+      [
+        '0' + (i + 1) + ' ' + title + '　' + state,
+        ...items.map((item) => item.filter(Boolean).join('　')),
+        note,
+      ].join('\n'),
+    ),
+    followUp,
+    '再次免費巡檢　' + checkupUrl,
+    '不確定從哪裡開始？直接回覆這封信，或預約免費諮詢　' + contactUrl,
+    '這是你申請的單次巡檢報告，客服同步留存副本。',
+  ].join('\n\n')
+  const html = mailLayout({
+    date,
+    label: '網站巡檢報告',
+    headline,
+    content: `<p style="margin:0 0 16px;font-size:15px;line-height:23px;word-break:break-all">受檢頁面　<a style="color:#933816;text-decoration:underline" href="${escape(result.url)}">${escape(hostname + pathname)}</a></p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;margin-bottom:18px"><tr>${scores.map(([n, label, color, tone]) => `<td class="tile ${tone}" align="center" style="padding:14px 0;background:#f6f2e9;color:${color};font-size:13px"><b style="font-size:28px;line-height:36px">${n}</b><br>${label}</td>`).join('')}</tr></table><p style="margin:0 0 20px;font-size:16px;line-height:26px">${summary}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#32231a" style="border-radius:12px">
+    ${steps
+      .slice(0, 3)
+      .map(
+        ([label, tip]) =>
+          `<tr><td style="padding:15px 20px;color:#fff8ee;font-size:16px;line-height:26px;border-bottom:1px solid #5a4638"><strong style="color:#ffd284">${label}</strong><br>${tip}</td></tr>`,
+      )
+      .join('')}</table>
+    <h2 style="font-size:22px;margin:32px 0 10px">逐項檢查紀錄</h2>
+    <p style="margin:0 0 20px;line-height:24px;font-size:15px;word-break:break-all">除另列網址外，以下結果均為受檢頁面的檢查紀錄。</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed">${rows.map(section).join('')}</table>`,
+    footer: {
+      title: '改好了嗎？再檢查一次',
+      description: followUp,
+      href: checkupUrl,
+      imageHref: checkupUrl,
+      button: '再次免費巡檢',
+      helpHtml: `不確定從哪裡開始？直接回覆這封信，或<a href="${contactUrl}" style="color:#903615;font-weight:bold;text-decoration:underline">${passed === 6 ? '預約免費諮詢' : '請 i-design 協助查看'}</a>。`,
+      note: '這是你申請的單次巡檢報告，請保留此信以便回看。i-design 客服同步留存一份副本。',
+    },
+  })
+  return { subject, text, html }
+}

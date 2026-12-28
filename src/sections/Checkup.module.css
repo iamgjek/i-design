@@ -100,10 +100,11 @@
   border-radius: var(--radius-md);
   font-size: var(--text-small);
 }
+.status[data-status='已找到'],
 .status[data-status='正常'] {
   background: var(--success-soft);
 }
-.status[data-status='優先修復'] {
+.status[data-status='需修復'] {
   color: var(--cream);
   background: var(--ink);
 }
@@ -131,4 +132,73 @@
 }
 .row button:hover {
   background: var(--orange-text);
+}
+
+.audit label,
+.audit input {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+.audit input {
+  border: 2px solid var(--ink);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  font: inherit;
+  color: var(--ink);
+  background: white;
+}
+.wrap form {
+  scroll-margin-top: 80px;
+}
+
+.auditWrap {
+  margin-block: clamp(44px, 6vw, 88px) clamp(64px, 8vw, 112px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.audit {
+  background: #fff5db;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 6px 6px var(--ink);
+  padding: clamp(18px, 4vw, 44px);
+  min-width: 0;
+}
+.audit h2 {
+  margin: 0 0 14px;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.35;
+}
+.audit p {
+  font-size: 16px;
+}
+.audit label {
+  font-weight: 700;
+  margin-top: 24px;
+}
+.audit input {
+  font-weight: 400;
+  font-size: 17px;
+  min-width: 0;
+}
+.audit .row {
+  margin: 28px 0 0;
+}
+.audit button {
+  font-size: 18px;
+  padding-block: 16px;
+}
+.audit [role='status']:not(:empty) {
+  margin-top: 18px;
+  font-weight: 700;
+}
+.auditNote {
+  margin-top: 26px;
+  border-top: var(--divider);
+  padding-top: 10px;
+}
+.auditNote p {
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 0;
 }

@@ -1,0 +1,202 @@
+export function publicPage(value) {
+  if (typeof value !== 'string' || value.length > 300 || /[\s?#@\\]/.test(value)) return
+  try {
+    const url = new URL(value.includes('://') ? value : 'https://' + value)
+    if (
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.port ||
+      !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(url.hostname) ||
+      /\.(?:local|localhost|internal|home|test|invalid|onion|arpa)$/.test(url.hostname)
+    )
+      return
+    return url
+  } catch {
+    return
+  }
+}
+
+export function site(url) {
+  return url.hostname.replace(/^www\./, '')
+}
+
+async function requestPage(page, method, signal) {
+  let url = page
+  for (let i = 0; i <= 2; i++) {
+    const response = await fetch(url.href, {
+      method,
+      redirect: 'manual',
+      signal,
+      headers: { Accept: 'text/html' },
+    })
+    if (![301, 302, 303, 307, 308].includes(response.status)) return { response, url }
+    await response.body?.cancel()
+    const location = response.headers.get('location')
+    if (!location) break
+    const next = publicPage(new URL(location, url).href)
+    if (
+      !next ||
+      site(next) !== site(page) ||
+      (url.protocol === 'https:' && next.protocol === 'http:')
+    )
+      break
+    url = next
+  }
+  throw Error('redirect')
+}
+
+async function inspect(response, url) {
+  const headers = response.headers
+  const flags = {
+    noindex: /\b(noindex|none)\b/i.test(headers.get('x-robots-tag') || ''),
+    reportOnly:
+      !headers.has('content-security-policy') && headers.has('content-security-policy-report-only'),
+  }
+  const meta = {}
+  const links = new Map()
+  const seen = new Set()
+  let title = ''
+  const parser = new HTMLRewriter()
+    .on('meta[name]', {
+      element(el) {
+        if (
+          /^(robots|googlebot)$/i.test(el.getAttribute('name')) &&
+          /\b(noindex|none)\b/i.test(el.getAttribute('content') || '')
+        )
+          flags.noindex = true
+      },
+    })
+    .on('title', {
+      text(chunk) {
+        title += chunk.text.slice(0, 200 - title.length)
+      },
+    })
+    .on('a[href]', {
+      element(el) {
+        if (links.size >= 24) return
+        const href = el.getAttribute('href')
+        if (!href || href.length > 300 || /[?#@]/.test(href) || seen.has(href) || seen.size >= 64)
+          return
+        seen.add(href)
+        try {
+          const next = publicPage(new URL(href, url).href)
+          if (
+            next &&
+            next.origin === url.origin &&
+            next.pathname !== url.pathname &&
+            !/^\/(?:api|logout|signout|delete)(?:\/|$)/i.test(next.pathname)
+          )
+            links.set(next.href, next)
+        } catch {
+          /* Skip malformed links. */
+        }
+      },
+    })
+  for (const [selector, key, attr] of [
+    ['h1', 'h1'],
+    ['meta[name="description"]', 'description', 'content'],
+    ['link[rel="canonical"]', 'canonical', 'href'],
+    ['[src^="http:"],link[href^="http:"]', 'mixed'],
+  ])
+    parser.on(selector, {
+      element(el) {
+        if (!attr) {
+          flags[key] = true
+          return
+        }
+        const value = el.getAttribute(attr)?.trim()
+        if (!value || flags[key]) return
+        flags[key] = true
+        if (key === 'description') meta.description = value.slice(0, 320)
+        if (key === 'canonical') {
+          try {
+            const canonical = new URL(value, url)
+            if (publicPage(canonical.href)) meta.canonical = canonical.href
+          } catch {
+            /* Invalid canonical. */
+          }
+        }
+      },
+    })
+  const reader = response.body.getReader()
+  const chunks = []
+  let count = 0
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    count += value.length
+    if (count > 524288) {
+      await reader.cancel()
+      throw Error('size')
+    }
+    chunks.push(value)
+  }
+  await parser.transform(new Response(new Blob(chunks))).arrayBuffer()
+  meta.title = title.trim()
+  flags.title = !!meta.title
+  const rank = (u) =>
+    /contact|booking|quote|inquiry/i.test(u.pathname)
+      ? 0
+      : /service|pricing|product/i.test(u.pathname)
+        ? 1
+        : 2
+  const targets = [...links.values()].sort((a, b) => rank(a) - rank(b)).slice(0, 5)
+  return { flags, targets, meta }
+}
+
+export async function audit(page) {
+  const start = Date.now()
+  const { response, url } = await requestPage(page, 'GET', AbortSignal.timeout(6500))
+  const elapsed = Date.now() - start
+  if (
+    !response.ok ||
+    !response.headers.get('content-type')?.includes('text/html') ||
+    Number(response.headers.get('content-length')) > 524288 ||
+    response.headers.has('cf-mitigated')
+  ) {
+    await response.body?.cancel()
+    throw Error('unavailable')
+  }
+  const { flags, targets, meta } = await inspect(response, url)
+  const missing = [
+    'Strict-Transport-Security',
+    'Content-Security-Policy',
+    'X-Content-Type-Options',
+  ].filter((key) => {
+    const value = response.headers.get(key)?.trim()
+    if (key === 'X-Content-Type-Options') return !/^nosniff$/i.test(value || '')
+    if (key === 'Strict-Transport-Security')
+      return !/^(?:.*;\s*)?max-age\s*=\s*0*[1-9]\d*\s*(?:;|$)/i.test(value || '')
+    return !value
+  })
+  return {
+    url: url.href,
+    entry: page.href,
+    meta,
+    elapsed,
+    flags,
+    links: [],
+    targets: targets.map((t) => t.href),
+    missing,
+  }
+}
+
+export async function checkLinks(base) {
+  const targets = base.targets
+    .map(publicPage)
+    .filter((t) => t && t.origin === new URL(base.url).origin)
+    .slice(0, 5)
+  const links = await Promise.all(
+    targets.map(async (target) => {
+      let status = '無法確認'
+      try {
+        const { response } = await requestPage(target, 'HEAD', AbortSignal.timeout(3500))
+        if (response.ok) status = '正常'
+        if ([404, 410].includes(response.status)) status = '找不到頁面'
+      } catch {
+        /* An unavailable check is not evidence of a broken link. */
+      }
+      return { path: target.pathname, status }
+    }),
+  )
+  return links
+}

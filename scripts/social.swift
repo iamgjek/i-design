@@ -6,6 +6,7 @@ let cards = [
  ("workflow-assessment","工作做不完？","從一件事開始","免費工作流程評估","coffee"),
  ("tools","免費工具中心","自己先試試","網站自查、費用與工時試算","wave"),
  ("tools-website-checkup","網站自動巡檢","即將推出","先看免費報告範例","think"),
+ ("tools-website-audit","網站自動巡檢","免費寄到信箱","貼上網址，看看連結能不能開","think"),
  ("tools-website-checklist","網站沒問題嗎？","八項自己查","找出三件優先確認的事","think"),
  ("tools-automation-time-calculator","每天省幾分鐘，","一年差多少？","流程自動化工時試算","cheer"),
  ("tools-website-cost-calculator","做網站要多少？","第一年算給你看","建置費、網域與主機成本","coding"),

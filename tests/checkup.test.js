@@ -1,0 +1,382 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
+import { readFileSync } from 'node:fs'
+import { publicPage } from '../worker/audit.js'
+import { reserve, consume, checkup } from '../worker/checkup.js'
+
+function fixture() {
+  const sql = new DatabaseSync(':memory:')
+  sql.exec(readFileSync(new URL('../worker/checkup.sql', import.meta.url), 'utf8'))
+  const db = {
+    batch: async (statements) => statements.map((s) => s.run()),
+    prepare(query) {
+      const statement = sql.prepare(query)
+      return {
+        first: () => statement.get(),
+        run: () => statement.run(),
+        bind(...args) {
+          return {
+            run: () => ({ meta: statement.run(...args) }),
+            first: () => statement.get(...args),
+          }
+        },
+      }
+    },
+  }
+  return { sql, env: { CHECKUP_DB: db, TURNSTILE_SECRET_KEY: 'fake' } }
+}
+
+test('only public website names without credentials, ports, queries or fragments', () => {
+  for (const url of [
+    'http://127.0.0.1',
+    'http://[::1]',
+    'https://localhost',
+    'https://server.internal',
+    'https://user@example.com',
+    'file:///tmp/file',
+    'example.com:8080',
+    'example.com/?password=foo',
+    'example.com/#test',
+  ])
+    assert.equal(publicPage(url), undefined)
+  assert.equal(publicPage('i-design.app').href, 'https://i-design.app/')
+})
+
+test('atomic reservations, duplicates, one-time confirmation and expiry', async () => {
+  const { sql, env } = fixture()
+  const request = (n, ip = n, address = n, site = n) =>
+    reserve(env, String(ip), address + '@example.com', new URL('https://example' + site + '.com/'))
+  const token = await request(1)
+  assert.ok(token)
+  assert.equal(await request(1), null)
+  assert.ok(await consume(env.CHECKUP_DB, token))
+  assert.equal(await consume(env.CHECKUP_DB, token), undefined)
+  const expired = await request(2, 1, 1)
+  sql.exec('UPDATE checkup_requests SET created=unixepoch()-901')
+  assert.equal(await consume(env.CHECKUP_DB, expired), undefined)
+  assert.equal(await request(3, 2, 1), null)
+  assert.ok(await request(3, 1, 3, 1))
+  assert.equal(await request(4, 1), null)
+  assert.ok(await request(4, 4, 4, 1))
+  assert.equal(await request(5, 5, 5, 1), null)
+  for (let n = 5; n <= 20; n++) assert.ok(await request(n))
+  assert.equal(await request(21), null)
+  sql.close()
+})
+
+test('verification email only goes to the requested address before any website access', async (t) => {
+  const { sql, env } = fixture()
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({ url, body: JSON.parse(options.body) })
+    return Response.json({ id: 'ok' })
+  })
+  const fields = { url: 'i-design.app', email: 'test@example.com' }
+  assert.equal(await checkup(env, fields, 'ip', 'https://www.i-design.app'), 200)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].url, 'https://api.resend.com/emails')
+  assert.deepEqual(calls[0].body.to, [fields.email])
+  assert.equal(calls[0].body.bcc, undefined)
+  const { html, text } = calls[0].body
+  assert.ok(html.includes('href="https://www.i-design.app/"'))
+  assert.ok(html.includes('lazy-bean/wave-mail.png'))
+  assert.match(html, /prefers-color-scheme: dark/)
+  assert.doesNotMatch(html, /#fff4de|✳/i)
+  assert.ok(html.includes('連結有效 15 分鐘'))
+  assert.ok(html.includes('href="' + text.split('\n').at(-1) + '"'))
+  assert.ok(!html.includes('再次免費巡檢'))
+  assert.match(calls[0].body.text, /website-audit#confirm=[a-f0-9-]{36}/)
+  sql.close()
+})
+
+test('daily cap blocks new mail, preserves pending confirmations and reopens after expiry', async (t) => {
+  const { sql, env } = fixture()
+  const mail = t.mock.method(globalThis, 'fetch', async () => Response.json({ id: 'ok' }))
+  const apply = () =>
+    checkup(env, { url: 'example.com', email: 'new@example.com' }, 'ip', 'https://www.i-design.app')
+  assert.equal(await apply(), 200)
+  assert.equal(await apply(), 429)
+  let token
+  for (let n = 1; n < 20; n++) {
+    token = await reserve(
+      env,
+      String(n),
+      n + '@example.com',
+      new URL('https://example' + n + '.com'),
+    )
+    assert.ok(token)
+  }
+  assert.equal(await apply(), 'daily_limit')
+  assert.equal(mail.mock.callCount(), 1)
+  assert.ok(await consume(env.CHECKUP_DB, token))
+  sql.exec('UPDATE checkup_requests SET created=unixepoch()-87401')
+  assert.equal(await apply(), 200)
+  assert.equal(mail.mock.callCount(), 2)
+  sql.close()
+})
+
+import { needsCopy } from '../worker/checkup.js'
+import { report } from '../worker/report.js'
+
+test('skip Bcc only for support and configured shared inbox', () => {
+  assert.equal(needsCopy('SERVICE@i-design.app'), false)
+  assert.equal(needsCopy('Alias@i-design.app', 'alias@i-design.app'), false)
+  assert.equal(needsCopy('other@i-design.app', 'alias@i-design.app'), true)
+  assert.equal(needsCopy('client@example.com'), true)
+})
+
+test('report lists real checks and distinguishes unmeasured data', () => {
+  const { html, text } = report({
+    url: 'https://example.com/',
+    flags: { title: true, description: true, canonical: true },
+    meta: {
+      title: '<img onerror="x">',
+      description: '測試摘要',
+      canonical: 'https://example.com/',
+    },
+    links: [{ path: '/faq', status: '找不到頁面' }],
+    missing: [],
+    elapsed: 930,
+  })
+  for (const value of [
+    '逐項檢查紀錄',
+    '實測 0.93 秒',
+    '建議 0.8 秒內',
+    '測試摘要',
+    '未完成',
+    'href="https://example.com/faq"',
+    '發現 1 個連結找不到頁面',
+    '&lt;img',
+    'website-checkup#checkup',
+  ])
+    assert.ok(html.includes(value), value)
+  assert.match(html, /href="https:\/\/example\.com\/">example\.com\/<\/a>/)
+  assert.doesNotMatch(html, /網站巡檢報告　／|#fff4de|✳/i)
+  assert.ok(!html.includes('<img onerror'))
+  assert.ok(text.includes('06 資安基本檢查'))
+})
+
+import { processNext } from '../worker/queue.js'
+import { cleanup, full } from '../worker/checkup.js'
+async function queued(t) {
+  const { sql, env } = fixture()
+  t.after(() => sql.close())
+  const token = await reserve(env, '1', 'demo@example.com', new URL('https://example.com/'))
+  assert.equal(await checkup(env, { confirm: token }), 200)
+  assert.equal(await checkup(env, { confirm: token }), 410)
+  const job = () => sql.prepare('select * from checkup_jobs').get()
+  const views = [375, 1440].map((width) => ({
+    width,
+    scroll: width,
+    anchors: [['#contact', true]],
+    email: true,
+    cta: { label: '聯絡', width: 120, height: 40, clear: true },
+  }))
+  const close = t.mock.fn()
+  const script = t.mock.fn(async () =>
+    Response.json(
+      { result: views },
+      { headers: { 'cf-browser-session-id': 'mock', 'X-Browser-Ms-Used': '4321' } },
+    ),
+  )
+  Object.assign(env, {
+    CONTACT_ENABLED: 'true',
+    RESEND_API_KEY: 'test',
+    RESEND_FROM_EMAIL: 'test@example.com',
+    BROWSER: { script, closeSession: close },
+  })
+  const tick = () =>
+    processNext(env, async () => ({
+      url: 'https://example.com/',
+      links: [],
+      flags: {},
+      missing: [],
+      elapsed: 300,
+    }))
+  return { sql, env, script, close, tick, job }
+}
+test('reservation transfers once, queue survives cleanup and delivery retries reuse HTML and key', async (t) => {
+  const { sql, env, script, close, tick, job } = await queued(t)
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push(options)
+    return calls.length === 1 ? new Response('', { status: 503 }) : Response.json({ id: 'ok' })
+  })
+  assert.equal(sql.prepare('SELECT allocated FROM checkup_capacity').get().allocated, 24000)
+  sql.exec('UPDATE checkup_requests SET created=unixepoch()-1200')
+  await cleanup(env.CHECKUP_DB)
+  await tick()
+  assert.equal(job().state, 'layout')
+  await Promise.all([tick(), tick()])
+  assert.equal(job().state, 'ready')
+  assert.equal(job().browser_ms, 4321)
+  assert.equal(close.mock.callCount(), 1)
+  await tick()
+  assert.equal(job().state, 'sending')
+  sql.exec('UPDATE checkup_jobs SET available=0')
+  await tick()
+  assert.equal(job().state, 'sent')
+  assert.equal(job().result, null)
+  assert.equal(sql.prepare('select address from checkup_requests').get().address, null)
+  assert.equal(script.mock.callCount(), 1)
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0].body, calls[1].body)
+  assert.equal(calls[0].headers['Idempotency-Key'], calls[1].headers['Idempotency-Key'])
+  const payload = JSON.parse(calls[0].body)
+  assert.deepEqual(payload.bcc, ['service@i-design.app'])
+  for (const label of ['375 px', '1440 px', '中心未遮擋', 'Email 連結', '#contact', '項通過'])
+    assert.ok(payload.html.includes(label), label)
+})
+test('480 second hold, external daily exhaustion and recovery', async (t) => {
+  const { sql, env, script, tick } = await queued(t)
+  const apply = () => reserve(env, 'other', 'other@test.com', new URL('https://other.com/'))
+  sql.exec(
+    "INSERT INTO checkup_jobs(token,state,started,browser_ms) VALUES ('past','sent',unixepoch()-120,456000)",
+  )
+  assert.equal(await full(env.CHECKUP_DB), true)
+  assert.equal(await apply(), null)
+  sql.exec("UPDATE checkup_jobs SET started=unixepoch()-86401 WHERE token='past'")
+  assert.equal(await full(env.CHECKUP_DB), false)
+  await tick()
+  script.mock.mockImplementation(async () =>
+    Response.json({ message: 'Browser time limit exceeded for today' }, { status: 429 }),
+  )
+  await tick()
+  assert.equal(await full(env.CHECKUP_DB), true)
+  assert.equal(await apply(), null)
+  sql.exec('UPDATE checkup_pause SET until_time=0')
+  assert.ok(await apply())
+})
+test('temporary 429 requeues without double booking', async (t) => {
+  const { sql, script, tick, job } = await queued(t)
+  await tick()
+  script.mock.mockImplementationOnce(async () => Response.json({ retryAfter: 20 }, { status: 429 }))
+  await tick()
+  assert.equal(job().state, 'layout')
+  await tick()
+  assert.equal(script.mock.callCount(), 1)
+  sql.exec('UPDATE checkup_jobs SET available=0,started=unixepoch()-35')
+  sql.exec(
+    "INSERT INTO checkup_jobs(token,state,started,browser_ms) VALUES ('other','sent',unixepoch()-120,456000)",
+  )
+  await tick()
+  assert.equal(job().state, 'ready')
+  assert.equal(script.mock.callCount(), 2)
+})
+
+test('V1.1 separates contact evidence, indexing directives, layout and security', () => {
+  const base = {
+    url: 'https://example.com/',
+    flags: { form: true, title: true, description: true, reportOnly: true },
+    meta: { canonical: 'https://example.com/' },
+    links: [],
+    missing: ['Content-Security-Policy'],
+    elapsed: 200,
+  }
+  const views = [375, 1440].map((width) => ({
+    width,
+    scroll: width,
+    forms: 1,
+    h1: true,
+    anchors: [],
+    images: 1,
+    noindex: true,
+    cta: { label: '聯絡', clear: true, width: 16, height: 20 },
+  }))
+  const { text, html } = report({ ...base, views })
+  assert.match(text, /01 訪客聯絡方式　待確認/)
+  assert.match(text, /搜尋可能找不到這一頁/)
+  assert.match(text, /尺寸偏小/)
+  assert.match(text, /僅觀察模式/)
+  assert.match(html, /from=checkup#contact/)
+  const fixed = report({
+    ...base,
+    missing: [],
+    views: views.map((v) => ({ ...v, inquiry: { button: true, disabled: true, required: true } })),
+  })
+  assert.match(fixed.text, /送出按鈕目前停用/)
+  assert.match(fixed.text, /06 資安基本檢查　正常/)
+  assert.match(fixed.text, /04 手機與電腦版面　待確認/)
+})
+
+test('daily queue runs 20 independent reports, splits links, and refuses application 21', async (t) => {
+  const { sql, env } = fixture()
+  t.after(() => sql.close())
+  const seen = new Set()
+  const views = [375, 1440].map((width) => ({
+    width,
+    scroll: width,
+    anchors: [],
+    email: true,
+    h1: true,
+    cta: { label: '聯絡', width: 80, height: 40, clear: true },
+  }))
+  const script = t.mock.fn(async () =>
+    Response.json(
+      { result: views },
+      { headers: { 'cf-browser-session-id': 'fixture', 'X-Browser-Ms-Used': '5800' } },
+    ),
+  )
+  Object.assign(env, {
+    CONTACT_ENABLED: 'true',
+    RESEND_API_KEY: 'fixture',
+    RESEND_FROM_EMAIL: 'test@example.com',
+    BROWSER: { script, closeSession: async () => {} },
+  })
+  const head = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(options.method, 'HEAD')
+    assert.equal(new URL(url).pathname, '/contact')
+    return new Response(null)
+  })
+  const apply = (i) =>
+    reserve(
+      env,
+      String(i),
+      'user' + i + '@example.com',
+      new URL('https://site' + i + '.example.com/'),
+    )
+  for (let i = 0; i < 20; i++) {
+    const token = await apply(i)
+    assert.ok(token)
+    assert.equal(await checkup(env, { confirm: token }), 200)
+  }
+  assert.equal(await apply(20), null)
+  assert.equal(await full(env.CHECKUP_DB), true)
+  const tick = () =>
+    processNext(
+      env,
+      async (page) => ({
+        url: page.href,
+        targets: [page.href + 'contact', 'https://wrong.example.com/'],
+        flags: {},
+        links: [],
+        missing: [],
+        elapsed: 75,
+      }),
+      async (_, address, token, msg) => {
+        assert.match(msg.html, /\/contact/)
+        const num = address.match(/user(\d+)@/)[1]
+        assert.ok(msg.subject.includes('site' + num + '.example.com'))
+        assert.ok(!seen.has(token))
+        seen.add(token)
+      },
+    )
+  for (let i = 0; i < 80; i++) {
+    // Advance each simulated cron minute, retaining all rolling reservations.
+    sql.exec('UPDATE checkup_jobs SET started=started-60,available=max(0,available-60)')
+    await tick()
+  }
+  assert.equal(seen.size, 20)
+  assert.equal(script.mock.callCount(), 20)
+  assert.equal(head.mock.callCount(), 20)
+  assert.equal(
+    sql
+      .prepare(
+        "select count(*) n from checkup_jobs where state='sent' and sends=1 and result is null",
+      )
+      .get().n,
+    20,
+  )
+  assert.equal(await apply(21), null)
+})

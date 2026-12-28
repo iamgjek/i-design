@@ -118,27 +118,34 @@ test('contact API with no real mail', async (t) => {
     assert.ok(JSON.parse(calls.at(-1).body).text.includes('LINE ID：qa_9.b'))
   })
 
-  await t.test('accept exact limits, send plain text only and reuse retry key', async () => {
-    const data = {
-      nickname: '名'.repeat(40),
-      reply: 'a'.repeat(60) + '@' + 'b'.repeat(55) + '.com',
-      message: '<b>ok</b>'.padEnd(400, '字'),
-    }
-    const start = calls.length
-    assert.equal(await request(data), 200)
-    assert.equal(await request(data, { parsed: true }), 200)
-    const payload = JSON.parse(calls[start].body)
-    assert.equal(calls[start].url, 'https://api.resend.com/emails')
-    assert.equal(payload.reply_to, data.reply)
-    assert.deepEqual(payload.to, ['team@example.com'])
-    assert.equal(payload.html, undefined)
-    assert.ok(payload.text.endsWith(data.message))
-    assert.ok(calls[start].headers['Idempotency-Key'])
-    assert.equal(
-      calls[start].headers['Idempotency-Key'],
-      calls[start + 1].headers['Idempotency-Key'],
-    )
-  })
+  await t.test(
+    'accept exact limits, send escaped HTML and plain text and reuse retry key',
+    async () => {
+      const data = {
+        nickname: '名'.repeat(40),
+        reply: 'a'.repeat(60) + '@' + 'b'.repeat(55) + '.com',
+        message: '<b>ok</b>'.padEnd(400, '字'),
+      }
+      const start = calls.length
+      assert.equal(await request(data), 200)
+      assert.equal(await request(data, { parsed: true }), 200)
+      const payload = JSON.parse(calls[start].body)
+      assert.equal(calls[start].url, 'https://api.resend.com/emails')
+      assert.equal(payload.reply_to, data.reply)
+      assert.deepEqual(payload.to, ['team@example.com'])
+      assert.ok(payload.html.includes('href="https://www.i-design.app/"'))
+      assert.ok(payload.html.includes('lazy-bean/wave-mail.png'))
+      assert.ok(payload.html.includes('寫信給對方'))
+      assert.ok(payload.html.includes('&lt;b&gt;ok&lt;/b&gt;'))
+      assert.ok(!payload.html.includes('<b>ok</b>'))
+      assert.ok(payload.text.endsWith(data.message))
+      assert.ok(calls[start].headers['Idempotency-Key'])
+      assert.equal(
+        calls[start].headers['Idempotency-Key'],
+        calls[start + 1].headers['Idempotency-Key'],
+      )
+    },
+  )
 
   await t.test(
     'LINE inquiries include the website and summary without an email reply header',
@@ -154,6 +161,8 @@ test('contact API with no real mail', async (t) => {
       assert.equal(await request(data), 200)
       const payload = JSON.parse(calls.at(-1).body)
       assert.ok(!('reply_to' in payload))
+      assert.ok(payload.html.includes('用 LINE 聯絡對方'))
+      assert.ok(!payload.html.includes('mailto:'))
       for (const field of ['LINE ID：qa_9.b', '公開網址：https://example.com', data.checklist])
         assert.ok(payload.text.includes(field))
     },

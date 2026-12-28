@@ -35,7 +35,7 @@ function loadTurnstile() {
 
 // Optional at build time: Vercel and local development keep their existing UI.
 // On Cloudflare the Worker requires the server secret and a valid token.
-export function useTurnstile() {
+export function useTurnstile(action = 'consultation') {
   const container = useRef<HTMLDivElement>(null)
   const token = useRef('')
   const widget = useRef<string | undefined>(undefined)
@@ -52,7 +52,7 @@ export function useTurnstile() {
           if (!active) return
           widget.current = api.render(node, {
             sitekey,
-            action: 'consultation',
+            action,
             appearance: 'interaction-only',
             size: 'flexible',
             'response-field': false,
@@ -88,7 +88,7 @@ export function useTurnstile() {
       widget.current = undefined
       token.current = ''
     }
-  }, [])
+  }, [action])
 
   function reset() {
     token.current = ''

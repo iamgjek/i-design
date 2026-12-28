@@ -6,6 +6,7 @@ import { useRef, useState } from 'react'
 import {
   hubs,
   checkup,
+  websiteAudit,
   toolPages,
   toolsHome,
   sampleReport,
@@ -19,6 +20,7 @@ import { rescueGuides } from '../content/rescue'
 import { money, rates } from '../content/pricing'
 import { track } from '../app/analytics'
 import Discovery, { Savings } from './Discovery'
+import { WebsiteAudit } from './WebsiteAudit'
 import { Checkup, Preview } from './Checkup'
 import { Check, SampleReport } from './Checklist'
 import RelatedLinks from './RelatedLinks'
@@ -150,6 +152,7 @@ function service(href: string, label: string) {
   return { href, label, onClick: () => track('tool_to_service') }
 }
 const toolReading: Record<string, import('../components/Section').ListLink[]> = {
+  [websiteAudit]: [{ href: checklist, label: '手動檢查表單收信與手機版面' }],
   [checkup]: [{ href: sampleReport.path, label: '看 8 項手動自查範例' }],
   [checklist]: [
     { href: '/cases/ai-website-inquiry', label: '看詢價表單驗收案例' },
@@ -224,6 +227,7 @@ export default function Hub({
       )}
       {path === workflow && <Discovery standalone onSelect={onSelect} />}
       {path === checkup && <Checkup />}
+      {path === websiteAudit && <WebsiteAudit />}
       {path === checklist && <Check onSelect={onSelect} />}
       {path === timeCost && (
         <div className={css.toolPanel}>

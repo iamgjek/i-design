@@ -6,6 +6,9 @@ import { startAnalytics } from './app/analytics'
 import App from './app/App'
 
 import { sourceName } from '../shared/sources.js'
+// Apply the asynchronously fetched font stylesheet without an inline handler.
+const fonts = document.querySelector<HTMLLinkElement>('#web-fonts')
+if (fonts) fonts.media = 'all'
 const normalized = location.pathname.replace(/(?:\.html|\/)$/, '') || '/'
 const path =
   document.querySelector('[data-not-found]') || !sourceName(normalized) ? '/404' : normalized

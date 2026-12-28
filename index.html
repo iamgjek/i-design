@@ -6,6 +6,7 @@
     <script id="ga4">
       // Keep Preview and local visits out of production reports.
       ;(() => {
+        if (location.hash?.startsWith('#confirm=')) return
         if (!['www.i-design.app', 'i-design.app'].includes(location.hostname)) return
         const id = 'G-NP5C3BRW97'
         window.dataLayer = window.dataLayer || []
@@ -29,6 +30,7 @@
     </script>
     <script id="clarity-tag">
       ;(() => {
+        if (location.hash?.startsWith('#confirm=')) return
         if (!['www.i-design.app', 'i-design.app'].includes(location.hostname) || window.clarity)
           return
         window.clarity = function () {
@@ -56,7 +58,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800;900&amp;family=Space+Grotesk:wght@500;700&amp;display=optional"
       rel="stylesheet"
       media="print"
-      onload="this.media = 'all'"
+      id="web-fonts"
     />
   </head>
   <body>

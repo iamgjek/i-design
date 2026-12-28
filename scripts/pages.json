@@ -24,8 +24,12 @@
     "date": "2026-12-27"
   },
   "/tools/website-checkup": {
-    "hash": "32dd85a62e99b91cc81f814ed6e1f79d9164cf82cf9ac16b6dba9045972f70a1",
-    "date": "2026-12-27"
+    "hash": "920c5fa75ec32ae519b7fcdc4e1b82755f9a3d62c45769234a1779a8c182c8da",
+    "date": "2026-12-28"
+  },
+  "/tools/website-audit": {
+    "hash": "001e32b170a1648b95f7fe8c4ed491e83690f6af6d7b6f9e704b5973c6686d0b",
+    "date": "2026-12-28"
   },
   "/tools/website-checklist": {
     "hash": "27698dfa15377051da22118177cdda2fb3d84180a87e08c169b82f7472d2f22b",
@@ -96,8 +100,8 @@
     "date": "2026-12-26"
   },
   "/about": {
-    "hash": "d560b6a568a97c0782abd0a94704548bcf91f5534f34ca7cbca06151fe72ee85",
-    "date": "2026-12-26"
+    "hash": "87d269c2b321494b42fcdc8d93bfedac6685776a90cc0649dd1ae720fea3005a",
+    "date": "2026-12-28"
   },
   "/faq": {
     "hash": "17dc7ed341c18f11ac0805d96d70402e28c62b279a97b923261127b6014cfd7f",

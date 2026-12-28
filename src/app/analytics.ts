@@ -6,9 +6,13 @@ import { guides } from '../content/pages'
 
 type EventName =
   | (typeof companyPages)[number]['event']
+  | 'checkup_consult_click'
+  | 'checkup_consult_submit'
   | 'checkup_visible'
   | 'checkup_click'
   | 'checkup_signup'
+  | 'checkup_verification_sent'
+  | 'checkup_queued'
   | 'checkup_error'
   | 'website_check_start'
   | 'website_check_complete'
@@ -125,11 +129,21 @@ export function track(
   } catch {
     // A blocked analytics library must not interrupt the contact or game flow.
   }
-  if (name === 'generate_lead') entry = ''
+  if (name === 'generate_lead') {
+    if (new URLSearchParams(location.search).get('from') === 'checkup')
+      track('checkup_consult_submit')
+    entry = ''
+  }
 }
 
 export function startAnalytics(path: string) {
   if (!window.gtag && !window.clarity) return
+  if (
+    path === '/' &&
+    new URLSearchParams(location.search).get('from') === 'checkup' &&
+    location.hash === '#contact'
+  )
+    track('checkup_consult_click')
   aiSource = referral()
   if (aiSource) {
     clarity('set', 'ai_source', aiSource)

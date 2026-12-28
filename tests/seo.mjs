@@ -104,6 +104,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/workflow-assessment',
     '/tools',
     '/tools/website-checkup',
+    '/tools/website-audit',
     '/tools/website-checklist',
     '/tools/website-checklist/sample',
     '/tools/automation-time-calculator',
@@ -259,12 +260,17 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       continue
     }
     if (path === '/privacy') {
-      assert.match(doc, /處理完畢後，<span class=\"brand-word\">i-design<\/span> 會保留詢價信 6 個月，期滿後手動刪除/)
+      assert.match(
+        doc,
+        /處理完畢後，<span class=\"brand-word\">i-design<\/span> 會保留詢價信 6 個月，期滿後手動刪除/,
+      )
       continue
     }
     assert.ok(
       doc.includes('href="#main-content"') &&
-        /<main [^>]*id="main-content"[^>]*>[\s\S]*?<details class="[^"]+"( open="")?><summary>/.test(doc),
+        /<main [^>]*id="main-content"[^>]*>[\s\S]*?<details class="[^"]+"( open="")?><summary>/.test(
+          doc,
+        ),
     )
     const type = {
       '/insights': 'CollectionPage',
@@ -295,7 +301,11 @@ test('every public route has unique metadata, working links, GA4 and rendered an
         assert.equal(article.author['@id'], site + 'about#ian')
         assert.ok(doc.includes('懶豆筆記'))
         assert.ok(doc.includes('href="/about"><span class="brand-word">i-design</span></a>'))
-        assert.ok(new RegExp('<h1[^>]*>' + article.headline.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</h1>').test(doc))
+        assert.ok(
+          new RegExp(
+            '<h1[^>]*>' + article.headline.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</h1>',
+          ).test(doc),
+        )
         assert.equal(article.articleSection, '知識專欄')
       }
       assert.equal(article.image, image)
@@ -320,6 +330,8 @@ test('site navigation reaches all pages and service cards describe destinations'
   for (const [, slug] of readFileSync('dist/sitemap.xml', 'utf8').matchAll(
     /<loc>https:\/\/www\.i-design\.app(\/[^<]+)<\/loc>/g,
   )) {
+    // The pilot is discoverable via sitemap only until the public launch.
+    if (slug === '/tools/website-audit') continue
     if (slug === '/privacy' || slug === '/terms') {
       assert.ok(html.split('<footer')[1].includes('href="' + slug + '"'))
       continue
@@ -476,9 +488,11 @@ test('early analytics calls remain queued until both external scripts can start'
 test('each public URL has one valid modification date matching its content record', () => {
   const pages = JSON.parse(readFileSync('scripts/pages.json', 'utf8'))
   const dates = Object.fromEntries(
-    [...readFileSync('src/content/articleDates.ts', 'utf8').matchAll(
-      /'([^']+)': \{ published: '([\d-]+)', modified: '([\d-]+)' \}/g,
-    )].map(([, path, , modified]) => [path, modified]),
+    [
+      ...readFileSync('src/content/articleDates.ts', 'utf8').matchAll(
+        /'([^']+)': \{ published: '([\d-]+)', modified: '([\d-]+)' \}/g,
+      ),
+    ].map(([, path, , modified]) => [path, modified]),
   )
   const xml = readFileSync('dist/sitemap.xml', 'utf8')
   const entries = [...xml.matchAll(/<loc>([^<]+)<\/loc><lastmod>([\d-]+)<\/lastmod>/g)]
@@ -512,8 +526,35 @@ test('home sections are sequential and the checklist starts at its first task', 
   ].map((m) => m[1])
   assert.deepEqual(markers, ['01', '02', '03', '04', '05', '06', '07', '08', '09'])
   assert.match(html, /<h2[^>]*>你可能想問<\/h2>/)
-  assert.match(
-    readFileSync('dist/tools/website-checklist.html', 'utf8'),
-    /id="check-start"/,
-  )
+  assert.match(readFileSync('dist/tools/website-checklist.html', 'utf8'), /id="check-start"/)
+})
+
+test('checkup preview and audit submission use separate routes', () => {
+  const preview = readFileSync('dist/tools/website-checkup.html', 'utf8')
+  const audit = readFileSync('dist/tools/website-audit.html', 'utf8')
+  assert.match(preview, /id="checkup"/)
+  assert.match(preview, /上線通知我/)
+  for (const title of [
+    '訪客聯絡方式',
+    '連結與導覽',
+    '搜尋引擎看到的資料',
+    '手機與電腦版面',
+    '上線與速度',
+    '資安基本檢查',
+  ]) {
+    assert.equal(preview.split('<h3>' + title + '</h3>').length - 1, 2, title)
+  }
+  assert.match(preview, /3 項通過、2 項建議確認、1 項需修復/)
+  assert.match(preview, /PageSpeed Insights/)
+  assert.doesNotMatch(preview, /12 秒後收到通知|對照手機與電腦截圖|憑證還有 68 天/)
+  for (const [, path] of readFileSync('dist/sitemap.xml', 'utf8').matchAll(
+    /<loc>https:\/\/www\.i-design\.app(\/[^<]*)<\/loc>/g,
+  )) {
+    if (path === '/tools/website-audit') continue
+    const page = path === '/' ? html : readFileSync('dist' + path + '.html', 'utf8')
+    assert.doesNotMatch(page, /<a [^>]*href="[^"]*\/tools\/website-audit/, path)
+  }
+  assert.doesNotMatch(preview, /id="audit"/)
+  assert.match(audit, /id="audit"/)
+  assert.doesNotMatch(audit, /上線通知|上線通知我|模擬報告/)
 })
