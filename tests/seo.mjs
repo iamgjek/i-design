@@ -145,6 +145,8 @@ test('every public route has unique metadata, working links, GA4 and rendered an
     '/insights/form-spam',
     '/insights/domain-ownership',
     '/insights/ai-search-visibility',
+    '/insights/domain-connected-site-not-opening',
+    '/insights/ai-website-go-live',
     '/insights/automation-checklist',
     '/insights/excel-to-system',
     '/insights/ai-customer-service',

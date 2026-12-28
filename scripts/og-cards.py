@@ -33,6 +33,8 @@ FONT_INDEX = 3  # Noto Sans CJK TC Bold inside the TTC
 EXTRA_CARDS = [
     ("tools-website-checklist-sample", "範例報告", "長什麼樣子？", "八項自查  /  模擬示範", "think"),
     ("insights-ai-search-visibility", "ChatGPT 找不到", "你的品牌？", "AI 搜尋能見度自查", "think"),
+    ("insights-domain-connected-site-not-opening", "網域綁好了", "網站打不開？", "網站自查  /  上線後", "think"),
+    ("insights-ai-website-go-live", "AI 做好的網站", "怎麼正式上線？", "網站自查  /  上線後", "think"),
     # Copy read from the previous card; not present in social.swift.
     ("ai-website-checkup", "客人在哪一步", "停下來了？", "免費自查  /  從搜尋走到收信", "think"),
 ]
