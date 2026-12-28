@@ -12,3 +12,7 @@ Google 使用 GitHub OIDC 短期權杖。Bing 金鑰僅存放於 GitHub Reposito
 - BING_WEBMASTER_API_KEY 使用有權管理 https://www.i-design.app/ 的 Bing Webmaster API 金鑰。
 
 未設定時，對應步驟會列明缺少授權。登入網站管理後台不會授權 Actions。若正式站 Sitemap 或 robots.txt 比對失敗，先核對正式部署及 CDN 回應，再從 main 重跑。IndexNow 獨立依建置結果送出。週報只記錄在 Actions，沒有另外寄信。
+
+## 正式站驗證
+
+GitHub 執行器可能收到 Cloudflare 互動驗證。正式站檢查由 idesign-production-checks 執行，僅接受固定檢查名稱與 sitemap 頁碼，CI 比對建置摘要、頁面數與各頁結果。PRODUCTION_CHECK_TOKEN 和驗證 Worker 的 CHECK_TOKEN 必須一致。驗證服務由管理員獨立部署，更新檢查邏輯時執行 `npx wrangler deploy --config wrangler.verify.jsonc --keep-vars`。一般內容變更不必重新部署驗證服務。

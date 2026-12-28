@@ -1,7 +1,6 @@
 // Fixed production assertions only. No caller-supplied destination, headers or body.
 import { siteChecks } from './site-assertions.mjs'
 import { redirects } from './redirect-cases.mjs'
-import pages from './pages.json'
 import assert from 'node:assert/strict'
 import { timingSafeEqual, createHash } from 'node:crypto'
 const base = new URL('https://www.i-design.app/')
@@ -23,9 +22,9 @@ export default {
       request,
       production: true,
     })
-    const paths = Object.keys(pages)
+    let paths
     try {
-      if (op === 'discovery') {
+      if (op === 'discovery' || /^page-\d{1,3}$/.test(op)) {
         const map = await request('/sitemap.xml')
         assert.equal(map.status, 200)
         checkIndex(map, '/sitemap.xml')
@@ -33,13 +32,21 @@ export default {
         const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, raw]) => {
           const u = new URL(raw)
           assert.equal(u.origin, base.origin)
+          assert.ok(
+            /^\/[a-z0-9/-]*$/.test(u.pathname) &&
+              !u.pathname.startsWith('//') &&
+              !u.pathname.startsWith('/api/'),
+          )
           return u.pathname
         })
-        assert.deepEqual(urls.sort(), paths.sort())
-        const robots = await request('/robots.txt')
-        assert.equal(robots.status, 200)
-        assert.ok((await robots.text()).includes('Sitemap: ' + base + 'sitemap.xml'))
-        return Response.json({ ok: true, digest: hash(xml), count: urls.length })
+        paths = urls.sort()
+        assert.ok(paths.includes('/tools/website-audit'))
+        if (op === 'discovery') {
+          const robots = await request('/robots.txt')
+          assert.equal(robots.status, 200)
+          assert.ok((await robots.text()).includes('Sitemap: ' + base + 'sitemap.xml'))
+          return Response.json({ ok: true, digest: hash(xml), count: urls.length })
+        }
       }
       if (op === 'routes') {
         const check = await request('/api/checkup')

@@ -30,7 +30,7 @@ export async function discovery() {
   return result.count
 }
 async function full() {
-  const paths = Object.keys(JSON.parse(readFileSync('scripts/pages.json', 'utf8')))
+  const paths = Object.keys(JSON.parse(readFileSync('scripts/pages.json', 'utf8'))).sort()
   assert.equal(await discovery(), paths.length)
   const nonces = new Set()
   let next = 0
