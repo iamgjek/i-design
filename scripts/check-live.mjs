@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 const hash = (value) => createHash('sha256').update(value).digest('hex')
-async function verify(op) {
+async function verify(op, attempt = 0) {
   const key = process.env.PRODUCTION_CHECK_TOKEN
   assert.ok(key, 'Missing production check token')
   const r = await fetch('https://idesign-production-checks.iamgjek.workers.dev/' + op, {
@@ -14,6 +14,10 @@ async function verify(op) {
     headers: { Authorization: 'Bearer ' + key },
   })
   const result = await r.json().catch(() => ({}))
+  if (op === 'redirects' && r.status === 202 && result.pending && attempt < 16) {
+    await new Promise((resolve) => setTimeout(resolve, 12000))
+    return verify(op, attempt + 1)
+  }
   assert.ok(
     r.ok && result.ok === true,
     op + ' HTTP ' + r.status + ' ' + (result.code || '') + ' ' + (result.status || ''),

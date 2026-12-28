@@ -4,5 +4,8 @@
   "compatibility_date": "2026-12-21",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "preview_urls": false
+  "preview_urls": false,
+  "services": [{"binding":"SITE","service":"i-design-production"}],
+  "kv_namespaces":[{"binding":"CHECK_RESULTS","id":"a11439efbd664d5bab37a10de39b4599"}],
+  "triggers":{"crons":["* * * * *"]}
 }
