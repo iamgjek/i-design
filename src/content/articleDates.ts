@@ -16,6 +16,8 @@ export const articleDates: Record<string, { published: string; modified: string 
   '/cases/website-from-zero': { published: '2026-12-20', modified: '2026-12-20' },
   '/insights/ai-customer-service': { published: '2026-12-17', modified: '2026-12-18' },
   '/insights/ai-search-visibility': { published: '2026-12-22', modified: '2026-12-22' },
+  '/insights/ai-website-go-live': { published: '2026-12-28', modified: '2026-12-28' },
+  '/insights/domain-connected-site-not-opening': { published: '2026-12-28', modified: '2026-12-28' },
   '/insights/ai-site-google': { published: '2026-12-20', modified: '2026-12-20' },
   '/insights/automation-checklist': { published: '2026-12-17', modified: '2026-12-18' },
   '/insights/daily-excel-report': { published: '2026-12-18', modified: '2026-12-18' },

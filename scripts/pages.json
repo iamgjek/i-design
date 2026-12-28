@@ -12,7 +12,7 @@
     "date": "2026-12-28"
   },
   "/website-services": {
-    "hash": "41f4c028f171db0eecc0c19d1c7073155516465a73d9a7e7a12d74afb11f0a61",
+    "hash": "da3a078d9818cc0ec4c741c2c561742088840163d4247892299ed226fec88500",
     "date": "2026-12-28"
   },
   "/workflow-assessment": {
@@ -48,11 +48,11 @@
     "date": "2026-12-28"
   },
   "/ai-website-rescue": {
-    "hash": "f96e4c378f00b4343f67f92c8c9260d3fb1a09a244857a2b6971b32689f23751",
+    "hash": "9ed24e201ab5071e0b0fc14412316ac83589f57dbfffb622f8ac76cf531e7c9e",
     "date": "2026-12-28"
   },
   "/website-deployment": {
-    "hash": "93c7d43382d9c1faa3a042ed6859bb65e77050c1920d1a8efe4d97f205dd9453",
+    "hash": "d3d719aa47c4840a808642ba592a5a92316a51d21cfeb0660a7cde844e943495",
     "date": "2026-12-28"
   },
   "/website-migration": {
@@ -112,11 +112,11 @@
     "date": "2026-12-28"
   },
   "/cases/ai-website-inquiry": {
-    "hash": "f32a83cef0fffce1116e7006c295e4734978904523751c1c2ad0000bf0ea7d5e",
+    "hash": "d7146400881589a43e32976f5e26ff756b91396d5c07bb9952ac5b3d4848df87",
     "date": "2026-12-28"
   },
   "/cases/website-from-zero": {
-    "hash": "76ac568e969a2952021bfbcfb9972cc9ee6a54582f92c938c0080f7a56bb7800",
+    "hash": "6c2c077ce400b65113264fc8f30e9c9a219e490c4938d469a564a58b622b8fcb",
     "date": "2026-12-28"
   },
   "/cases/shopee2multi": {
@@ -156,7 +156,7 @@
     "date": "2026-12-28"
   },
   "/insights": {
-    "hash": "a7daa9f73f7cfc7b59aca89b0a735cf031b1dda469d5a4ac1cca4349639d4719",
+    "hash": "9e8572c2e860bfe84756228d4a60af1ea176ded8cdd70276073e71530f41abe2",
     "date": "2026-12-28"
   },
   "/insights/ai-site-google": {
@@ -181,6 +181,14 @@
   },
   "/insights/ai-search-visibility": {
     "hash": "658f5034e346370c7f24d784445181367ec2074084652b44c544283b68f9dc9e",
+    "date": "2026-12-28"
+  },
+  "/insights/domain-connected-site-not-opening": {
+    "hash": "58b9fdea7190a0d95fab80ab5a4b4170f2f35074aac72456aaa1854455373d72",
+    "date": "2026-12-28"
+  },
+  "/insights/ai-website-go-live": {
+    "hash": "0e322d7e2a110b4f91aac747ceb233a2e167869958f96b00c7ab39e24b7c213d",
     "date": "2026-12-28"
   },
   "/insights/automation-checklist": {
