@@ -14,7 +14,7 @@
     "format": "prettier --write src api shared worker scripts tests/*.js tests/*.mjs vite.config.ts wrangler.jsonc",
     "test": "node --test tests/*.test.js",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
-    "test:e2e": "python3 tests/check.py",
+    "test:e2e": "python3 tests/check.py && python3 tests/design.py",
     "build:cloudflare": "npm run build && node scripts/cloudflare-build.mjs",
     "build:cloudflare:production": "npm run build && node scripts/cloudflare-build.mjs --production",
     "cloudflare:dev": "npx --yes wrangler@4.176.0 dev --local",

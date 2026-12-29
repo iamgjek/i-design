@@ -1,9 +1,10 @@
-import { sampleReport } from './hubs'
+import { sampleReport, websiteAudit } from './hubs'
 import { sourceName } from '../../shared/sources.js'
 
 // Public navigation labels may differ from the short labels in contact notifications.
 const labels: Record<string, string> = {
   '/about': '關於我',
+  [websiteAudit]: '網站自動巡檢',
   [sampleReport.path]: sampleReport.name,
 }
 

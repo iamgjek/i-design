@@ -1,5 +1,6 @@
 """Check every prerendered route, including 404, on mobile and desktop Chrome."""
 import os
+import traceback
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -17,6 +18,8 @@ def serve(route):
     if not route.request.url.startswith(ORIGIN):
         return route.fulfill(body='', content_type='text/css')
     path = urlsplit(route.request.url).path
+    if path == '/api/checkup/status' and route.request.method == 'GET':
+        return route.fulfill(json={'full': False})
     route.fulfill(path=PAGES.get(path, DIST / path.lstrip('/')))
 
 
@@ -84,7 +87,7 @@ def inspect(page, path, widths):
             const eyebrow = rect(tool.querySelector('small'))
             const expected = Math.min(width * .86, 1180)
             if (Math.abs(rect(tool).width - expected) > 1 ||
-                Math.abs(rect(panel).width - Math.min(expected, 880)) > 1 ||
+                Math.abs(rect(panel).width - (location.pathname === '/tools/website-checkup' ? expected : Math.min(expected, 880))) > 1 ||
                 Math.abs(rect(panel).top - rect(tool).bottom - 40) > 1)
               issues.push('tool panel geometry')
             if (Math.abs(parseFloat(getComputedStyle(heading).fontSize) -
@@ -144,7 +147,12 @@ def inspect(page, path, widths):
             })"""), width
             if width in (402, 1440):
                 page.screenshot(path=OUT / f'about-meta-{width}.png')
-        if path.startswith('/tools') and path != '/tools/website-checklist':
+        if path in ('/tools/website-audit', '/tools/website-checkup'):
+            form = page.locator('form#audit' if path.endswith('audit') else 'form#checkup')
+            button = form.locator('button')
+            assert button.count() == 1 and button.is_visible()
+            assert button.evaluate('el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth + 1'), width
+        elif path.startswith('/tools') and path != '/tools/website-checklist':
             actions = page.locator('[data-tool-actions]')
             assert actions.count() == 1 and actions.locator('.cta').count() == 1
             assert actions.locator('a,button').evaluate_all("""els => els.every(el =>
@@ -172,7 +180,11 @@ def inspect(page, path, widths):
         assert page.locator('main h2').count()
         if path != '/tools':
             reading = page.locator('[data-section]').filter(has_text='延伸閱讀與相關服務')
-            assert reading.locator('a').count() >= 2
+            if path in ('/tools/website-checkup', '/tools/website-audit'):
+                target = '/tools/website-checklist' + ('/sample' if path.endswith('checkup') else '')
+                assert reading.locator(f'a[href="{target}"]').count() == 1
+            else:
+                assert reading.locator('a').count() >= 2
             assert page.locator('[data-section]').last.locator('h2').inner_text() == '其他免費工具'
             reading.evaluate('el => scrollBy(0, el.getBoundingClientRect().top - 120)')
             page.screenshot(path=OUT / f'{path.split("/")[-1]}-links-{width}.png')
@@ -252,8 +264,8 @@ if __name__ == '__main__':
                 try:
                     for issue in inspect(page, slug, widths):
                         errors.append((slug, issue))
-                except Exception as exc:
-                    errors.append((slug, widths, str(exc)[:300]))
+                except Exception:
+                    errors.append((slug, widths, traceback.format_exc(limit=2)[-500:]))
             page.close()
             print(len(PAGES), 'pages at', widths, 'errors:', len(errors), flush=True)
         browser.close()
