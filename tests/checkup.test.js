@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
-import { publicPage, contactKind } from '../worker/audit.js'
+import { publicPage, contactKind, responseTimes } from '../worker/audit.js'
 import { reserve, consume, checkup, capacity } from '../worker/checkup.js'
 
 function fixture() {
@@ -502,4 +502,105 @@ test('daily queue runs 20 independent reports, splits links, and refuses applica
     20,
   )
   assert.equal(await apply(21), null)
+})
+
+test('speed samples share the entry URL, ignore failed responses and stop at throttling', async (t) => {
+  const url = new URL('https://example.org/')
+  const statuses = [200, 200, 503, 200, 429]
+  const fetcher = t.mock.method(globalThis, 'fetch', async (href, options) => {
+    assert.equal(href, url.href)
+    assert.equal(options.method, 'GET')
+    return new Response('ok', {
+      status: statuses.shift(),
+      headers: { 'content-type': 'text/html' },
+    })
+  })
+  const times = [0, 800, 900, 1000, 0, 250, 300, 1300, 0, 100]
+  const run = () => responseTimes(url, url, 5000, () => times.shift())
+  assert.deepEqual(await run(), { samples: [5000, 800, 100], elapsed: 800 })
+  assert.deepEqual(await run(), { samples: [5000, 1000], elapsed: 3000 })
+  assert.deepEqual(await run(), { samples: [5000], elapsed: null })
+  assert.equal(fetcher.mock.callCount(), 5)
+})
+
+test('report explains CTA position and specific layout issues independently of response speed', () => {
+  const base = {
+    url: 'https://example.org/',
+    flags: { email: true },
+    missing: [],
+    links: [],
+    elapsed: 800,
+    samples: [5000, 800, 100],
+  }
+  const view = { width: 375, scroll: 375, anchors: [] }
+  const desktop = { ...view, width: 1440, scroll: 1440, placement: 'below' }
+  const views = [{ ...view, placement: 'menu' }, desktop]
+  const ok = report({ ...base, views })
+  for (const body of [ok.html, ok.text]) {
+    assert.match(body, /收合選單/)
+    assert.match(body, /首屏下方/)
+    assert.match(body, /中位數 0.80 秒/)
+    assert.doesNotMatch(body, /建議複測/)
+  }
+  assert.match(ok.text, /04 手機與電腦版面　抽查通過/)
+  const unknown = report({ ...base, views: [view, desktop], elapsed: null, samples: [5000] })
+  assert.match(unknown.text, /已找到聯絡方式，但未辨識到聯絡按鈕/)
+  assert.match(unknown.text, /05 上線與速度　未完成/)
+  assert.doesNotMatch(unknown.text, /訪客可能需要等待|實測 0.00/)
+  const problem = report({
+    ...base,
+    views: [
+      { ...view, cta: { label: '聯絡', width: 36, height: 19, clear: false, disabled: true } },
+      desktop,
+    ],
+    elapsed: 801,
+    samples: [801, 300, 1302],
+  })
+  assert.match(problem.text, /手機「聯絡」待確認.*36 × 19.*遮住.*停用.*尺寸偏小/)
+  assert.match(problem.text, /05 上線與速度　建議複測/)
+  const escaped = report({
+    ...base,
+    views: [
+      { ...view, cta: { label: '<b>聯絡</b>', width: 24, height: 24, clear: false } },
+      desktop,
+    ],
+  })
+  assert.doesNotMatch(escaped.html, /<b>聯絡<\/b>/)
+  assert.match(escaped.html, /&lt;b&gt;聯絡/)
+})
+
+test('extra samples reject changed destinations and timeouts without losing page data', async (t) => {
+  const page = new URL('https://example.org/')
+  let calls = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++
+    if (calls === 1) return Response.redirect('https://example.org/other')
+    if (calls === 2) return new Response('other', { headers: { 'content-type': 'text/html' } })
+    throw new DOMException('timeout', 'TimeoutError')
+  })
+  assert.deepEqual(await responseTimes(page, page, 740), { elapsed: null, samples: [740] })
+  assert.equal(calls, 3)
+})
+
+test('layout summary names the device and distinguishes overflow, images and the 24 px boundary', () => {
+  const view = {
+    width: 375,
+    scroll: 375,
+    anchors: [],
+    cta: { label: '聯絡', width: 24, height: 24, clear: true },
+  }
+  const desktop = { ...view, width: 1440, scroll: 1440 }
+  const run = (extra) =>
+    report({
+      url: 'https://example.org/',
+      flags: { email: true },
+      links: [],
+      missing: [],
+      elapsed: 500,
+      views: [{ ...view, ...extra }, desktop],
+    }).text
+  assert.match(run({}), /04 手機與電腦版面　抽查通過/)
+  assert.match(run({ cta: { ...view.cta, height: 23 } }), /手機「聯絡」待確認.*尺寸偏小/)
+  assert.match(run({ scroll: 410 }), /手機 · 375 px超出螢幕.*410 px/)
+  assert.match(run({ images: 2 }), /手機圖片顯示待確認.*2 張圖片載入失敗/)
 })
