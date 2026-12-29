@@ -557,7 +557,7 @@ test('report explains CTA position and specific layout issues independently of r
     samples: [801, 300, 1302],
   })
   assert.match(problem.text, /手機「聯絡」待確認.*36 × 19.*遮住.*停用.*尺寸偏小/)
-  assert.match(problem.text, /05 上線與速度　建議複測/)
+  assert.match(problem.text, /05 上線與速度　接近目標/)
   const escaped = report({
     ...base,
     views: [
@@ -763,4 +763,55 @@ test('close failure keeps the full hold and does not discard successful views or
   )
   assert.match(JSON.stringify(logs), /checkup_browser_close_failed/)
   assert.doesNotMatch(JSON.stringify(logs), /private data|example.com|https:|@/)
+})
+
+test('V1.1.4 uses the unrounded median for speed status, totals and both mail formats', () => {
+  const base = {
+    url: 'https://example.com/',
+    flags: { email: true, title: true, description: true },
+    meta: { canonical: 'https://example.com/' },
+    links: [{ path: '/contact/', status: '正常' }],
+    missing: [],
+    views: [375, 1440].map((width) => ({
+      width,
+      scroll: width,
+      h1: true,
+      placement: 'menu',
+      anchors: [],
+    })),
+  }
+  for (const [elapsed, status, samples] of [
+    [800, '正常', [900, 800, 100]],
+    [800.5, '接近目標', [800, 801]],
+    [801, '接近目標', [400, 801, 1580]],
+    [847, '接近目標', [2271, 847, 169]],
+    [1000, '接近目標', [2000, 1000, 99]],
+    [1000.5, '建議複測', [1000, 1001]],
+    [1001, '建議複測', [2000, 1001, 98]],
+    [null, '未完成', [2000]],
+  ]) {
+    const { html, text } = report({ ...base, elapsed, samples })
+    const slow = status === '建議複測'
+    const incomplete = elapsed === null
+    const passed = slow || incomplete ? 5 : 6
+    assert.ok(text.includes('05 上線與速度　' + status))
+    assert.ok(
+      text.includes(
+        passed +
+          '項通過　' +
+          Number(slow) +
+          '項建議確認　0項需修復　' +
+          Number(incomplete) +
+          '項未完成',
+      ),
+    )
+    assert.ok(html.includes('>' + passed + '</b><br>項通過'))
+    for (const body of [html, text]) {
+      assert.equal(body.includes('訪客可能需要等待'), slow)
+      assert.equal(body.includes('本次六項抽查均通過'), passed === 6)
+      assert.equal(body.includes('本次略高於目標'), status === '接近目標')
+      if (elapsed === 847) assert.match(body, /2.271 秒、0.847 秒、0.169 秒.*中位數 0.847 秒/)
+      if (elapsed % 1) assert.ok(body.includes(elapsed / 1000 + ' 秒'))
+    }
+  }
 })
