@@ -130,6 +130,17 @@
   color: var(--cream);
   font-weight: 700;
 }
+.audit .reapply {
+  display: block;
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  color: var(--cream);
+  background: var(--ink);
+  text-align: center;
+  font-weight: 700;
+}
+.audit .reapply:hover,
 .row button:hover {
   background: var(--orange-text);
 }

@@ -30,7 +30,7 @@ function findings({ flags, links, missing, url, entry, elapsed, meta = {}, views
     ['phone', '電話'],
     ['line', 'LINE'],
   ]) {
-    if (views.some((v) => v[key])) {
+    if (flags[key] || views.some((v) => v[key])) {
       const invalid = views.some((v) =>
         key === 'email' ? v.invalidEmail : key === 'line' && v.invalidLine,
       )
@@ -41,6 +41,9 @@ function findings({ flags, links, missing, url, entry, elapsed, meta = {}, views
       ])
     }
   }
+  if (flags.emailText && !flags.email && !views.some((v) => v.email))
+    contacts.push(['Email 文字', '頁面文字中找到信箱格式，未驗證能否收信。', '已找到'])
+  const unmeasured = !views.length && !contacts.length
   const anchors = new Map()
   const labels = new Map([
     ['#main-content', '主要內容'],
@@ -93,10 +96,22 @@ function findings({ flags, links, missing, url, entry, elapsed, meta = {}, views
   return [
     [
       '訪客聯絡方式',
-      contacts.length && !contacts.some((c) => c[2] === check) ? '已找到' : check,
+      unmeasured
+        ? '未完成'
+        : contacts.length && !contacts.some((c) => c[2] === check)
+          ? '已找到'
+          : check,
       contacts.length
         ? contacts
-        : [['聯絡入口', '沒有辨識到常見的表單、Email、電話或 LINE 連結。', check]],
+        : unmeasured
+          ? [
+              [
+                '聯絡入口',
+                '靜態頁面未辨識到聯絡方式，瀏覽器未完成檢查，無法判斷動態內容。',
+                '未完成',
+              ],
+            ]
+          : [['聯絡入口', '沒有辨識到常見的表單、Email、電話或 LINE 連結。', check]],
       '本次未送出表單或寄信測試收件。',
     ],
     [
@@ -228,7 +243,8 @@ export function report(result, date = taipeiDate()) {
   const broken = result.links.filter((link) => link.status === '找不到頁面')
   const passed = rows.filter(([, status]) => /正常|通過|已找到/.test(status)).length
   const failed = Number(broken.length > 0)
-  const review = 6 - passed - failed
+  const incomplete = rows.filter(([, status]) => status === '未完成').length
+  const review = rows.length - passed - failed - incomplete
   const views = result.views || []
   const steps = []
   if (views.some((v) => v.cta && (!v.cta.clear || v.cta.disabled)))
@@ -241,7 +257,7 @@ export function report(result, date = taipeiDate()) {
       '搜尋可能找不到這一頁',
       '若這是公開服務頁，請確認第 03 項禁止收錄設定是否符合預期。',
     ])
-  if (rows[3][1] !== '抽查通過' && !views.some((v) => v.cta && (!v.cta.clear || v.cta.disabled)))
+  if (rows[3][1] === '待確認' && !views.some((v) => v.cta && (!v.cta.clear || v.cta.disabled)))
     steps.push([
       '確認訪客看到的畫面',
       views.some((v) => v.images)
@@ -258,15 +274,24 @@ export function report(result, date = taipeiDate()) {
     ? '發現 ' + broken.length + ' 個連結找不到頁面'
     : review
       ? '網站可開啟，還有 ' + review + ' 項建議確認'
-      : '本次六項抽查均通過'
-  const summary = steps.length
-    ? '懶豆建議先處理以下事項，詳細結果見下方檢查紀錄。'
-    : '懶豆提醒你，網站更新後記得再檢查一次。'
+      : incomplete
+        ? '網站可開啟，部分檢測未完成'
+        : '本次六項抽查均通過'
+  const summary =
+    (incomplete ? '本次有 ' + incomplete + ' 項檢測未完成，不計入網站問題。' : '') +
+    (steps.length
+      ? '懶豆建議先處理以下事項，詳細結果見下方檢查紀錄。'
+      : incomplete
+        ? '請稍後重新巡檢。'
+        : '懶豆提醒你，網站更新後記得再檢查一次。')
+  if (!steps.length && incomplete)
+    steps.push(['稍後再試', '瀏覽器未完成檢測，暫時無法判斷完整結果。'])
   if (!steps.length) steps.push(['最後確認收件', '請親自送出一筆測試詢問，確認通知有送達。'])
   const scores = [
     [passed, '項通過', '#246249', 'pass'],
     [review, '項建議確認', '#9e3f18', 'accent'],
     [failed, '項需修復', '#594637', 'muted'],
+    [incomplete, '項未完成', '#645649', 'muted'],
   ]
   const subject = '【i-design】' + hostname + ' 網站巡檢報告'
   const text = [

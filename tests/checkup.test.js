@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
-import { publicPage } from '../worker/audit.js'
+import { publicPage, contactKind } from '../worker/audit.js'
 import { reserve, consume, checkup, capacity } from '../worker/checkup.js'
 
 function fixture() {
@@ -119,7 +119,7 @@ test('support confirmation respects browser availability and cannot be forged by
   assert.equal(await checkup(env, request, 'ip', 'https://www.i-design.app'), 200)
   const message = JSON.parse(mail.mock.calls[1].arguments[1].body)
   assert.deepEqual(message.to, [request.email])
-  const confirm = message.text.split('#confirm=')[1]
+  const confirm = message.text.split('#confirm=')[1].split('\n')[0]
   sql.exec('INSERT INTO checkup_pause VALUES (1,unixepoch()+120)')
   assert.equal(await checkup(env, { confirm }), 'daily_limit')
   assert.equal(sql.prepare('SELECT count(*) AS n FROM checkup_jobs').get().n, 0)
@@ -152,7 +152,14 @@ test('verification email only goes to the requested address before any website a
   assert.match(html, /prefers-color-scheme: dark/)
   assert.doesNotMatch(html, /#fff4de|✳/i)
   assert.ok(html.includes('連結有效 15 分鐘'))
-  assert.ok(html.includes('href="' + text.split('\n').at(-1) + '"'))
+  assert.ok(
+    html.includes('href="' + text.split('\n').find((line) => line.includes('#confirm=')) + '"'),
+  )
+  assert.match(
+    html,
+    /href="https:\/\/www\.i-design\.app\/tools\/website-audit"[^>]*>重新申請免費巡檢/,
+  )
+  assert.ok(text.endsWith('重新申請免費巡檢　https://www.i-design.app/tools/website-audit'))
   assert.ok(!html.includes('再次免費巡檢'))
   assert.match(calls[0].body.text, /website-audit#confirm=[a-f0-9-]{36}/)
   sql.close()
@@ -192,6 +199,54 @@ test('skip Bcc only for support and configured shared inbox', () => {
   assert.equal(needsCopy('Alias@i-design.app', 'alias@i-design.app'), false)
   assert.equal(needsCopy('other@i-design.app', 'alias@i-design.app'), true)
   assert.equal(needsCopy('client@example.com'), true)
+})
+
+test('V1.1.1 detects static channels independently of link sampling', () => {
+  for (const [href, expected] of [
+    ['MAILTO:qa@example.com?subject=hello', 'email'],
+    ['tel:+886-2-12345678', 'phone'],
+    ['https://lin.ee/abc', 'line'],
+    ['https://line.me/R/ti/p/@example', 'line'],
+    ['https://line.me/ti/p/abc', 'line'],
+    ['https://lin.ee.example.com/abc', undefined],
+    ['https://line.me/R/msg/text/?share', undefined],
+    ['mailto:broken', undefined],
+    ['tel:', undefined],
+    ['https://lin.ee/', undefined],
+  ])
+    assert.equal(contactKind(href), expected, href)
+})
+
+test('V1.1.1 counts incomplete checks separately and retains static contact evidence', () => {
+  const base = {
+    url: 'https://example.com/',
+    flags: { title: true, description: true, h1: true },
+    meta: { canonical: 'https://example.com/' },
+    links: [{ path: '/contact/', status: '正常' }],
+    missing: [],
+    elapsed: 400,
+  }
+  for (const flags of [{ email: true, line: true, phone: true }, { emailText: true }]) {
+    const { text, html } = report({ ...base, flags: { ...base.flags, ...flags } })
+    assert.match(text, /5項通過　0項建議確認　0項需修復　1項未完成/)
+    assert.match(text, /01 訪客聯絡方式　已找到/)
+    assert.match(text, /04 手機與電腦版面　未完成/)
+    assert.match(html, /項未完成/)
+    assert.match(text, flags.emailText ? /Email 文字/ : /LINE 連結/)
+    if (flags.phone) assert.match(text, /電話 連結/)
+    for (const body of [text, html])
+      assert.doesNotMatch(body, /六項抽查均通過|客戶找得到你嗎|確認訪客看到的畫面/)
+  }
+  const unknown = report(base)
+  assert.match(unknown.text, /4項通過　0項建議確認　0項需修復　2項未完成/)
+  assert.match(unknown.text, /01 訪客聯絡方式　未完成/)
+  const mixed = report({
+    ...base,
+    flags: { email: true, line: true },
+    missing: ['Content-Security-Policy'],
+    elapsed: 1840,
+  })
+  assert.match(mixed.text, /2項通過　3項建議確認　0項需修復　1項未完成/)
 })
 
 test('report lists real checks and distinguishes unmeasured data', () => {

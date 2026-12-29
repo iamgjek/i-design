@@ -103,7 +103,8 @@ export async function checkup(env, data, ip, origin) {
     return 400
   const token = await reserve(env, ip, address, page)
   if (!token) return (await full(env.CHECKUP_DB)) ? 'daily_limit' : 429
-  const link = origin + '/tools/website-audit#confirm=' + token
+  const applyUrl = origin + '/tools/website-audit'
+  const link = applyUrl + '#confirm=' + token
   await deliver(env, address, 'verify-' + token, {
     subject: '【i-design】確認你的網站巡檢申請',
     html: mailLayout({
@@ -116,13 +117,15 @@ export async function checkup(env, data, ip, origin) {
         description: '開啟頁面後，按下「確認並開始巡檢」即可。連結只能使用一次。',
         href: link,
         button: '前往確認巡檢',
-        helpHtml: '如果你沒有申請，請忽略這封信。未經確認，巡檢不會開始。',
+        helpHtml: `連結過期？<a href="${applyUrl}" style="color:#903615;font-weight:bold;text-decoration:underline">重新申請免費巡檢</a><br>如果你沒有申請，請忽略這封信。未經確認，巡檢不會開始。`,
         note: '請勿轉寄這封驗證信。若連結已過期，請回到巡檢頁重新申請。',
       },
     }),
     text:
       '請在 15 分鐘內開啟連結，按下「確認並開始巡檢」。報告將寄到此信箱，客服會留存副本。若你沒有申請，請忽略此信。\n' +
-      link,
+      link +
+      '\n\n連結過期？重新申請免費巡檢　' +
+      applyUrl,
   })
   return 200
 }

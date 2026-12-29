@@ -44,6 +44,21 @@ async function requestPage(page, method, signal) {
   throw Error('redirect')
 }
 
+// Store presence only. Never fetch contact links or put addresses in the report.
+export function contactKind(href) {
+  const value = href?.trim()
+  if (!value || value.length > 2048) return
+  if (/^mailto:[^@\s?#]+@[^@\s?#]+\.[a-z]{2,63}(?:\?|$)/i.test(value)) return 'email'
+  if (/^tel:\+?[\d(). -]+(?:;ext=\d+)?$/i.test(value) && value.replace(/\D/g, '').length >= 6)
+    return 'phone'
+  if (
+    /^https:\/\/(?:lin\.ee\/[\w-]+|line\.me\/(?:R\/)?(?:ti\/p|oaMessage)\/[^/?#\s]+)(?:[/?#]|$)/i.test(
+      value,
+    )
+  )
+    return 'line'
+}
+
 async function inspect(response, url) {
   const headers = response.headers
   const flags = {
@@ -55,7 +70,21 @@ async function inspect(response, url) {
   const links = new Map()
   const seen = new Set()
   let title = ''
+  let skipText = 0
+  let tail = ''
   const parser = new HTMLRewriter()
+    .on('body', {
+      text(chunk) {
+        if (skipText || flags.emailText) return
+        const value = tail + chunk.text
+        if (
+          value.includes('@') &&
+          /[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,63}\b/i.test(value)
+        )
+          flags.emailText = true
+        tail = chunk.lastInTextNode ? '' : value.slice(-320)
+      },
+    })
     .on('meta[name]', {
       element(el) {
         if (
@@ -72,8 +101,10 @@ async function inspect(response, url) {
     })
     .on('a[href]', {
       element(el) {
-        if (links.size >= 24) return
         const href = el.getAttribute('href')
+        const kind = contactKind(href)
+        if (kind) flags[kind] = true
+        if (kind || links.size >= 24) return
         if (!href || href.length > 300 || /[?#@]/.test(href) || seen.has(href) || seen.size >= 64)
           return
         seen.add(href)
@@ -89,6 +120,15 @@ async function inspect(response, url) {
         } catch {
           /* Skip malformed links. */
         }
+      },
+    })
+  for (const tag of ['script', 'style', 'template', 'noscript'])
+    parser.on(tag, {
+      element(el) {
+        skipText++
+        el.onEndTag(() => {
+          skipText--
+        })
       },
     })
   for (const [selector, key, attr] of [
