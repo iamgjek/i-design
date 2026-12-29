@@ -10,13 +10,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      # Verify the live site with the trusted base revision before checking out PR code.
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.base_ref == 'main'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.base_ref == 'main'
+        with:
+          node-version: 24
+      - name: Verify live redirects through the production check Worker
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.base_ref == 'main'
+        env:
+          PRODUCTION_CHECK_TOKEN: ${{ secrets.PRODUCTION_CHECK_TOKEN }}
+        run: node scripts/check-live.mjs --redirects
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - name: Check current public domain redirects
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.base_ref != 'main')
         run: node --test --test-name-pattern='^https?://(www[.])?i-design[.]app/$' tests/redirects.mjs
       - run: npm ci
       - run: npm run check
