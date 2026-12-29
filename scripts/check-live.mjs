@@ -29,7 +29,7 @@ export async function discovery() {
   assert.equal(
     result.digest,
     hash(readFileSync('dist/sitemap.xml', 'utf8').trim()),
-    'Published sitemap differs from build',
+    `Published sitemap differs from build (received ${result.count} URLs, digest ${result.digest})`,
   )
   return result.count
 }

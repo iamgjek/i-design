@@ -54,12 +54,14 @@ jobs:
         continue-on-error: true
         with:
           workload_identity_provider: projects/402695008710/locations/global/workloadIdentityPools/idesign-seo/providers/github
-          service_account: github-search@i-design-518307.iam.gserviceaccount.com
+          service_account: github-seo@i-design-518307.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/webmasters
           create_credentials_file: false
           export_environment_variables: false
       - name: Verify Search Console property
+        id: property
+        continue-on-error: true
         if: steps.google.outcome == 'success'
         env:
           GSC_TOKEN: ${{ steps.google.outputs.access_token }}
@@ -80,7 +82,7 @@ jobs:
         if: steps.current.outputs.ready == 'true'
         env:
           PRODUCTION_CHECK_TOKEN: ${{ secrets.PRODUCTION_CHECK_TOKEN }}
-          GSC_TOKEN: ${{ steps.google.outputs.access_token }}
+          GSC_TOKEN: ${{ steps.property.outcome == 'success' && steps.google.outputs.access_token || '' }}
           BING_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
         run: node scripts/publish-seo.mjs
       - uses: actions/cache/save@v4
@@ -88,5 +90,5 @@ jobs:
         with:
           path: .seo-cache
           key: seo-v2-${{ github.run_id }}-${{ github.run_attempt }}
-      - if: always() && steps.google.outcome == 'failure'
+      - if: always() && (steps.google.outcome == 'failure' || steps.property.outcome == 'failure')
         run: exit 1

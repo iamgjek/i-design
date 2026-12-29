@@ -48,8 +48,8 @@ jobs:
         env:
           PRODUCTION_CHECK_TOKEN: ${{ secrets.PRODUCTION_CHECK_TOKEN }}
         run: |
-          for n in 1 2 3; do
+          for delay in 10 20 40 60 0; do
             node scripts/check-live.mjs && exit 0
-            sleep 10
+            sleep "$delay"
           done
           exit 1
