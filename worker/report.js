@@ -4,13 +4,24 @@ const checkupUrl = homepage + 'tools/website-checkup#checkup'
 const contactUrl = homepage + '?from=checkup#contact'
 const followUp = '輸入同一個網址，對照兩次報告，看看哪些問題已經解決。'
 
-function findings({ flags, links, missing, url, entry, elapsed, meta = {}, views = [] }) {
+const needsLayoutReview = ([, , status]) => status === '待確認' || status === '超出螢幕'
+
+function findings({ flags, links, missing, url, entry, elapsed, samples, meta = {}, views = [] }) {
   const ok = links.filter((link) => link.status === '正常').length
   const secure = url.startsWith('https:')
   const check = '待確認'
   const state = (value) => (value ? '正常' : check)
   const canonical = meta.canonical === url
-  const slow = elapsed > 800
+  const speed = elapsed === null ? '未完成' : elapsed > 800 ? '建議複測' : '正常'
+  const seconds = (ms) => (ms / 1000).toFixed(3).replace(/(\.\d\d)0$/, '$1') + ' 秒'
+  const timing = samples
+    ? [
+        '有效取樣 ' + samples.length + '/3 次（' + samples.map(seconds).join('、') + '）。',
+        elapsed === null
+          ? '不足兩次，無法判讀速度。'
+          : '中位數 ' + seconds(elapsed) + ' · 建議 0.8 秒內',
+      ].join('')
+    : '實測 ' + seconds(elapsed) + ' · 建議 0.8 秒內'
   const contacts = []
   const form = views.find((v) => v.inquiry)?.inquiry
   if (form)
@@ -60,39 +71,52 @@ function findings({ flags, links, missing, url, entry, elapsed, meta = {}, views
   const targets = [...anchors].slice(0, 10)
   const total = links.length + targets.length
   const layout = []
-  let issue = false
   for (const v of views) {
+    const device = v.width === 375 ? '手機' : '電腦'
     const fits = v.scroll <= v.width
-    issue ||= !fits || v.cta?.clear === false
     layout.push([
-      (v.width === 375 ? '手機' : '電腦') + ' · ' + v.width + ' px',
+      device + ' · ' + v.width + ' px',
       '頁面寬度 ' + v.scroll + ' px。',
       fits ? '無橫向溢出' : '超出螢幕',
     ])
-    if (v.images) {
-      issue = true
+    if (v.images)
       layout.push([
-        v.width + ' px 圖片顯示',
+        device + '圖片顯示',
         v.images + ' 張圖片載入失敗，請確認商品或服務圖片。',
         check,
       ])
-    }
+    const name = device + '聯絡入口'
     if (v.cta) {
-      const small = v.cta.width < 24 || v.cta.height < 24
-      issue ||= small || v.cta.disabled
+      const { label, width, height, clear, disabled } = v.cta
+      const reasons = []
+      if (!clear) reasons.push('中心可能被遮住')
+      if (disabled) reasons.push('目前停用')
+      if (width < 24 || height < 24) reasons.push('尺寸偏小，建議寬高各至少 24 px')
       layout.push([
-        '「' + v.cta.label + '」',
-        '首屏按鈕尺寸 ' + v.cta.width + ' × ' + v.cta.height + ' px。',
-        !v.cta.clear
-          ? '可能被遮住'
-          : v.cta.disabled
-            ? '目前停用'
-            : small
-              ? '尺寸偏小'
-              : '中心未遮擋',
+        device + '「' + label + '」',
+        '首屏按鈕尺寸 ' +
+          width +
+          ' × ' +
+          height +
+          ' px。' +
+          (reasons.length ? reasons.join('。') + '。' : ''),
+        reasons.length ? check : '中心未遮擋',
       ])
-    } else layout.push(['首屏聯絡按鈕', '未辨識到可抽查的按鈕，請自行確認。', '未測試'])
+    } else if (v.placement === 'menu') {
+      layout.push([name, '在收合選單中辨識到聯絡連結，未實際展開或點擊。', '選單內'])
+    } else if (v.placement === 'below') {
+      layout.push([name, '聯絡入口位於首屏下方，需捲動查看，未測試點擊。', '首屏下方'])
+    } else {
+      layout.push([
+        name,
+        contacts.length
+          ? '已找到聯絡方式，但未辨識到聯絡按鈕。請確認訪客如何找到入口。'
+          : '未辨識到聯絡入口，請確認是否提供聯絡方式。',
+        check,
+      ])
+    }
   }
+  const issue = layout.some(needsLayoutReview)
   return [
     [
       '訪客聯絡方式',
@@ -161,7 +185,7 @@ function findings({ flags, links, missing, url, entry, elapsed, meta = {}, views
     ],
     [
       '手機與電腦版面',
-      views.length ? (issue || views.some((v) => !v.cta) ? check : '抽查通過') : '未完成',
+      views.length ? (issue ? check : '抽查通過') : '未完成',
       layout,
       views.length
         ? '以瀏覽器模擬兩種視窗寬度，檢查頁面寬度及首屏聯絡按鈕中心。未實際點擊。'
@@ -169,14 +193,10 @@ function findings({ flags, links, missing, url, entry, elapsed, meta = {}, views
     ],
     [
       '上線與速度',
-      slow ? '建議複測' : '正常',
+      speed,
       [
         ['網站入口', entry && entry !== url ? '從 ' + entry + ' 轉到 ' + url : url, '可開啟'],
-        [
-          '收到網站回應',
-          '實測 ' + (elapsed / 1000).toFixed(2) + ' 秒 · 建議 0.8 秒內',
-          slow ? '建議複測' : '正常',
-        ],
+        ['收到網站回應', timing, speed],
         [
           '查看 PageSpeed Insights',
           '可用 PageSpeed Insights 分別測試手機與電腦。',
@@ -219,7 +239,7 @@ function section([title, state, items, note], index) {
   const tone = (value) =>
     /已偵測|正常|通過|可開啟|已找到|中心未遮擋|無橫向溢出|目標存在/.test(value)
       ? ['pass', '#24573a']
-      : /未完成|未測試|另行測試/.test(value)
+      : /未完成|未測試|另行測試|選單內|首屏下方/.test(value)
         ? ['muted', '#645649']
         : ['accent', '#a63d13']
   return `<tr><td style="padding:24px 0;border-top:2px solid #37281e">
@@ -247,8 +267,10 @@ export function report(result, date = taipeiDate()) {
   const review = rows.length - passed - failed - incomplete
   const views = result.views || []
   const steps = []
-  if (views.some((v) => v.cta && (!v.cta.clear || v.cta.disabled)))
-    steps.push(['訪客可能無法按下聯絡按鈕', '請依第 04 項的螢幕寬度，確認按鈕未被遮住或停用。'])
+  if (rows[3][1] === '待確認') {
+    const [name, detail, state] = rows[3][2].find(needsLayoutReview)
+    steps.push([name + (state === '超出螢幕' ? '超出螢幕' : '待確認'), detail])
+  }
   if (broken.length) steps.push(['訪客可能在途中離開', '請先更新第 02 項列出的失效連結。'])
   if (rows[0][1] === '待確認')
     steps.push(['客戶找得到你嗎？', '請核對第 01 項的聯絡入口，用手機送出測試詢問並確認收件。'])
@@ -256,13 +278,6 @@ export function report(result, date = taipeiDate()) {
     steps.push([
       '搜尋可能找不到這一頁',
       '若這是公開服務頁，請確認第 03 項禁止收錄設定是否符合預期。',
-    ])
-  if (rows[3][1] === '待確認' && !views.some((v) => v.cta && (!v.cta.clear || v.cta.disabled)))
-    steps.push([
-      '確認訪客看到的畫面',
-      views.some((v) => v.images)
-        ? '部分圖片載入失敗，請依第 04 項複查。'
-        : '請依第 04 項複查頁面寬度與聯絡入口。',
     ])
   if (rows[1][1] === '待確認' && !broken.length)
     steps.push(['確認導覽', '請逐一開啟主要選單，確認能抵達預期位置。'])
@@ -285,7 +300,15 @@ export function report(result, date = taipeiDate()) {
         ? '請稍後重新巡檢。'
         : '懶豆提醒你，網站更新後記得再檢查一次。')
   if (!steps.length && incomplete)
-    steps.push(['稍後再試', '瀏覽器未完成檢測，暫時無法判斷完整結果。'])
+    steps.push([
+      '稍後再試',
+      '未完成項目為' +
+        rows
+          .filter(([, status]) => status === '未完成')
+          .map(([name]) => name)
+          .join('、') +
+        '。',
+    ])
   if (!steps.length) steps.push(['最後確認收件', '請親自送出一筆測試詢問，確認通知有送達。'])
   const scores = [
     [passed, '項通過', '#246249', 'pass'],
@@ -325,7 +348,7 @@ export function report(result, date = taipeiDate()) {
       .slice(0, 3)
       .map(
         ([label, tip]) =>
-          `<tr><td style="padding:15px 20px;color:#fff8ee;font-size:16px;line-height:26px;border-bottom:1px solid #5a4638"><strong style="color:#ffd284">${label}</strong><br>${tip}</td></tr>`,
+          `<tr><td style="padding:15px 20px;color:#fff8ee;font-size:16px;line-height:26px;border-bottom:1px solid #5a4638"><strong style="color:#ffd284">${escape(label)}</strong><br>${escape(tip)}</td></tr>`,
       )
       .join('')}</table>
     <h2 style="font-size:22px;margin:32px 0 10px">逐項檢查紀錄</h2>

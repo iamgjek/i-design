@@ -1,5 +1,6 @@
 """Verify the optional Turnstile form end-to-end, entirely with mocked endpoints."""
 from pathlib import Path
+from subprocess import check_output
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 
@@ -7,6 +8,26 @@ dist = Path(__file__).resolve().parents[1] / 'dist-cloudflare'
 origin = 'https://standby.example.com'
 with sync_playwright() as p:
     browser = p.chromium.launch()
+    # Run the exact DOM probe used by the remote browser, without external traffic.
+    probe = check_output(['node', '--input-type=module', '-e',
+                          "import {inspectView} from './worker/browser.js'; console.log(inspectView)"],
+                         cwd=dist.parent, text=True)
+    sample = browser.new_page(viewport={'width': 375, 'height': 820})
+    toggle = '<button aria-expanded="false" aria-controls="links">選單</button>'
+    nav = '<nav id="links" hidden><a href="https://example.org/contactme/">Contact Me</a></nav>'
+    link = '<a href="https://example.org/contact">聯絡</a>'
+    for markup, expected in [
+        (toggle + nav, 'menu'),
+        ('<header><button class="menu-toggle" aria-expanded="false">選單</button>' + nav + '</header>', 'menu'),
+        (toggle.replace('links', 'elsewhere') + nav, 'unknown'),
+        (nav, 'unknown'),
+        ('<div style="height:900px"></div>' + link, 'below'),
+        (toggle + nav + link, 'first'),
+        ('<main>沒有入口</main>', 'unknown'),
+    ]:
+        sample.set_content(markup)
+        assert sample.evaluate(probe)['placement'] == expected, expected
+    sample.close()
     page = browser.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
     sent = []
     errors = []

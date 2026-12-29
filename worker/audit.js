@@ -183,6 +183,33 @@ async function inspect(response, url) {
   return { flags, targets, meta }
 }
 
+// Reuse the original GET and stop each extra request after its headers.
+export async function responseTimes(page, finalUrl, first, now = Date.now) {
+  const samples = [first]
+  const signal = AbortSignal.timeout(6500)
+  for (let i = 0; i < 2 && !signal.aborted; i++) {
+    const start = now()
+    try {
+      const { response, url } = await requestPage(page, 'GET', signal)
+      const duration = now() - start
+      await response.body?.cancel()
+      if (response.status === 429 || response.headers.has('cf-mitigated')) break
+      if (
+        response.ok &&
+        url.href === finalUrl.href &&
+        response.headers.get('content-type')?.includes('text/html')
+      )
+        samples.push(duration)
+    } catch {
+      // Preserve the first page's other findings if a later sample fails.
+    }
+  }
+  const sorted = [...samples].sort((a, b) => a - b)
+  const elapsed =
+    sorted.length === 3 ? sorted[1] : sorted.length === 2 ? (sorted[0] + sorted[1]) / 2 : null
+  return { samples, elapsed }
+}
+
 export async function audit(page) {
   const start = Date.now()
   const { response, url } = await requestPage(page, 'GET', AbortSignal.timeout(6500))
@@ -212,7 +239,7 @@ export async function audit(page) {
     url: url.href,
     entry: page.href,
     meta,
-    elapsed,
+    ...(await responseTimes(page, url, elapsed)),
     flags,
     links: [],
     targets: targets.map((t) => t.href),

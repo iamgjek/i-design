@@ -1,3 +1,51 @@
+// Shared with the isolated browser fixtures. This code never opens a menu or clicks a link.
+export const inspectView = `()=>{
+      const anchors=[...new Set(Array.from(document.links).slice(0,300)
+        .filter(a=>a.origin===location.origin && a.pathname===location.pathname && !a.search && a.hash && a.hash.length<=100)
+        .map(a=>a.hash))].slice(0,10).map(h=>[h,!!document.getElementById(h.slice(1))])
+      let cta=null, menu=false, below=false
+      const visible=(el,r)=>r.width>0 && r.height>0 && el.checkVisibility({opacityProperty:true,visibilityProperty:true})
+      const inside=r=>r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth
+      const toggles=Array.from(document.querySelectorAll('button[aria-expanded="false"],[role="button"][aria-expanded="false"]')).slice(0,60).filter(t=>{
+        const r=t.getBoundingClientRect()
+        return visible(t,r) && inside(r) && !t.matches(':disabled,[aria-disabled="true"]')
+      })
+      for(const a of Array.from(document.querySelectorAll('a[href],button')).slice(0,300)){
+        const label=(a.innerText?.trim()||a.getAttribute('aria-label')||'').slice(0,48)
+        if(!/諮詢|談談|聯絡|聯繫|詢問|洽詢|預約|contact|quote/i.test(label) && !/^\\/contact(?:me|-us)?\\/?$/i.test(a.pathname||'')) continue
+        const r=a.getBoundingClientRect()
+        if(!visible(a,r) || !inside(r)){
+          if(visible(a,r) && r.bottom>innerHeight && r.left>=0 && r.right<=innerWidth) {
+            below=true
+            continue
+          }
+          if(a.matches('a[href]') && /^https?:$/.test(a.protocol) && toggles.some(t=>{
+            const id=t.getAttribute('aria-controls')
+            if(id) return document.getElementById(id)?.contains(a)
+            const header=t.closest('header,[role="banner"],[class*="mobile-header"]')
+            return header && header.contains(a) && a.closest('nav,[role="navigation"],[role="menu"]') &&
+              /menu|選單/i.test(t.className+' '+t.getAttribute('aria-label')+' '+t.innerText)
+          })) menu=true
+          continue
+        }
+        cta={label:label||'聯絡',disabled:a.matches(':disabled,[aria-disabled="true"]'),width:Math.round(r.width),height:Math.round(r.height),clear:a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}
+        break
+      }
+      const form=Array.from(document.forms).find(f=>!f.matches('[role=search]') && !f.querySelector('input[type=password],input[type=search]') &&
+        (f.querySelector('textarea,input[type=tel],input[type=email]') && /聯絡|詢問|諮詢|預約|洽詢|留言|contact|message|quote|inquiry/i.test(f.id+' '+f.innerText+' '+f.name) ||
+         f.querySelector('textarea') && f.querySelector('input[type=email],input[type=tel]')))
+      const button=form?.querySelector('button:not([type]),button[type=submit],input[type=submit]')
+      const inquiry=form?{button:!!button,disabled:!!button?.matches(':disabled,[aria-disabled=true]'),required:!!form.querySelector(':required,[aria-required=true]')}:null
+      const emailLinks=Array.from(document.querySelectorAll('a[href^="mailto:"]'))
+      const lineLinks=Array.from(document.querySelectorAll('a[href^="https://line.me/"],a[href^="https://lin.ee/"]'))
+      return {inquiry,h1:!!document.querySelector('h1')?.innerText.trim(),noindex:Array.from(document.querySelectorAll('meta[name]')).some(m=>/^(robots|googlebot)$/i.test(m.name)&&/(^|[, ])(none|noindex)([, ]|$)/i.test(m.content)),
+        invalidEmail:emailLinks.some(a=>!/^mailto:[^@ ?]+@[^@ ?]+[.][^@ ?]+$/i.test(a.href.split('?')[0])),
+        invalidLine:lineLinks.some(a=>a.pathname==='/'),width:innerWidth,scroll:document.documentElement.scrollWidth,anchors,cta,placement:cta?"first":menu?"menu":below?"below":"unknown",
+        forms:document.forms.length,email:!!document.querySelector('a[href^="mailto:"]'),
+        phone:!!document.querySelector('a[href^="tel:"]'),line:!!document.querySelector('a[href^="https://line.me/"],a[href^="https://lin.ee/"]'),
+        images:Array.from(document.images).filter(i=>i.complete&&i.currentSrc&&!i.naturalWidth).length}
+    }`
+
 // The only interpolated value is a JSON string, never executable page content.
 const script = `async ({page}) => {
   const target = new URL(__PAGE__)
@@ -16,33 +64,7 @@ const script = `async ({page}) => {
     const res=await page.goto(target.href,{waitUntil:'domcontentloaded',timeout:4800})
     if(!res?.ok() || new URL(page.url()).origin!==target.origin) throw Error('navigation')
     await page.waitForTimeout(1100)
-    views.push(await page.evaluate(()=>{
-      const anchors=[...new Set(Array.from(document.links).slice(0,300)
-        .filter(a=>a.origin===location.origin && a.pathname===location.pathname && !a.search && a.hash && a.hash.length<=100)
-        .map(a=>a.hash))].slice(0,10).map(h=>[h,!!document.getElementById(h.slice(1))])
-      let cta=null
-      for(const a of Array.from(document.querySelectorAll('a,button')).slice(0,300)){
-        const label=a.innerText?.trim().slice(0,48)
-        if(!label || !/諮詢|談談|聯絡|聯繫|詢問|洽詢|預約|contact|quote/i.test(label)) continue
-        const r=a.getBoundingClientRect()
-        if(!r.width||!r.height||r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth||getComputedStyle(a).visibility==='hidden') continue
-        cta={label,disabled:a.matches(':disabled,[aria-disabled="true"]'),width:Math.round(r.width),height:Math.round(r.height),clear:a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}
-        break
-      }
-      const form=Array.from(document.forms).find(f=>!f.matches('[role=search]') && !f.querySelector('input[type=password],input[type=search]') &&
-        (f.querySelector('textarea,input[type=tel],input[type=email]') && /聯絡|詢問|諮詢|預約|洽詢|留言|contact|message|quote|inquiry/i.test(f.id+' '+f.innerText+' '+f.name) ||
-         f.querySelector('textarea') && f.querySelector('input[type=email],input[type=tel]')))
-      const button=form?.querySelector('button:not([type]),button[type=submit],input[type=submit]')
-      const inquiry=form?{button:!!button,disabled:!!button?.matches(':disabled,[aria-disabled=true]'),required:!!form.querySelector(':required,[aria-required=true]')}:null
-      const emailLinks=Array.from(document.querySelectorAll('a[href^="mailto:"]'))
-      const lineLinks=Array.from(document.querySelectorAll('a[href^="https://line.me/"],a[href^="https://lin.ee/"]'))
-      return {inquiry,h1:!!document.querySelector('h1')?.innerText.trim(),noindex:Array.from(document.querySelectorAll('meta[name]')).some(m=>/^(robots|googlebot)$/i.test(m.name)&&/(^|[, ])(none|noindex)([, ]|$)/i.test(m.content)),
-        invalidEmail:emailLinks.some(a=>!/^mailto:[^@ ?]+@[^@ ?]+[.][^@ ?]+$/i.test(a.href.split('?')[0])),
-        invalidLine:lineLinks.some(a=>a.pathname==='/'),width:innerWidth,scroll:document.documentElement.scrollWidth,anchors,cta,
-        forms:document.forms.length,email:!!document.querySelector('a[href^="mailto:"]'),
-        phone:!!document.querySelector('a[href^="tel:"]'),line:!!document.querySelector('a[href^="https://line.me/"],a[href^="https://lin.ee/"]'),
-        images:Array.from(document.images).filter(i=>i.complete&&i.currentSrc&&!i.naturalWidth).length}
-    }))
+    views.push(await page.evaluate(${inspectView}))
   }
   return views
 }`
