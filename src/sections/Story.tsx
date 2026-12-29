@@ -146,10 +146,21 @@ function QuickCheck({ article }: { article: Extract<Story, { checks: string[] }>
           {c}
         </label>
       ))}
-      <p role="status">
-        已完成 {done.length} / {article.checks.length}　
-        {next < 0 ? article.finish : article.tips[next]}
-      </p>
+      <div role="status">
+        <div className={styles.progress}>
+          <strong>
+            已完成 {done.length} / {article.checks.length}
+          </strong>
+          <span aria-hidden="true">
+            {article.checks.map((check, index) => (
+              <span key={check} data-filled={index < done.length} />
+            ))}
+          </span>
+        </div>
+        {(next < 0 ? article.finish : article.tips[next]).split('\n').map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
       <button type="button" onClick={() => setDone([])}>
         重新檢查
       </button>
@@ -335,7 +346,9 @@ export default function StoryPage({ story }: { story: Story }) {
         {story.sections.map(([title, text]) => (
           <div key={title}>
             <h2>{brandify(title)}</h2>
-            <p>{brandify(text)}</p>
+            {text.split('\n').map((paragraph) => (
+              <p key={paragraph}>{brandify(paragraph)}</p>
+            ))}
           </div>
         ))}
         <div id="example">
@@ -358,9 +371,21 @@ export default function StoryPage({ story }: { story: Story }) {
           ))}
         </div>
       </div>
-      <p>
-        <a href="/">i-design 懶豆</a>，幫用 AI 做網站的人修卡關
-      </p>
+      {story.path.startsWith('/insights/') ? (
+        <a className={styles.signature} href="/">
+          <img src="/lazy-bean/wave.svg" width="112" height="112" loading="lazy" alt="" />
+          <span>
+            <strong>
+              <BrandWord /> 懶豆
+            </strong>
+            幫用 AI 做網站的人修卡關
+          </span>
+        </a>
+      ) : (
+        <p>
+          <a href="/">i-design 懶豆</a>，幫用 AI 做網站的人修卡關
+        </p>
+      )}
       <RelatedLinks title="延伸閱讀與相關服務" links={links} />
     </div>
   )
