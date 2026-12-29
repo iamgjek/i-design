@@ -29,13 +29,19 @@ export async function deliver(env, address, id, message, copy = false) {
   if (!response.ok || !(await response.json()).id) throw Error('delivery')
 }
 
-export async function full(db) {
-  const row = await db
-    .prepare(
-      'SELECT paused OR applications>=20 OR allocated+24000>480000 AS full FROM checkup_capacity',
-    )
+export async function capacity(db) {
+  const { paused, applications, allocated } = await db
+    .prepare('SELECT paused, applications, allocated FROM checkup_capacity')
     .first()
-  return !!row.full
+  const unavailable = !!paused || allocated + 24000 > 480000
+  return {
+    full: unavailable || applications >= 20,
+    allowExempt: !unavailable && applications >= 20,
+  }
+}
+
+export async function full(db) {
+  return (await capacity(db)).full
 }
 
 export async function cleanup(db) {
@@ -54,7 +60,7 @@ export async function reserve(env, ip, address, page) {
   const fields = await Promise.all([
     hash(token),
     digest(ip),
-    digest(address.toLowerCase()),
+    address.toLowerCase() === support ? 'service' : digest(address.toLowerCase()),
     digest(site(page)),
   ])
   const { meta } = await env.CHECKUP_DB.prepare(
@@ -68,7 +74,11 @@ export async function reserve(env, ip, address, page) {
 export async function consume(db, token) {
   return db
     .prepare(
-      'UPDATE checkup_requests SET used=2 WHERE token=? AND used=0 AND created>unixepoch()-900 RETURNING address,page',
+      // Check capacity and enqueue in one statement. A refused token stays usable until expiry.
+      `UPDATE checkup_requests SET used=CASE
+         WHEN mailbox='service' AND (SELECT paused OR allocated+24000>480000 FROM checkup_capacity)
+         THEN 0 ELSE 2 END
+       WHERE token=? AND used=0 AND created>unixepoch()-900 RETURNING used,address,page`,
     )
     .bind(await hash(token))
     .first()
@@ -79,6 +89,7 @@ export async function checkup(env, data, ip, origin) {
     if (typeof data.confirm !== 'string' || !/^[a-f0-9-]{36}$/.test(data.confirm)) return 400
     const record = await consume(env.CHECKUP_DB, data.confirm)
     if (!record) return 410
+    if (record.used === 0) return 'daily_limit'
     return 200
   }
   const page = publicPage(data.url)

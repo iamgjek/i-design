@@ -35,7 +35,7 @@ Vite 可測聯絡 API，靜態 preview 只供檢視建置結果。巡檢、D1、
 | 共用版型、樣式 | src/app/App.tsx 保留跳至主內容、導覽、main、聯絡及頁尾，404 使用獨立版型。先查 src/components 和 src/styles，單頁樣式放 CSS Module。依[設計指南](design/README.md)處理斷點、焦點與變體 | U01–U02，另測一個未改內容的使用頁 |
 | 試算、自查、遊戲 | 計算與顯示分離，列出單位、有效範圍、捨入規則及手算例。輸出與目前答案一致，重設清除衍生結果。遊戲狀態留在 src/features/coffee-game | T01–T03 |
 | 聯絡、登記、信件 | src/features/contact 管理表單，shared/contact.js 驗證，shared/contact-mail.js 組信。api/send-email.js 與 worker/index.js 都要核對 | C01–C03、G01 |
-| 自動巡檢 | src/sections/WebsiteAudit.tsx、worker/checkup.js、checkup.sql、queue.js、audit.js、browser.js、report.js 依序核對申請、入列、檢測、寄送。共用信件版型另回歸聯絡信 | A01–A07、G01 |
+| 自動巡檢 | src/sections/WebsiteAudit.tsx、worker/checkup.js、checkup.sql、queue.js、audit.js、browser.js、report.js 依序核對申請、入列、檢測、寄送。共用信件版型另回歸聯絡信 | A01–A08、G01 |
 | 建置、網域、部署 | 核對 scripts/prerender.mjs、scripts/cloudflare-build.mjs、wrangler*.jsonc 及 .github/workflows。分開驗證靜態站、備援與正式設定 | P01–P02、R01–R02 |
 
 ### 頁面與搜尋
@@ -47,7 +47,9 @@ Vite 可測聯絡 API，靜態 preview 只供檢視建置結果。巡檢、D1、
 - 聯絡使用 `POST /api/send-email`。稱呼必填，reply 與 lineId 擇一。上限依序為 nickname 40、reply 120、lineId 40、message 400、website 300、checklist 1200。切換需求移除不適用欄位，工作需求不可帶 device，其他需求不可帶 tool。source 由頁面路徑帶入。新增欄位同步改型別、白名單、驗證、文字信、HTML 信和測試。
 - Worker 收 JSON，Turnstile action 分別為 consultation、checkup。送出中防重複，HTTP 成功且 JSON 的 success 為 true 才顯示成功。失敗保留可修正資料，重試取得新的驗證。驗證信送出、工作入列、報告寄出要分開記錄。
 - `/tools/website-checkup` 是預約登記，`/tools/website-audit` 是巡檢申請。申請頁同源 GET /api/checkup/status。POST /api/checkup 第一次傳 url、email、turnstileToken，確認時傳 confirm、turnstileToken。讀取 #confirm 後清除片段，使用者明確確認才入列。不得因修改預熱頁而提前開放申請入口。
-- D1 以交易內觸發器控制名額和單次入列。台北日上限 20 筆，未驗證也計入。瀏覽器滾動 24 小時上限 480 秒，每筆先保留 24 秒，確認時轉移一次。另限同 IP 每小時 3 筆、同信箱 24 小時 2 筆、同網域 24 小時 3 筆、同信箱與網域 15 分鐘內不可重複。變更資料表時附遷移順序、舊版相容性及復原方案。
+- D1 以交易內觸發器控制名額和單次入列。一般申請台北日上限 20 筆，未驗證也計入。瀏覽器滾動 24 小時上限 480 秒，每筆一般申請先保留 24 秒，確認時轉移一次。另限同 IP 每小時 3 筆、同信箱 24 小時 2 筆、同網域 24 小時 3 筆、同信箱與網域 15 分鐘內不可重複。變更資料表時附遷移順序、舊版相容性及復原方案。
+- 僅 `service@i-design.app`（忽略大小寫）免計申請次數。Worker 將其 mailbox 設為固定標記 service，清除地址後仍不占一般名額。轉寄別名及加號地址不適用。客服申請不占每日、IP、信箱、網域或重複申請額度，按信中連結確認時才以同一筆 SQL 檢查並預留 24 秒。仍須通過 Turnstile、每分鐘防濫用限制及 15 分鐘單次確認。若確認時資源不足，原連結在有效期內可再試。
+- 升級既有 D1 時，先對 i-design-checkup 套用 `worker/checkup.sql`，重建 checkup_capacity 與 checkup_quota，再發布 Worker。現有部署流程不會自動執行 SQL。舊版 Worker 仍寫入原本的雜湊，舊申請沿用原計數。復原時先回退 Worker，再以先前版本的 SQL 重建觸發器及檢視表（先移除舊觸發器與檢視表，保留申請和工作資料表）。
 - 事件集中於 src/app/analytics.ts。事件名稱、觸發時點與去重方式寫入 AC。不得傳送信箱、LINE ID、表單內容、驗證碼或完整受檢網址至分析服務。
 
 ## 4. 交付與復原

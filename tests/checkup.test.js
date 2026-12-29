@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { publicPage } from '../worker/audit.js'
-import { reserve, consume, checkup } from '../worker/checkup.js'
+import { reserve, consume, checkup, capacity } from '../worker/checkup.js'
 
 function fixture() {
   const sql = new DatabaseSync(':memory:')
@@ -63,6 +63,74 @@ test('atomic reservations, duplicates, one-time confirmation and expiry', async 
   for (let n = 5; n <= 20; n++) assert.ok(await request(n))
   assert.equal(await request(21), null)
   sql.close()
+})
+
+test('only the exact support mailbox is exempt from request counts, even after cleanup', async (t) => {
+  const { sql, env } = fixture()
+  t.after(() => sql.close())
+  const db = env.CHECKUP_DB
+  const apply = (email, ip = 'same', host = 'example.com') =>
+    reserve(env, ip, email, new URL('https://' + host))
+  for (let i = 0; i < 4; i++) assert.ok(await apply('SERVICE@i-design.app'))
+  assert.equal(sql.prepare('SELECT applications FROM checkup_capacity').get().applications, 0)
+  assert.equal(sql.prepare('SELECT allocated FROM checkup_capacity').get().allocated, 0)
+  sql.exec('UPDATE checkup_requests SET created=unixepoch()-901')
+  await cleanup(db)
+  for (let i = 0; i < 3; i++) assert.ok(await apply('client' + i + '@example.com'))
+  assert.equal(await apply('other@example.com', 'different'), null)
+  assert.equal(await apply('other@example.com', 'same', 'other.com'), null)
+  assert.ok(await apply('service@i-design.app'))
+  for (let i = 3; i < 20; i++) {
+    assert.ok(await apply('user' + i + '@example.com', String(i), 'site' + i + '.com'))
+  }
+  assert.deepEqual(await capacity(db), { full: true, allowExempt: false })
+  assert.equal(await apply('service@i-design.app'), null)
+  // Release browser reservations without crossing the Taiwan calendar boundary.
+  sql.exec('UPDATE checkup_requests SET used=1, address=NULL, page=NULL')
+  assert.deepEqual(await capacity(db), { full: true, allowExempt: true })
+  for (const address of [
+    'service+tag@i-design.app',
+    'service@i-design.app.example',
+    'alias@i-design.app',
+  ]) {
+    assert.equal(await apply(address, 'new', 'new.com'), null)
+  }
+  const token = await apply('service@i-design.app')
+  assert.ok(token)
+  assert.equal(await checkup(env, { confirm: token }), 200)
+  assert.equal(await checkup(env, { confirm: token }), 410)
+  assert.equal(sql.prepare('SELECT applications FROM checkup_capacity').get().applications, 20)
+  assert.equal(sql.prepare('SELECT allocated FROM checkup_capacity').get().allocated, 24000)
+})
+
+test('support confirmation respects browser availability and cannot be forged by request flags', async (t) => {
+  const { sql, env } = fixture()
+  t.after(() => sql.close())
+  const mail = t.mock.method(globalThis, 'fetch', async () => Response.json({ id: 'ok' }))
+  const fields = {
+    email: 'client@example.org',
+    url: 'example.org',
+    mailbox: 'service',
+    exempt: true,
+  }
+  assert.equal(await checkup(env, fields, 'ip', 'https://www.i-design.app'), 200)
+  assert.equal(await checkup(env, fields, 'ip', 'https://www.i-design.app'), 429)
+  const request = { email: 'Service@i-design.app', url: 'example.org' }
+  assert.equal(await checkup(env, request, 'ip', 'https://www.i-design.app'), 200)
+  const message = JSON.parse(mail.mock.calls[1].arguments[1].body)
+  assert.deepEqual(message.to, [request.email])
+  const confirm = message.text.split('#confirm=')[1]
+  sql.exec('INSERT INTO checkup_pause VALUES (1,unixepoch()+120)')
+  assert.equal(await checkup(env, { confirm }), 'daily_limit')
+  assert.equal(sql.prepare('SELECT count(*) AS n FROM checkup_jobs').get().n, 0)
+  sql.exec('DELETE FROM checkup_pause')
+  // A pending public request already holds 24s. Leave only 23s, then exactly 24s.
+  sql.exec("INSERT INTO checkup_jobs(token,browser_ms) VALUES ('other',433000)")
+  assert.equal(await checkup(env, { confirm }), 'daily_limit')
+  sql.exec("UPDATE checkup_jobs SET browser_ms=432000 WHERE token='other'")
+  assert.equal(await checkup(env, { confirm }), 200)
+  assert.equal(sql.prepare('SELECT allocated FROM checkup_capacity').get().allocated, 480000)
+  assert.equal(await checkup(env, { confirm }), 410)
 })
 
 test('verification email only goes to the requested address before any website access', async (t) => {

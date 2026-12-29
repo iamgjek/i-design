@@ -20,6 +20,7 @@ with sync_playwright() as p:
               window.turnstile = {
                 render(el, opts) {
                   options = opts;
+                  if (opts.action === 'checkup') window.auditToken = () => opts.callback('audit-token');
                   window.testRender = opts;
                   window.readyToken = () => opts.callback('mock-token');
                   return 'widget';
@@ -29,7 +30,12 @@ with sync_playwright() as p:
               };
             """)
         elif url.hostname == 'standby.example.com':
-            if url.path == '/api/send-email':
+            if url.path == '/api/checkup/status':
+                route.fulfill(json={'full': True, 'allowExempt': allow_exempt})
+            elif url.path == '/api/checkup':
+                sent.append(route.request.post_data_json)
+                route.fulfill(json={'success': True})
+            elif url.path == '/api/send-email':
                 sent.append(route.request.post_data_json)
                 route.fulfill(json={'success': False}, status=503)
             else:
@@ -66,6 +72,33 @@ with sync_playwright() as p:
     # Preview hostname never enables the production analytics tags.
     assert page.evaluate('typeof window.gtag') == 'undefined'
     assert page.evaluate('typeof window.clarity') == 'undefined'
+    sent.clear()
+    allow_exempt = True
+    page.goto(origin + '/tools/website-audit')
+    audit = page.locator('form#audit')
+    expect(audit.get_by_role('status')).to_contain_text('名額已滿')
+    email = audit.locator('[name=email]')
+    email.fill('service+tag@i-design.app')
+    expect(audit.locator('button')).to_have_count(0)
+    email.fill('SERVICE@i-design.app')
+    expect(audit.locator('button')).to_be_visible()
+    email.fill('client@example.com')
+    expect(audit.locator('button')).to_have_count(0)
+    email.fill('service@i-design.app')
+    audit.locator('[name=url]').fill('https://example.com')
+    audit.locator('button').scroll_into_view_if_needed()
+    page.wait_for_function('window.auditToken !== undefined')
+    assert not sent
+    page.evaluate('window.auditToken()')
+    audit.locator('button').click()
+    expect(audit.get_by_role('status')).to_contain_text('15 分鐘')
+    assert sent == [{'email': 'service@i-design.app', 'url': 'https://example.com',
+                     'turnstileToken': 'audit-token'}], sent
+    allow_exempt = False
+    page.reload()
+    expect(audit.get_by_role('status')).to_contain_text('名額已滿')
+    expect(email).to_have_count(0)
+    expect(audit.locator('button')).to_have_count(0)
     assert not errors, errors
     browser.close()
 print('Cloudflare Turnstile browser smoke passed')

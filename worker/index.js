@@ -1,5 +1,5 @@
 import { secure, servePage } from './security.js'
-import { checkup, cleanup, full } from './checkup.js'
+import { checkup, cleanup, capacity } from './checkup.js'
 import { processNext } from './queue.js'
 import { deliverContact, parseContact } from '../shared/contact-mail.js'
 
@@ -161,10 +161,9 @@ async function api(request, env, url) {
     const ip = request.headers.get('cf-connecting-ip')
     if (!ip || !(await env.CHECKUP_RATE_LIMIT.limit({ key: 'status:' + ip })).success)
       return reply(429)
-    return Response.json(
-      { full: await full(env.CHECKUP_DB) },
-      { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } },
-    )
+    return Response.json(await capacity(env.CHECKUP_DB), {
+      headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+    })
   }
   if (url.pathname === contactPath || url.pathname === '/api/checkup')
     return sendEmail(request, env)
