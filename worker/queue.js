@@ -63,9 +63,18 @@ export async function processNext(env, inspect = audit, send = deliver) {
     return
   const job = await db.prepare(claim).first()
   if (!job) return
+  const start = Date.now()
+  try {
+    return await runStage(env, job, inspect, send)
+  } finally {
+    console.log('checkup_stage', job.state, Date.now() - start)
+  }
+}
+
+async function runStage(env, job, inspect, send) {
+  const db = env.CHECKUP_DB
   const { token } = job
   const record = job
-  console.log('checkup_stage', job.state)
   const page = publicPage(record?.page)
   if (!record?.address || !page) return finish(db, token, 'failed')
   if (job.state === 'sending') {
@@ -83,7 +92,10 @@ export async function processNext(env, inspect = audit, send = deliver) {
   }
 
   if (job.state === 'reading') {
-    const base = job.paused ? null : await inspect(page).catch(() => null)
+    const base = await inspect(page).catch((error) => {
+      console.log('checkup_read_failed', error?.name === 'TimeoutError' ? 'timeout' : 'unavailable')
+      return null
+    })
     await db
       .prepare(
         "UPDATE checkup_jobs SET state=?,result=?,available=0,browser_ms=?,started=? WHERE token=? AND state='reading'",
@@ -100,7 +112,7 @@ export async function processNext(env, inspect = audit, send = deliver) {
   }
   const base = JSON.parse(job.result)
   if (job.state === 'checking') {
-    if (!job.paused) base.links = await checkLinks(base)
+    base.links = await checkLinks(base)
     delete base.targets
     await db
       .prepare(
@@ -120,6 +132,7 @@ export async function processNext(env, inspect = audit, send = deliver) {
       )
       .run()
   }
+  if (result.busy) console.log('checkup_browser_busy', job.attempts)
   if (result.busy && job.attempts < 4 && result.delay <= 300) {
     await db
       .prepare("UPDATE checkup_jobs SET state='layout',available=unixepoch()+? WHERE token=?")
@@ -127,8 +140,12 @@ export async function processNext(env, inspect = audit, send = deliver) {
       .run()
     return
   }
-  if (result.views) console.log('checkup_completed')
-  const saved = result.daily ? null : JSON.stringify({ ...base, views: result.views })
+  const reason = result.daily ? 'quota' : result.busy ? 'busy' : 'browser'
+  const devices =
+    result.devices ?? [375, 1440].map((width) => ({ width, reason, stage: 'browser', ms: null }))
+  console.log('checkup_devices', JSON.stringify(devices))
+  if (result.views?.length === 2) console.log('checkup_completed')
+  const saved = JSON.stringify({ ...base, views: result.views ?? [], devices })
   await db
     .prepare(
       "UPDATE checkup_jobs SET state='ready',result=?,browser_ms=?,available=0 WHERE token=? AND state='running'",
