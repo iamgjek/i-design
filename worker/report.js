@@ -15,6 +15,15 @@ const reasons = new Map([
   ['browser', '瀏覽器未能完成檢測'],
 ])
 
+const speedTargetMs = 800
+const speedReviewMs = 1000
+
+function speedStatus(ms) {
+  if (!Number.isFinite(ms) || ms < 0) return '未完成'
+  if (ms <= speedTargetMs) return '正常'
+  return ms <= speedReviewMs ? '接近目標' : '建議複測'
+}
+
 function findings({
   devices = [],
   flags,
@@ -32,16 +41,22 @@ function findings({
   const check = '待確認'
   const state = (value) => (value ? '正常' : check)
   const canonical = meta.canonical === url
-  const speed = elapsed === null ? '未完成' : elapsed > 800 ? '建議複測' : '正常'
-  const seconds = (ms) => (ms / 1000).toFixed(3).replace(/(\.\d\d)0$/, '$1') + ' 秒'
-  const timing = samples
-    ? [
-        '有效取樣 ' + samples.length + '/3 次（' + samples.map(seconds).join('、') + '）。',
-        elapsed === null
-          ? '不足兩次，無法判讀速度。'
-          : '中位數 ' + seconds(elapsed) + ' · 建議 0.8 秒內',
-      ].join('')
-    : '實測 ' + seconds(elapsed) + ' · 建議 0.8 秒內'
+  const speed = speedStatus(elapsed)
+  const seconds = (ms) =>
+    (ms / 1000).toFixed(Number.isInteger(ms) ? 3 : 4).replace(/(\.\d\d)0$/, '$1') + ' 秒'
+  const sampleText = samples
+    ? '有效取樣 ' + samples.length + '/3 次（' + samples.map(seconds).join('、') + '）。'
+    : ''
+  const timing =
+    sampleText +
+    (speed === '未完成'
+      ? '不足兩次，無法判讀速度。'
+      : (samples ? '中位數 ' : '實測 ') +
+        seconds(elapsed) +
+        ' · 建議 ' +
+        speedTargetMs / 1000 +
+        ' 秒內。' +
+        (speed === '接近目標' ? '本次略高於目標，仍在容許範圍內，計入通過。' : ''))
   const contacts = []
   const form = views.find((v) => v.inquiry)?.inquiry
   if (form)
@@ -235,7 +250,9 @@ function findings({
           'https://pagespeed.web.dev/analysis?url=' + encodeURIComponent(url),
         ],
       ],
-      '回應時間從巡檢節點發出請求算起，包含轉址。畫面完整顯示還需要下載圖片和執行程式。',
+      '回應時間從巡檢節點發出請求算起，包含轉址。為減少短期波動的影響，超過 ' +
+        speedReviewMs / 1000 +
+        ' 秒才提醒複測。畫面完整顯示還需要下載圖片和執行程式。',
     ],
     [
       '資安基本檢查',
@@ -268,7 +285,7 @@ function findings({
 
 function section([title, state, items, note], index) {
   const tone = (value) =>
-    /已偵測|正常|通過|可開啟|已找到|中心未遮擋|無橫向溢出|目標存在/.test(value)
+    /已偵測|正常|接近目標|通過|可開啟|已找到|中心未遮擋|無橫向溢出|目標存在/.test(value)
       ? ['pass', '#24573a']
       : /未完成|未測試|另行測試|選單內|首屏下方/.test(value)
         ? ['muted', '#645649']
@@ -292,7 +309,7 @@ export function report(result, date = taipeiDate()) {
   const { hostname, pathname } = new URL(result.url)
   const rows = findings(result)
   const broken = result.links.filter((link) => link.status === '找不到頁面')
-  const passed = rows.filter(([, status]) => /正常|通過|已找到/.test(status)).length
+  const passed = rows.filter(([, status]) => /正常|接近目標|通過|已找到/.test(status)).length
   const failed = Number(broken.length > 0)
   const incomplete = rows.filter(([, status]) => status === '未完成').length
   const review = rows.length - passed - failed - incomplete
@@ -314,7 +331,7 @@ export function report(result, date = taipeiDate()) {
     steps.push(['確認導覽', '請逐一開啟主要選單，確認能抵達預期位置。'])
   if (rows[2][1] !== '正常' && !result.flags.noindex && !views.some((v) => v.noindex))
     steps.push(['讓客戶認出你的網站', '核對第 03 項的標題、摘要和網址。'])
-  if (result.elapsed > 800) steps.push(['訪客可能需要等待', '換個時段再測一次網站回應時間。'])
+  if (rows[4][1] === '建議複測') steps.push(['訪客可能需要等待', '換個時段再測一次網站回應時間。'])
   if (rows[5][1] !== '正常') steps.push(['請維護人員複查', '依第 06 項核對連線及瀏覽器防護設定。'])
   const headline = broken.length
     ? '發現 ' + broken.length + ' 個連結找不到頁面'
