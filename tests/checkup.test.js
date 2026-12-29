@@ -604,3 +604,163 @@ test('layout summary names the device and distinguishes overflow, images and the
   assert.match(run({ scroll: 410 }), /手機 · 375 px超出螢幕.*410 px/)
   assert.match(run({ images: 2 }), /手機圖片顯示待確認.*2 張圖片載入失敗/)
 })
+
+import { layout } from '../worker/browser.js'
+import { runInNewContext } from 'node:vm'
+
+test('one page, two independent measurements with bounded navigation and isolated errors', async () => {
+  const url = 'https://example.org/'
+  for (const failure of ['none', 'timeout', 'measure', 'viewport']) {
+    let width,
+      loads = 0
+    const page = {
+      route: async () => {},
+      setViewportSize: async (size) => {
+        width = size.width
+        if (width === 1440 && failure === 'viewport') throw Error('private data')
+      },
+      goto: async (href, options) => {
+        if (href === 'about:blank') return
+        loads++
+        assert.equal(href, url)
+        assert.ok(options.timeout > 0 && options.timeout <= 10000)
+        if (width === 375 && failure === 'timeout')
+          throw new DOMException('expired', 'TimeoutError')
+        return { ok: () => true }
+      },
+      url: () => url,
+      waitForTimeout: async () => {},
+      evaluate: async () => {
+        if (width === 1440 && failure === 'measure') throw Error('private data')
+        return { width, scroll: width, anchors: [], placement: 'menu' }
+      },
+    }
+    const output = await layout(
+      {
+        script: async (source, options) => {
+          assert.equal(options.timeout, 18000)
+          const probe = runInNewContext('(' + source + ')', { URL, setTimeout, clearTimeout })
+          return Response.json({ result: await probe({ page }) })
+        },
+      },
+      url,
+    )
+    assert.equal(loads, failure === 'timeout' ? 2 : 1)
+    assert.deepEqual(
+      output.views.map((v) => v.width),
+      failure === 'none' ? [375, 1440] : failure === 'timeout' ? [1440] : [375],
+    )
+    assert.deepEqual(
+      output.devices.map((d) => d.reason),
+      failure === 'none'
+        ? [null, null]
+        : failure === 'timeout'
+          ? ['timeout', null]
+          : [null, 'browser'],
+    )
+    assert.ok(output.devices.every((d) => Number.isInteger(d.ms)))
+    assert.doesNotMatch(JSON.stringify(output), /private data/)
+  }
+})
+
+test('a partial result survives the queue and reports only measured evidence in both formats', async (t) => {
+  const { script, tick, job, env } = await queued(t)
+  await tick()
+  script.mock.mockImplementationOnce(async () =>
+    Response.json(
+      {
+        result: [
+          { width: 375, stage: 'navigation', reason: 'timeout', ms: 10000 },
+          {
+            width: 1440,
+            stage: 'measure',
+            ms: 2030,
+            scroll: 1440,
+            email: true,
+            anchors: [['#contact', true]],
+            cta: { label: '聯絡', width: 82, height: 34, clear: true },
+          },
+        ],
+      },
+      { headers: { 'cf-browser-session-id': 'mock', 'X-Browser-Ms-Used': '12650' } },
+    ),
+  )
+  await tick()
+  assert.equal(job().browser_ms, 12650)
+  const saved = JSON.parse(job().result)
+  assert.equal(saved.views.length, 1)
+  assert.equal(saved.devices[0].stage, 'navigation')
+  let message
+  await processNext(env, undefined, async (_env, _address, _id, payload) => {
+    message = payload
+  })
+  assert.equal(job().state, 'sent')
+  assert.equal(job().result, null)
+  for (const body of [message.html, message.text]) {
+    for (const label of [
+      '網頁載入逾時',
+      '10000 ms',
+      '2030 ms',
+      '已完成 1/2',
+      '中心未遮擋',
+      'Email 連結',
+    ])
+      assert.ok(body.includes(label), label)
+    assert.doesNotMatch(body, /抽查通過|六項抽查均通過/)
+  }
+  assert.match(message.text, /04 手機與電腦版面　未完成/)
+  assert.match(message.text, /1項未完成/)
+  assert.equal(script.mock.callCount(), 1)
+})
+
+test('daily exhaustion, sustained contention and provider exceptions retain static results', async (t) => {
+  for (const [kind, reason, ms] of [
+    ['quota', '瀏覽器今日額度已用完', 0],
+    ['busy', '瀏覽器資源暫時不足', 0],
+    ['browser', '瀏覽器未能完成檢測', 24000],
+  ]) {
+    const { script, tick, job } = await queued(t)
+    await tick()
+    script.mock.mockImplementationOnce(async () => {
+      if (kind === 'browser') throw Error('private data')
+      return Response.json(
+        kind === 'quota'
+          ? { message: 'Browser time limit exceeded for today' }
+          : { retryAfter: 301 },
+        { status: 429 },
+      )
+    })
+    await tick()
+    assert.equal(job().state, 'ready')
+    assert.equal(job().browser_ms, ms)
+    const data = JSON.parse(job().result)
+    const { text, html } = report(data)
+    assert.ok(text.includes(reason) && html.includes(reason))
+    assert.match(text, /05 上線與速度　正常/)
+    assert.doesNotMatch(text, /private data/)
+  }
+})
+
+test('close failure keeps the full hold and does not discard successful views or log private data', async (t) => {
+  const { tick, job, close } = await queued(t)
+  const events = t.mock.method(console, 'log', () => {})
+  close.mock.mockImplementation(() => {
+    throw Error('private data')
+  })
+  await tick()
+  await tick()
+  assert.equal(job().browser_ms, 24000)
+  assert.equal(JSON.parse(job().result).views.length, 2)
+  const logs = events.mock.calls.map((c) => c.arguments)
+  assert.deepEqual(
+    logs
+      .filter(([label]) => label === 'checkup_stage')
+      .map(([, stage, ms]) => [stage, Number.isInteger(ms) && ms >= 0]),
+    [
+      ['reading', true],
+      ['running', true],
+    ],
+  )
+  assert.match(JSON.stringify(logs), /checkup_browser_close_failed/)
+  assert.doesNotMatch(JSON.stringify(logs), /private data|example.com|https:|@/)
+})

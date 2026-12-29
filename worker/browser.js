@@ -59,12 +59,44 @@ const script = `async ({page}) => {
       || (request.isNavigationRequest() && u.origin!==target.origin)) return route.abort()
     return route.continue()
   })
+  const deadline=Date.now()+15500
+  let loaded=false
   for (const width of [375,1440]) {
-    await page.setViewportSize({width,height:820})
-    const res=await page.goto(target.href,{waitUntil:'domcontentloaded',timeout:4800})
-    if(!res?.ok() || new URL(page.url()).origin!==target.origin) throw Error('navigation')
-    await page.waitForTimeout(1100)
-    views.push(await page.evaluate(${inspectView}))
+    const start=Date.now()
+    let stage="viewport", timer
+    const measure=async()=>{
+      // Cancel a stalled first navigation before Chromium tries to resize it.
+      if(width===1440 && !loaded) await page.goto('about:blank',{waitUntil:'commit',timeout:800})
+      await page.setViewportSize({width,height:820})
+      if(!loaded){
+        stage="navigation"
+        const timeout=Math.min(10000, deadline-Date.now()-1400)
+        if(timeout<=0) return {width,reason:"budget"}
+        const res=await page.goto(target.href,{waitUntil:"domcontentloaded",timeout})
+        if(!res?.ok() || new URL(page.url()).origin!==target.origin) return {width,reason:"navigation"}
+        loaded=true
+      }
+      stage="settle"
+      await page.waitForTimeout(1100)
+      if(new URL(page.url()).origin!==target.origin) return {width,reason:"navigation"}
+      stage="measure"
+      const view=await page.evaluate(${inspectView})
+      return view.width===width && new URL(page.url()).origin===target.origin ? view : {width,reason:"browser"}
+    }
+    let outcome
+    try {
+      const remaining=deadline-start
+      outcome=remaining<=0 ? {width,reason:"budget"} : await Promise.race([
+        measure(),
+        new Promise(resolve=>{timer=setTimeout(()=>resolve({width,reason:"budget"}),remaining)})
+      ])
+    } catch(error) {
+      const timedOut=stage==="navigation" && (error.name==="TimeoutError" || /timeout/i.test(error.message))
+      outcome={width,reason:timedOut?"timeout":"browser"}
+    } finally {
+      clearTimeout(timer)
+    }
+    views.push({...outcome,stage,ms:Date.now()-start})
   }
   return views
 }`
@@ -75,14 +107,22 @@ export async function layout(browser, url) {
     script.replace('__PAGE__', () => JSON.stringify(url)),
     {
       library: 'playwright',
-      timeout: 13000,
+      timeout: 18000,
       keepAlive: 10000,
     },
   )
   const id = response.headers.get('cf-browser-session-id')
   const used = Number(response.headers.get('X-Browser-Ms-Used'))
-  if (id) await browser.closeSession(id)
-  const data = await response.json()
+  let closed = false
+  if (id) {
+    try {
+      await browser.closeSession(id)
+      closed = true
+    } catch {
+      console.log('checkup_browser_close_failed')
+    }
+  }
+  const data = await response.json().catch(() => null)
   if (response.status === 429 && !id && !used) {
     if (
       /browser time limit exceeded for today|daily (?:browser )?(?:quota|limit)/i.test(
@@ -90,21 +130,32 @@ export async function layout(browser, url) {
       )
     )
       return { daily: true }
-    const delay = Number(data.retryAfter || response.headers.get('retry-after'))
+    const delay = Number(data?.retryAfter || response.headers.get('retry-after'))
     return { busy: true, delay: Math.max(25, delay || 60) }
   }
   // Include launch and close overhead. Unknown time retains the full hold.
-  const ms = Math.max(Date.now() - start, used > 0 && id ? used : 24000)
-  const views = data.result
-  if (
-    !response.ok ||
-    !Array.isArray(views) ||
-    views.length !== 2 ||
-    !views.every(
-      (v, i) =>
-        v.width === [375, 1440][i] && Number.isInteger(v.scroll) && Array.isArray(v.anchors),
-    )
-  )
-    return { ms }
-  return { ms, views }
+  const ms = Math.max(Date.now() - start, used > 0 && closed ? used : 24000)
+  const entries = response.ok && Array.isArray(data?.result) ? data.result : []
+  const views = []
+  const devices = [375, 1440].map((width) => {
+    const item = entries.find((v) => v?.width === width)
+    const duration = Number.isSafeInteger(item?.ms) && item.ms >= 0 ? item.ms : null
+    const stage = ['viewport', 'navigation', 'settle', 'measure'].includes(item?.stage)
+      ? item.stage
+      : 'browser'
+    const valid =
+      item &&
+      !item.reason &&
+      Number.isInteger(item.scroll) &&
+      item.scroll > 0 &&
+      Array.isArray(item.anchors)
+    if (valid) views.push(item)
+    const reason = valid
+      ? null
+      : ['timeout', 'budget', 'navigation'].includes(item?.reason)
+        ? item.reason
+        : 'browser'
+    return { width, reason, stage, ms: duration }
+  })
+  return { ms, views, devices }
 }

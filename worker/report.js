@@ -6,7 +6,27 @@ const followUp = '輸入同一個網址，對照兩次報告，看看哪些問�
 
 const needsLayoutReview = ([, , status]) => status === '待確認' || status === '超出螢幕'
 
-function findings({ flags, links, missing, url, entry, elapsed, samples, meta = {}, views = [] }) {
+const reasons = new Map([
+  ['timeout', '網頁載入逾時'],
+  ['navigation', '無法開啟受檢頁面'],
+  ['budget', '本次檢測時間用完'],
+  ['quota', '瀏覽器今日額度已用完'],
+  ['busy', '瀏覽器資源暫時不足'],
+  ['browser', '瀏覽器未能完成檢測'],
+])
+
+function findings({
+  devices = [],
+  flags,
+  links,
+  missing,
+  url,
+  entry,
+  elapsed,
+  samples,
+  meta = {},
+  views = [],
+}) {
   const ok = links.filter((link) => link.status === '正常').length
   const secure = url.startsWith('https:')
   const check = '待確認'
@@ -54,7 +74,8 @@ function findings({ flags, links, missing, url, entry, elapsed, samples, meta = 
   }
   if (flags.emailText && !flags.email && !views.some((v) => v.email))
     contacts.push(['Email 文字', '頁面文字中找到信箱格式，未驗證能否收信。', '已找到'])
-  const unmeasured = !views.length && !contacts.length
+  const partial = views.length < 2
+  const unmeasured = partial && !contacts.length
   const anchors = new Map()
   const labels = new Map([
     ['#main-content', '主要內容'],
@@ -71,12 +92,22 @@ function findings({ flags, links, missing, url, entry, elapsed, samples, meta = 
   const targets = [...anchors].slice(0, 10)
   const total = links.length + targets.length
   const layout = []
-  for (const v of views) {
-    const device = v.width === 375 ? '手機' : '電腦'
+  for (const width of [375, 1440]) {
+    const v = views.find((view) => view.width === width)
+    const deviceStats = devices.find((item) => item.width === width)
+    const duration = Number.isSafeInteger(deviceStats?.ms)
+      ? '檢測耗時 ' + deviceStats.ms + ' ms。'
+      : ''
+    const device = width === 375 ? '手機' : '電腦'
+    if (!v) {
+      const reason = reasons.get(deviceStats?.reason) ?? reasons.get('browser')
+      layout.push([device + ' · ' + width + ' px', reason + '。' + duration, '未完成'])
+      continue
+    }
     const fits = v.scroll <= v.width
     layout.push([
       device + ' · ' + v.width + ' px',
-      '頁面寬度 ' + v.scroll + ' px。',
+      '頁面寬度 ' + v.scroll + ' px。' + duration,
       fits ? '無橫向溢出' : '超出螢幕',
     ])
     if (v.images)
@@ -131,7 +162,7 @@ function findings({ flags, links, missing, url, entry, elapsed, samples, meta = 
           ? [
               [
                 '聯絡入口',
-                '靜態頁面未辨識到聯絡方式，瀏覽器未完成檢查，無法判斷動態內容。',
+                '已完成的檢查未辨識到聯絡方式，部分瀏覽器檢查未完成，請另行確認。',
                 '未完成',
               ],
             ]
@@ -185,11 +216,11 @@ function findings({ flags, links, missing, url, entry, elapsed, samples, meta = 
     ],
     [
       '手機與電腦版面',
-      views.length ? (issue ? check : '抽查通過') : '未完成',
+      partial ? '未完成' : issue ? check : '抽查通過',
       layout,
-      views.length
-        ? '以瀏覽器模擬兩種視窗寬度，檢查頁面寬度及首屏聯絡按鈕中心。未實際點擊。'
-        : '本次瀏覽器未完成檢測，請另用手機和電腦確認版面。',
+      partial
+        ? '已完成 ' + views.length + '/2 種視窗寬度。請稍後複測未完成的裝置，已取得的結果僅供參考。'
+        : '以瀏覽器模擬兩種視窗寬度，檢查頁面寬度及首屏聯絡按鈕中心。未實際點擊。',
     ],
     [
       '上線與速度',
@@ -267,7 +298,7 @@ export function report(result, date = taipeiDate()) {
   const review = rows.length - passed - failed - incomplete
   const views = result.views || []
   const steps = []
-  if (rows[3][1] === '待確認') {
+  if (rows[3][2].some(needsLayoutReview)) {
     const [name, detail, state] = rows[3][2].find(needsLayoutReview)
     steps.push([name + (state === '超出螢幕' ? '超出螢幕' : '待確認'), detail])
   }
