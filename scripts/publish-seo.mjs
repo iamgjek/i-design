@@ -156,9 +156,11 @@ export async function publish() {
     }
   }
   const verified = await run('正式 Sitemap 與 robots.txt', verify)
+  const googleDisabled = env.GSC_ENABLED !== 'true'
+  if (googleDisabled) log('Google — 選用功能未啟用，略過')
   if (weekly) {
-    if (env.GSC_TOKEN) await run('Google', () => weeklyGoogle(pages))
-    else log('Google 週報缺少授權')
+    if (!googleDisabled && env.GSC_TOKEN) await run('Google', () => weeklyGoogle(pages))
+    else if (!googleDisabled) log('Google 週報缺少授權')
     if (env.BING_KEY) await run('Bing', weeklyBing)
     else log('Bing 週報缺少授權')
     return
@@ -177,6 +179,7 @@ export async function publish() {
     ],
     ['bing', env.BING_KEY, () => bing('SubmitFeed', json({ siteUrl: root, feedUrl: feed }))],
   ]) {
+    if (name === 'google' && googleDisabled) continue
     if (!token) {
       log(name + ' — 未設定 API 授權，未送出')
       continue

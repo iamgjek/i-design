@@ -48,7 +48,8 @@ test('deployment verifies production and only submits once, with independent pro
   Object.assign(process.env, {
     GITHUB_EVENT_NAME: 'deployment_status',
     GITHUB_STEP_SUMMARY: 'report',
-    GSC_TOKEN: '',
+    GSC_ENABLED: 'false',
+    GSC_TOKEN: 'unused',
     BING_KEY: '',
   })
   globalThis.fetch = async (url, opts) => {
@@ -61,10 +62,14 @@ test('deployment verifies production and only submits once, with independent pro
   assert.equal(calls.length, 1)
   assert.deepEqual(JSON.parse(calls[0][1].body).urlList, [root + 'new'])
   assert.match(readFileSync('report', 'utf8'), /未設定 API/)
-  Object.assign(process.env, { GSC_TOKEN: 'mock', BING_KEY: 'mock' })
+  assert.match(readFileSync('report', 'utf8'), /Google — 選用功能未啟用/)
+  process.env.BING_KEY = 'mock'
+  await publish()
+  assert.equal(calls.length, 2)
+  assert.equal(JSON.parse(calls[1][1].body).feedUrl, root + 'sitemap.xml')
+  Object.assign(process.env, { GSC_ENABLED: 'true', GSC_TOKEN: 'mock' })
   await publish()
   await publish()
   assert.equal(calls.length, 3)
-  assert.equal(calls[1][1].method, 'PUT')
-  assert.equal(JSON.parse(calls[2][1].body).feedUrl, root + 'sitemap.xml')
+  assert.equal(calls[2][1].method, 'PUT')
 })
