@@ -4,6 +4,10 @@
 
 [設計指南](doc/design/README.md)涵蓋品牌規格、頁面組合、共用元件與驗收清單。
 
+## 協作與驗收
+
+依[協作者開發規格](doc/development.md)定義預期行為，使用[PR 範本](.github/pull_request_template.md)交接，QA 依[驗證條件](doc/qa.md)記錄結果與放行判定。
+
 ## 開發
 
 使用 Node.js 24 與 npm。執行 `npm ci` 後以 `npm run dev` 開啟本機網站。Vite 開發伺服器掛載同一份 Vercel 聯絡 API。`npm run preview` 只提供已建置的靜態檔案。
@@ -24,15 +28,15 @@
 ## 建置與測試
 
 1. `npm run check` 依序執行型別檢查、Oxlint、Node 測試、前後端建置與靜態 SEO 驗證。
-2. 在 Python 虛擬環境執行 `python3 -m pip install -r tests/requirements.txt` 和 `python3 -m playwright install chromium`。
-3. `npm run test:e2e` 讀取 dist，以 Playwright 執行互動、RWD 與無 JavaScript 檢查。寄信請求由測試攔截。V8 截圖比較範圍到聯絡區之前，使用同一台機器的系統字型，輸出在 test-results。
+2. 在 Python 虛擬環境執行 `python3 -m pip install -r tests/requirements.txt` 和 `python3 -m playwright install chromium firefox webkit`。
+3. 先用 `python3 tests/browsers.py` 驗證 Chromium、Firefox 和 WebKit，再用 `npm run test:e2e` 讀取 dist，執行互動、RWD、無 JavaScript 與全站版面檢查。寄信請求由測試攔截。V8 截圖比較範圍到聯絡區之前，使用同一台機器的系統字型，輸出在 test-results。
 4. `npm run format` 可統一格式。
 
 ## 搜尋與發佈
 
-`npm run build` 先建置瀏覽器資源，再用 React renderToString 預渲染首頁。HTML、robots.txt 和 sitemap.xml 輸出到 dist。瀏覽器用 hydrateRoot 接手互動。只有首頁有獨立網址，頁內錨點不列入 sitemap。網域變更時請同步更新 index.html 內的 canonical、Open Graph 與結構化資料。
+`npm run build` 先建置瀏覽器資源，再用 React renderToString 預渲染首頁與內頁。HTML、robots.txt 和 sitemap.xml 輸出到 dist。瀏覽器用 hydrateRoot 接手互動。各頁使用獨立網址，頁內錨點不列入 sitemap。網域變更時請同步更新 index.html 內的 canonical、Open Graph 與結構化資料。
 
-以 PR 的 Vercel Preview 驗收。合併至 main 後 Vercel 發佈正式站。Google Search Console 應使用正式網域，提交 https://www.i-design.app/sitemap.xml 。
+PR 驗收需核對預覽頁面及 [Cloudflare 正式環境工作流程](.github/workflows/cloudflare-production.yml)的本機測試。合併至 main 後核對實際部署版本及公開網域。Google Search Console 應使用正式網域，提交 https://www.i-design.app/sitemap.xml 。
 
 ## Cloudflare 備援（Phase 8）
 
