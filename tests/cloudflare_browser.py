@@ -34,7 +34,10 @@ with sync_playwright() as p:
                 route.fulfill(json={'full': True, 'allowExempt': allow_exempt})
             elif url.path == '/api/checkup':
                 sent.append(route.request.post_data_json)
-                route.fulfill(json={'success': True})
+                if 'confirm' in sent[-1]:
+                    route.fulfill(status=410, json={'success': False})
+                else:
+                    route.fulfill(json={'success': True})
             elif url.path == '/api/send-email':
                 sent.append(route.request.post_data_json)
                 route.fulfill(json={'success': False}, status=503)
@@ -99,6 +102,25 @@ with sync_playwright() as p:
     expect(audit.get_by_role('status')).to_contain_text('名額已滿')
     expect(email).to_have_count(0)
     expect(audit.locator('button')).to_have_count(0)
+    for width in (375, 1440):
+        page.set_viewport_size({'width': width, 'height': 820})
+        page.goto('about:blank')
+        page.goto(origin + '/tools/website-audit#confirm=00000000-0000-0000-0000-000000000000')
+        confirm = page.get_by_role('button', name='確認並開始巡檢')
+        confirm.scroll_into_view_if_needed()
+        page.wait_for_function('window.auditToken !== undefined')
+        page.evaluate('window.auditToken()')
+        confirm.click()
+        expect(confirm).to_have_count(0)
+        retry = page.get_by_role('link', name='重新申請免費巡檢')
+        expect(retry).to_be_visible()
+        assert retry.bounding_box()['height'] >= 44
+        assert retry.get_attribute('href') == '/tools/website-audit'
+        allow_exempt = True
+        retry.click()
+        expect(email).to_be_visible()
+        assert page.url == origin + '/tools/website-audit'
+    assert len(sent) == 3
     assert not errors, errors
     browser.close()
 print('Cloudflare Turnstile browser smoke passed')

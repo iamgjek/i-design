@@ -10,6 +10,7 @@ export function WebsiteAudit() {
   const [confirm, setConfirm] = useState('')
   const [status, setStatus] = useState('')
   const [pending, setPending] = useState(false)
+  const [expired, setExpired] = useState(false)
   const [sent, setSent] = useState(false)
   const [limit, setLimit] = useState<'open' | 'daily' | 'closed'>('open')
   const [isSupport, setIsSupport] = useState(false)
@@ -37,7 +38,7 @@ export function WebsiteAudit() {
   }, [])
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending || sent || full) return
+    if (pending || sent || full || expired) return
     if (!turnstile.token.current) {
       setStatus('安全驗證尚未完成，請稍候再試。')
       return
@@ -67,9 +68,10 @@ export function WebsiteAudit() {
         setStatus('')
         return
       }
+      if (confirm && response.status === 410) setExpired(true)
       const messages: Record<number, string> = {
         400: '請輸入有效信箱和公開網址，移除網址參數、帳密及頁面錨點。',
-        410: '驗證連結已使用或已過期，請重新申請。',
+        410: '這個連結已使用或已超過 15 分鐘。若已確認巡檢，請先查看信箱，報告可能仍在製作中。',
         422: '無法讀取這個網頁，請確認網站可公開開啟，並重新申請。',
         429: '申請次數過多，請先查看信箱或稍後再試。',
       }
@@ -83,6 +85,18 @@ export function WebsiteAudit() {
       turnstile.reset()
     }
   }
+  if (expired)
+    return (
+      <div className={css.wrap + ' ' + css.auditWrap}>
+        <div id="audit" className={css.audit} role="alert">
+          <h2>驗證連結已失效</h2>
+          <p>{status}</p>
+          <a className={css.reapply} href={websiteAudit}>
+            重新申請免費巡檢 →
+          </a>
+        </div>
+      </div>
+    )
   return (
     <div className={css.wrap + ' ' + css.auditWrap}>
       <form className={css.audit} id="audit" ref={form} onSubmit={submit} data-clarity-mask="true">
