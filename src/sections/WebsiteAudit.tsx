@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { support } from '../../shared/mail-layout.js'
 import { track } from '../app/analytics'
 import { websiteAudit } from '../content/hubs'
 import { useTurnstile } from '../features/contact/useTurnstile'
@@ -10,7 +11,9 @@ export function WebsiteAudit() {
   const [status, setStatus] = useState('')
   const [pending, setPending] = useState(false)
   const [sent, setSent] = useState(false)
-  const [full, setFull] = useState(false)
+  const [limit, setLimit] = useState<'open' | 'daily' | 'closed'>('open')
+  const [isSupport, setIsSupport] = useState(false)
+  const full = limit === 'closed' || (limit === 'daily' && !isSupport)
   const form = useRef<HTMLFormElement>(null)
   const limitMessage = '今天的免費巡檢名額已滿，請明天再來。'
   useEffect(() => {
@@ -25,8 +28,7 @@ export function WebsiteAudit() {
         .then((r) => r.json())
         .then((data) => {
           if (data.full === true && !controller.signal.aborted) {
-            setFull(true)
-            setStatus(limitMessage)
+            setLimit(data.allowExempt === true ? 'daily' : 'closed')
           }
         })
         .catch(() => {})
@@ -61,8 +63,8 @@ export function WebsiteAudit() {
         return
       }
       if (response.status === 429 && response.headers.get('X-Checkup-Limit') === 'daily') {
-        setFull(true)
-        setStatus(limitMessage)
+        setLimit('closed')
+        setStatus('')
         return
       }
       const messages: Record<number, string> = {
@@ -92,23 +94,26 @@ export function WebsiteAudit() {
               : '檢查一個公開頁面和最多 5 個站內連結。驗證信箱後，系統會排隊檢查手機與電腦版面。'}
           </p>
         )}
-        {!confirm && !sent && !full && (
+        {!confirm && !sent && limit !== 'closed' && (
           <>
+            {!full && (
+              <label>
+                公開網址
+                <input
+                  name="url"
+                  placeholder="https://example.com"
+                  autoComplete="url"
+                  maxLength={300}
+                  required
+                />
+              </label>
+            )}
             <label>
-              公開網址
-              <input
-                name="url"
-                placeholder="https://example.com"
-                autoComplete="url"
-                maxLength={300}
-                required
-              />
-            </label>
-            <label>
-              收件信箱
+              {full ? '豁免信箱' : '收件信箱'}
               <input
                 name="email"
                 type="email"
+                onChange={(e) => setIsSupport(e.currentTarget.value.toLowerCase() === support)}
                 placeholder="you@example.com"
                 autoComplete="email"
                 maxLength={120}
@@ -125,7 +130,7 @@ export function WebsiteAudit() {
             </button>
           </div>
         )}
-        <div role="status">{status}</div>
+        <div role="status">{full ? limitMessage : status}</div>
         <div className={css.auditNote}>
           <p>
             每天最多 20 次，當日檢測額度用完即提前截止，每個信箱每天最多申請 2 次。驗證連結 15

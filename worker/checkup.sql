@@ -37,21 +37,27 @@ END;
 
 -- Taiwan calendar day for applications. Rolling 24h for browser time, including
 -- queued reservations, to protect both sides of the provider's day boundary.
-CREATE VIEW IF NOT EXISTS checkup_capacity AS SELECT
+-- The Worker writes the non-hash marker 'service' only for the support inbox.
+-- Keep it after address cleanup. Reserve browser time for these jobs only on confirmation.
+DROP TRIGGER IF EXISTS checkup_quota;
+DROP VIEW IF EXISTS checkup_capacity;
+CREATE VIEW checkup_capacity AS SELECT
  EXISTS(SELECT 1 FROM checkup_pause WHERE until_time>unixepoch()) AS paused,
  (SELECT count(*) FROM checkup_requests
-   WHERE created >= ((unixepoch()+28800)/86400)*86400-28800) AS applications,
- (SELECT count(*)*24000 FROM checkup_requests WHERE used=0 AND created>unixepoch()-900)
+   WHERE mailbox != 'service' AND created >= ((unixepoch()+28800)/86400)*86400-28800) AS applications,
+ (SELECT count(*)*24000 FROM checkup_requests WHERE mailbox != 'service' AND used=0 AND created>unixepoch()-900)
  + (SELECT coalesce(sum(browser_ms),0) FROM checkup_jobs
     WHERE started IS NULL OR started>unixepoch()-86400) AS allocated;
 
-DROP TRIGGER IF EXISTS checkup_quota;
 CREATE TRIGGER checkup_quota BEFORE INSERT ON checkup_requests
 BEGIN
   SELECT RAISE(IGNORE) WHERE
-    (SELECT paused OR applications>=20 OR allocated+24000>480000 FROM checkup_capacity) OR
-    (SELECT count(*) FROM checkup_requests WHERE created > unixepoch()-3600 AND ip=NEW.ip) >= 3 OR
+    (SELECT paused OR allocated+24000>480000 FROM checkup_capacity);
+  SELECT RAISE(IGNORE) WHERE NEW.mailbox != 'service' AND (
+    (SELECT applications>=20 FROM checkup_capacity) OR
+    (SELECT count(*) FROM checkup_requests WHERE mailbox != 'service' AND created > unixepoch()-3600 AND ip=NEW.ip) >= 3 OR
     (SELECT count(*) FROM checkup_requests WHERE created > unixepoch()-86400 AND mailbox=NEW.mailbox) >= 2 OR
-    (SELECT count(*) FROM checkup_requests WHERE created > unixepoch()-86400 AND domain=NEW.domain) >= 3 OR
-    EXISTS (SELECT 1 FROM checkup_requests WHERE created > unixepoch()-900 AND mailbox=NEW.mailbox AND domain=NEW.domain);
+    (SELECT count(*) FROM checkup_requests WHERE mailbox != 'service' AND created > unixepoch()-86400 AND domain=NEW.domain) >= 3 OR
+    EXISTS (SELECT 1 FROM checkup_requests WHERE created > unixepoch()-900 AND mailbox=NEW.mailbox AND domain=NEW.domain)
+  );
 END;
