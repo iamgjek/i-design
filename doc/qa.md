@@ -9,8 +9,8 @@
 | 每次 PR | B01。純文件檢查連結、指令、案例對應及 diff 即可 | PR 差異、CI 結果 |
 | 每次程式或站內內容變更 | B02、各 AC、下列受影響案例 | `npm run check`，確認型別、lint、Node、建置、頁面狀態及 SEO 全部成功 |
 | 頁面、文章、導覽、互動 | P01–P02、U01–U02，依功能加 T、C、A、G | 完成建置後跑 `python3 tests/browsers.py`、`npm run test:e2e`。後者已包含全站版面檢查，可用 `python3 tests/design.py` 單獨複驗 |
-| 聯絡或郵件 | C01–C03、G01，共用版型加 A06 | `node --test tests/contact.test.js tests/cloudflare.test.js`，另查 CI 的 Turnstile 模擬測試 |
-| 自動巡檢 | A01–A22、G01 | `node --test tests/checkup.test.js`，另附畫面、模擬郵件和佇列紀錄 |
+| 聯絡或郵件 | C01–C04、G01，共用版型加 A06 | `node --test tests/contact.test.js tests/cloudflare.test.js`，另查 CI 的 Turnstile 模擬測試 |
+| 自動巡檢 | A01–A22、C04、G01 | `node --test tests/checkup.test.js`，另附畫面、模擬郵件和佇列紀錄 |
 | 建置、Worker 或發版 | R01，發布後 R02 | [Verify site](../.github/workflows/ci.yml)、[Cloudflare production](../.github/workflows/cloudflare-production.yml) 對應步驟 |
 
 先依開發規格安裝環境。瀏覽器測試使用本次 dist。API 負向案例使用測試替身、隔離 D1 和可控制時間的測試資料。禁止用正式額度壓測或寄信給客戶。畫面與紀錄遮蔽個資及驗證連結。
@@ -36,6 +36,7 @@
 | C01 | 用 QA、qa@example.com 測試，再單用 @qa_01 作聯絡方式。測稱呼 40 與 41 字、空白、兩種聯絡方式同填或皆空、切換需求 | 合法資料通過，LINE 去除前置 @。超長或非法輸入被阻止，錯誤可定位，切換後無不適用欄位送出 |
 | C02 | 攔截 /api/send-email，延遲回應時連按兩次，分別模擬 429、503、逾時、200 搭配 success=false，再成功重試 | 每次送出只有一個請求。429 提示稍後再試，其餘失敗保留輸入，不記成功。成功後清空並顯示正確的諮詢或登記訊息 |
 | C03 | Worker 測試環境備妥有效設定，每次只改一項。測 GET、非 JSON、無效欄位、正文超過 8192 bytes、驗證後端不可用 | 送信端點依序回 405、415、400、413、503，無寄信。合法請求核對收件人、來源、純文字與 HTML 內容一致 |
+| C04 | 檢查共用頁首的 HTML、官網圖片回應及首頁連結。以 320、375、760 px 預覽亮色、深色及封鎖圖片。部署後用同一筆申請，在 Spark 逐封切換新驗證信和報告的亮暗顯示，記錄四種結果及平台，完成後還原設定 | 橫式 PNG 寬 136 px、等比、無拼接星號。字標和橘色星芒清楚，深色有淺底，日期不重疊，無橫向溢出，連結高至少 44 px。圖片被封鎖時核對替代文字 i-design。純文字信與按鈕功能不變。實際收件與瀏覽器預覽分列，截圖避開驗證網址及收件資料 |
 
 ## 自動巡檢 V1.1.5
 

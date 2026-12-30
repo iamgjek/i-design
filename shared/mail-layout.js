@@ -28,7 +28,7 @@ export function mailLayout({ label, headline, content, footer, date = taipeiDate
    body,.canvas { background:#181614!important }
    .panel { background:#24211e!important; color:#fff5e9!important }
    .panel,.panel td,.panel p { border-color:#53493f!important }
-   .brand { color:#fff5e9!important }
+   .brand { background:#fffdf8!important; color:#302118!important; padding:5px 8px!important; border-radius:8px }
    .muted { color:#d4c5b7!important }
    .panel a:not(.brand):not(.action),.accent { color:#ffa57b!important }
    .tile { background:#342e29!important }
@@ -41,7 +41,7 @@ export function mailLayout({ label, headline, content, footer, date = taipeiDate
  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="canvas" bgcolor="#f4eee4"><tr><td align="center" style="padding:18px 8px">
  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="panel" bgcolor="#fffdf8" style="table-layout:fixed;color:#302118;overflow-wrap:anywhere;max-width:620px;border-radius:16px;border:1px solid #e0d6c8">
  <tr><td style="padding:24px 6%;border-bottom:1px solid #e0d6c8">
- <a class="brand" href="${homepage}" style="display:inline-block;color:#302118;text-decoration:none;font-weight:bold;font-size:24px;line-height:44px">i-design <span class="accent" style="color:#d94918">✷</span></a>　<span class="muted" style="font-size:13px;color:#685443;white-space:nowrap">${date}</span>
+ <a class="brand" href="${homepage}" style="display:inline-block;vertical-align:middle;min-height:34px;padding-top:5px;padding-bottom:5px;color:#302118;text-decoration:none;font-weight:bold;font-size:20px;line-height:34px"><img src="${homepage}logo-horizontal.png" width="136" alt="i-design" style="display:block;width:136px;max-width:100%;height:auto;border:0"></a> <span class="muted" style="display:inline-block;vertical-align:middle;margin-left:8px;font-size:13px;color:#685443;white-space:nowrap">${date}</span>
  <p class="accent" style="margin:12px 0 6px;font-size:14px;color:#a63d13;font-weight:bold;overflow-wrap:anywhere">${escape(label)}</p>
  <h1 class="headline" style="text-wrap:balance;font-size:27px;line-height:38px;margin:0">${escape(headline)}</h1></td></tr>
  <tr><td style="padding:22px 6% 0">

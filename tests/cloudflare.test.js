@@ -126,6 +126,7 @@ test('Cloudflare contact Worker: no real Turnstile or Resend calls', async (t) =
       assert.match(payload.subject, /關於 Ian/)
       assert.match(payload.text, /回覆信箱：qa@example.com/)
       assert.ok(payload.html.includes('href="https://www.i-design.app/"'))
+      assert.ok(payload.html.includes('https://www.i-design.app/logo-horizontal.png'))
       assert.ok(payload.html.includes('lazy-bean/wave-mail.png'))
       assert.ok(payload.html.includes('寫信給對方'))
       assert.equal(

@@ -149,6 +149,11 @@ test('verification email only goes to the requested address before any website a
   const { html, text } = calls[0].body
   assert.ok(html.includes('href="https://www.i-design.app/"'))
   assert.ok(html.includes('lazy-bean/wave-mail.png'))
+  assert.match(
+    html,
+    /<a class="brand" href="https:\/\/www\.i-design\.app\/"[^>]*><img src="https:\/\/www\.i-design\.app\/logo-horizontal\.png"[^>]*alt="i-design"/,
+  )
+  assert.ok(!html.includes('✷'))
   assert.match(html, /prefers-color-scheme: dark/)
   assert.doesNotMatch(html, /#fff4de|✳/i)
   assert.ok(html.includes('連結有效 15 分鐘'))
@@ -263,6 +268,7 @@ test('report lists real checks and distinguishes unmeasured data', () => {
     elapsed: 930,
   })
   for (const value of [
+    'src="https://www.i-design.app/logo-horizontal.png" width="136" alt="i-design"',
     '逐項檢查紀錄',
     '實測 0.93 秒',
     '建議 0.8 秒內',
