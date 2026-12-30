@@ -55,6 +55,7 @@
   margin: 10px 0;
 }
 .cards small {
+  color: var(--ink);
   font-size: var(--text-small);
   font-weight: bold;
 }

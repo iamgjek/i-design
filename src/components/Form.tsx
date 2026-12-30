@@ -1,6 +1,14 @@
 import { useId } from 'react'
-import type { ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import styles from './Form.module.css'
+
+/** 單行欄位不以 Enter 送出，保留輸入法選字、多行換行與按鈕鍵盤操作。 */
+export function preventImplicitSubmit(event: KeyboardEvent<HTMLFormElement>) {
+  if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
+    event.preventDefault()
+  }
+}
 
 /** 表單欄位：label 15px/500 在上、輸入 48px 高圓角 12、淡邊框、focus 橘框。variant contact 為深底諮詢表單。 */
 export function FormField({

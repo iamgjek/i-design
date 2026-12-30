@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { support } from '../../shared/mail-layout.js'
+import { preventImplicitSubmit } from '../components/Form'
 import { track } from '../app/analytics'
 import { websiteAudit } from '../content/hubs'
 import { useTurnstile } from '../features/contact/useTurnstile'
@@ -117,7 +118,14 @@ export function WebsiteAudit() {
   }
   return (
     <div className={css.wrap + ' ' + css.auditWrap}>
-      <form className={css.audit} id="audit" ref={form} onSubmit={submit} data-clarity-mask="true">
+      <form
+        className={css.audit}
+        id="audit"
+        ref={form}
+        onSubmit={submit}
+        onKeyDown={preventImplicitSubmit}
+        data-clarity-mask="true"
+      >
         <h2>{confirm ? '確認你的巡檢申請' : '免費檢查一個網頁'}</h2>
         {!full && !sent && (
           <p>
@@ -133,6 +141,7 @@ export function WebsiteAudit() {
                 公開網址
                 <input
                   name="url"
+                  inputMode="url"
                   placeholder="https://example.com"
                   autoComplete="url"
                   maxLength={300}

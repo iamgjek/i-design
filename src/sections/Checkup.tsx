@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { preventImplicitSubmit } from '../components/Form'
 import { track } from '../app/analytics'
 import { checkup } from '../content/hubs'
 import { useContactForm } from '../features/contact/useContactForm'
@@ -143,7 +144,13 @@ export function Checkup() {
           ))}
         </ol>
       </div>
-      <form id="checkup" ref={form} onSubmit={submit} data-clarity-mask="true">
+      <form
+        id="checkup"
+        ref={form}
+        onSubmit={submit}
+        onKeyDown={preventImplicitSubmit}
+        data-clarity-mask="true"
+      >
         <h2>免費巡檢開放時，寄信通知我</h2>
         <p>
           現在留下 Email，開放時只會收到一封通知。屆時再填入想檢查的網址，驗證信箱後就能排隊巡檢。

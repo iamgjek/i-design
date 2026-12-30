@@ -12,7 +12,7 @@
     Arial,
     sans-serif;
   letter-spacing: 0.09em;
-  color: var(--orange);
+  color: var(--orange-text);
   padding-top: 2px;
 }
 .list a h3 {

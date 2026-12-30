@@ -1,5 +1,6 @@
 """Check every prerendered route, including 404, on mobile and desktop Chrome."""
 import os
+import re
 import traceback
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -24,18 +25,68 @@ def serve(route):
 
 
 def check_contrast(locator):
-    ratio = locator.evaluate(r"""el => {
-        const luminance = color => {
-            const [r, g, b] = color.match(/\d+/g).map(n => n / 255)
+    # Measure the rendered color, including translucent labels over solid backgrounds.
+    failures = locator.evaluate_all(r"""elements => {
+        // color-mix(in srgb, ...) uses 0–1 channels, unlike rgb() and rgba().
+        function rgba(color) {
+            const channels = color.match(/[\d.]+/g).map(Number)
+            if (color.startsWith('color(srgb ')) {
+                return channels.map((v, i) => i < 3 ? v * 255 : v)
+            }
+            if (!color.startsWith('rgb')) throw Error('Unsupported color: ' + color)
+            return channels
+        }
+        const luminance = rgb => {
+            const [r, g, b] = rgb.map(n => n / 255)
                 .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
             return r * .2126 + g * .7152 + b * .0722 + .05
         }
-        const fg = luminance(getComputedStyle(el).color)
-        while (getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)') el = el.parentElement
-        const bg = luminance(getComputedStyle(el).backgroundColor)
-        return Math.max(fg, bg) / Math.min(fg, bg)
+        const blend = ([r, g, b, a = 1], bg) =>
+            [r, g, b].map((v, i) => v * a + bg[i] * (1 - a))
+        function background(el) {
+            if (!el) return [255, 255, 255]
+            const color = rgba(getComputedStyle(el).backgroundColor)
+            return color.length === 3 ? color : blend(color, background(el.parentElement))
+        }
+        if (!elements.length) throw Error('Missing contrast target')
+        return elements.flatMap(el => {
+            const base = background(el)
+            const fg = luminance(blend(rgba(getComputedStyle(el).color), base))
+            const bg = luminance(base)
+            const ratio = Math.max(fg, bg) / Math.min(fg, bg)
+            return ratio >= 4.5 ? [] : [[el.textContent.trim(), ratio]]
+        })
     }""")
-    assert ratio >= 4.5, ratio
+    assert not failures, failures
+
+
+def check_submit_keys(form):
+    # Count native submissions without sending email, including when Turnstile is absent.
+    form.evaluate("""el => {
+        el.dataset.submits = '0'
+        el.addEventListener('submit', event => {
+            event.preventDefault()
+            event.stopPropagation()
+            el.dataset.submits++
+        })
+    }""")
+    url = form.locator('[name=url]')
+    if url.count():
+        assert url.get_attribute('inputmode') == 'url'
+        url.fill('https://example.com')
+    email = form.locator('input[type=email]')
+    email.fill('qa@example.com')
+    for field in form.locator('input:not([type=hidden])').all():
+        field.press('Enter')
+        assert form.get_attribute('data-submits') == '0'
+        assert field.evaluate("""el => el.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Enter', isComposing: true, bubbles: true, cancelable: true
+        }))""")
+    button = form.locator('button')
+    button.press('Enter')
+    assert form.get_attribute('data-submits') == '1'
+    button.click()
+    assert form.get_attribute('data-submits') == '2'
 
 
 def inspect(page, path, widths):
@@ -115,6 +166,15 @@ def inspect(page, path, widths):
             if (reading) checkColumn(reading, 'article body', Math.min(wide, 720))
           }
           const tool = document.querySelector('[data-page-head=tool]')
+          const trail = document.querySelector('[aria-label="麵包屑"]')
+          if (trail) {
+            for (const link of trail.querySelectorAll('a')) {
+              const box = rect(link)
+              if (box.width < 44 || box.height < 44) issues.push('breadcrumb target ' + link.textContent)
+            }
+            if (Math.abs(rect(trail.querySelector('a')).left - rect(main.querySelector('h1')).left) > 1)
+              issues.push('breadcrumb alignment')
+          }
           const owner = document.querySelector('footer p a[href="/about"]')
           if (document.querySelector('footer') && (!owner || owner.offsetHeight < 44))
             issues.push('footer owner target')
@@ -172,6 +232,10 @@ def inspect(page, path, widths):
           }
           return issues
         }""", width)
+        if width in (390, 1440, 1920):
+            labels = page.locator('main small:visible, #contact > small:visible')
+            numbers = page.locator('main span[aria-hidden=true]:visible').filter(has_text=re.compile(r'^\s*\d{2}\s*$'))
+            check_contrast(labels.or_(numbers))
         if path in ('/about', '/insights', '/cases/ai-website-inquiry') and width in (402, 1440):
             ticket = page.locator('[data-ticket]')
             check_contrast(ticket.locator('small'))
@@ -206,6 +270,8 @@ def inspect(page, path, widths):
                 page.evaluate('scrollTo(0,0)')
         if problems:
             yield width, problems
+    if path in ('/tools/website-audit', '/tools/website-checkup'):
+        check_submit_keys(page.locator('form#audit, form#checkup'))
     if path in ('/cases/ai-website-inquiry', '/tools/website-checklist'):
         if path.startswith('/cases'):
             page.locator('[data-page-head=cover]').evaluate(
