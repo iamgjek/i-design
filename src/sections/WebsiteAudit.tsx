@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { support } from '../../shared/mail-layout.js'
-import { preventImplicitSubmit } from '../components/Form'
+import { emailField, preventImplicitSubmit, websiteField } from '../components/Form'
 import { track } from '../app/analytics'
 import { websiteAudit } from '../content/hubs'
 import { useTurnstile } from '../features/contact/useTurnstile'
@@ -139,24 +139,15 @@ export function WebsiteAudit() {
             {!full && (
               <label>
                 公開網址
-                <input
-                  name="url"
-                  inputMode="url"
-                  placeholder="https://example.com"
-                  autoComplete="url"
-                  maxLength={300}
-                  required
-                />
+                <input name="url" {...websiteField} maxLength={300} required />
               </label>
             )}
             <label>
               {full ? '豁免信箱' : '收件信箱'}
               <input
                 name="email"
-                type="email"
+                {...emailField}
                 onChange={(e) => setIsSupport(e.currentTarget.value.toLowerCase() === support)}
-                placeholder="you@example.com"
-                autoComplete="email"
                 maxLength={120}
                 required
               />

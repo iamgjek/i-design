@@ -79,7 +79,8 @@
 
 ### 表單
 
-- [ ] input type 與 inputmode 正確，有 name 與 autocomplete；不擋貼上；email 與代碼欄關 spellcheck
+- [ ] 輸入欄位使用適當的 type、inputmode 與 autocomplete；不擋貼上；Email、網址、LINE ID 與代碼欄明設 spellcheck="false"
+- [ ] 送出資料的欄位有對應 API 的 name。純前端操作（如 #reply-method 回覆方式切換、試算、搜尋、自查備註）及備援複製框免填 name，切換器不得加入送出資料
 - [ ] 只有送出按鈕送出，欄位內 Enter 不送；送出中顯示進度且防重複
 - [ ] 錯誤就地顯示、焦點移至第一個錯誤，錯誤文案含修法或下一步
 - [ ] Placeholder 是範例格式，結尾用 …

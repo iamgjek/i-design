@@ -2,6 +2,24 @@ import { useId } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import styles from './Form.module.css'
 
+export const emailField = {
+  type: 'email',
+  autoComplete: 'email',
+  autoCapitalize: 'none',
+  spellCheck: false,
+  placeholder: 'you@example.com…',
+} as const
+
+// 接受未加協定的網址，維持文字欄位與網址鍵盤。
+export const websiteField = {
+  type: 'text',
+  inputMode: 'url',
+  autoComplete: 'url',
+  autoCapitalize: 'none',
+  spellCheck: false,
+  placeholder: 'https://example.com…',
+} as const
+
 /** 單行欄位不以 Enter 送出，保留輸入法選字、多行換行與按鈕鍵盤操作。 */
 export function preventImplicitSubmit(event: KeyboardEvent<HTMLFormElement>) {
   if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
