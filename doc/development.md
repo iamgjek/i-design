@@ -34,8 +34,8 @@ Vite 可測聯絡 API，靜態 preview 只供檢視建置結果。巡檢、D1、
 | 路由、內容、文章 | 在 src/content 對應資料集維護內容，價格共用 pricing.ts。檢查 pages.ts、breadcrumbs.ts、src/app/Inner.tsx、src/entry-server.tsx 和 shared/sources.js 的路徑對應。新頁需可直接載入、重新整理及由站內到達 | P01–P02 |
 | 共用版型、樣式 | src/app/App.tsx 保留跳至主內容、導覽、main、聯絡及頁尾，404 使用獨立版型。先查 src/components 和 src/styles，單頁樣式放 CSS Module。依[設計指南](design/README.md)處理斷點、焦點與變體 | U01–U02，另測一個未改內容的使用頁 |
 | 試算、自查、遊戲 | 計算與顯示分離，列出單位、有效範圍、捨入規則及手算例。輸出與目前答案一致，重設清除衍生結果。遊戲狀態留在 src/features/coffee-game | T01–T03 |
-| 聯絡、登記、信件 | src/features/contact 管理表單，shared/contact.js 驗證，shared/contact-mail.js 組信。api/send-email.js 與 worker/index.js 都要核對 | C01–C03、G01 |
-| 自動巡檢 | src/sections/WebsiteAudit.tsx、worker/checkup.js、checkup.sql、queue.js、audit.js、browser.js、report.js 依序核對申請、入列、檢測、寄送。共用信件版型另回歸聯絡信 | A01–A22、G01 |
+| 聯絡、登記、信件 | src/features/contact 管理表單，shared/contact.js 驗證，shared/contact-mail.js 組信。api/send-email.js 與 worker/index.js 都要核對 | C01–C04、G01 |
+| 自動巡檢 | src/sections/WebsiteAudit.tsx、worker/checkup.js、checkup.sql、queue.js、audit.js、browser.js、report.js 依序核對申請、入列、檢測、寄送。共用信件版型另回歸聯絡信 | A01–A22、C04、G01 |
 | 建置、網域、部署 | 核對 scripts/prerender.mjs、scripts/cloudflare-build.mjs、wrangler*.jsonc 及 .github/workflows。分開驗證靜態站、備援與正式設定 | P01–P02、R01–R02 |
 
 ### 頁面與搜尋
@@ -44,6 +44,7 @@ Vite 可測聯絡 API，靜態 preview 只供檢視建置結果。巡檢、D1、
 
 ### 聯絡與巡檢的資料契約
 
+- 共用郵件頁首（C04）由 `shared/mail-layout.js` 統一輸出，涵蓋諮詢、候補、巡檢驗證、報告及無法讀頁通知。使用 [官方橫式 Logo](https://www.i-design.app/logo-horizontal.png)，以絕對 HTTPS 網址載入，寬 136 px、高度依原比例，替代文字為 `i-design`，連回官網首頁。移除文字與星號拼接。亮色沿用面板底色，支援深色媒體查詢時使用米白底 #fffdf8，連結高度至少 44 px。日期保持可讀，圖片受阻時仍應可辨識品牌。保留純文字信、懶豆、按鈕及寄送流程。
 - 聯絡使用 `POST /api/send-email`。稱呼必填，reply 與 lineId 擇一。上限依序為 nickname 40、reply 120、lineId 40、message 400、website 300、checklist 1200。切換需求移除不適用欄位，工作需求不可帶 device，其他需求不可帶 tool。source 由頁面路徑帶入。新增欄位同步改型別、白名單、驗證、文字信、HTML 信和測試。
 - Worker 收 JSON，Turnstile action 分別為 consultation、checkup。送出中防重複，HTTP 成功且 JSON 的 success 為 true 才顯示成功。失敗保留可修正資料，重試取得新的驗證。驗證信送出、工作入列、報告寄出要分開記錄。
 - `/tools/website-checkup` 是預約登記，`/tools/website-audit` 是巡檢申請。申請頁同源 GET /api/checkup/status。POST /api/checkup 第一次傳 url、email、turnstileToken，確認時傳 confirm、turnstileToken。讀取 #confirm 後清除片段，使用者明確確認才入列。不得因修改預熱頁而提前開放申請入口。

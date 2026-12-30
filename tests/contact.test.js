@@ -134,6 +134,7 @@ test('contact API with no real mail', async (t) => {
       assert.equal(payload.reply_to, data.reply)
       assert.deepEqual(payload.to, ['team@example.com'])
       assert.ok(payload.html.includes('href="https://www.i-design.app/"'))
+      assert.ok(payload.html.includes('https://www.i-design.app/logo-horizontal.png'))
       assert.ok(payload.html.includes('lazy-bean/wave-mail.png'))
       assert.ok(payload.html.includes('寫信給對方'))
       assert.ok(payload.html.includes('&lt;b&gt;ok&lt;/b&gt;'))
