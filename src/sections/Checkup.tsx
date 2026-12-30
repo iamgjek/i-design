@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { preventImplicitSubmit } from '../components/Form'
+import { emailField, preventImplicitSubmit } from '../components/Form'
 import { track } from '../app/analytics'
 import { checkup } from '../content/hubs'
 import { useContactForm } from '../features/contact/useContactForm'
@@ -163,11 +163,9 @@ export function Checkup() {
         />
         <div className={css.row}>
           <input
-            type="email"
+            {...emailField}
             name="reply"
             aria-label="收件 Email"
-            placeholder="你的 Email"
-            autoComplete="email"
             required
             maxLength={120}
           />

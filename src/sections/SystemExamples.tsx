@@ -22,7 +22,9 @@ export function Land() {
       <input
         className={styles.field}
         id="land"
-        placeholder="輸入 101 或甲"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder="例如 101 或甲…"
         value={query}
         onChange={(e) => search(e.target.value)}
       />

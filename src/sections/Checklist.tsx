@@ -218,6 +218,7 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
                             type="text"
                             data-clarity-mask="true"
                             maxLength={80}
+                            autoComplete="off"
                             placeholder={item.placeholder}
                             value={state[item.id].note}
                             onChange={(e) => note(item.id, e.target.value)}

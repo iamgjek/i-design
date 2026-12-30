@@ -75,6 +75,8 @@ def check_submit_keys(form):
         assert url.get_attribute('inputmode') == 'url'
         url.fill('https://example.com')
     email = form.locator('input[type=email]')
+    expected = ['email', 'url'] if url.count() else ['message', 'nickname', 'reply']
+    assert form.evaluate('el => [...new FormData(el).keys()].sort()') == expected
     email.fill('qa@example.com')
     for field in form.locator('input:not([type=hidden])').all():
         field.press('Enter')
@@ -89,6 +91,44 @@ def check_submit_keys(form):
     assert form.get_attribute('data-submits') == '2'
 
 
+def check_form_fields(page):
+    issues = page.evaluate("""() => {
+      const errors = []
+      for (const field of document.querySelectorAll('[placeholder]')) {
+        const hint = field.placeholder
+        if (!hint.endsWith('…') || hint.length < 2 || hint.endsWith('……'))
+          errors.push('invalid example ' + hint)
+        if (!field.labels?.length && !field.getAttribute('aria-label'))
+          errors.push('missing label ' + hint)
+      }
+      for (const form of document.querySelectorAll('form')) {
+        for (const field of form.querySelectorAll('input, select, textarea')) {
+          if (field.matches('#reply-method, #fallback')) {
+            if (field.name) errors.push('UI-only field submitted ' + field.id)
+          } else if (!field.name) errors.push('unnamed field in ' + form.id)
+        }
+      }
+      const letter = document.querySelector('#letter')
+      if (letter) {
+        for (const selector of ['select#reply-method', 'input[name=nickname][autocomplete=name]',
+             'input[name=reply][type=email]', 'input[name=website][inputmode=url]', 'textarea[name=message]']) {
+          const field = letter.querySelector(selector)
+          if (!field || (field.tagName !== 'SELECT' && !field.placeholder)) errors.push(selector)
+        }
+      }
+      for (const field of document.querySelectorAll('input[type=email], input[inputmode=url], #land')) {
+        const kind = field.id === 'land' ? 'off' : field.type === 'email' ? 'email' : 'url'
+        if (field.getAttribute('spellcheck') !== 'false' || field.autocomplete !== kind)
+          errors.push('input settings ' + (field.name || field.id))
+        if (!field.placeholder || (kind === 'email' && field.placeholder !== 'you@example.com…') ||
+            (kind === 'url' && field.placeholder !== 'https://example.com…'))
+          errors.push('example ' + field.name)
+      }
+      return errors
+    }""")
+    assert not issues, issues
+
+
 def inspect(page, path, widths):
     page.goto(ORIGIN + path[1:])
     page.evaluate("""async () => {
@@ -96,6 +136,7 @@ def inspect(page, path, widths):
       await Promise.all([...document.images].map(img => { img.loading = 'eager'; return img.decode() }))
     }""")
     assert page.locator('h1').count() == 1 and page.locator('h1').is_visible()
+    check_form_fields(page)
     assert page.locator('img:not([width]), img:not([height])').count() == 0, path
     if path == '/':
         page.emulate_media(reduced_motion='no-preference')
@@ -385,6 +426,13 @@ def inspect(page, path, widths):
             page.get_by_role('radio').nth(1).check()
             page.locator('#check-start').evaluate('el => el.scrollIntoView()')
             page.screenshot(path=OUT / f'checklist-form-{width}.png')
+            add_note = page.get_by_role('button', name='加備註')
+            assert add_note.count() == 8
+            for _ in range(8):
+                add_note.first.click()
+            notes = page.locator('#check-start input[type=text][autocomplete=off][placeholder]')
+            assert notes.count() == 8
+            check_form_fields(page)
             page.get_by_role('button', name='自查報告', exact=True).click()
             page.get_by_role('heading', name='你的自查報告').wait_for()
             assert not page.get_by_role('radio').count()

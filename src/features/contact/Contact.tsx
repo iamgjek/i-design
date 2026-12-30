@@ -4,7 +4,7 @@ import { timing } from '../../content/pricing'
 import { Line } from '../../components/layout/Line'
 import { useRef, useState } from 'react'
 import { track } from '../../app/analytics'
-import { FormField, preventImplicitSubmit } from '../../components/Form'
+import { emailField, FormField, preventImplicitSubmit, websiteField } from '../../components/Form'
 import StepsList from '../../components/Steps'
 import styles from './Contact.module.css'
 import { limits, choices, workIssues, websiteIssues } from '../../../shared/contact.js'
@@ -177,13 +177,14 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               name="nickname"
               autoComplete="name"
               maxLength={limits.nickname}
-              placeholder="小林"
+              placeholder="例如小林…"
               required
               readOnly={pending}
             />
           </FormField>
           <FormField variant="contact" label="希望怎麼回覆？">
             <select
+              id="reply-method"
               disabled={pending}
               value={line ? 'line' : 'email'}
               onChange={(e) => setLine(e.target.value === 'line')}
@@ -199,6 +200,8 @@ export default function Contact({ path, summary }: { path: string; summary: stri
                 name="lineId"
                 autoComplete="off"
                 autoCapitalize="none"
+                spellCheck={false}
+                placeholder="例如 lazy_bean…"
                 maxLength={limits.lineId}
                 required
                 readOnly={pending}
@@ -208,11 +211,9 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             <FormField variant="contact" label="回覆信箱">
               <input
                 key="email"
-                type="email"
+                {...emailField}
                 name="reply"
-                autoComplete="email"
                 maxLength={limits.reply}
-                placeholder="hello@example.com"
                 required
                 readOnly={pending}
               />
@@ -240,17 +241,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             </select>
           </FormField>
           <FormField variant="contact" label="公開網址（選填，請移除問號後的參數）">
-            <input
-              type="text"
-              autoComplete="url"
-              autoCapitalize="none"
-              spellCheck={false}
-              inputMode="url"
-              placeholder="例如 www.example.com"
-              maxLength={limits.website}
-              name="website"
-              readOnly={pending}
-            />
+            <input {...websiteField} maxLength={limits.website} name="website" readOnly={pending} />
           </FormField>
           {isWorkflow ? (
             <FormField variant="contact" label="目前使用的工具（選填）">
@@ -322,11 +313,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
               maxLength={limits.message}
               readOnly={pending}
               onChange={(event) => setLength(event.target.value.length)}
-              placeholder={
-                isWorkflow
-                  ? '每天要花 2 小時，把 LINE 訂單整理到 Excel'
-                  : '我用 AI 做好網站，表單顯示成功，信箱卻沒收到信'
-              }
+              placeholder={isWorkflow ? '例如每天花 2 小時整理訂單…' : '例如表單送出後沒收到信…'}
             />
           </FormField>
           <p>
