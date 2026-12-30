@@ -13,7 +13,7 @@ import styles from './StartGuide.module.css'
 
 export default function StartGuide() {
   return (
-    <div className={`${guideStyles.guide} ${styles.page}`}>
+    <div className={guideStyles.guide}>
       <PageHead
         path={startGuide.path}
         eyebrow="START HERE"
