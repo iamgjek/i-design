@@ -32,7 +32,7 @@ Vite 可測聯絡 API，靜態 preview 只供檢視建置結果。巡檢、D1、
 | 改動 | 實作契約 | QA |
 | --- | --- | --- |
 | 路由、內容、文章 | 在 src/content 對應資料集維護內容，價格共用 pricing.ts。檢查 pages.ts、breadcrumbs.ts、src/app/Inner.tsx、src/entry-server.tsx 和 shared/sources.js 的路徑對應。新頁需可直接載入、重新整理及由站內到達 | P01–P02 |
-| 共用版型、樣式 | src/app/App.tsx 保留跳至主內容、導覽、main、聯絡及頁尾，404 使用獨立版型。先查 src/components 和 src/styles，單頁樣式放 CSS Module。依[設計指南](design/README.md)處理斷點、焦點與變體 | U01–U02，另測一個未改內容的使用頁 |
+| 共用版型、樣式 | src/app/App.tsx 保留跳至主內容、導覽、main、聯絡及頁尾，404 使用獨立版型。先查 src/components 和 src/styles，單頁樣式放 CSS Module。依[設計指南](design/README.md)處理斷點、焦點與變體，視覺驗收逐項量測照[視覺驗收標準](visual-qa.md)（CIS＋ui_ux_guidelines 整理，美術豆定標準、挑豆量測、碼豆實作） | U01–U02，另測一個未改內容的使用頁 |
 | 試算、自查、遊戲 | 計算與顯示分離，列出單位、有效範圍、捨入規則及手算例。輸出與目前答案一致，重設清除衍生結果。遊戲狀態留在 src/features/coffee-game | T01–T03 |
 | 聯絡、登記、信件 | src/features/contact 管理表單，shared/contact.js 驗證，shared/contact-mail.js 組信。api/send-email.js 與 worker/index.js 都要核對 | C01–C04、G01 |
 | 自動巡檢 | src/sections/WebsiteAudit.tsx、worker/checkup.js、checkup.sql、queue.js、audit.js、browser.js、report.js 依序核對申請、入列、檢測、寄送。共用信件版型另回歸聯絡信 | A01–A22、C04、G01 |
