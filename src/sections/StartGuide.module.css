@@ -1,8 +1,3 @@
-/* 入口頁用全寬欄：左右緣與頁首、表單共用 --page-gutter，不受 guide 1180 上限內縮 */
-.page {
-  width: auto;
-  margin-inline: var(--page-gutter);
-}
 /* 最後一個 split 之後是深藍聯絡區，不再畫分隔線 */
 .lastSplit::after {
   content: none;

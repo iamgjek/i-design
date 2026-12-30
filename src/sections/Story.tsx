@@ -342,7 +342,7 @@ export default function StoryPage({ story }: { story: Story }) {
           </a>
         </p>
       </PageHead>
-      <div className={styles.reading}>
+      <div data-reading="" className={styles.reading}>
         {story.sections.map(([title, text]) => (
           <div key={title}>
             <h2>{brandify(title)}</h2>

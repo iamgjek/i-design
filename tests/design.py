@@ -79,6 +79,41 @@ def inspect(page, path, widths):
             if (style.backgroundColor !== 'rgb(255, 191, 81)' || style.opacity !== '1')
               issues.push('ticket color ' + style.backgroundColor + ' opacity ' + style.opacity)
           }
+          // Verify rendered geometry independently of the site's CSS tokens.
+          const path = location.pathname
+          const wide = Math.min(width * .86, 1180)
+          const narrow = Math.min(wide, 880)
+          function checkColumn(el, label, expected, left = (width - expected) / 2) {
+            if (!el) return issues.push('missing ' + label)
+            const box = rect(el)
+            if (Math.abs(box.width - expected) > 1 || Math.abs(box.left - left) > 1)
+              issues.push(label + ' width/left ' + box.width + '/' + box.left +
+                          ' expected ' + expected + '/' + left)
+          }
+          const main = document.querySelector('main')
+          const head = main.querySelector('[data-page-head]')
+          if (path === '/') {
+            const hero = main.querySelector('.hero')
+            checkColumn(hero, 'home hero', width)
+            const style = getComputedStyle(hero)
+            if ([style.paddingLeft, style.paddingRight].some(v => Math.abs(parseFloat(v) - width * .07) > 1))
+              issues.push('home hero gutters')
+          } else if (path === '/404') {
+            checkColumn(main.querySelector('h1'), '404 title', width * .88)
+          } else if (path === '/privacy' || path === '/terms') {
+            const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+            checkColumn(main.firstElementChild, 'policy', Math.min(width * .88, 46 * rem))
+          } else {
+            checkColumn(main.firstElementChild, 'guide', wide)
+            const compact = head?.dataset.pageHead === 'narrow'
+            checkColumn(head, 'page head', compact ? narrow : wide, (width - wide) / 2)
+            if (path === '/start') {
+              for (const section of main.firstElementChild.querySelectorAll(':scope > [data-page-head] ~ *'))
+                checkColumn(section, 'start section', wide)
+            }
+            const reading = main.querySelector('[data-reading]')
+            if (reading) checkColumn(reading, 'article body', Math.min(wide, 720))
+          }
           const tool = document.querySelector('[data-page-head=tool]')
           const owner = document.querySelector('footer p a[href="/about"]')
           if (document.querySelector('footer') && (!owner || owner.offsetHeight < 44))
@@ -92,10 +127,8 @@ def inspect(page, path, widths):
             const heading = tool.querySelector('h1')
             const mascot = rect(tool.querySelector('img'))
             const eyebrow = rect(tool.querySelector('small'))
-            const expected = Math.min(width * .86, 1180)
-            if (Math.abs(rect(tool).width - expected) > 1 ||
-                Math.abs(rect(panel).width - (location.pathname === '/tools/website-checkup' ? expected : Math.min(expected, 880))) > 1 ||
-                Math.abs(rect(panel).top - rect(tool).bottom - 40) > 1)
+            checkColumn(panel, 'tool panel', path === '/tools/website-checkup' ? wide : narrow)
+            if (Math.abs(rect(panel).top - rect(tool).bottom - 40) > 1)
               issues.push('tool panel geometry')
             if (Math.abs(parseFloat(getComputedStyle(heading).fontSize) -
                 Math.min(64, Math.max(36, width * .0333))) > .1) issues.push('tool title size')
