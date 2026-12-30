@@ -1,3 +1,12 @@
+/* 入口頁用全寬欄：左右緣與頁首、表單共用 --page-gutter，不受 guide 1180 上限內縮 */
+.page {
+  width: auto;
+  margin-inline: var(--page-gutter);
+}
+/* 最後一個 split 之後是深藍聯絡區，不再畫分隔線 */
+.lastSplit::after {
+  content: none;
+}
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -21,6 +30,7 @@
   color: var(--orange-text);
 }
 .card h3 {
+  /* 三選一標題用 H3 token，不寫死字級 */
   font-size: var(--heading-3);
   line-height: var(--leading-tight);
   margin: var(--space-4) 0 0;
@@ -42,7 +52,9 @@
 .cardLinks a {
   display: inline-flex;
   align-items: center;
+  /* 點擊區 ≥44px：min-height 用 tap token，上下 padding 再補保險 */
   min-height: var(--tap-size);
+  padding-block: var(--space-2);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 5px;

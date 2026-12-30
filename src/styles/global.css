@@ -52,7 +52,7 @@ article {
   justify-content: space-between;
 }
 header {
-  margin: auto 6%;
+  margin: auto var(--page-gutter);
   height: 98px;
   border-bottom: 1px solid;
   position: relative;
@@ -95,11 +95,11 @@ nav {
   display: none;
 }
 section {
-  padding: 110px 7%;
+  padding: 110px var(--page-gutter);
   border-bottom: 1px solid;
 }
 .hero {
-  padding: 48px 7% 64px;
+  padding: 48px var(--page-gutter) 64px;
   min-height: min(68svh, 760px);
   border: none;
   gap: 8%;
@@ -242,7 +242,7 @@ footer {
 #contact {
   /* Unified section spacing: same --section-gap as every Section block,
      no extra stacking from the generic section padding. */
-  padding: var(--section-gap) 7%;
+  padding: var(--section-gap) var(--page-gutter);
 }
 @media (max-width: 960px) {
   .wide {
@@ -287,7 +287,7 @@ footer {
     flex-direction: column;
   }
   .hero {
-    padding: 32px 6% 48px;
+    padding: 32px var(--page-gutter) 48px;
     display: block;
     min-height: 0;
   }
@@ -358,6 +358,10 @@ footer {
   font-family: 'Space Grotesk', Arial, sans-serif;
   font-weight: 700;
   letter-spacing: -0.03em;
+}
+/* 品牌名「i-design 懶豆」是一個單位，標題斷行不拆開 */
+.brand-phrase {
+  white-space: nowrap;
 }
 .logo span {
   font-family: Arial, sans-serif;

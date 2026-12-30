@@ -13,6 +13,10 @@
   /* Editorial h2: article/document body sections and report-internal heads only; every section h2 (incl. FAQ) is --heading-2 via SectionHead */
   --heading-editorial: clamp(24px, 2vw, 32px);
   --content-narrow: 880px;
+  /* Page container: header, sections, contact and guide pages share one
+     gutter so every left edge lines up; guide pages cap at --content-wide */
+  --page-gutter: 7%;
+  --content-wide: 1180px;
   /* Type scale (16px body is the site standard; 17px is emphasis) */
   --text-micro: 12px;
   --text-eyebrow: 13px;

@@ -131,7 +131,13 @@ export default function Header({ path }: { path: string }) {
         {link('/about', '關於我')}
         {link(home + '#work', '懶豆的一天')}
       </nav>
-      <CtaButton variant="compact" href="#contact" onClick={close}>
+      {/* /start 首屏主 CTA 是免費自查，頁首諮詢降次要，同屏只留一個橘色主 CTA */}
+      <CtaButton
+        variant="compact"
+        tone={path === '/start' ? 'secondary' : 'primary'}
+        href="#contact"
+        onClick={close}
+      >
         免費諮詢 ↓
       </CtaButton>
     </header>
