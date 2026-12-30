@@ -45,6 +45,7 @@ def inspect(page, path, widths):
       await Promise.all([...document.images].map(img => { img.loading = 'eager'; return img.decode() }))
     }""")
     assert page.locator('h1').count() == 1 and page.locator('h1').is_visible()
+    assert page.locator('img:not([width]), img:not([height])').count() == 0, path
     levels = page.locator('h1,h2,h3,h4,h5,h6').evaluate_all("els => els.map(e => +e.tagName[1])")
     assert all(b <= a + 1 for a, b in zip(levels, levels[1:])), levels
     if path not in ('/', '/404'):
@@ -79,6 +80,12 @@ def inspect(page, path, widths):
               issues.push('ticket color ' + style.backgroundColor + ' opacity ' + style.opacity)
           }
           const tool = document.querySelector('[data-page-head=tool]')
+          const owner = document.querySelector('footer p a[href="/about"]')
+          if (document.querySelector('footer') && (!owner || owner.offsetHeight < 44))
+            issues.push('footer owner target')
+          const auditTitle = document.querySelector('#audit h2')
+          if (auditTitle && Math.abs(parseFloat(getComputedStyle(auditTitle).fontSize) -
+              Math.min(32, Math.max(24, width * .02))) > .1) issues.push('audit heading size')
           if (tool) {
             const panel = tool.nextElementSibling
             const faq = panel.nextElementSibling
@@ -91,7 +98,7 @@ def inspect(page, path, widths):
                 Math.abs(rect(panel).top - rect(tool).bottom - 40) > 1)
               issues.push('tool panel geometry')
             if (Math.abs(parseFloat(getComputedStyle(heading).fontSize) -
-                Math.min(92, Math.max(40, width * .048))) > .1) issues.push('tool title size')
+                Math.min(64, Math.max(36, width * .0333))) > .1) issues.push('tool title size')
             if (mascot.left < eyebrow.right - 1 && mascot.bottom > eyebrow.top && mascot.top < eyebrow.bottom)
               issues.push('mascot overlap')
             if (faq.querySelector('summary h3')) {
@@ -254,7 +261,7 @@ if __name__ == '__main__':
     errors = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROME'))
-        for mobile, widths in [(True, [320, 360, 390, 402, 393]), (False, [760, 800, 801, 960, 1200, 1600, 1440])]:
+        for mobile, widths in [(True, [320, 360, 390, 402, 393]), (False, [760, 800, 801, 960, 1200, 1600, 1920, 1440])]:
             page = browser.new_page(is_mobile=mobile, has_touch=mobile, reduced_motion='reduce',
                                     viewport={'width': widths[-1], 'height': 900})
             page.route('**/*', serve)

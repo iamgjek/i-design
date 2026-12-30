@@ -10,7 +10,7 @@
   margin: 16px 0;
   padding: 14px 18px;
   border-left: 4px solid var(--orange-text);
-  background: #ffbf5126;
+  background: color-mix(in srgb, var(--honey) 15%, transparent);
   color: var(--ink);
   font-size: var(--text-caption);
   line-height: 1.65;
@@ -90,7 +90,7 @@
   border: 2px solid var(--ink);
   box-shadow: 5px 5px var(--ink);
   padding: clamp(16px, 4vw, 36px);
-  background: #fffdf7;
+  background: var(--paper);
 }
 .status {
   display: inline-block;
@@ -121,7 +121,7 @@
 .row input {
   flex: 2 1 240px;
   min-width: 0;
-  background: white;
+  background: var(--white);
   color: var(--ink);
 }
 .row button {
@@ -157,7 +157,7 @@
   border-radius: var(--radius-md);
   font: inherit;
   color: var(--ink);
-  background: white;
+  background: var(--white);
 }
 .wrap form {
   scroll-margin-top: 80px;
@@ -168,7 +168,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .audit {
-  background: #fff5db;
+  background: var(--cream);
   border: 2px solid var(--ink);
   border-radius: var(--radius-lg);
   box-shadow: 6px 6px var(--ink);
@@ -177,11 +177,10 @@
 }
 .audit h2 {
   margin: 0 0 14px;
-  font-size: clamp(24px, 3vw, 34px);
   line-height: 1.35;
 }
 .audit p {
-  font-size: 16px;
+  font-size: var(--text-body);
 }
 .audit label {
   font-weight: 700;
@@ -189,14 +188,14 @@
 }
 .audit input {
   font-weight: 400;
-  font-size: 17px;
+  font-size: var(--text-body-lg);
   min-width: 0;
 }
 .audit .row {
   margin: 28px 0 0;
 }
 .audit button {
-  font-size: 18px;
+  font-size: var(--text-body-lg);
   padding-block: 16px;
 }
 .audit [role='status']:not(:empty) {
@@ -209,7 +208,7 @@
   padding-top: 10px;
 }
 .auditNote p {
-  font-size: 14px;
+  font-size: var(--text-caption);
   line-height: 1.7;
   margin-bottom: 0;
 }

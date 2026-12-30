@@ -61,7 +61,14 @@ export default function CoffeeGame() {
           </a>
           <div className={styles.set} data-scene={scene}>
             <div className={styles.sun} />
-            <img id="starBean" key={actor.pose} src={actor.image} alt={'懶豆・' + actor.pose} />
+            <img
+              id="starBean"
+              key={actor.pose}
+              src={actor.image}
+              width="1024"
+              height="1024"
+              alt={'懶豆・' + actor.pose}
+            />
             <b id="quote">{quote}</b>
           </div>
           <div className={styles.collect}>
