@@ -242,7 +242,9 @@ footer {
 #contact {
   /* Unified section spacing: same --section-gap as every Section block,
      no extra stacking from the generic section padding. */
-  padding: var(--section-gap) var(--page-gutter);
+  padding-block: var(--section-gap);
+  /* 滿版背景，內容與 .guide 共用 7% 留白和 1180px 上限。 */
+  padding-inline: max(var(--page-gutter), (100% - var(--content-wide)) / 2);
 }
 @media (max-width: 960px) {
   .wide {
@@ -312,9 +314,6 @@ footer {
   }
   section {
     padding: 70px 6%;
-  }
-  #contact {
-    padding-inline: 6%;
   }
   .strip {
     font-size: var(--text-body);

@@ -115,8 +115,10 @@ def inspect(page, path, widths):
             assert trail.locator('a,[aria-current=page]').nth(1).inner_text() == '免費工具中心'
             assert trail.locator('[aria-current=page]').inner_text() == page.locator('h1').inner_text()
     for width in widths:
-        page.set_viewport_size({'width': width, 'height': {393: 852, 402: 874}.get(width, 900)})
-        problems = page.evaluate("""width => {
+        page.set_viewport_size({'width': width, 'height': {390: 844, 393: 852, 402: 874, 1920: 1080}.get(width, 900)})
+        problems = page.evaluate("""async width => {
+          // Allow ResizeObserver and the header render to settle after a viewport change.
+          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
           const issues = []
           if (document.documentElement.scrollWidth > width) issues.push('page overflow')
           for (const el of document.querySelectorAll('h1,h2,h3,main .cta,main [role=radiogroup]')) {
@@ -143,6 +145,30 @@ def inspect(page, path, widths):
           }
           const main = document.querySelector('main')
           const head = main.querySelector('[data-page-head]')
+          const onFirstScreen = el => {
+            const box = rect(el)
+            return box.width && box.height && box.bottom + scrollY <= innerHeight
+          }
+          const orange = el => getComputedStyle(el).backgroundColor === 'rgb(251, 90, 38)'
+          const actions = [...document.querySelectorAll('header .cta, main .cta')].filter(onFirstScreen)
+          const buttons = document.querySelectorAll('header a, header button, main a, main button')
+          const primary = [...buttons].filter(el => onFirstScreen(el) && orange(el))
+          if (primary.length !== 1) issues.push('expected one primary CTA, got ' + primary.length)
+          if (path !== '/404') {
+            const header = document.querySelector('header a.cta[href="#contact"]')
+            const hasAction = actions.some(el => main.contains(el))
+            const expected = hasAction ? 'rgb(255, 253, 247)' : 'rgb(251, 90, 38)'
+            if (!header || getComputedStyle(header).backgroundColor !== expected)
+              issues.push('header CTA priority')
+            const contact = document.querySelector('#contact')
+            const form = contact.querySelector('#letter')
+            checkColumn(contact, 'contact background', width)
+            checkColumn(form.parentElement, 'contact layout', wide)
+            for (const el of [contact.querySelector('small'), contact.querySelector('h2'), form]) {
+              if (Math.abs(rect(el).left - (width - wide) / 2) > 1)
+                issues.push('contact alignment ' + el.tagName)
+            }
+          }
           if (path === '/') {
             const hero = main.querySelector('.hero')
             checkColumn(hero, 'home hero', width)
@@ -159,6 +185,9 @@ def inspect(page, path, widths):
             const compact = head?.dataset.pageHead === 'narrow'
             checkColumn(head, 'page head', compact ? narrow : wide, (width - wide) / 2)
             if (path === '/start') {
+              const firstTitle = head.nextElementSibling.querySelector('h2')
+              if (Math.abs(rect(firstTitle).top - rect(head).bottom - 40) > 1)
+                issues.push('start first section gap')
               for (const section of main.firstElementChild.querySelectorAll(':scope > [data-page-head] ~ *'))
                 checkColumn(section, 'start section', wide)
             }

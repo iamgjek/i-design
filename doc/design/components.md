@@ -8,8 +8,12 @@
 - Breadcrumb 由 [breadcrumbs](../../src/content/breadcrumbs.ts) 按路徑產生，與 SEO BreadcrumbList 共用。名稱預設取自 [sources](../../shared/sources.js)，公開名稱與通知簡稱不同時在 breadcrumbs 集中設定。每頁以「首頁」起頭，依序連向各上層，最後一項用 `aria-current="page"` 且不提供連結。字級 15 px、字重 600，分隔符跟隨下一項換行。
 - 工具中心全站寫作「免費工具中心」。範例頁完整路徑為「首頁 / 免費工具中心 / 網站自查表 / 網站自查範例報告」。加新頁時逐層確認名稱和網址都有登記。
 - Eyebrow 放分類短語。工具頁傳入 `variant="tool"` 和 `eyebrow`，使用共用眉標與深橘文字。頁首的 actions 自帶 CtaRow。
+- 封面緊接 Section 時，由頁首的 `--head-gap` 保留 40px，首節不再加上內距。
+- 聯絡區維持滿版深藍底，標題與表單共用一般內頁的左緣，兩側至少留 7%，內容最寬 1180px。導覽列維持原有全寬版型。
 
 ## 行動與回饋
+
+首屏只保留一個完整可見的橘色主按鈕。內文主按鈕完整落在首屏時，頁首諮詢使用 `tone="secondary"` 紙白底。其餘情況由頁首諮詢擔任主行動。視窗改變時以頁面頂端為基準重新判斷。
 
 [CtaButton](../../src/components/CtaButton.tsx) 有 `href` 就輸出連結。執行原地操作時省略 href，預設為 button，送表單明寫 `type="submit"`。
 
