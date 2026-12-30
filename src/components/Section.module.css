@@ -1,6 +1,10 @@
 .section {
   padding-block: var(--section-gap);
 }
+/* The cover already provides --head-gap before the first section. */
+[data-page-head="cover"] + .section {
+  padding-top: 0;
+}
 /* The tool header supplies the first gap. The next split or Section supplies the last. */
 [data-page-head="tool"] + .section {
   padding-block: 0;

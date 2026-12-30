@@ -37,6 +37,14 @@ def check(browser, width):
         assert any(e[1]=='line_click' and e[2].get('placement')=='floating' for e in events(page))
     else:
         expect(cta).to_be_hidden()
+    # A height-only resize can push the hero action below the fold.
+    page.evaluate('window.scrollTo(0, 0)')
+    consultation = page.locator('header a.cta[href="#contact"]')
+    expect(consultation).to_have_css('background-color', 'rgb(255, 253, 247)')
+    page.set_viewport_size({'width': width, 'height': 320})
+    expect(consultation).to_have_css('background-color', 'rgb(251, 90, 38)')
+    page.set_viewport_size({'width': width, 'height': 820})
+    expect(consultation).to_have_css('background-color', 'rgb(255, 253, 247)')
     page.click('footer a[href="/privacy"]')
     page.wait_for_url(ORIGIN + 'privacy')
     page.wait_for_function("window.dataLayer.some(e=>e[1]==='view_privacy')")

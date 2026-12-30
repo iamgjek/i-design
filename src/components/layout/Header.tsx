@@ -1,8 +1,36 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CtaButton } from '../CtaButton'
+import { toolsHome, workflow } from '../../content/hubs'
 import styles from './Header.module.css'
 
+// 預渲染時先依版型決定。長標題、字型載入與視窗高度都可能把內文按鈕推到首屏外。
+function useHeaderTone(path: string) {
+  const [secondary, setSecondary] = useState(
+    ![toolsHome, workflow, '/privacy', '/terms'].includes(path) && !path.startsWith(toolsHome + '/'),
+  )
+  useLayoutEffect(() => {
+    const main = document.querySelector('main')
+    if (!main) return
+    function update() {
+      const action = main?.querySelector('.cta')
+      const box = action?.getBoundingClientRect()
+      // 以頁首為起點，避免捲動時反覆切換主次。
+      setSecondary(!!box && box.height > 0 && box.bottom + window.scrollY <= window.innerHeight)
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(main)
+    window.addEventListener('resize', update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', update)
+    }
+  }, [path])
+  return secondary ? 'secondary' : 'primary'
+}
+
 export default function Header({ path }: { path: string }) {
+  const tone = useHeaderTone(path)
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLElement>(null)
   const menu = useRef<HTMLButtonElement>(null)
@@ -131,13 +159,7 @@ export default function Header({ path }: { path: string }) {
         {link('/about', '關於我')}
         {link(home + '#work', '懶豆的一天')}
       </nav>
-      {/* /start 首屏主 CTA 是免費自查，頁首諮詢降次要，同屏只留一個橘色主 CTA */}
-      <CtaButton
-        variant="compact"
-        tone={path === '/start' ? 'secondary' : 'primary'}
-        href="#contact"
-        onClick={close}
-      >
+      <CtaButton variant="compact" tone={tone} href="#contact" onClick={close}>
         免費諮詢 ↓
       </CtaButton>
     </header>

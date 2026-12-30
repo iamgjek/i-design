@@ -124,6 +124,7 @@
 .card h3,
 .trust h3 {
   margin: 0;
+  text-wrap: balance;
 }
 .card p,
 .trust p {
