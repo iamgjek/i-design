@@ -30,6 +30,7 @@ with sync_playwright() as p:
     sample.close()
     page = browser.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
     sent = []
+    outcome = None
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
 
@@ -56,7 +57,8 @@ with sync_playwright() as p:
             elif url.path == '/api/checkup':
                 sent.append(route.request.post_data_json)
                 if 'confirm' in sent[-1]:
-                    route.fulfill(status=410, json={'success': False})
+                    route.fulfill(status=409 if outcome else 410, json={'success': False},
+                                  headers={'X-Checkup-State': outcome} if outcome else {})
                 else:
                     route.fulfill(json={'success': True})
             elif url.path == '/api/send-email':
@@ -142,6 +144,21 @@ with sync_playwright() as p:
         expect(email).to_be_visible()
         assert page.url == origin + '/tools/website-audit'
     assert len(sent) == 3
+    for outcome, title in [('queued','巡檢正在排隊'), ('processing','巡檢處理中'),
+                           ('sent','巡檢報告已寄出'), ('used','驗證連結已使用'), ('failed','巡檢未能完成')]:
+        for width in (375, 1440):
+            page.set_viewport_size({'width': width, 'height': 820})
+            page.goto('about:blank')
+            page.goto(origin + '/tools/website-audit#confirm=00000000-0000-0000-0000-000000000000')
+            confirm.scroll_into_view_if_needed()
+            page.wait_for_function('window.auditToken !== undefined')
+            page.evaluate('window.auditToken()')
+            confirm.click()
+            expect(page.get_by_role('heading', name=title)).to_be_visible()
+            expect(confirm).to_have_count(0)
+            expect(retry).to_have_count(int(outcome == 'failed'))
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert len(sent) == 13
     assert not errors, errors
     browser.close()
 print('Cloudflare Turnstile browser smoke passed')

@@ -89,8 +89,29 @@ function findings({
   }
   if (flags.emailText && !flags.email && !views.some((v) => v.email))
     contacts.push(['Email 文字', '頁面文字中找到信箱格式，未驗證能否收信。', '已找到'])
+  const source = links.find((link) => link.contact)?.contact
+  if (source) {
+    for (const [key, label] of [
+      ['email', 'Email 連結'],
+      ['emailText', 'Email 文字'],
+      ['phone', '電話連結'],
+      ['line', 'LINE 連結'],
+    ]) {
+      if (!source.channels.includes(key)) continue
+      if (
+        key === 'emailText' &&
+        (source.channels.includes('email') || contacts.some((c) => c[0] === 'Email 連結'))
+      )
+        continue
+      const existing = contacts.find((c) => c[0] === label)
+      const evidence = '聯絡頁 ' + source.path + ' 找到此項，未驗證能否聯絡到本人。'
+      if (existing) existing[1] += evidence
+      else contacts.push([label, evidence, '已找到'])
+    }
+  }
+  const contactFailed = links.some((link) => link.contactFailed)
   const partial = views.length < 2
-  const unmeasured = partial && !contacts.length
+  const unmeasured = (partial || contactFailed) && !contacts.length
   const anchors = new Map()
   const labels = new Map([
     ['#main-content', '主要內容'],
@@ -177,12 +198,15 @@ function findings({
           ? [
               [
                 '聯絡入口',
-                '已完成的檢查未辨識到聯絡方式，部分瀏覽器檢查未完成，請另行確認。',
+                contactFailed
+                  ? '聯絡頁未能完成抽查，請另行確認。'
+                  : '已完成的檢查未辨識到聯絡方式，部分瀏覽器檢查未完成，請另行確認。',
                 '未完成',
               ],
             ]
           : [['聯絡入口', '沒有辨識到常見的表單、Email、電話或 LINE 連結。', check]],
-      '本次未送出表單或寄信測試收件。',
+      (source ? '另抽查聯絡頁 ' + source.path + ' 的靜態內容。' : '') +
+        '本次未送出表單或寄信測試收件。',
     ],
     [
       '連結與導覽',
@@ -215,15 +239,27 @@ function findings({
             : '抽查未見禁止收錄指示，仍需由搜尋引擎決定是否收錄。',
           state(!noindex),
         ],
-        ['頁面主標題', h1 ? '已找到 H1 主標題。' : '未找到可辨識的 H1 主標題。', state(h1)],
-        ['網頁標題', meta.title || '未找到網頁標題。', state(flags.title)],
-        ['搜尋摘要', meta.description || '未找到搜尋摘要。', state(flags.description)],
+        [
+          '頁面主標題',
+          h1 ? '已找到 H1 主標題。' : '未找到可辨識的 H1 主標題。請用 H1 標示本頁主要服務或主題。',
+          state(h1),
+        ],
+        [
+          '網頁標題',
+          meta.title || '未找到網頁標題。請在 title 填入本頁主題與品牌名稱。',
+          state(flags.title),
+        ],
+        [
+          '搜尋摘要',
+          meta.description || '未找到搜尋摘要。請在 meta description 簡述服務對象與特色。',
+          state(flags.description),
+        ],
         [
           '標準網址',
           meta.canonical
             ? meta.canonical +
               (canonical ? '，與開啟的網址相同。' : '，請確認是否要讓搜尋引擎優先收錄此網址。')
-            : '未找到可核對的標準網址。',
+            : '未找到可核對的標準網址。請確認主要版本並設定 canonical。',
           state(canonical),
         ],
       ],
@@ -258,19 +294,37 @@ function findings({
       '資安基本檢查',
       state(secure && !flags.mixed && !missing.length),
       [
-        ['加密連線', secure ? '本次透過 HTTPS 開啟頁面。' : '本次連線未加密。', state(secure)],
+        [
+          '加密連線',
+          secure
+            ? '本次透過 HTTPS 開啟頁面。'
+            : '本次連線未加密。請設定 HTTPS 憑證並將 HTTP 轉址至 HTTPS。',
+          state(secure),
+        ],
         [
           '圖片與外部檔案',
-          flags.mixed ? '發現使用 HTTP 的資源網址。' : '抽查的資源網址未見 HTTP 連結。',
+          flags.mixed
+            ? '發現使用 HTTP 的資源網址。請改用支援 HTTPS 的資源網址。'
+            : '抽查的資源網址未見 HTTP 連結。',
           state(!flags.mixed),
         ],
         ...[
-          ['強制使用加密連線', 'Strict-Transport-Security'],
-          ['限制外部內容來源', 'Content-Security-Policy'],
-          ['檔案類型保護', 'X-Content-Type-Options'],
-        ].map(([label, key]) => [
+          [
+            '強制使用加密連線',
+            'Strict-Transport-Security',
+            '確認全站 HTTPS 正常後，再評估逐步啟用 HSTS。',
+          ],
+          [
+            '限制外部內容來源',
+            'Content-Security-Policy',
+            flags.reportOnly
+              ? '請檢視觀察報告，測試表單與第三方資源後再評估強制執行。'
+              : '請盤點第三方資源，先以 CSP 觀察模式測試。',
+          ],
+          ['檔案類型保護', 'X-Content-Type-Options', '請核對檔案的 Content-Type，再設定 nosniff。'],
+        ].map(([label, key, advice]) => [
           label,
-          key,
+          missing.includes(key) ? key + '。' + advice : key,
           missing.includes(key)
             ? key === 'Content-Security-Policy' && flags.reportOnly
               ? '僅觀察模式'

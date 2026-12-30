@@ -88,7 +88,25 @@ export async function checkup(env, data, ip, origin) {
   if (data.confirm !== undefined) {
     if (typeof data.confirm !== 'string' || !/^[a-f0-9-]{36}$/.test(data.confirm)) return 400
     const record = await consume(env.CHECKUP_DB, data.confirm)
-    if (!record) return 410
+    if (!record) {
+      // Only expose coarse progress to a holder of the original confirmation token.
+      const previous = await env.CHECKUP_DB.prepare(
+        'SELECT r.used,j.state FROM checkup_requests r LEFT JOIN checkup_jobs j ON j.token=r.token WHERE r.token=?',
+      )
+        .bind(await hash(data.confirm))
+        .first()
+      if (!previous?.used) return 410
+      if (previous.state === 'queued') return 'queued'
+      if (previous.state === 'sent') return 'sent'
+      if (['failed', 'unavailable'].includes(previous.state)) return 'failed'
+      if (
+        ['reading', 'links', 'checking', 'layout', 'running', 'ready', 'sending'].includes(
+          previous.state,
+        )
+      )
+        return 'processing'
+      return 'used'
+    }
     if (record.used === 0) return 'daily_limit'
     return 200
   }
