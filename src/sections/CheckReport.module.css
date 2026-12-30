@@ -23,7 +23,7 @@
   padding: clamp(16px, 4vw, 40px);
 }
 .body h2 {
-  font-size: var(--text-experience);
+  font-size: var(--heading-editorial);
   letter-spacing: -0.02em;
   line-height: 1.4;
 }

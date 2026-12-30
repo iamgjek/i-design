@@ -33,7 +33,7 @@
 ### 字級與粗體
 
 - [ ] 情境字級：H1 展示 clamp(40px, 4.8vw, 92px)、H1 工具 clamp(36px, 3.33vw, 64px)、H2 展示 clamp(28px, 3.75vw, 72px)、H2 編輯 clamp(24px, 2vw, 32px)、H3 clamp(20px, 1.8vw, 26px)，三寬度量測實際 px
-- [ ] Subhead 20px／600（FAQ 問題、項目名）；結果數字 40px；Lead 19px 只限頁首一段；正文 16px 行高 1.75；強調 17、說明 15、caption 14、eyebrow 13、跑馬燈 16 固定
+- [ ] Subhead 20px／600（FAQ 問題、項目名）；結果數字 40px；Lead 19px 只限頁首一段；正文 16px 行高 1.75（長文閱讀區 .reading div p 保留 1.8）；強調 17、說明 15、caption 14、eyebrow 13、跑馬燈 16 固定
 - [ ] 每級差至少 4px，階層不倒置；說明永遠小於它說明的項目
 - [ ] 粗體只留標題、結果數字、主 CTA、subhead；問題與項目名不用 strong 撐層級
 - [ ] 標題 text-wrap balance／pretty 防孤字；斷行與行距在渲染畫面檢查，文字不壓圖

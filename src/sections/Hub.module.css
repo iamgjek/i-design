@@ -140,8 +140,8 @@
   color: var(--ink-72);
 }
 .toolList .cards h3 {
-  font-size: var(--text-body-lg);
-  font-weight: 500;
+  font-size: var(--text-subhead);
+  font-weight: 600;
   line-height: 1.6;
 }
 .toolList .cards span {

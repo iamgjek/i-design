@@ -97,6 +97,24 @@ def inspect(page, path, widths):
     }""")
     assert page.locator('h1').count() == 1 and page.locator('h1').is_visible()
     assert page.locator('img:not([width]), img:not([height])').count() == 0, path
+    if path == '/':
+        page.emulate_media(reduced_motion='no-preference')
+        try:
+            for width in widths:
+                page.set_viewport_size({'width': width, 'height': 900})
+                # Keep the round control clear of the rotating text, including at 320px.
+                assert page.locator('#about button[data-paused]').evaluate('''button => {
+                  const badge = button.parentElement
+                  const center = el => {
+                    const r = el.getBoundingClientRect()
+                    return [r.left + r.width / 2, r.top + r.height / 2]
+                  }
+                  const [x, y] = center(button), [cx, cy] = center(badge)
+                  return Math.hypot(x - cx, y - cy) - button.offsetWidth / 2 >= badge.clientWidth * .45
+                    && document.documentElement.scrollWidth <= innerWidth
+                }'''), width
+        finally:
+            page.emulate_media(reduced_motion='reduce')
     levels = page.locator('h1,h2,h3,h4,h5,h6').evaluate_all("els => els.map(e => +e.tagName[1])")
     assert all(b <= a + 1 for a, b in zip(levels, levels[1:])), levels
     if path not in ('/', '/404'):
@@ -207,6 +225,32 @@ def inspect(page, path, widths):
           const owner = document.querySelector('footer p a[href="/about"]')
           if (document.querySelector('footer') && (!owner || owner.offsetHeight < 44))
             issues.push('footer owner target')
+          const items = {
+            '/tools': ['a h3', 4],
+            '/tools/website-checklist': ['#check-start h3', 8],
+            '/tools/website-checkup': ['ol li h3', 12],
+          }[path]
+          if (items) {
+            const titles = tool.nextElementSibling.querySelectorAll(items[0])
+            if (titles.length !== items[1]) issues.push('tool item count ' + titles.length)
+            for (const title of titles) {
+              const style = getComputedStyle(title)
+              if (style.fontSize !== '20px' || style.fontWeight !== '600')
+                issues.push('tool item ' + title.textContent + ' ' + style.fontSize + '/' + style.fontWeight)
+            }
+          }
+          if (path === '/tools/website-checklist/sample' && Math.abs(
+              parseFloat(getComputedStyle(main.querySelector('h2')).fontSize) -
+              Math.min(32, Math.max(24, width * .02))) > .1) issues.push('sample report title')
+          if (path === '/tools/website-audit') {
+            const notes = document.querySelectorAll('#audit > div > p')
+            if (notes.length !== 2) issues.push('audit note count ' + notes.length)
+            for (const note of notes) {
+              const style = getComputedStyle(note)
+              if (style.fontSize !== '14px' || Math.abs(parseFloat(style.lineHeight) - 23.8) > .1)
+                issues.push('audit caption ' + style.fontSize + '/' + style.lineHeight)
+            }
+          }
           const auditTitle = document.querySelector('#audit h2')
           if (auditTitle && Math.abs(parseFloat(getComputedStyle(auditTitle).fontSize) -
               Math.min(32, Math.max(24, width * .02))) > .1) issues.push('audit heading size')
@@ -355,6 +399,9 @@ def inspect(page, path, widths):
             for report_width in widths:
                 page.set_viewport_size({'width': report_width, 'height': {393: 852, 402: 874}.get(report_width, 900)})
                 assert page.evaluate('document.documentElement.scrollWidth') == report_width, report_width
+                title = page.get_by_role('heading', name='你的自查報告')
+                size = title.evaluate("e => parseFloat(getComputedStyle(e).fontSize)")
+                assert abs(size - min(32, max(24, report_width * .02))) < .1, (report_width, size)
                 assert toolbar.locator('button').evaluate_all("""buttons => {
                     const boxes = buttons.map(b => b.getBoundingClientRect())
                     return boxes.length === 3 && boxes.every(b => b.height >= 44 &&

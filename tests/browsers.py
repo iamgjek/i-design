@@ -3,8 +3,43 @@ from playwright.sync_api import sync_playwright, expect
 from pages import DIST, ORIGIN, events, serve_page
 
 
+def check_motion(page, touch):
+    track = page.locator('.strip .track')
+    expect(track).to_have_css('font-size', '16px')
+    expect(track.locator('[aria-hidden]')).to_be_hidden()
+    assert track.evaluate('e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight')
+    for name, selector in [('跑馬燈', '.strip .track > div'), ('徽章旋轉', '#about svg:has(#ring)')]:
+        target = page.locator(selector)
+        button = page.get_by_role('button', name='暫停' + name)
+        expect(target.first).to_have_css('animation-name', 'none')
+        page.emulate_media(reduced_motion='no-preference')
+        expect(button).to_be_visible()
+        box = button.bounding_box()
+        assert min(box['width'], box['height']) >= 44, box
+        expect(target.first).not_to_have_css('animation-name', 'none')
+        expect(target.first).to_have_css('animation-play-state', 'running')
+        if touch:
+            button.tap()
+        else:
+            button.press('Space')
+        resume = page.get_by_role('button', name='繼續播放' + name)
+        expect(resume).to_be_visible()
+        for node in target.all():
+            expect(node).to_have_css('animation-play-state', 'paused')
+        if touch:
+            resume.tap()
+        else:
+            expect(resume).to_be_focused()
+            resume.press('Enter')
+        expect(button).to_be_visible()
+        expect(target.first).to_have_css('animation-play-state', 'running')
+        page.emulate_media(reduced_motion='reduce')
+        expect(page.locator('button[data-paused]:visible')).to_have_count(0)
+        expect(target.first).to_have_css('animation-name', 'none')
+
+
 def check(browser, width):
-    page = browser.new_page(viewport={'width': width, 'height': 820}, reduced_motion='reduce')
+    page = browser.new_page(viewport={'width': width, 'height': 820}, has_touch=width == 390, reduced_motion='reduce')
     page.set_default_timeout(7000)
     errors, sent = [], []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -45,6 +80,7 @@ def check(browser, width):
     expect(consultation).to_have_css('background-color', 'rgb(251, 90, 38)')
     page.set_viewport_size({'width': width, 'height': 820})
     expect(consultation).to_have_css('background-color', 'rgb(255, 253, 247)')
+    check_motion(page, width == 390)
     page.click('footer a[href="/privacy"]')
     page.wait_for_url(ORIGIN + 'privacy')
     page.wait_for_function("window.dataLayer.some(e=>e[1]==='view_privacy')")
