@@ -88,17 +88,20 @@ export default function StartGuide() {
           ))}
         </div>
       </div>
-      {/* 結尾與其他 split 同版型：標題左、內容右，右半不留白 */}
+      {/* 結尾與其他 split 同版型：標題左、內容右；右欄尾端放懶豆錨定容器右緣，補視覺重量不留白 */}
       <div className={`${guideStyles.split} ${styles.lastSplit}`}>
         <SectionHead title="還不確定？" />
-        <div>
-          <p>先做免費 8 項自查，結果會告訴你卡在哪。</p>
-          <p>或加 LINE，把你的症狀丟過來，{brandify('i-design 懶豆')}回你第一步。</p>
-          <CtaRow>
-            <CtaButton href={checklist}>免費 8 項自查 →</CtaButton>
-            <Line>LINE @421apuag</Line>
-          </CtaRow>
-          <p className={styles.after}>網站順了之後，還可以讓它自己跑。</p>
+        <div className={styles.lastContent}>
+          <div>
+            <p>先做免費 8 項自查，結果會告訴你卡在哪。</p>
+            <p>或加 LINE，把你的症狀丟過來，{brandify('i-design 懶豆')}回你第一步。</p>
+            <CtaRow>
+              <CtaButton href={checklist}>免費 8 項自查 →</CtaButton>
+              <Line>LINE @421apuag</Line>
+            </CtaRow>
+            <p className={styles.after}>網站順了之後，還可以讓它自己跑。</p>
+          </div>
+          <img className={styles.lastMascot} src="/lazy-bean/think.svg" alt="" loading="lazy" />
         </div>
       </div>
     </div>
