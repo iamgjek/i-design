@@ -5,12 +5,20 @@ import { websiteAudit } from '../content/hubs'
 import { useTurnstile } from '../features/contact/useTurnstile'
 import css from './Checkup.module.css'
 
+const progress = new Map([
+  ['queued', ['巡檢正在排隊', '已收到你的申請，請等候報告，無須重新申請。']],
+  ['processing', ['巡檢處理中', '正在檢查網站或準備寄信，完成後會以 Email 通知你。']],
+  ['sent', ['巡檢報告已寄出', '請查看收件匣及垃圾郵件匣。若仍找不到，請聯絡客服。']],
+  ['used', ['驗證連結已使用', '請先查看信箱，若未收到報告請聯絡客服。']],
+  ['failed', ['巡檢未能完成', '這次無法完成檢測或寄送報告，請稍後重新申請。']],
+])
+
 export function WebsiteAudit() {
   const turnstile = useTurnstile('checkup')
   const [confirm, setConfirm] = useState('')
   const [status, setStatus] = useState('')
   const [pending, setPending] = useState(false)
-  const [expired, setExpired] = useState(false)
+  const [outcome, setOutcome] = useState('')
   const [sent, setSent] = useState(false)
   const [limit, setLimit] = useState<'open' | 'daily' | 'closed'>('open')
   const [isSupport, setIsSupport] = useState(false)
@@ -38,7 +46,7 @@ export function WebsiteAudit() {
   }, [])
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending || sent || full || expired) return
+    if (pending || sent || full || outcome) return
     if (!turnstile.token.current) {
       setStatus('安全驗證尚未完成，請稍候再試。')
       return
@@ -68,10 +76,15 @@ export function WebsiteAudit() {
         setStatus('')
         return
       }
-      if (confirm && response.status === 410) setExpired(true)
+      if (confirm && response.status === 409) {
+        const state = response.headers.get('X-Checkup-State') || 'used'
+        setOutcome(progress.has(state) ? state : 'used')
+        return
+      }
+      if (confirm && response.status === 410) setOutcome('expired')
       const messages: Record<number, string> = {
         400: '請輸入有效信箱和公開網址，移除網址參數、帳密及頁面錨點。',
-        410: '這個連結已使用或已超過 15 分鐘。若已確認巡檢，請先查看信箱，報告可能仍在製作中。',
+        410: '驗證連結已過期或無效。請先查看信箱，若尚未確認，請重新申請。',
         422: '無法讀取這個網頁，請確認網站可公開開啟，並重新申請。',
         429: '申請次數過多，請先查看信箱或稍後再試。',
       }
@@ -85,18 +98,23 @@ export function WebsiteAudit() {
       turnstile.reset()
     }
   }
-  if (expired)
+  if (outcome) {
+    const [title, message] = progress.get(outcome) || ['驗證連結已失效', status]
+    const retry = outcome === 'expired' || outcome === 'failed'
     return (
       <div className={css.wrap + ' ' + css.auditWrap}>
-        <div id="audit" className={css.audit} role="alert">
-          <h2>驗證連結已失效</h2>
-          <p>{status}</p>
-          <a className={css.reapply} href={websiteAudit}>
-            重新申請免費巡檢 →
-          </a>
+        <div id="audit" className={css.audit} role={retry ? 'alert' : 'status'}>
+          <h2>{title}</h2>
+          <p>{message}</p>
+          {retry && (
+            <a className={css.reapply} href={websiteAudit}>
+              重新申請免費巡檢 →
+            </a>
+          )}
         </div>
       </div>
     )
+  }
   return (
     <div className={css.wrap + ' ' + css.auditWrap}>
       <form className={css.audit} id="audit" ref={form} onSubmit={submit} data-clarity-mask="true">

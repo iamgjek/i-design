@@ -114,6 +114,7 @@ async function runStage(env, job, inspect, send) {
   if (job.state === 'checking') {
     base.links = await checkLinks(base)
     delete base.targets
+    delete base.contactTarget
     await db
       .prepare(
         "UPDATE checkup_jobs SET state='layout',result=?,available=0 WHERE token=? AND state='checking'",

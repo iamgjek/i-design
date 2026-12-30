@@ -19,7 +19,7 @@ export function site(url) {
   return url.hostname.replace(/^www\./, '')
 }
 
-async function requestPage(page, method, signal) {
+async function requestPage(page, method, signal, sameOrigin = false) {
   let url = page
   for (let i = 0; i <= 2; i++) {
     const response = await fetch(url.href, {
@@ -36,6 +36,7 @@ async function requestPage(page, method, signal) {
     if (
       !next ||
       site(next) !== site(page) ||
+      (sameOrigin && next.origin !== page.origin) ||
       (url.protocol === 'https:' && next.protocol === 'http:')
     )
       break
@@ -59,6 +60,16 @@ export function contactKind(href) {
     return 'line'
 }
 
+function isContactPage(url) {
+  try {
+    return /(?:^|[/_-])(?:contact(?:[-_]?(?:me|us))?|booking|inquiry|quote|聯絡(?:我們|我)?|聯繫(?:我們|我)?|預約(?:諮詢)?|諮詢)(?:[./_-]|$)/i.test(
+      decodeURIComponent(url.pathname),
+    )
+  } catch {
+    return false
+  }
+}
+
 async function inspect(response, url) {
   const headers = response.headers
   const flags = {
@@ -69,6 +80,8 @@ async function inspect(response, url) {
   const meta = {}
   const links = new Map()
   const seen = new Set()
+  let contact
+  let anchorText = ''
   let title = ''
   let skipText = 0
   let tail = ''
@@ -100,11 +113,15 @@ async function inspect(response, url) {
       },
     })
     .on('a[href]', {
+      text(chunk) {
+        anchorText += chunk.text.slice(0, 80 - anchorText.length)
+      },
       element(el) {
+        anchorText = el.getAttribute('aria-label')?.slice(0, 80) || ''
         const href = el.getAttribute('href')
         const kind = contactKind(href)
         if (kind) flags[kind] = true
-        if (kind || links.size >= 24) return
+        if (kind) return
         if (!href || href.length > 300 || /[?#@]/.test(href) || seen.has(href) || seen.size >= 64)
           return
         seen.add(href)
@@ -115,8 +132,20 @@ async function inspect(response, url) {
             next.origin === url.origin &&
             next.pathname !== url.pathname &&
             !/^\/(?:api|logout|signout|delete)(?:\/|$)/i.test(next.pathname)
-          )
-            links.set(next.href, next)
+          ) {
+            if (!contact && isContactPage(next)) contact = next
+            if (!contact)
+              el.onEndTag(() => {
+                if (
+                  !contact &&
+                  /^(?:contact(?: me| us)?|聯絡(?:我們|我)?|聯繫(?:我們|我)?|預約諮詢)$/i.test(
+                    anchorText.trim(),
+                  )
+                )
+                  contact = next
+              })
+            if (links.size < 24) links.set(next.href, next)
+          }
         } catch {
           /* Skip malformed links. */
         }
@@ -173,14 +202,17 @@ async function inspect(response, url) {
   await parser.transform(new Response(new Blob(chunks))).arrayBuffer()
   meta.title = title.trim()
   flags.title = !!meta.title
+  if (contact) links.set(contact.href, contact)
   const rank = (u) =>
-    /contact|booking|quote|inquiry/i.test(u.pathname)
-      ? 0
-      : /service|pricing|product/i.test(u.pathname)
-        ? 1
-        : 2
+    u === contact
+      ? -1
+      : /contact|booking|quote|inquiry/i.test(u.pathname)
+        ? 0
+        : /service|pricing|product/i.test(u.pathname)
+          ? 1
+          : 2
   const targets = [...links.values()].sort((a, b) => rank(a) - rank(b)).slice(0, 5)
-  return { flags, targets, meta }
+  return { flags, targets, meta, contactTarget: contact?.href }
 }
 
 // Reuse the original GET and stop each extra request after its headers.
@@ -223,7 +255,7 @@ export async function audit(page) {
     await response.body?.cancel()
     throw Error('unavailable')
   }
-  const { flags, targets, meta } = await inspect(response, url)
+  const { flags, targets, meta, contactTarget } = await inspect(response, url)
   const missing = [
     'Strict-Transport-Security',
     'Content-Security-Policy',
@@ -242,6 +274,7 @@ export async function audit(page) {
     ...(await responseTimes(page, url, elapsed)),
     flags,
     links: [],
+    contactTarget,
     targets: targets.map((t) => t.href),
     missing,
   }
@@ -252,17 +285,41 @@ export async function checkLinks(base) {
     .map(publicPage)
     .filter((t) => t && t.origin === new URL(base.url).origin)
     .slice(0, 5)
+  const deep = ['email', 'emailText', 'phone', 'line'].some((k) => base.flags?.[k])
+    ? null
+    : targets.find((t) => t.href === base.contactTarget)
   const links = await Promise.all(
     targets.map(async (target) => {
       let status = '無法確認'
       try {
-        const { response } = await requestPage(target, 'HEAD', AbortSignal.timeout(3500))
+        const read = target === deep
+        const { response, url } = await requestPage(
+          target,
+          read ? 'GET' : 'HEAD',
+          AbortSignal.timeout(3500),
+          read,
+        )
         if (response.ok) status = '正常'
         if ([404, 410].includes(response.status)) status = '找不到頁面'
+        if (read) {
+          if (
+            !response.ok ||
+            url.href === base.url ||
+            response.headers.has('cf-mitigated') ||
+            !/^text\/html(?:;|$)/i.test(response.headers.get('content-type') || '') ||
+            Number(response.headers.get('content-length')) > 524288
+          ) {
+            await response.body?.cancel()
+          } else {
+            const { flags } = await inspect(response, url)
+            const channels = ['email', 'emailText', 'phone', 'line'].filter((k) => flags[k])
+            return { path: target.pathname, status, contact: { path: url.pathname, channels } }
+          }
+        }
       } catch {
         /* An unavailable check is not evidence of a broken link. */
       }
-      return { path: target.pathname, status }
+      return { path: target.pathname, status, ...(target === deep ? { contactFailed: true } : {}) }
     }),
   )
   return links

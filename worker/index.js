@@ -113,6 +113,7 @@ export async function sendEmail(request, env) {
       if (result === 'daily_limit') {
         return reply(429, { 'X-Checkup-Limit': 'daily' })
       }
+      if (typeof result === 'string') return reply(409, { 'X-Checkup-State': result })
       return reply(result)
     } catch {
       return reply(503)

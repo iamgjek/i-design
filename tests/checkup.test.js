@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
-import { publicPage, contactKind, responseTimes } from '../worker/audit.js'
+import { publicPage, contactKind, responseTimes, audit, checkLinks } from '../worker/audit.js'
 import { reserve, consume, checkup, capacity } from '../worker/checkup.js'
 
 function fixture() {
@@ -98,7 +98,7 @@ test('only the exact support mailbox is exempt from request counts, even after c
   const token = await apply('service@i-design.app')
   assert.ok(token)
   assert.equal(await checkup(env, { confirm: token }), 200)
-  assert.equal(await checkup(env, { confirm: token }), 410)
+  assert.equal(await checkup(env, { confirm: token }), 'queued')
   assert.equal(sql.prepare('SELECT applications FROM checkup_capacity').get().applications, 20)
   assert.equal(sql.prepare('SELECT allocated FROM checkup_capacity').get().allocated, 24000)
 })
@@ -130,7 +130,7 @@ test('support confirmation respects browser availability and cannot be forged by
   sql.exec("UPDATE checkup_jobs SET browser_ms=432000 WHERE token='other'")
   assert.equal(await checkup(env, { confirm }), 200)
   assert.equal(sql.prepare('SELECT allocated FROM checkup_capacity').get().allocated, 480000)
-  assert.equal(await checkup(env, { confirm }), 410)
+  assert.equal(await checkup(env, { confirm }), 'queued')
 })
 
 test('verification email only goes to the requested address before any website access', async (t) => {
@@ -287,7 +287,7 @@ async function queued(t) {
   t.after(() => sql.close())
   const token = await reserve(env, '1', 'demo@example.com', new URL('https://example.com/'))
   assert.equal(await checkup(env, { confirm: token }), 200)
-  assert.equal(await checkup(env, { confirm: token }), 410)
+  assert.equal(await checkup(env, { confirm: token }), 'queued')
   const job = () => sql.prepare('select * from checkup_jobs').get()
   const views = [375, 1440].map((width) => ({
     width,
@@ -813,5 +813,156 @@ test('V1.1.4 uses the unrounded median for speed status, totals and both mail fo
       if (elapsed === 847) assert.match(body, /2.271 秒、0.847 秒、0.169 秒.*中位數 0.847 秒/)
       if (elapsed % 1) assert.ok(body.includes(elapsed / 1000 + ' 秒'))
     }
+  }
+})
+
+test('V1.1.5 replays show coarse progress without creating another job', async (t) => {
+  const { sql, env } = fixture()
+  t.after(() => sql.close())
+  const confirm = await reserve(env, '1', 'demo@example.com', new URL('https://example.com/'))
+  const replay = () => checkup(env, { confirm })
+  sql.exec('UPDATE checkup_requests SET created=unixepoch()-901')
+  assert.equal(await replay(), 410)
+  sql.exec('UPDATE checkup_requests SET created=unixepoch()')
+  assert.equal(await replay(), 200)
+  sql.exec('UPDATE checkup_requests SET created=unixepoch()-901,address=NULL,page=NULL')
+  for (const [internal, expected] of Object.entries({
+    queued: 'queued',
+    reading: 'processing',
+    checking: 'processing',
+    running: 'processing',
+    ready: 'processing',
+    sending: 'processing',
+    sent: 'sent',
+    failed: 'failed',
+    unavailable: 'failed',
+  })) {
+    sql.prepare('UPDATE checkup_jobs SET state=?').run(internal)
+    assert.equal(await replay(), expected)
+  }
+  assert.equal(sql.prepare('SELECT count(*) n FROM checkup_jobs').get().n, 1)
+  sql.exec('DELETE FROM checkup_jobs')
+  assert.equal(await replay(), 'used')
+  assert.equal(await checkup(env, { confirm: crypto.randomUUID() }), 410)
+})
+
+test('V1.1.5 static contact fallback reads only one page, reports source and isolates metadata', async (t) => {
+  const previous = globalThis.HTMLRewriter
+  t.after(() => {
+    if (previous) globalThis.HTMLRewriter = previous
+    else delete globalThis.HTMLRewriter
+  })
+  // Feed the same element and text events as HTMLRewriter, without a live network.
+  globalThis.HTMLRewriter = class {
+    handlers = {}
+    on(selector, handler) {
+      this.handlers[selector] = handler
+      return this
+    }
+    transform(response) {
+      return {
+        arrayBuffer: async () => {
+          const body = await response.text()
+          for (const [href, label] of JSON.parse(body)) {
+            let end
+            const a = this.handlers['a[href]']
+            a.element({
+              getAttribute: (key) => (key === 'href' ? href : null),
+              onEndTag: (fn) => {
+                end = fn
+              },
+            })
+            a.text({ text: label })
+            end?.()
+          }
+        },
+      }
+    }
+  }
+  const page = new URL('https://example.com/')
+  const calls = []
+  let home = [
+    ['/news', 'News'],
+    ['/hello', '聯絡我們'],
+    ['/contactme/', 'Contact Me'],
+  ]
+  let redirect = false
+  t.mock.method(globalThis, 'fetch', async (url, { method }) => {
+    calls.push([new URL(url).pathname, method])
+    if (method === 'HEAD') return new Response(null)
+    if (redirect && url !== page.href) return Response.redirect('https://www.example.com/contact')
+    const data =
+      url === page.href
+        ? home
+        : [
+            ['mailto:private@example.com', 'Email'],
+            ['tel:12345678', 'Call'],
+            ['https://lin.ee/demo', 'LINE'],
+            ['/next', 'Contact'],
+          ]
+    return new Response(JSON.stringify(data), { headers: { 'content-type': 'text/html' } })
+  })
+  const base = await audit(page)
+  calls.length = 0
+  base.links = await checkLinks(base)
+  assert.deepEqual(calls, [
+    ['/hello', 'GET'],
+    ['/contactme/', 'HEAD'],
+    ['/news', 'HEAD'],
+  ])
+  assert.deepEqual(base.links[0].contact.channels, ['email', 'phone', 'line'])
+  assert.equal(base.flags.email, undefined)
+  for (const output of [report(base).html, report(base).text]) {
+    assert.match(output, /聯絡頁 \/hello/)
+    assert.doesNotMatch(output, /private@example|12345678|lin\.ee/)
+  }
+  redirect = true
+  calls.length = 0
+  const failed = await checkLinks(base)
+  assert.equal(failed[0].contactFailed, true)
+  assert.equal(calls.length, 3)
+  assert.match(report({ ...base, links: failed }).text, /聯絡頁未能完成/)
+  home = [
+    ['/contactme/', 'more'],
+    ['mailto:a@example.com', 'Email'],
+  ]
+  const found = await audit(page)
+  assert.equal(found.contactTarget, 'https://example.com/contactme/')
+  calls.length = 0
+  await checkLinks(found)
+  assert.deepEqual(calls, [['/contactme/', 'HEAD']])
+})
+
+test('V1.1.5 advice follows individual missing SEO and security evidence in both formats', () => {
+  const url = 'https://example.com/'
+  const base = {
+    url,
+    links: [],
+    flags: {},
+    missing: ['Strict-Transport-Security', 'Content-Security-Policy', 'X-Content-Type-Options'],
+  }
+  for (const format of ['html', 'text']) {
+    const output = report(base)[format]
+    for (const phrase of [
+      '請用 H1',
+      '請在 title',
+      '請在 meta description',
+      '設定 canonical',
+      '啟用 HSTS',
+      'CSP 觀察模式',
+      '設定 nosniff',
+    ])
+      assert.ok(output.includes(phrase), phrase)
+    assert.match(report({ ...base, flags: { reportOnly: true } })[format], /檢視觀察報告/)
+    const ok = report({
+      ...base,
+      flags: { title: true, h1: true, description: true },
+      meta: { canonical: url, title: 'demo', description: 'demo' },
+      missing: [],
+    })[format]
+    assert.doesNotMatch(
+      ok,
+      /請用 H1|請在 title|請在 meta description|設定 canonical|啟用 HSTS|CSP 觀察模式|設定 nosniff/,
+    )
   }
 })
