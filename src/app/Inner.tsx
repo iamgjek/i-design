@@ -9,8 +9,11 @@ import InsuranceCase from '../sections/InsuranceCase'
 import Company from '../sections/Company'
 import GuidePage from '../sections/Guide'
 import { guides } from '../content/pages'
+import StartGuide from '../sections/StartGuide'
+import { startGuide } from '../content/start'
 import type { PageProps } from './App'
 export default function Inner({ path, estimate, setSummary }: PageProps) {
+  if (path === startGuide.path) return <StartGuide />
   const hub = path === sampleReport.path ? sampleReport : hubs.find((h) => h.path === path)
   if (hub) return <Hub hub={hub} onSelect={setSummary} />
   const story = stories.find((s) => s.path === path)

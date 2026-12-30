@@ -58,6 +58,7 @@ export default function Hero({ onReview }: { onReview: () => void }) {
             <b>{'↓'}</b>
           </CtaButton>
           <a href="/tools/website-checklist">先做免費 8 項自查 →</a>
+          <a href="/start">第一次來？先看這裡 →</a>
         </div>
         <aside>免費諮詢 30 分鐘 · 部署 NT$3,000 起 · 單項救援 NT$8,000 起</aside>
       </div>{' '}

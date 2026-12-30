@@ -31,6 +31,7 @@ FONT_PATH = os.environ.get(
 FONT_INDEX = 3  # Noto Sans CJK TC Bold inside the TTC
 
 EXTRA_CARDS = [
+    ("start", "第一次來？", "3 分鐘看懂找懶豆幹嘛", "你卡在哪  /  先認症狀", "wave"),
     ("tools-website-checklist-sample", "範例報告", "長什麼樣子？", "八項自查  /  模擬示範", "think"),
     ("insights-ai-search-visibility", "ChatGPT 找不到", "你的品牌？", "AI 搜尋能見度自查", "think"),
     ("insights-domain-connected-site-not-opening", "網域綁好了", "網站打不開？", "網站自查  /  上線後", "think"),

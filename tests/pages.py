@@ -3,7 +3,7 @@ from pathlib import Path
 
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
-ROUTES = ['website-services','workflow-assessment','tools','tools/website-checklist','tools/website-cost-calculator','tools/automation-time-calculator'] + ['website-deployment','website-migration','website-security', 'ai-website-rescue', 'inquiry-follow-up', 'website-care', 'cases/ai-website-inquiry', 'insights/ai-site-google', 'insights/vibe-coding-form', 'insights/traffic-no-inquiries', 'insights/form-spam', 'insights/domain-ownership'] + ['web-design', 'one-page-website', 'ai-automation',
+ROUTES = ['start','website-services','workflow-assessment','tools','tools/website-checklist','tools/website-cost-calculator','tools/automation-time-calculator'] + ['website-deployment','website-migration','website-security', 'ai-website-rescue', 'inquiry-follow-up', 'website-care', 'cases/ai-website-inquiry', 'insights/ai-site-google', 'insights/vibe-coding-form', 'insights/traffic-no-inquiries', 'insights/form-spam', 'insights/domain-ownership'] + ['web-design', 'one-page-website', 'ai-automation',
           'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/website-from-zero','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','cases/land-search','cases/membership-rebuild','cases/ai-site-assistant','insights','insights/automation-checklist','insights/excel-to-system','insights/ai-customer-service','insights/website-brief','insights/line-orders','insights/form-autofill','insights/daily-excel-report','insights/repeat-questions','insights/quote-template','insights/staff-handover','insights/order-inbox','insights/website-cost','insights/domain-name','insights/website-hosting','insights/google-indexing']
 
 
@@ -165,7 +165,7 @@ def check_pages(browser):
                 assert '剛好抵銷維護時間' in page.locator('#example').inner_text()
                 page.locator('#volume').press('End')
                 assert '省下 38 小時' in page.locator('#example').inner_text()
-            event = 'view_case' if slug.startswith('cases/') else 'view_article' if slug.startswith('insights/') else {'insights':'view_insights','cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing'}.get(slug, 'view_service')
+            event = 'view_case' if slug.startswith('cases/') else 'view_article' if slug.startswith('insights/') else {'start':'view_start','insights':'view_insights','cases':'view_cases','about':'view_about','faq':'view_faq','pricing':'view_pricing'}.get(slug, 'view_service')
             expected_position = {'tools': 'tools', 'tools/website-checklist': 'checklist'}.get(slug)
             if expected_position:
                 page.locator('main a[href="/tools/website-checkup"]').scroll_into_view_if_needed()
@@ -286,6 +286,11 @@ def check_pages(browser):
                 assert not page.locator('#check-start a[href="#contact"]').count()
                 first.nth(1).check()
                 report.click()
+            if slug == 'start':
+                # The guide's primary CTA is the free checklist, not the contact form.
+                page.click('main a.cta[href="/tools/website-checklist"]')
+                page.wait_for_url(ORIGIN + 'tools/website-checklist')
+                continue
             event_start = len(events(page))
             page.click('main a.cta[href="#contact"]')
             clicks = [row[1] for row in events(page)[event_start:]]
@@ -360,7 +365,7 @@ def check_pages(browser):
         page.goto(ORIGIN)
         if width<=800:
             page.click('#menu')
-        for i, count in enumerate([7,4,8]):
+        for i, count in enumerate([8,4,8]):
             toggle = page.locator('nav summary').nth(i)
             toggle.click()
             assert page.locator('nav details[open]').count() == 1 and toggle.evaluate('s=>s.parentElement.open'), (width,i)

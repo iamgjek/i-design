@@ -1,6 +1,10 @@
 {
   "/": {
-    "hash": "e28048d47fa2cf54a6c9651d670a821f8d9c65148925215efd2493cc3a6be3d1",
+    "hash": "a118d94b3da03f8886948f87b4646ffd33d972df278bf77004473562c6b29180",
+    "date": "2026-12-30"
+  },
+  "/start": {
+    "hash": "f826718272c7644aabe362df8da3813e30b53defa341af3bc6c71ed743a672d8",
     "date": "2026-12-30"
   },
   "/privacy": {

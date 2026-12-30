@@ -101,6 +101,7 @@ export default function Header({ path }: { path: string }) {
       </button>
       <nav id="navigation" className={(open ? 'open ' : '') + styles.nav} aria-label="主要選單">
         {group('網站救援', [
+          { path: '/start', name: '第一次來' },
           { path: '/website-services', name: '網站問題總覽' },
           { path: '/ai-website-rescue', name: 'AI 網站卡關救援' },
           { path: '/tools/website-checklist', name: '免費網站自查表' },
