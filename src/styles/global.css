@@ -381,10 +381,12 @@ small,
   background: var(--ink);
   color: var(--cream);
 }
-#work small,
-#contact small,
 small {
   color: var(--blue);
+}
+#work small,
+#contact small {
+  color: var(--cream);
 }
 em {
   display: block;

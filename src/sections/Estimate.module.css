@@ -76,6 +76,9 @@
   background: var(--navy);
   color: var(--cream);
 }
+.result > small {
+  color: inherit;
+}
 .result strong {
   display: block;
   color: var(--honey);

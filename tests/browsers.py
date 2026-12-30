@@ -74,6 +74,13 @@ def check(browser, width):
     page.select_option('[name=issue]', label='網站部署上線')
     page.fill('[name=website]', 'www.i-design.app')
     page.select_option('[name=device]', label='兩者都有')
+    # The shared key handler must not submit from a single-line field or eat newlines.
+    page.locator('#letter input[name=reply]').press('Enter')
+    assert not sent
+    message = page.locator('#letter textarea[name=message]')
+    message.fill('first')
+    message.press('Enter')
+    expect(message).to_have_value('first\n')
     page.fill('[name=message]', 'test' * 100)
     page.click('#letter button[type=submit]')
     expect(page.locator('#status')).to_contain_text('諮詢已送出')

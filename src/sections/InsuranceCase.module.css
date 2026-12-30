@@ -1,3 +1,6 @@
+.demo > small {
+  color: var(--ink);
+}
 .demo {
   background: var(--honey);
   border: 2px solid;

@@ -4,7 +4,7 @@ import { timing } from '../../content/pricing'
 import { Line } from '../../components/layout/Line'
 import { useRef, useState } from 'react'
 import { track } from '../../app/analytics'
-import { FormField } from '../../components/Form'
+import { FormField, preventImplicitSubmit } from '../../components/Form'
 import StepsList from '../../components/Steps'
 import styles from './Contact.module.css'
 import { limits, choices, workIssues, websiteIssues } from '../../../shared/contact.js'
@@ -147,16 +147,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
           className={styles.form}
           method="post"
           onSubmit={submit}
-          onKeyDown={(event) => {
-            // Enter in a select/input must not submit early; only the submit button sends.
-            const target = event.target as HTMLElement
-            if (
-              event.key === 'Enter' &&
-              target.tagName !== 'TEXTAREA' &&
-              target.tagName !== 'BUTTON'
-            )
-              event.preventDefault()
-          }}
+          onKeyDown={preventImplicitSubmit}
           onReset={() => {
             setLine(false)
             select(null)
