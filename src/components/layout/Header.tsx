@@ -101,6 +101,7 @@ export default function Header({ path }: { path: string }) {
       </button>
       <nav id="navigation" className={(open ? 'open ' : '') + styles.nav} aria-label="主要選單">
         {group('網站救援', [
+          { path: '/start', name: '第一次來' },
           { path: '/website-services', name: '網站問題總覽' },
           { path: '/ai-website-rescue', name: 'AI 網站卡關救援' },
           { path: '/tools/website-checklist', name: '免費網站自查表' },
@@ -130,7 +131,13 @@ export default function Header({ path }: { path: string }) {
         {link('/about', '關於我')}
         {link(home + '#work', '懶豆的一天')}
       </nav>
-      <CtaButton variant="compact" href="#contact" onClick={close}>
+      {/* /start 首屏主 CTA 是免費自查，頁首諮詢降次要，同屏只留一個橘色主 CTA */}
+      <CtaButton
+        variant="compact"
+        tone={path === '/start' ? 'secondary' : 'primary'}
+        href="#contact"
+        onClick={close}
+      >
         免費諮詢 ↓
       </CtaButton>
     </header>

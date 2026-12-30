@@ -100,6 +100,7 @@ test('social previews and site icons reference deployed assets', () => {
 test('every public route has unique metadata, working links, GA4 and rendered answers', () => {
   const paths = [
     '/',
+    '/start',
     '/website-services',
     '/workflow-assessment',
     '/tools',
@@ -316,7 +317,7 @@ test('every public route has unique metadata, working links, GA4 and rendered an
       assert.doesNotMatch(doc, /href="[^"]*\.pdf|src="[^"]*\.pdf/i)
     } else if (
       path.startsWith('/tools') ||
-      ['/website-services', '/workflow-assessment'].includes(path)
+      ['/start', '/website-services', '/workflow-assessment'].includes(path)
     )
       assert.equal(graph.find((item) => item['@type'] === 'WebPage').url, url)
     else if (path !== '/pricing')

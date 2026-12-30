@@ -1,5 +1,5 @@
 .guide {
-  width: min(86%, 1180px);
+  width: min(calc(100% - 2 * var(--page-gutter)), var(--content-wide));
   /* Last split/Section block owns the bottom --section-gap padding before the navy contact block. */
   margin: 0 auto;
 }

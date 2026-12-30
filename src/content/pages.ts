@@ -2,6 +2,7 @@ import { hubs } from './hubs'
 import { stories, insights } from './stories'
 import { companyPages } from './company'
 import { insurance } from './insurance'
+import { startGuide } from './start'
 import { priceOf, monthly, terms, timing } from './pricing'
 
 export type Guide = {
@@ -355,6 +356,7 @@ export function pageTitle(path: string) {
   const info = [...hubs, ...companyPages, ...stories, insights].find((p) => p.path === path)
   if (info) return info.title + '｜i-design'
   if (path === insurance.path) return insurance.title + '｜i-design'
+  if (path === startGuide.path) return startGuide.title + '｜i-design'
   if (path === '/') return 'i-design 懶豆｜AI 網站卡關救援，幫客人找得到你'
   return (
     (guides.find((g) => g.path === path)?.title ??

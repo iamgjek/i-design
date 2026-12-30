@@ -7,6 +7,7 @@ import App from './app/App'
 import Home from './app/Home'
 import Inner from './app/Inner'
 import { guides, pageTitle } from './content/pages'
+import { startGuide } from './content/start'
 import { articleDates } from './content/articleDates'
 
 export { articleDates }
@@ -14,6 +15,7 @@ export { articleDates }
 export const site = 'https://www.i-design.app/'
 export const paths = [
   '/',
+  startGuide.path,
   '/privacy',
   '/terms',
   ...hubs.map((h) => h.path),
@@ -85,23 +87,25 @@ export function render(path: string) {
     '.jpg?v=20261224'
   const title = pageTitle(path)
   const description =
-    path === '/tools/website-checklist/sample'
-      ? '模擬範例：用懶豆網店示範 8 項網站自查報告的格式，含分類燈號、優先處理順序與驗收標準。做完免費自查會拿到同格式報告。'
-      : hub
-        ? hub.description
-        : path === '/terms'
-          ? '了解 i-design 個人工作室的全台遠端服務、免費諮詢、銀行轉帳、修復驗收、同問題保固及終止退款原則。'
-          : path === '/privacy'
-            ? '了解 i-design 如何使用詢價資料、保留詢價信、使用網站分析及處理資料相關要求。'
-            : info
-              ? info.description
-              : column
-                ? insights.description
-                : story
-                  ? story.description
-                  : guide
-                    ? guide.price + '。' + guide.intro
-                    : 'i-design 懶豆，幫用 AI 做網站的人修卡關：部署上線、Google 搜不到、表單收不到信，實測驗收。先做免費 8 項自查，AI 網站卡關救援 NT$8,000 起。'
+    path === startGuide.path
+      ? startGuide.description
+      : path === '/tools/website-checklist/sample'
+        ? '模擬範例：用懶豆網店示範 8 項網站自查報告的格式，含分類燈號、優先處理順序與驗收標準。做完免費自查會拿到同格式報告。'
+        : hub
+          ? hub.description
+          : path === '/terms'
+            ? '了解 i-design 個人工作室的全台遠端服務、免費諮詢、銀行轉帳、修復驗收、同問題保固及終止退款原則。'
+            : path === '/privacy'
+              ? '了解 i-design 如何使用詢價資料、保留詢價信、使用網站分析及處理資料相關要求。'
+              : info
+                ? info.description
+                : column
+                  ? insights.description
+                  : story
+                    ? story.description
+                    : guide
+                      ? guide.price + '。' + guide.intro
+                      : 'i-design 懶豆，幫用 AI 做網站的人修卡關：部署上線、Google 搜不到、表單收不到信，實測驗收。先做免費 8 項自查，AI 網站卡關救援 NT$8,000 起。'
   const publisher = { '@id': organization['@id'] }
   const graph: object[] = [
     organization,
@@ -133,6 +137,7 @@ export function render(path: string) {
     column ||
     path === '/terms' ||
     path === '/privacy' ||
+    path === startGuide.path ||
     path === '/tools/website-checklist/sample'
   ) {
     graph.push({

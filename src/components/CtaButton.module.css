@@ -1,5 +1,7 @@
 .cta {
   display: inline-flex;
+  /* 文字量測置中：flex 置中＋不被父層 flex 擠壓變形，寬版按鈕文字也不偏左 */
+  flex: none;
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
@@ -50,6 +52,13 @@
   padding: var(--cta-padding-compact);
   font-size: var(--text-body);
   white-space: nowrap;
+}
+/* 次要 CTA：紙白底、墨棕邊框與硬陰影保留，同屏主 CTA 用橘色時降級 */
+.secondary {
+  background: var(--paper);
+}
+.secondary:hover {
+  background: var(--honey);
 }
 /* 每頁一個主 CTA：頁面層級諮詢連結降為文字連結時用 */
 .quiet {

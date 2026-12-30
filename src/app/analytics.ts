@@ -3,6 +3,7 @@ import { caseStudies, insights, articles } from '../content/stories'
 import { sourceName } from '../../shared/sources.js'
 import { hubs } from '../content/hubs'
 import { guides } from '../content/pages'
+import { startGuide } from '../content/start'
 
 type EventName =
   | (typeof companyPages)[number]['event']
@@ -32,6 +33,7 @@ type EventName =
   | 'assessment_start'
   | 'estimate_complete'
   | 'estimate_view'
+  | 'view_start'
   | 'view_service'
   | 'view_pricing'
   | 'click_consultation'
@@ -161,6 +163,7 @@ export function startAnalytics(path: string) {
   else if (caseStudies.some((s) => s.path === path)) track('view_case')
   else if (path === insights.path) track('view_insights')
   else if (articles.some((s) => s.path === path)) track('view_article')
+  else if (path === startGuide.path) track('view_start')
   else if (path === '/pricing') track('view_pricing')
   else if (path === '/tools/website-checklist/sample') {
     track('view_service')

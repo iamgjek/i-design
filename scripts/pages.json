@@ -1,6 +1,10 @@
 {
   "/": {
-    "hash": "e28048d47fa2cf54a6c9651d670a821f8d9c65148925215efd2493cc3a6be3d1",
+    "hash": "a118d94b3da03f8886948f87b4646ffd33d972df278bf77004473562c6b29180",
+    "date": "2026-12-30"
+  },
+  "/start": {
+    "hash": "6861bd556a54d0bc5976ed724e994b2d2c5bc5ce8af85338ea06185dcfb5c0dd",
     "date": "2026-12-30"
   },
   "/privacy": {
@@ -164,7 +168,7 @@
     "date": "2026-12-30"
   },
   "/insights/vibe-coding-form": {
-    "hash": "252473d61e1b1b397efbc163406684c827ce30a20ffc1a961a9e9748ad6d19e6",
+    "hash": "6be8228ed9edb17302188c3981c3a0600fc4334d2f6ea6d3fb228ebd2bf6599c",
     "date": "2026-12-30"
   },
   "/insights/traffic-no-inquiries": {
@@ -180,15 +184,15 @@
     "date": "2026-12-30"
   },
   "/insights/ai-search-visibility": {
-    "hash": "5d6302b7680b59dee344b2c2e799e492c5a61a2f6348d1d26f2e2bde5f487153",
+    "hash": "6f49d23b0bcdc9d0c4fbd85799228301bab6d03ece18660059cc39e43ff765fa",
     "date": "2026-12-30"
   },
   "/insights/domain-connected-site-not-opening": {
-    "hash": "9f6528a362e6ffa558359e9c2595d230db1ebd20fd5d3214b8be6374a3b8fe2e",
+    "hash": "f290b9d4d76caf95b26aba8b9e6540278af0a4ff5224d1abdcd145977e178698",
     "date": "2026-12-30"
   },
   "/insights/ai-website-go-live": {
-    "hash": "b16ed9465559617b9ab05aaaa232ff5b9e492b6adc3c895688354ca1fa6094a7",
+    "hash": "352be65c2863744d8827e5d4437522e4f1c750c60da11693bf89603e259dd382",
     "date": "2026-12-30"
   },
   "/insights/automation-checklist": {
