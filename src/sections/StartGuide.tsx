@@ -101,7 +101,14 @@ export default function StartGuide() {
             </CtaRow>
             <p className={styles.after}>網站順了之後，還可以讓它自己跑。</p>
           </div>
-          <img className={styles.lastMascot} src="/lazy-bean/think.svg" alt="" loading="lazy" />
+          <img
+            className={styles.lastMascot}
+            src="/lazy-bean/think.svg"
+            width="1024"
+            height="1024"
+            alt=""
+            loading="lazy"
+          />
         </div>
       </div>
     </div>

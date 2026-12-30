@@ -19,6 +19,7 @@
 }
 .mascot {
   width: 100%;
+  height: auto;
   align-self: center;
 }
 .crumb {
@@ -65,6 +66,9 @@
   font-size: var(--heading-1);
   margin: 26px 0 20px;
   text-wrap: balance;
+}
+.tool .title {
+  font-size: var(--heading-tool);
 }
 .tool .lead,
 .cover .lead,

@@ -18,7 +18,7 @@ export function LazyBean() {
         {...swipe}
       >
         <BeanIllustration />
-        <img id="pose" src={pose.image} alt="" hidden={!index} />
+        <img id="pose" src={pose.image} width="1024" height="1024" alt="" hidden={!index} />
         <span className={styles.beanName}>懶豆 Lazy Bean　✳︎　戳我</span>
         <span key={index} id="beanSays">
           {pose.message}

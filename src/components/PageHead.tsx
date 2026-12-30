@@ -27,7 +27,7 @@ export function CtaRow({ children }: { children: ReactNode }) {
 }
 
 /**
- * 全站內頁頁首：Breadcrumb＋Eyebrow＋H1（--heading-1）＋lead＋CTA，懶豆 ticket 由 aside 傳入。
+ * 全站內頁頁首：Breadcrumb＋Eyebrow＋H1＋lead＋CTA，懶豆 ticket 由 aside 傳入。
  * narrow 為窄欄頁首，tool 在共用頁首右側保留小懶豆。
  */
 export default function PageHead({
@@ -64,7 +64,13 @@ export default function PageHead({
         {actions && <CtaRow>{actions}</CtaRow>}
       </div>
       {variant === 'tool' ? (
-        <img className={styles.mascot} src="/lazy-bean/wave.svg" alt="" />
+        <img
+          className={styles.mascot}
+          src="/lazy-bean/wave.svg"
+          width="1024"
+          height="1024"
+          alt=""
+        />
       ) : (
         aside
       )}

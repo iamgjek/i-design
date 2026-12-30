@@ -22,7 +22,8 @@
 
 | 角色 | 官網 token | 範圍或固定值 |
 | --- | --- | --- |
-| 內頁與免費工具主標 | `--heading-1` | 40–92 px |
+| 一般內頁主標 | `--heading-1` | 40–92 px |
+| 免費工具中心與工具頁主標 | `--heading-tool` | 36–64 px |
 | 展示區標、第三層標題 | `--heading-2`、`--heading-3` | 28–72、20–26 px |
 | 文章、文件、報告內部小節 | `--heading-editorial` | 24–32 px |
 | 眉標、說明、欄位標籤 | `--text-eyebrow`、`--text-caption`、`--text-small` | 13、14、15 px |
