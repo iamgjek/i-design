@@ -1,3 +1,4 @@
+import MotionToggle from '../components/MotionToggle'
 import StepsList from '../components/Steps'
 import styles from './Editorial.module.css'
 export default function About() {
@@ -6,6 +7,7 @@ export default function About() {
       <small>03　 /　 BEHIND THE CUP</small>
       <div className={styles.story}>
         <div className={styles.badge}>
+          <MotionToggle name="徽章旋轉" />
           <svg viewBox="0 0 340 340" aria-hidden="true">
             <defs>
               <path id="ring" d="M170 170m-135 0a135 135 0 1 1 270 0a135 135 0 1 1 -270 0"></path>

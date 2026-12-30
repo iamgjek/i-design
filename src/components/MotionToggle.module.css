@@ -1,0 +1,19 @@
+.toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background: var(--cream);
+  color: var(--ink);
+  border: 2px solid;
+  border-radius: 50%;
+}
+.toggle:hover {
+  background: var(--honey);
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .toggle {
+    display: none;
+  }
+}

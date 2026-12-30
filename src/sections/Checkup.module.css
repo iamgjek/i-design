@@ -36,8 +36,8 @@
 }
 .wrap p {
   margin: 8px 0;
-  font-size: var(--text-body-lg);
-  line-height: 1.8;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 .checks {
@@ -54,6 +54,7 @@
 .checks h3 {
   margin: 0;
   font-size: var(--text-subhead);
+  font-weight: 600;
   line-height: 1.5;
 }
 .checks h3::before {
@@ -78,12 +79,6 @@
   .wrap {
     max-width: 680px;
     margin-inline: auto;
-  }
-  .checks h3 {
-    font-size: var(--text-body-lg);
-  }
-  .wrap p {
-    font-size: var(--text-body);
   }
 }
 .report {
@@ -179,9 +174,6 @@
   margin: 0 0 14px;
   line-height: 1.35;
 }
-.audit p {
-  font-size: var(--text-body);
-}
 .audit label {
   font-weight: 700;
   margin-top: 24px;
@@ -207,7 +199,7 @@
   border-top: var(--divider);
   padding-top: 10px;
 }
-.auditNote p {
+.audit .auditNote p {
   font-size: var(--text-caption);
   line-height: 1.7;
   margin-bottom: 0;

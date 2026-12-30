@@ -169,18 +169,53 @@ p {
 }
 .strip {
   display: flex;
-  overflow: hidden;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0 6px 16px;
   font-weight: bold;
   font-size: var(--text-body);
-  letter-spacing: 0.06em;
-  white-space: pre;
-  padding: 14px 0;
 }
-.strip div {
+.strip .track {
+  display: flex;
+  overflow: hidden;
+}
+.strip .track > div {
+  display: flex;
+  justify-content: space-around;
+  min-width: 100%;
+  flex: none;
+  white-space: nowrap;
   animation: scroll 40s linear infinite;
 }
-.strip:hover div {
+.strip span::after {
+  content: '✳︎';
+  margin-inline: 24px;
+}
+.strip [data-paused='true'] + .track > div {
   animation-play-state: paused;
+}
+@media (hover: hover) {
+  .strip .track:hover > div {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .strip {
+    padding: 14px 16px;
+    justify-content: center;
+  }
+  .strip .track > div {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    animation: none;
+  }
+  .strip .track > [aria-hidden] {
+    display: none;
+  }
+  .strip span::after {
+    margin-inline: 12px;
+  }
 }
 @keyframes scroll {
   to {
@@ -315,10 +350,6 @@ footer {
   section {
     padding: 70px 6%;
   }
-  .strip {
-    font-size: var(--text-body);
-    padding: 15px 0;
-  }
   h2 {
     margin-bottom: var(--space-6);
   }
@@ -371,10 +402,6 @@ small,
 }
 .strip {
   border-block: 2px solid;
-}
-.strip div {
-  letter-spacing: -0.02em;
-  font-size: var(--heading-3);
 }
 .talk:hover {
   background: var(--ink);
