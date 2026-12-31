@@ -1,3 +1,4 @@
+import { attachEvidence } from './evidence.js'
 import { audit, checkLinks, publicPage } from './audit.js'
 import { layout } from './browser.js'
 import { deliver } from './checkup.js'
@@ -80,6 +81,13 @@ async function runStage(env, job, inspect, send, events) {
       const message = complete
         ? report(result, date)
         : unavailable(date, result?.readFailure, result?.retries, page.hostname)
+      if (complete) {
+        try {
+          attachEvidence(env, record.address, message, result, job.queued)
+        } catch {
+          console.error('checkup evidence unavailable')
+        }
+      }
       await send(env, record.address, token, message, complete)
     } catch {
       if (job.sends < 3) return
