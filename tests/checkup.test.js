@@ -1304,3 +1304,34 @@ test('missing diagnostics table cannot prevent delivery or cause another read', 
   assert.equal(send.mock.callCount(), 1)
   assert.equal(log.mock.calls[0].arguments[0], 'checkup_reads_write_failed')
 })
+
+test('identify the checker on all static requests including redirects and retries', async (t) => {
+  mockParser(t)
+  const calls = []
+  const page = new URL('https://example.com/')
+  const target = 'https://example.com/home'
+  t.mock.method(globalThis, 'fetch', async (url, { headers, method }) => {
+    const agent = new Headers(headers).get('User-Agent')
+    calls.push([method, agent])
+    if (!agent) return new Response(null, { status: 500 })
+    if (url === page.href) return Response.redirect(target)
+    if (method === 'HEAD') return new Response(null)
+    return new Response('<html>ok</html>', { headers: { 'content-type': 'text/html' } })
+  })
+  const result = await audit(page)
+  assert.equal(result.samples.length, 3)
+  await audit(page, 2)
+  await checkLinks({
+    ...result,
+    targets: [target + '/contact', target + '/info'],
+    contactTarget: target + '/contact',
+  })
+  assert.equal(calls.length, 10)
+  assert.equal(calls.filter(([method]) => method === 'HEAD').length, 1)
+  assert.ok(
+    calls.every(
+      ([, agent]) =>
+        agent === 'i-design-Checkup/1.0 (+https://www.i-design.app/tools/website-audit)',
+    ),
+  )
+})
