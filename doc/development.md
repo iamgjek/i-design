@@ -35,7 +35,7 @@ Vite 可測聯絡 API，靜態 preview 只供檢視建置結果。巡檢、D1、
 | 共用版型、樣式 | src/app/App.tsx 保留跳至主內容、導覽、main、聯絡及頁尾，404 使用獨立版型。先查 src/components 和 src/styles，單頁樣式放 CSS Module。依[設計指南](design/README.md)處理斷點、焦點與變體，視覺驗收逐項量測照[視覺驗收標準](visual-qa.md)（CIS＋ui_ux_guidelines 整理，美術豆定標準、挑豆量測、碼豆實作） | U01–U02，另測一個未改內容的使用頁 |
 | 試算、自查、遊戲 | 計算與顯示分離，列出單位、有效範圍、捨入規則及手算例。輸出與目前答案一致，重設清除衍生結果。遊戲狀態留在 src/features/coffee-game | T01–T03 |
 | 聯絡、登記、信件 | src/features/contact 管理表單，shared/contact.js 驗證，shared/contact-mail.js 組信。api/send-email.js 與 worker/index.js 都要核對 | C01–C04、G01 |
-| 自動巡檢 | src/sections/WebsiteAudit.tsx、worker/checkup.js、checkup.sql、queue.js、audit.js、browser.js、report.js 依序核對申請、入列、檢測、寄送。共用信件版型另回歸聯絡信 | A01–A25、C04、G01 |
+| 自動巡檢 | src/sections/WebsiteAudit.tsx、worker/checkup.js、checkup.sql、queue.js、audit.js、browser.js、report.js 依序核對申請、入列、檢測、寄送。共用信件版型另回歸聯絡信 | A01–A26、C04、G01 |
 | 建置、網域、部署 | 核對 scripts/prerender.mjs、scripts/cloudflare-build.mjs、wrangler*.jsonc 及 .github/workflows。分開驗證靜態站、備援與正式設定 | P01–P02、R01–R02 |
 
 ### 頁面與搜尋
@@ -54,6 +54,7 @@ Vite 可測聯絡 API，靜態 preview 只供檢視建置結果。巡檢、D1、
 - V1.1.2 聯絡位置（A13）在 375、1440 px 各自掃描最多 300 個連結或按鈕，優先取首屏可見入口，再辨識收合選單、首屏下方、未辨識。選單須有可見且可用的收合控制項，優先依 aria-controls 關聯，缺少時才依同頁首的選單開關和導覽結構推定。僅觀察 DOM，不展開、不點擊。選單內或首屏下方本身不扣分，未辨識按鈕時另外說明是否找到其他聯絡方式。
 - V1.1.2 回應時間（A14）沿用首次 GET，再循序對原網址最多補兩次 GET，含轉址計時，讀取回應標頭即取消額外內文。補測共用 6.5 秒期限，沿用公開網址與轉址限制，遇 429 或驗證攔截停止。只採相同最終網址的成功 HTML 回應。列出樣本與中位數，兩筆取平均，速度依 A19 判讀。只有一筆時速度未完成，其餘檢查照常。舊佇列仍可顯示單次數據。每次申請只建立一個工作，不加開瀏覽器。
 - 讀頁重試（A23）首次讀取逾時、連線中斷、HTTP 408、429、500、502–504 或 520–524 時，在原工作暫存重試次數，交由排程於至少 60、120 秒後各重試一次。Retry-After 較長時依其時間，超過 300 秒則停止。驗證攔截不重試。重試與 A14 補測共用三次首頁取樣上限，失敗樣本不計時。沿用原有額度、瀏覽器與寄信次數，無須資料庫遷移。
+- 巡檢身分（A26）靜態讀取與站內連結的每次 GET、HEAD 均明確傳送固定 User-Agent `i-design-Checkup/1.0 (+https://www.i-design.app/tools/website-audit)`，避免部分網站在缺少此欄位時回傳 500。不模擬一般訪客或轉送申請者的標頭。
 - 讀取診斷（A25）每次首頁、速度取樣、站內連結、聯絡頁請求各記一筆，含每段轉址。checkup_reads 依序記錄類型、從 1 起算的次序、從 0 起算的轉址段、HTTP 狀態（未取得為 null）、毫秒、階段與固定失敗代碼。5xx 僅辨識 Server 類別，不能據此認定故障方。不留網址、原始標頭、信箱或回應內容。依工作分批寫入 D1，外鍵沿用工作雜湊，刪除工作時連帶清除。寫入失敗仍保留 Worker 事件，不影響寄送。既有資料庫只需先套用 worker/checkup.sql 中的 CREATE TABLE IF NOT EXISTS checkup_reads 與 CREATE INDEX IF NOT EXISTS checkup_reads_job。
 - 未完成通知（A24）區分讀取逾時、連線、限流、伺服器回應、拒絕存取、找不到頁面、轉址、大小、格式、其他 HTTP 錯誤、解析與巡檢服務異常。主旨、HTML 與純文字只列原申請的受檢網域，不附路徑或原始例外，提供自查或重新申請入口，不寄客服副本。寄出後清除暫存，確認頁沿用 A21 的概略狀態。
 - V1.1.2 版面判讀（A15）分裝置列出橫向溢出、壞圖、按鈕中心遮擋、停用、任一邊小於 24 px 或無法定位入口。首項版面問題附裝置和實測原因，詳列各問題，信件摘要和明細都須跳脫網頁文字。

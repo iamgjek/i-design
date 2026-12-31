@@ -40,7 +40,11 @@ async function requestPage(page, signal, kind, index, events, consume) {
         method,
         redirect: 'manual',
         signal,
-        headers: { Accept: 'text/html' },
+        headers: {
+          Accept: 'text/html',
+          // Some sites return 500 without a User-Agent. Identify the checker on every hop.
+          'User-Agent': 'i-design-Checkup/1.0 (+https://www.i-design.app/tools/website-audit)',
+        },
       }).catch(connectionFailure)
       event.status = response.status
       event.stage = 'headers'
