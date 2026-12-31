@@ -156,6 +156,10 @@ with sync_playwright() as p:
             confirm.click()
             expect(page.get_by_role('heading', name=title)).to_be_visible()
             expect(confirm).to_have_count(0)
+            if outcome == 'queued':
+                expect(page.locator('#audit p')).to_contain_text('最多會自動重試兩次')
+            if outcome == 'failed':
+                expect(page.locator('#audit p')).to_contain_text('巡檢通知與處理建議')
             expect(retry).to_have_count(int(outcome == 'failed'))
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert len(sent) == 13
