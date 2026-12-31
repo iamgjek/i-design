@@ -1073,7 +1073,8 @@ test('timeouts stop after three reads, release the hold and send one private, id
     assert.match(format, /讀取網頁逾時/)
     assert.match(format, /無痕視窗/)
     assert.match(format, /https:\/\/www.i-design.app\/tools\/website-audit/)
-    assert.doesNotMatch(format, /example.com|#confirm|明天再來/)
+    assert.match(format, /受檢網域　example\.com/)
+    assert.doesNotMatch(format, /@example|private\.|https:\/\/example|#confirm|明天再來/)
   }
   assert.match(payload.html, /logo-horizontal.png/)
   const events = logs.mock.calls.map((c) => c.arguments)
@@ -1192,4 +1193,114 @@ test('unexpected errors, interrupted jobs and legacy empty results use the servi
     assert.equal(job().sends, 1)
   }
   assert.match(unavailable('2026-12-31', 'unknown').text, /巡檢服務/)
+})
+
+test('read history survives notification without retaining addresses, paths or server details', async (t) => {
+  const { env, sql, job } = await queued(t)
+  sql.exec("UPDATE checkup_requests SET page='https://www.example.com/private'")
+  const log = t.mock.method(console, 'log', () => {})
+  let n = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++n === 1) return Response.redirect('https://example.com/path')
+    if (n === 3) throw new TypeError('private')
+    return new Response(null, {
+      status: n === 2 ? 502 : 503,
+      headers: { server: n === 2 ? 'Apache/secret' : 'private.example.com' },
+    })
+  })
+  for (let i = 0; i < 3; i++) {
+    sql.exec('UPDATE checkup_jobs SET available=0')
+    await processNext(env)
+  }
+  const send = t.mock.fn()
+  await processNext(env, audit, send)
+  assert.equal(job().state, 'unavailable')
+  const mail = send.mock.calls[0].arguments[3]
+  for (const value of [mail.subject, mail.text, mail.html]) {
+    assert.match(value, /www\.example\.com/)
+    assert.doesNotMatch(value, /private|\/path|secret/)
+  }
+  const rows = sql.prepare('SELECT events FROM checkup_reads ORDER BY rowid').all()
+  const events = rows.flatMap((r) => JSON.parse(r.events))
+  assert.deepEqual(
+    events.map((e) => [e.index, e.hop, e.status, e.stage, e.failure, e.server ?? null]),
+    [
+      [1, 0, 302, 'redirect', null, null],
+      [1, 1, 502, 'headers', 'server', 'apache'],
+      [2, 0, null, 'fetch', 'network', null],
+      [3, 0, 503, 'headers', 'server', 'unknown'],
+    ],
+  )
+  assert.ok(events.every((e) => e.kind === 'page' && Number.isInteger(e.ms) && e.ms >= 0))
+  assert.doesNotMatch(
+    JSON.stringify([rows, log.mock.calls.map((c) => c.arguments)]),
+    /example|private|secret|https:|@|\/path/,
+  )
+  sql.exec('UPDATE checkup_jobs SET started=unixepoch()-87401')
+  await cleanup(env.CHECKUP_DB)
+  assert.equal(sql.prepare('SELECT count(*) n FROM checkup_reads').get().n, 0)
+})
+
+test('distinguish body, parser, redirect, sample, contact and HEAD outcomes', async (t) => {
+  const page = new URL('https://example.com/')
+  const events = []
+  const html = (body) => new Response(body, { headers: { 'content-type': 'text/html' } })
+  mockParser(t, true)
+  const responses = [
+    html(
+      new ReadableStream({
+        start(c) {
+          c.error(new DOMException('private', 'TimeoutError'))
+        },
+      }),
+    ),
+    html('broken'),
+    Response.redirect('https://other.example.org/'),
+    html('ok'),
+    new Response(null, { status: 429 }),
+    new Response(null, { status: 404 }),
+    html('bad'),
+  ]
+  t.mock.method(globalThis, 'fetch', async () => responses.shift())
+  for (const code of ['timeout', 'parse', 'redirect'])
+    await assert.rejects(audit(page, 0, events), { code })
+  await responseTimes(page, page, 1, Date.now, 0, events)
+  await checkLinks(
+    {
+      url: page.href,
+      targets: [page.href + 'a', page.href + 'contact'],
+      contactTarget: page.href + 'contact',
+    },
+    events,
+  )
+  assert.deepEqual(
+    events.map((e) => [e.kind, e.status, e.stage, e.failure]),
+    [
+      ['page', 200, 'body', 'timeout'],
+      ['page', 200, 'parse', 'parse'],
+      ['page', 302, 'redirect', 'redirect'],
+      ['sample', 200, 'complete', null],
+      ['sample', 429, 'headers', 'busy'],
+      ['link', 404, 'headers', 'missing'],
+      ['contact', 200, 'parse', 'parse'],
+    ],
+  )
+})
+
+test('missing diagnostics table cannot prevent delivery or cause another read', async (t) => {
+  const { env, sql, job } = await queued(t)
+  sql.exec('DROP TABLE checkup_reads')
+  const log = t.mock.method(console, 'error', () => {})
+  const request = t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(null, { status: 403 }),
+  )
+  const send = t.mock.fn()
+  await processNext(env)
+  await processNext(env, audit, send)
+  assert.equal(job().state, 'unavailable')
+  assert.equal(request.mock.callCount(), 1)
+  assert.equal(send.mock.callCount(), 1)
+  assert.equal(log.mock.calls[0].arguments[0], 'checkup_reads_write_failed')
 })

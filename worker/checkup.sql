@@ -22,6 +22,14 @@ CREATE TABLE IF NOT EXISTS checkup_jobs (
   result TEXT
 );
 
+-- Bounded per-stage snapshots expire with the job, even after mail delivery.
+CREATE TABLE IF NOT EXISTS checkup_reads (
+  token TEXT NOT NULL REFERENCES checkup_jobs(token) ON DELETE CASCADE,
+  recorded INTEGER NOT NULL DEFAULT (unixepoch()),
+  events TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS checkup_reads_job ON checkup_reads(token);
+
 CREATE TABLE IF NOT EXISTS checkup_pause (
   id INTEGER PRIMARY KEY CHECK(id=1),
   until_time INTEGER NOT NULL
