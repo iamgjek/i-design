@@ -7,11 +7,14 @@ import { useTurnstile } from '../features/contact/useTurnstile'
 import css from './Checkup.module.css'
 
 const progress = new Map([
-  ['queued', ['巡檢正在排隊', '已收到你的申請，請等候報告，無須重新申請。']],
+  [
+    'queued',
+    ['巡檢正在排隊', '已收到你的申請。若暫時無法讀取，系統最多會自動重試兩次，無須重新申請。'],
+  ],
   ['processing', ['巡檢處理中', '正在檢查網站或準備寄信，完成後會以 Email 通知你。']],
   ['sent', ['巡檢報告已寄出', '請查看收件匣及垃圾郵件匣。若仍找不到，請聯絡客服。']],
   ['used', ['驗證連結已使用', '請先查看信箱，若未收到報告請聯絡客服。']],
-  ['failed', ['巡檢未能完成', '這次無法完成檢測或寄送報告，請稍後重新申請。']],
+  ['failed', ['巡檢未能完成', '請先查看信箱中的巡檢通知與處理建議。若沒有收到信，請稍後再申請。']],
 ])
 
 export function WebsiteAudit() {
@@ -66,7 +69,7 @@ export function WebsiteAudit() {
         setSent(true)
         setStatus(
           confirm
-            ? '已加入巡檢隊伍，可以關閉頁面。完成後會將報告寄到你的信箱。'
+            ? '已加入巡檢隊伍，可以關閉頁面。若暫時無法讀取，最多會自動重試兩次。完成後會寄出報告或未完成通知。'
             : '請在 15 分鐘內開啟驗證信，確認後才會開始巡檢。',
         )
         track(confirm ? 'checkup_queued' : 'checkup_verification_sent')

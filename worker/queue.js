@@ -2,14 +2,15 @@ import { audit, checkLinks, publicPage } from './audit.js'
 import { layout } from './browser.js'
 import { deliver } from './checkup.js'
 import { report } from './report.js'
-import { mailLayout, homepage } from '../shared/mail-layout.js'
+import { readFailure, retryDelay, unavailable } from './read-failure.js'
 
 // Run acquisition and mail delivery on separate ticks to keep each CPU budget independent.
 // A crashed browser run keeps its reservation and is never launched twice.
 const claim = `UPDATE checkup_jobs SET
  state=CASE WHEN state IN ('links','checking') THEN 'checking' WHEN state='queued' THEN 'reading' WHEN state='layout' THEN 'running' ELSE 'sending' END,
- started=CASE WHEN state='layout' THEN unixepoch() ELSE started END,
- attempts=attempts+(state='layout'), sends=sends+(state IN ('ready','sending','running')),
+ started=CASE WHEN state='layout' THEN unixepoch() WHEN state='reading' THEN queued ELSE started END,
+ browser_ms=CASE WHEN state='reading' THEN 0 ELSE browser_ms END,
+ attempts=attempts+(state='layout'), sends=sends+(state IN ('ready','sending','running','reading')),
  available=unixepoch()+180
  WHERE token=(
  SELECT token FROM checkup_jobs
@@ -23,28 +24,6 @@ const claim = `UPDATE checkup_jobs SET
  (SELECT address FROM checkup_requests WHERE token=checkup_jobs.token) AS address,
  (SELECT paused FROM checkup_capacity) AS paused`
 
-function unavailable(date) {
-  const title = '這次無法完成網站巡檢'
-  const description = '請確認網站可公開開啟，明天再來試試。'
-  return {
-    subject: '【i-design】' + title,
-    text: title + '。' + description,
-    html: mailLayout({
-      date,
-      label: '網站巡檢',
-      headline: title,
-      content: '',
-      footer: {
-        title: '稍後再試',
-        description,
-        button: '查看網站自查表',
-        href: homepage + 'tools/website-checklist',
-        helpHtml: '如果需要協助，請直接回覆這封信。',
-        note: '本次沒有產生完整報告。',
-      },
-    }),
-  }
-}
 async function finish(db, token, state) {
   await db.batch([
     db.prepare('UPDATE checkup_jobs SET state=?,result=NULL WHERE token=?').bind(state, token),
@@ -78,34 +57,54 @@ async function runStage(env, job, inspect, send) {
   const page = publicPage(record?.page)
   if (!record?.address || !page) return finish(db, token, 'failed')
   if (job.state === 'sending') {
+    // Legacy unreadable pages and interrupted reads have no report payload.
+    let complete
     try {
+      const result = JSON.parse(job.result)
+      complete = !!result?.url
       const date = new Date(job.queued * 1000 + 28800000).toISOString().slice(0, 10)
-      const message = job.result ? report(JSON.parse(job.result), date) : unavailable(date)
-      await send(env, record.address, token, message, !!job.result)
+      const message = complete
+        ? report(result, date)
+        : unavailable(date, result?.readFailure, result?.retries)
+      await send(env, record.address, token, message, complete)
     } catch {
       if (job.sends < 3) return
       console.error('checkup delivery failed')
       return finish(db, token, 'failed')
     }
-    if (job.result) console.log('checkup_report_sent')
-    return finish(db, token, job.result ? 'sent' : 'unavailable')
+    if (complete) console.log('checkup_report_sent')
+    return finish(db, token, complete ? 'sent' : 'unavailable')
   }
 
   if (job.state === 'reading') {
-    const base = await inspect(page).catch((error) => {
-      console.log('checkup_read_failed', error?.name === 'TimeoutError' ? 'timeout' : 'unavailable')
-      return null
-    })
+    // Persist backoff on this job. Keep the original reservation and browser attempt count.
+    const retries = JSON.parse(job.result)?.retries ?? 0
+    let result, state
+    let delay = 0
+    try {
+      result = await inspect(page, retries)
+      state = result.targets?.length ? 'links' : 'layout'
+    } catch (error) {
+      const failure = readFailure(error)
+      delay = retryDelay(failure, retries)
+      console.log('checkup_read_failed', failure.code, retries, delay)
+      state = delay ? 'queued' : 'ready'
+      result = delay ? { retries: retries + 1 } : { readFailure: failure.code, retries }
+    }
+    // A terminal read failure never opened a browser. Release its reservation.
     await db
       .prepare(
-        "UPDATE checkup_jobs SET state=?,result=?,available=0,browser_ms=?,started=? WHERE token=? AND state='reading'",
+        `UPDATE checkup_jobs SET state=?,result=?,available=unixepoch()+?,browser_ms=?,started=?
+       WHERE token=? AND state='reading' AND available=?`,
       )
       .bind(
-        base ? (base.targets?.length ? 'links' : 'layout') : 'ready',
-        base ? JSON.stringify(base) : null,
-        base ? 24000 : 0,
-        base ? null : job.queued,
+        state,
+        JSON.stringify(result),
+        delay,
+        state === 'ready' ? 0 : job.browser_ms,
+        state === 'ready' ? job.queued : null,
         token,
+        job.available,
       )
       .run()
     return

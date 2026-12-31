@@ -1,3 +1,11 @@
+import { ReadFailure, responseFailure } from './read-failure.js'
+
+function connectionFailure(error) {
+  throw new ReadFailure(
+    ['TimeoutError', 'AbortError'].includes(error?.name) ? 'timeout' : 'network',
+  )
+}
+
 export function publicPage(value) {
   if (typeof value !== 'string' || value.length > 300 || /[\s?#@\\]/.test(value)) return
   try {
@@ -27,11 +35,15 @@ async function requestPage(page, method, signal, sameOrigin = false) {
       redirect: 'manual',
       signal,
       headers: { Accept: 'text/html' },
-    })
-    if (![301, 302, 303, 307, 308].includes(response.status)) return { response, url }
-    await response.body?.cancel()
+    }).catch(connectionFailure)
+    if (
+      response.headers.has('cf-mitigated') ||
+      ![301, 302, 303, 307, 308].includes(response.status)
+    )
+      return { response, url }
+    await response.body?.cancel().catch(() => {})
     const location = response.headers.get('location')
-    if (!location) break
+    if (!location || !URL.canParse(location, url)) break
     const next = publicPage(new URL(location, url).href)
     if (
       !next ||
@@ -42,7 +54,7 @@ async function requestPage(page, method, signal, sameOrigin = false) {
       break
     url = next
   }
-  throw Error('redirect')
+  throw new ReadFailure('redirect')
 }
 
 // Store presence only. Never fetch contact links or put addresses in the report.
@@ -190,16 +202,21 @@ async function inspect(response, url) {
   const chunks = []
   let count = 0
   for (;;) {
-    const { value, done } = await reader.read()
+    const { value, done } = await reader.read().catch(connectionFailure)
     if (done) break
     count += value.length
     if (count > 524288) {
-      await reader.cancel()
-      throw Error('size')
+      await reader.cancel().catch(() => {})
+      throw new ReadFailure('size')
     }
     chunks.push(value)
   }
-  await parser.transform(new Response(new Blob(chunks))).arrayBuffer()
+  if (!count) throw new ReadFailure('format')
+  try {
+    await parser.transform(new Response(new Blob(chunks))).arrayBuffer()
+  } catch {
+    throw new ReadFailure('parse')
+  }
   meta.title = title.trim()
   flags.title = !!meta.title
   if (contact) links.set(contact.href, contact)
@@ -216,10 +233,10 @@ async function inspect(response, url) {
 }
 
 // Reuse the original GET and stop each extra request after its headers.
-export async function responseTimes(page, finalUrl, first, now = Date.now) {
+export async function responseTimes(page, finalUrl, first, now = Date.now, retries = 0) {
   const samples = [first]
   const signal = AbortSignal.timeout(6500)
-  for (let i = 0; i < 2 && !signal.aborted; i++) {
+  for (let i = 0; i < 2 - retries && !signal.aborted; i++) {
     const start = now()
     try {
       const { response, url } = await requestPage(page, 'GET', signal)
@@ -242,18 +259,14 @@ export async function responseTimes(page, finalUrl, first, now = Date.now) {
   return { samples, elapsed }
 }
 
-export async function audit(page) {
+export async function audit(page, retries = 0) {
   const start = Date.now()
   const { response, url } = await requestPage(page, 'GET', AbortSignal.timeout(6500))
   const elapsed = Date.now() - start
-  if (
-    !response.ok ||
-    !response.headers.get('content-type')?.includes('text/html') ||
-    Number(response.headers.get('content-length')) > 524288 ||
-    response.headers.has('cf-mitigated')
-  ) {
-    await response.body?.cancel()
-    throw Error('unavailable')
+  const failure = responseFailure(response)
+  if (failure) {
+    await response.body?.cancel().catch(() => {})
+    throw failure
   }
   const { flags, targets, meta, contactTarget } = await inspect(response, url)
   const missing = [
@@ -271,7 +284,7 @@ export async function audit(page) {
     url: url.href,
     entry: page.href,
     meta,
-    ...(await responseTimes(page, url, elapsed)),
+    ...(await responseTimes(page, url, elapsed, Date.now, retries)),
     flags,
     links: [],
     contactTarget,

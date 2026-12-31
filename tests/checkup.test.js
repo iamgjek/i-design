@@ -972,3 +972,224 @@ test('V1.1.5 advice follows individual missing SEO and security evidence in both
     )
   }
 })
+
+import { responseFailure, retryDelay, unavailable } from '../worker/read-failure.js'
+
+function mockParser(t, fail = false) {
+  const previous = globalThis.HTMLRewriter
+  t.after(() => {
+    if (previous) globalThis.HTMLRewriter = previous
+    else delete globalThis.HTMLRewriter
+  })
+  globalThis.HTMLRewriter = class {
+    on() {
+      return this
+    }
+    transform(response) {
+      if (fail) throw Error('private parser details')
+      return response
+    }
+  }
+}
+
+test('read retries share one job, one browser reservation and the three homepage samples', async (t) => {
+  const { env, job, sql, script, tick } = await queued(t)
+  mockParser(t)
+  let attempt = 0
+  const fetchPage = t.mock.method(globalThis, 'fetch', async () => {
+    attempt++
+    if (attempt === 1) throw new TypeError('private network error')
+    if (attempt === 2) return new Response(null, { status: 503 })
+    return new Response('<html>ok</html>', { headers: { 'content-type': 'text/html' } })
+  })
+  for (const [n, delay] of [
+    [1, 60],
+    [2, 120],
+  ]) {
+    const now = sql.prepare('SELECT unixepoch() AS now').get().now
+    await Promise.all([processNext(env), processNext(env)])
+    assert.equal(job().state, 'queued')
+    assert.ok(job().available >= now + delay)
+    assert.equal(job().attempts, 0)
+    assert.equal(job().sends, 0)
+    assert.deepEqual(JSON.parse(job().result), { retries: n })
+    assert.equal(sql.prepare('SELECT allocated FROM checkup_capacity').get().allocated, 24000)
+    await processNext(env)
+    assert.equal(fetchPage.mock.callCount(), n)
+    sql.exec('UPDATE checkup_jobs SET available=0')
+  }
+  await processNext(env)
+  assert.equal(job().state, 'layout')
+  assert.equal(fetchPage.mock.callCount(), 3)
+  const data = JSON.parse(job().result)
+  assert.equal(data.samples.length, 1)
+  assert.equal(data.elapsed, null)
+  await tick()
+  assert.equal(script.mock.callCount(), 1)
+  const send = t.mock.fn()
+  await processNext(env, audit, send)
+  assert.equal(job().state, 'sent')
+  assert.equal(send.mock.callCount(), 1)
+  assert.equal(send.mock.calls[0].arguments[4], true)
+  assert.match(send.mock.calls[0].arguments[3].text, /不足兩次/)
+  assert.equal(sql.prepare('SELECT count(*) n FROM checkup_jobs').get().n, 1)
+})
+
+test('timeouts stop after three reads, release the hold and send one private, idempotent notice', async (t) => {
+  const { env, sql, job, script } = await queued(t)
+  const logs = t.mock.method(console, 'log', () => {})
+  const requests = []
+  const read = t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    if (url === 'https://api.resend.com/emails') {
+      requests.push(opts)
+      return requests.length === 1
+        ? new Response(null, { status: 503 })
+        : Response.json({ id: 'ok' })
+    }
+    throw new DOMException('https://private.example.com/ secret@example.com', 'TimeoutError')
+  })
+  for (let i = 0; i < 3; i++) {
+    sql.exec('UPDATE checkup_jobs SET available=0')
+    await processNext(env)
+  }
+  assert.equal(read.mock.callCount(), 3)
+  assert.equal(job().state, 'ready')
+  assert.deepEqual(JSON.parse(job().result), { readFailure: 'timeout', retries: 2 })
+  assert.equal(job().browser_ms, 0)
+  assert.equal(sql.prepare('SELECT allocated FROM checkup_capacity').get().allocated, 0)
+  assert.equal(script.mock.callCount(), 0)
+  await processNext(env)
+  assert.equal(job().state, 'sending')
+  sql.exec('UPDATE checkup_jobs SET available=0')
+  await processNext(env)
+  assert.equal(requests.length, 2)
+  assert.equal(requests[0].body, requests[1].body)
+  assert.equal(requests[0].headers['Idempotency-Key'], requests[1].headers['Idempotency-Key'])
+  const payload = JSON.parse(requests[0].body)
+  assert.equal(payload.bcc, undefined)
+  assert.deepEqual(payload.to, ['demo@example.com'])
+  for (const format of [payload.html, payload.text]) {
+    assert.match(format, /已自動重試 2 次/)
+    assert.match(format, /讀取網頁逾時/)
+    assert.match(format, /無痕視窗/)
+    assert.match(format, /https:\/\/www.i-design.app\/tools\/website-audit/)
+    assert.doesNotMatch(format, /example.com|#confirm|明天再來/)
+  }
+  assert.match(payload.html, /logo-horizontal.png/)
+  const events = logs.mock.calls.map((c) => c.arguments)
+  assert.deepEqual(
+    events.filter(([key]) => key === 'checkup_read_failed').map((e) => e.slice(1)),
+    [
+      ['timeout', 0, 60],
+      ['timeout', 1, 120],
+      ['timeout', 2, 0],
+    ],
+  )
+  assert.doesNotMatch(JSON.stringify(events), /example.com|@|https:|secret/)
+  assert.equal(job().state, 'unavailable')
+  assert.equal(job().result, null)
+  assert.equal(
+    sql
+      .prepare(
+        'SELECT count(*) n FROM checkup_requests WHERE page IS NOT NULL OR address IS NOT NULL',
+      )
+      .get().n,
+    0,
+  )
+})
+
+test('terminal failures do not retry or blame an unreachable website for service errors', async (t) => {
+  mockParser(t, true)
+  const html = { 'content-type': 'text/html' }
+  const cases = [
+    [() => new Response(null, { status: 403 }), 'access', '無須關閉防護'],
+    [
+      () => new Response('challenge', { headers: { 'cf-mitigated': 'challenge' } }),
+      'access',
+      '無須關閉防護',
+    ],
+    [() => new Response(null, { status: 404 }), 'missing', '確認頁面已發布'],
+    [() => Response.redirect('https://other.example.org/'), 'redirect', '轉址'],
+    [
+      () => new Response(null, { status: 302, headers: { location: 'https://[' } }),
+      'redirect',
+      '轉址',
+    ],
+    [
+      () => new Response('x', { headers: { ...html, 'content-length': '524289' } }),
+      'size',
+      '512 KiB',
+    ],
+    [() => new Response('x'.repeat(524289), { headers: html }), 'size', '512 KiB'],
+    [() => new Response('oops'), 'format', '一般網頁'],
+    [() => new Response('', { headers: html }), 'format', '一般網頁'],
+    [() => new Response('x', { headers: html }), 'parse', '協助確認'],
+    [() => new Response(null, { status: 400 }), 'http', 'HTTP'],
+    [
+      () => new Response(null, { status: 429, headers: { 'retry-after': '600' } }),
+      'busy',
+      '降低請求頻率',
+    ],
+  ]
+  let respond
+  t.mock.method(globalThis, 'fetch', async () => respond())
+  for (const [response, code, advice] of cases) {
+    const { env, job, script } = await queued(t)
+    let calls = 0
+    respond = () => {
+      calls++
+      return response()
+    }
+    await processNext(env)
+    assert.equal(calls, 1)
+    assert.equal(job().state, 'ready', code)
+    assert.deepEqual(JSON.parse(job().result), { readFailure: code, retries: 0 })
+    const send = t.mock.fn()
+    await processNext(env, audit, send)
+    assert.equal(job().state, 'unavailable')
+    assert.equal(script.mock.callCount(), 0)
+    const message = send.mock.calls[0].arguments[3]
+    for (const format of [message.text, message.html]) {
+      assert.ok(format.includes(advice), code)
+      assert.doesNotMatch(format, /已自動重試|private parser|other.example.org/)
+    }
+  }
+})
+
+test('Retry-After dates and seconds are respected without unbounded queue waits', () => {
+  const fail = (status, value) =>
+    responseFailure(new Response(null, { status, headers: { 'retry-after': value } }))
+  assert.equal(retryDelay(fail(429, '90'), 0), 90)
+  assert.equal(retryDelay(fail(503, '30'), 1), 120)
+  assert.equal(retryDelay(fail(503, '301'), 0), 0)
+  const date = new Date(Date.now() + 180000).toUTCString()
+  assert.ok(retryDelay(fail(429, date), 0) >= 179)
+  assert.equal(retryDelay(fail(408, '0'), 2), 0)
+  assert.equal(retryDelay(fail(403, '60'), 0), 0)
+  assert.equal(retryDelay(fail(502, 'invalid'), 0), 60)
+})
+
+test('unexpected errors, interrupted jobs and legacy empty results use the service notice', async (t) => {
+  for (const state of ['queued', 'reading', 'ready']) {
+    const { env, job, sql } = await queued(t)
+    sql.prepare('UPDATE checkup_jobs SET state=?').run(state)
+    const send = t.mock.fn()
+    if (state === 'queued') {
+      await processNext(
+        env,
+        async () => {
+          throw Error('private failure')
+        },
+        send,
+      )
+      assert.equal(job().state, 'ready')
+    }
+    await processNext(env, audit, send)
+    assert.equal(job().state, 'unavailable')
+    const message = send.mock.calls[0].arguments[3]
+    assert.match(message.text, /巡檢服務未能完成讀取/)
+    assert.doesNotMatch(message.html, /private failure/)
+    assert.equal(job().sends, 1)
+  }
+  assert.match(unavailable('2026-12-31', 'unknown').text, /巡檢服務/)
+})
