@@ -22,7 +22,7 @@ function speedStatus(ms) {
   return ms <= speedReviewMs ? '接近目標' : '建議複測'
 }
 
-function findings({
+export function findings({
   devices = [],
   flags,
   links,

@@ -39,6 +39,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r tests/requirements.txt
+      - run: python -m unittest discover -s tests -p test_checkup_import.py
       - run: python -m playwright install --with-deps chromium firefox webkit
       - run: python tests/browsers.py
       - run: npm run test:e2e
