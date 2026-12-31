@@ -6,6 +6,10 @@ export const checkup = '/tools/website-checkup'
 export const checklist = '/tools/website-checklist'
 export const timeCost = '/tools/automation-time-calculator'
 export const siteCost = '/tools/website-cost-calculator'
+const checkupScope = [
+  '網站自動巡檢和人工網站健檢有什麼不同？',
+  '網站自動巡檢免費抽查一個公開網頁的六個項目，結果寄到你的信箱。人工網站健檢會依你的營運目標，從整站檢視訪客詢問、購買或訂閱的流程，提出改善順序與改版建議。免費 30 分鐘諮詢可以先討論巡檢結果，不包含完整的人工網站健檢。',
+]
 export const sampleReport = {
   path: checklist + '/sample',
   name: '網站自查範例報告',
@@ -64,6 +68,7 @@ export const hubs = [
     description:
       '客人找得到聯絡方式嗎？用手機看，詢價按鈕有沒有被擋住？免費巡檢會檢查一個公開網頁，把檢查結果和優先修復建議寄到你的信箱。',
     questions: [
+      checkupScope,
       [
         '上線後，怎麼收到免費巡檢報告？',
         '填入一個公開網址和 Email，在 15 分鐘內開啟驗證信，按下「確認並開始巡檢」。看到排隊成功的訊息後就能關閉頁面，檢查完成會寄來完整報告。請保留郵件，方便日後回看。',
@@ -90,6 +95,7 @@ export const hubs = [
     description:
       '輸入公開網址，驗證信箱後就能收到一份檢查清單，看看網頁能否開啟、連結是否失效，以及下一步該怎麼做。',
     questions: [
+      checkupScope,
       [
         '免費報告會檢查哪些項目？',
         '免費版檢查一個公開頁面的聯絡方式、最多 5 個站內網址、頁內導覽、搜尋設定、回應速度與基本防護，並以瀏覽器模擬手機和電腦版面。',
@@ -100,7 +106,7 @@ export const hubs = [
       ],
       [
         '可以定期收到報告嗎？',
-        '目前提供單次檢查。日後可在信箱搜尋網站名稱與「網站巡檢報告」回看。',
+        '目前提供單次檢查。日後可在信箱搜尋網站名稱與「網站自動巡檢報告」回看。',
       ],
     ],
   },
