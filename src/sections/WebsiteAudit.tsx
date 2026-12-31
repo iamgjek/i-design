@@ -162,7 +162,7 @@ export function WebsiteAudit() {
             </button>
           </div>
         )}
-        <div role="status">{full ? limitMessage : status}</div>
+        <div role="status">{(full || status) && <p>{full ? limitMessage : status}</p>}</div>
         <div className={css.auditNote}>
           <p>
             每天最多 20 次，當日檢測額度用完即提前截止，每個信箱每天最多申請 2 次。驗證連結 15

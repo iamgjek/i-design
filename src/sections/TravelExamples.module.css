@@ -56,6 +56,11 @@
 .product {
   margin-bottom: 12px;
 }
+.paper .product + p {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
 .postcard div {
   flex: 1 1 150px;
 }

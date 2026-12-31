@@ -36,7 +36,7 @@ export function Land() {
           按{owner ? '持有人' : '地號'}分組，共 {rows.length} 筆持分，合計 {total(rows)} 平方公尺
         </p>
         {rows.length === 0 ? (
-          '找不到符合的資料，試試 101、102、甲或乙。'
+          <p>找不到符合的資料，試試 101、102、甲或乙。</p>
         ) : (
           <ul>
             {[...new Set(rows.map((r) => r[key]))].map((group) => {
@@ -137,7 +137,7 @@ export function Assistant() {
               <li>{site.host}/images/*</li>
               <li>快取時間　{site.hours} 小時 → 24 小時</li>
             </ul>
-            <small>其他路徑與站點維持原設定。</small>
+            <small>其他路徑與站點維持原設定</small>
           </>
         ) : (
           '尚未選站，沒有待確認的變更'

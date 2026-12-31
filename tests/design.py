@@ -91,6 +91,33 @@ def check_submit_keys(form):
     assert form.get_attribute('data-submits') == '2'
 
 
+def check_paragraphs(page):
+    # Inspect text nodes, including collapsed FAQ answers. A container's textContent
+    # would incorrectly attribute its final paragraph's punctuation to the container.
+    issues = page.evaluate("""() => {
+      const errors = []
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      for (let node; (node = walker.nextNode());) {
+        const text = node.data.trim()
+        const el = node.parentElement
+        if (!text.endsWith('。') || el.closest('script, style, noscript, textarea')) continue
+        if (!el.closest('p') || el.closest('button, label, summary'))
+          errors.push(el.localName + ' ' + text.slice(-45))
+      }
+      for (const faq of document.querySelectorAll('details:has(> summary h3)')) {
+        if (!faq.querySelector('p')?.textContent.trim()) errors.push('missing FAQ paragraph')
+      }
+      return errors
+    }""")
+    assert not issues, issues
+
+
+def check_preview(page):
+    preview = page.locator('#check-start a[href="/tools/website-checkup"]')
+    assert preview.locator('p').inner_text() == '貼上網址，找出失效的聯絡連結。'
+    assert preview.locator('p').evaluate("el => getComputedStyle(el).fontSize") == '14px'
+
+
 def check_form_fields(page):
     issues = page.evaluate("""() => {
       const errors = []
@@ -137,6 +164,17 @@ def inspect(page, path, widths):
     }""")
     assert page.locator('h1').count() == 1 and page.locator('h1').is_visible()
     check_form_fields(page)
+    check_paragraphs(page)
+    if path == '/':
+        answers = page.locator('main details:has(> summary h3) p')
+        assert answers.count() == 8
+        assert all(t.endswith('。') for t in answers.all_text_contents())
+    if path == '/website-services':
+        tips = page.locator('main a > h3 + p')
+        assert tips.count() == 8
+        assert all(t.endswith('。') for t in tips.all_inner_texts())
+    if path == '/tools/website-checklist':
+        check_preview(page)
     assert page.locator('img:not([width]), img:not([height])').count() == 0, path
     if path == '/':
         page.emulate_media(reduced_motion='no-preference')
@@ -284,7 +322,7 @@ def inspect(page, path, widths):
               parseFloat(getComputedStyle(main.querySelector('h2')).fontSize) -
               Math.min(32, Math.max(24, width * .02))) > .1) issues.push('sample report title')
           if (path === '/tools/website-audit') {
-            const notes = document.querySelectorAll('#audit > div > p')
+            const notes = document.querySelectorAll('#audit > div:not([role=status]) > p')
             if (notes.length !== 2) issues.push('audit note count ' + notes.length)
             for (const note of notes) {
               const style = getComputedStyle(note)
@@ -435,6 +473,8 @@ def inspect(page, path, widths):
             check_form_fields(page)
             page.get_by_role('button', name='自查報告', exact=True).click()
             page.get_by_role('heading', name='你的自查報告').wait_for()
+            check_preview(page)
+            check_paragraphs(page)
             assert not page.get_by_role('radio').count()
             assert page.locator('#check-start details').count() == 1
             assert page.locator('#check-start [data-placement=checklist]').count() == 1

@@ -52,7 +52,7 @@ export function Questions() {
         <div>
           {faq.map(([question, answer]) => (
             <FaqItem key={question} question={question}>
-              {answer}
+              <p>{answer}</p>
             </FaqItem>
           ))}
           <a className={styles.more} href="/faq">

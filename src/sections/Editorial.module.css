@@ -29,6 +29,10 @@
   font-size: var(--text-body);
   line-height: 1.8;
 }
+.edit .questions details p {
+  line-height: inherit;
+  letter-spacing: inherit;
+}
 .edit h3 {
   margin: 14px 0;
 }

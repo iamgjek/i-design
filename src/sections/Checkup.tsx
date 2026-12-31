@@ -39,11 +39,10 @@ export function Preview({ position }: { position: 'tools' | 'checklist' | 'repor
         </>
       ) : (
         <>
-          <span>
+          <div>
             <strong>網站自動巡檢</strong> <small>Coming soon</small>
-            <br />
-            貼上網址，找出失效的聯絡連結。
-          </span>
+            <p>貼上網址，找出失效的聯絡連結。</p>
+          </div>
           <b>看報告範例 →</b>
         </>
       )}
@@ -162,17 +161,11 @@ export function Checkup() {
           value="請在網站自動巡檢免費報告上線時寄一次通知給我。"
         />
         <div className={css.row}>
-          <input
-            {...emailField}
-            name="reply"
-            aria-label="收件 Email"
-            required
-            maxLength={120}
-          />
+          <input {...emailField} name="reply" aria-label="收件 Email" required maxLength={120} />
           <button disabled={pending}>{pending ? '送出中…' : '上線通知我 →'}</button>
         </div>
         {turnstile.enabled && <div ref={turnstile.container} />}
-        <div role="status">{status}</div>
+        <div role="status">{status && <p>{status}</p>}</div>
       </form>
     </div>
   )

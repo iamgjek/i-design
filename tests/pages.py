@@ -110,7 +110,7 @@ def check_pages(browser):
                 demo.locator('#land').fill('101')
                 assert '合計 120' in demo.inner_text()
                 demo.locator('#land').fill('999')
-                assert '找不到' in demo.inner_text()
+                assert '找不到' in demo.locator('[role=status] p').last.inner_text()
             if slug=='cases/membership-rebuild':
                 for expected in ['發現 2 筆','2 筆餘額都相符','先看總額']:
                     demo.locator('button').click()
@@ -120,22 +120,27 @@ def check_pages(browser):
                 demo.locator('button').click()
                 assert '模擬確認完成' in demo.inner_text()
                 demo.locator('select').select_option('shop.example')
+                assert not demo.locator('[role=status] small').inner_text().endswith('。')
                 assert '待確認的變更' in demo.inner_text() and '6 小時' in demo.inner_text()
             if slug=='cases/ecommerce-checkout':
                 demo = page.locator('#example')
+                message = demo.locator('[role=status] > p')
+                assert message.inner_text() == '商品頁會把選好的款式帶進購物車。'
                 demo.locator('#cup').select_option(label='杏桃')
                 demo.get_by_role('button',name='直接加入購物車').click()
-                assert '商品小計 ¥2100' in demo.inner_text()
+                assert '商品小計 ¥2100' in message.inner_text()
                 demo.get_by_role('button',name='模擬下單').click()
-                assert '付款結果待確認' in demo.inner_text()
+                assert '付款結果待確認' in message.inner_text()
                 demo.get_by_role('button',name='查看付款結果').click()
-                assert '模擬付款成功' in demo.inner_text()
+                assert '模擬付款成功' in message.inner_text()
                 demo.get_by_role('button',name='換另一種方式試試').click()
+                assert '換站後要重選款式' in message.inner_text()
                 demo.get_by_role('button',name='前往代購網站').click()
+                assert '請在代購網站重新選擇同款' in message.inner_text()
                 demo.get_by_role('button',name='選擇海藍').click()
-                assert '款式不同' in demo.inner_text()
+                assert '款式不同' in message.inner_text()
                 demo.get_by_role('button',name='選擇杏桃').click()
-                assert '商品小計 ¥2100' in demo.inner_text()
+                assert '商品小計 ¥2100' in message.inner_text()
             if slug=='cases/tourism-membership':
                 demo = page.locator('#example')
                 for i, name in enumerate(['老街咖啡','港邊燈塔','山頂郵局'],1):
@@ -257,6 +262,8 @@ def check_pages(browser):
                 field.fill('')
                 copy = page.get_by_role('button', name='複製摘要')
                 assert copy.is_disabled()
+                if slug=='tools/website-cost-calculator':
+                    assert page.get_by_role('status').filter(has_text='9,999,999').inner_text().endswith('整數')
                 field.fill('12')
                 copy.click()
                 assert ('每年約省' if 'automation' in slug else '網域年費 NT$12') in page.evaluate('window.copied')

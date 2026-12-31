@@ -101,7 +101,7 @@ function Budget() {
             </ResultDetail>
           </>
         ) : (
-          '請輸入 0 至 9,999,999 的整數。'
+          '請輸入 0 至 9,999,999 的整數'
         )}
       </ResultBlock>
       <p className={css.toolNote}>
@@ -206,7 +206,7 @@ export default function Hub({
             {rescueGuides.map((g) => (
               <a key={g.path} href={g.path}>
                 <h3>{g.name} →</h3>
-                <span>{g.tips[0]}</span>
+                <p>{g.tips[0]}</p>
               </a>
             ))}
             <a href={checklist}>
