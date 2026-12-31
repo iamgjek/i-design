@@ -40,4 +40,4 @@ PR 驗收需核對預覽頁面及 [Cloudflare 正式環境工作流程](.github/
 
 ## Cloudflare 備援（Phase 8）
 
-`npm run build:cloudflare` 建立獨立、禁止索引的 `dist-cloudflare`，原 Vercel 的 `dist` 不變。完整設定、驗收、流量監控、切換及回滾流程見 [Cloudflare 備援手冊](doc/cloudflare-standby.md)。備援 Worker 不綁正式域名，寄信預設關閉。
+`npm run build:cloudflare` 建立獨立、禁止索引的 `dist-cloudflare`，原 Vercel 的 `dist` 不變。完整設定、驗收、流量監控、切換及回滾流程見內部備援手冊（不公開於本 repo）。備援 Worker 不綁正式域名，寄信預設關閉。
