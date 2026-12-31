@@ -112,14 +112,14 @@ with sync_playwright() as pw:
   assert len(p.input_value('[name=message]'))==400
   p.fill('[name=reply]','test@localhost')
   click(submit)
-  p.locator('#status',has_text='信箱').wait_for();assert not requests
+  p.locator('#status > p',has_text='信箱').wait_for();assert not requests
   p.fill('[name=reply]','test@example.com')
   assert not errors,errors
   # Chromium logs the two intentional failed HTTP responses.
   errors.clear()
   for expected in ['內容已保留','次數過多','諮詢已送出']:
    p.eval_on_selector('#letter','f=>{f.requestSubmit();f.requestSubmit()}')
-   p.locator('#status',has_text=expected).wait_for()
+   p.locator('#status > p',has_text=expected).wait_for()
    if expected!='諮詢已送出':assert p.input_value('[name=message]')=='字'*400
    if expected=='內容已保留':
     assert '送出失敗？複製內容寄到 service@i-design.app' in p.inner_text('#status')

@@ -33,6 +33,11 @@
 .cards h3 {
   margin: 0;
 }
+.cards a > p {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
 .panel strong {
   font-size: var(--heading-3);
 }

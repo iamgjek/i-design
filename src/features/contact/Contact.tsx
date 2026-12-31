@@ -327,7 +327,7 @@ export default function Contact({ path, summary }: { path: string; summary: stri
             {pending ? '送出中…' : '送出諮詢'}
           </CtaButton>
           <div role="status" id="status">
-            {status}
+            {status && <p>{status}</p>}
             {failed && (
               <button type="button" id="copy" onClick={copy} disabled={pending}>
                 送出失敗？複製內容寄到 service@i-design.app

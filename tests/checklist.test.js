@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   buildReport,
+  checkItems,
   emptyState,
   formSummary,
   reportText,
@@ -33,4 +34,10 @@ test('sample prioritizes confirmed issues before untested checks', () => {
     report.priority.map((item) => item.id),
     ['form-mail', 'google-index', 'domain-host'],
   )
+})
+
+test('deferred checklist items are short list labels', () => {
+  for (const item of checkItems) {
+    if (item.dont) assert.doesNotMatch(item.dont.text, /。$/)
+  }
 })

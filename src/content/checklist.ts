@@ -51,7 +51,7 @@ export const checkItems: CheckItem[] = [
     next: '用手機從社群連結進站走一次詢價流程，把被鍵盤或浮動元件擋住的按鈕移開',
     accept: '從社群連結進站，鍵盤彈出時仍看得到並按得到詢價按鈕',
     impact: '多數客人從手機來，按不到按鈕就直接離開',
-    dont: { when: ['bad'], text: '先別做社群導流，手機客人進來也按不到。' },
+    dont: { when: ['bad'], text: '先別做社群導流，手機客人進來也按不到' },
   },
   {
     id: 'domain-host',
@@ -73,7 +73,7 @@ export const checkItems: CheckItem[] = [
     next: '確認最近一次備份的日期與位置，在測試環境實際還原一次',
     accept: '知道最近一次備份日期與位置，且有人實際還原成功過一次',
     impact: '出事時能不能還原，決定網站是停幾小時還是從零重做',
-    dont: { when: ['bad', 'unknown'], text: '先別做大更新，先確認出事時能還原。' },
+    dont: { when: ['bad', 'unknown'], text: '先別做大更新，先確認出事時能還原' },
   },
   {
     id: 'load-speed',
@@ -104,7 +104,7 @@ export const checkItems: CheckItem[] = [
     next: '登入分析工具確認最近一週有正常記錄，並能分辨主要流量來源',
     accept: '分析工具最近一週有正常記錄，能分辨主要流量來源',
     impact: '沒有數據，改版與投放都只能用感覺判斷',
-    dont: { when: ['unknown'], text: '先別用感覺判斷哪頁有效，先讓數據開始記錄。' },
+    dont: { when: ['unknown'], text: '先別用感覺判斷哪頁有效，先讓數據開始記錄' },
   },
 ]
 

@@ -102,7 +102,7 @@ with sync_playwright() as p:
     allow_exempt = True
     page.goto(origin + '/tools/website-audit')
     audit = page.locator('form#audit')
-    expect(audit.get_by_role('status')).to_contain_text('名額已滿')
+    expect(audit.get_by_role('status').locator('p')).to_contain_text('名額已滿')
     email = audit.locator('[name=email]')
     email.fill('service+tag@i-design.app')
     expect(audit.locator('button')).to_have_count(0)
@@ -117,12 +117,12 @@ with sync_playwright() as p:
     assert not sent
     page.evaluate('window.auditToken()')
     audit.locator('button').click()
-    expect(audit.get_by_role('status')).to_contain_text('15 分鐘')
+    expect(audit.get_by_role('status').locator('p')).to_contain_text('15 分鐘')
     assert sent == [{'email': 'service@i-design.app', 'url': 'https://example.com',
                      'turnstileToken': 'audit-token'}], sent
     allow_exempt = False
     page.reload()
-    expect(audit.get_by_role('status')).to_contain_text('名額已滿')
+    expect(audit.get_by_role('status').locator('p')).to_contain_text('名額已滿')
     expect(email).to_have_count(0)
     expect(audit.locator('button')).to_have_count(0)
     for width in (375, 1440):

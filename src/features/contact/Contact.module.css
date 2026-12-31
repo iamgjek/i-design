@@ -30,7 +30,7 @@
   letter-spacing: 0.02em;
 }
 :global(#contact) > :global(.lineLink) + p,
-:global(#contact) .form p {
+:global(#contact) .form > p {
   font-size: var(--text-small);
   line-height: 1.7;
   letter-spacing: 0.025em;
@@ -55,6 +55,11 @@
   text-decoration: underline;
   text-underline-offset: 5px;
   justify-self: start;
+}
+:global(#status) > p {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
 }
 :global(#status):empty {
   display: none;
