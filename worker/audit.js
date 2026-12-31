@@ -1,4 +1,4 @@
-import { ReadFailure, responseFailure } from './read-failure.js'
+import { ReadFailure, readFailure, responseFailure } from './read-failure.js'
 
 function connectionFailure(error) {
   throw new ReadFailure(
@@ -27,34 +27,57 @@ export function site(url) {
   return url.hostname.replace(/^www\./, '')
 }
 
-async function requestPage(page, method, signal, sameOrigin = false) {
+// One event per HTTP hop, including failed fetches that never returned headers.
+// Only fixed labels and numbers enter diagnostics, never the target or exception.
+async function requestPage(page, signal, kind, index, events, consume) {
+  const method = kind === 'link' ? 'HEAD' : 'GET'
   let url = page
-  for (let i = 0; i <= 2; i++) {
-    const response = await fetch(url.href, {
-      method,
-      redirect: 'manual',
-      signal,
-      headers: { Accept: 'text/html' },
-    }).catch(connectionFailure)
-    if (
-      response.headers.has('cf-mitigated') ||
-      ![301, 302, 303, 307, 308].includes(response.status)
-    )
-      return { response, url }
-    await response.body?.cancel().catch(() => {})
-    const location = response.headers.get('location')
-    if (!location || !URL.canParse(location, url)) break
-    const next = publicPage(new URL(location, url).href)
-    if (
-      !next ||
-      site(next) !== site(page) ||
-      (sameOrigin && next.origin !== page.origin) ||
-      (url.protocol === 'https:' && next.protocol === 'http:')
-    )
-      break
-    url = next
+  for (let hop = 0; hop <= 2; hop++) {
+    const start = Date.now()
+    const event = { kind, index, hop, status: null, stage: 'fetch', failure: null }
+    try {
+      const response = await fetch(url.href, {
+        method,
+        redirect: 'manual',
+        signal,
+        headers: { Accept: 'text/html' },
+      }).catch(connectionFailure)
+      event.status = response.status
+      event.stage = 'headers'
+      if (response.status >= 500) {
+        const server = response.headers.get('server')?.toLowerCase()
+        event.server = server?.match(/^(cloudflare|apache|nginx)\b/)?.[1] ?? 'unknown'
+      }
+      if (
+        response.headers.has('cf-mitigated') ||
+        ![301, 302, 303, 307, 308].includes(response.status)
+      ) {
+        const result = await consume(response, url, event)
+        if (!event.failure) event.stage = 'complete'
+        return result
+      }
+      event.stage = 'redirect'
+      await response.body?.cancel().catch(() => {})
+      const location = response.headers.get('location')
+      const next =
+        location && URL.canParse(location, url) && publicPage(new URL(location, url).href)
+      if (
+        hop === 2 ||
+        !next ||
+        site(next) !== site(page) ||
+        (kind === 'contact' && next.origin !== page.origin) ||
+        (url.protocol === 'https:' && next.protocol === 'http:')
+      )
+        throw new ReadFailure('redirect')
+      url = next
+    } catch (error) {
+      event.failure = readFailure(error).code
+      throw error
+    } finally {
+      event.ms = Math.max(0, Date.now() - start)
+      events.push(event)
+    }
   }
-  throw new ReadFailure('redirect')
 }
 
 // Store presence only. Never fetch contact links or put addresses in the report.
@@ -82,7 +105,8 @@ function isContactPage(url) {
   }
 }
 
-async function inspect(response, url) {
+async function inspect(response, url, event) {
+  event.stage = 'parse'
   const headers = response.headers
   const flags = {
     noindex: /\b(noindex|none)\b/i.test(headers.get('x-robots-tag') || ''),
@@ -198,6 +222,7 @@ async function inspect(response, url) {
         }
       },
     })
+  event.stage = 'body'
   const reader = response.body.getReader()
   const chunks = []
   let count = 0
@@ -213,6 +238,7 @@ async function inspect(response, url) {
   }
   if (!count) throw new ReadFailure('format')
   try {
+    event.stage = 'parse'
     await parser.transform(new Response(new Blob(chunks))).arrayBuffer()
   } catch {
     throw new ReadFailure('parse')
@@ -233,22 +259,40 @@ async function inspect(response, url) {
 }
 
 // Reuse the original GET and stop each extra request after its headers.
-export async function responseTimes(page, finalUrl, first, now = Date.now, retries = 0) {
+export async function responseTimes(
+  page,
+  finalUrl,
+  first,
+  now = Date.now,
+  retries = 0,
+  events = [],
+) {
   const samples = [first]
   const signal = AbortSignal.timeout(6500)
   for (let i = 0; i < 2 - retries && !signal.aborted; i++) {
     const start = now()
     try {
-      const { response, url } = await requestPage(page, 'GET', signal)
-      const duration = now() - start
-      await response.body?.cancel()
-      if (response.status === 429 || response.headers.has('cf-mitigated')) break
-      if (
-        response.ok &&
-        url.href === finalUrl.href &&
-        response.headers.get('content-type')?.includes('text/html')
+      const stop = await requestPage(
+        page,
+        signal,
+        'sample',
+        retries + i + 2,
+        events,
+        async (response, url, event) => {
+          const duration = now() - start
+          await response.body?.cancel()
+          if (!response.ok || response.headers.has('cf-mitigated')) {
+            event.failure = responseFailure(response).code
+            return response.status === 429 || response.headers.has('cf-mitigated')
+          }
+          if (url.href !== finalUrl.href) event.failure = 'redirect'
+          else if (!response.headers.get('content-type')?.includes('text/html'))
+            event.failure = 'format'
+          else samples.push(duration)
+          return false
+        },
       )
-        samples.push(duration)
+      if (stop) break
     } catch {
       // Preserve the first page's other findings if a later sample fails.
     }
@@ -259,16 +303,24 @@ export async function responseTimes(page, finalUrl, first, now = Date.now, retri
   return { samples, elapsed }
 }
 
-export async function audit(page, retries = 0) {
+export async function audit(page, retries = 0, events = []) {
   const start = Date.now()
-  const { response, url } = await requestPage(page, 'GET', AbortSignal.timeout(6500))
-  const elapsed = Date.now() - start
-  const failure = responseFailure(response)
-  if (failure) {
-    await response.body?.cancel().catch(() => {})
-    throw failure
-  }
-  const { flags, targets, meta, contactTarget } = await inspect(response, url)
+  const { response, url, elapsed, flags, targets, meta, contactTarget } = await requestPage(
+    page,
+    AbortSignal.timeout(6500),
+    'page',
+    retries + 1,
+    events,
+    async (response, url, event) => {
+      const elapsed = Date.now() - start
+      const failure = responseFailure(response)
+      if (failure) {
+        await response.body?.cancel().catch(() => {})
+        throw failure
+      }
+      return { response, url, elapsed, ...(await inspect(response, url, event)) }
+    },
+  )
   const missing = [
     'Strict-Transport-Security',
     'Content-Security-Policy',
@@ -284,7 +336,7 @@ export async function audit(page, retries = 0) {
     url: url.href,
     entry: page.href,
     meta,
-    ...(await responseTimes(page, url, elapsed, Date.now, retries)),
+    ...(await responseTimes(page, url, elapsed, Date.now, retries, events)),
     flags,
     links: [],
     contactTarget,
@@ -293,7 +345,7 @@ export async function audit(page, retries = 0) {
   }
 }
 
-export async function checkLinks(base) {
+export async function checkLinks(base, events = []) {
   const targets = base.targets
     .map(publicPage)
     .filter((t) => t && t.origin === new URL(base.url).origin)
@@ -302,33 +354,33 @@ export async function checkLinks(base) {
     ? null
     : targets.find((t) => t.href === base.contactTarget)
   const links = await Promise.all(
-    targets.map(async (target) => {
+    targets.map(async (target, index) => {
       let status = '無法確認'
       try {
         const read = target === deep
-        const { response, url } = await requestPage(
+        const contact = await requestPage(
           target,
-          read ? 'GET' : 'HEAD',
           AbortSignal.timeout(3500),
-          read,
+          read ? 'contact' : 'link',
+          index + 1,
+          events,
+          async (response, url, event) => {
+            if (response.ok) status = '正常'
+            if ([404, 410].includes(response.status)) status = '找不到頁面'
+            if (!response.ok || response.headers.has('cf-mitigated') || read) {
+              const failure = responseFailure(response)
+              if (failure || url.href === base.url) {
+                event.failure = failure?.code ?? 'redirect'
+                await response.body?.cancel()
+              } else {
+                const { flags } = await inspect(response, url, event)
+                const channels = ['email', 'emailText', 'phone', 'line'].filter((k) => flags[k])
+                return { path: url.pathname, channels }
+              }
+            }
+          },
         )
-        if (response.ok) status = '正常'
-        if ([404, 410].includes(response.status)) status = '找不到頁面'
-        if (read) {
-          if (
-            !response.ok ||
-            url.href === base.url ||
-            response.headers.has('cf-mitigated') ||
-            !/^text\/html(?:;|$)/i.test(response.headers.get('content-type') || '') ||
-            Number(response.headers.get('content-length')) > 524288
-          ) {
-            await response.body?.cancel()
-          } else {
-            const { flags } = await inspect(response, url)
-            const channels = ['email', 'emailText', 'phone', 'line'].filter((k) => flags[k])
-            return { path: target.pathname, status, contact: { path: url.pathname, channels } }
-          }
-        }
+        if (contact) return { path: target.pathname, status, contact }
       } catch {
         /* An unavailable check is not evidence of a broken link. */
       }

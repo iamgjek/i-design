@@ -42,15 +42,29 @@ export async function processNext(env, inspect = audit, send = deliver) {
     return
   const job = await db.prepare(claim).first()
   if (!job) return
+  const events = []
   const start = Date.now()
   try {
-    return await runStage(env, job, inspect, send)
+    return await runStage(env, job, inspect, send, events)
   } finally {
     console.log('checkup_stage', job.state, Date.now() - start)
+    if (events.length) {
+      const data = JSON.stringify(events)
+      console.log('checkup_reads', data)
+      // Diagnostics must never trigger another read or delivery.
+      try {
+        await db
+          .prepare('INSERT INTO checkup_reads(token,events) VALUES(?,?)')
+          .bind(job.token, data)
+          .run()
+      } catch {
+        console.error('checkup_reads_write_failed')
+      }
+    }
   }
 }
 
-async function runStage(env, job, inspect, send) {
+async function runStage(env, job, inspect, send, events) {
   const db = env.CHECKUP_DB
   const { token } = job
   const record = job
@@ -65,7 +79,7 @@ async function runStage(env, job, inspect, send) {
       const date = new Date(job.queued * 1000 + 28800000).toISOString().slice(0, 10)
       const message = complete
         ? report(result, date)
-        : unavailable(date, result?.readFailure, result?.retries)
+        : unavailable(date, result?.readFailure, result?.retries, page.hostname)
       await send(env, record.address, token, message, complete)
     } catch {
       if (job.sends < 3) return
@@ -82,7 +96,7 @@ async function runStage(env, job, inspect, send) {
     let result, state
     let delay = 0
     try {
-      result = await inspect(page, retries)
+      result = await inspect(page, retries, events)
       state = result.targets?.length ? 'links' : 'layout'
     } catch (error) {
       const failure = readFailure(error)
@@ -111,7 +125,7 @@ async function runStage(env, job, inspect, send) {
   }
   const base = JSON.parse(job.result)
   if (job.state === 'checking') {
-    base.links = await checkLinks(base)
+    base.links = await checkLinks(base, events)
     delete base.targets
     delete base.contactTarget
     await db

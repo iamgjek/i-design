@@ -95,9 +95,10 @@ export function retryDelay(failure, retries) {
   return seconds <= 300 ? seconds : 0
 }
 
-export function unavailable(date, code, retries) {
+export function unavailable(date, code, retries, hostname) {
   const [reason, advice] = Object.hasOwn(reasons, code) ? reasons[code] : reasons.service
   const title = '這次無法完成網站巡檢'
+  const domain = hostname ? '受檢網域　' + hostname : ''
   const summary =
     (retries ? '已自動重試 ' + retries + ' 次。' : '') + '本次沒有產生報告，無法判定網站是否正常。'
   const manual = ['access', 'size', 'parse'].includes(code)
@@ -105,14 +106,23 @@ export function unavailable(date, code, retries) {
   const href = homepage + (manual ? 'tools/website-checklist' : 'tools/website-audit')
   const help = '需要協助時，請直接回覆這封信。'
   return {
-    subject: '【i-design】' + title + '｜' + reason,
-    text: [title, reason, summary, advice, button + '　' + href, help].join('\n\n'),
+    subject: '【i-design】' + (hostname ? hostname + ' ' : '') + title + '｜' + reason,
+    text: [title, domain, reason, summary, advice, button + '　' + href, help]
+      .filter(Boolean)
+      .join('\n\n'),
     html: mailLayout({
       date,
       label: '網站巡檢',
       headline: title,
       content:
-        '<p style="margin:0 0 22px;font-size:16px;line-height:27px">' + escape(summary) + '</p>',
+        (domain
+          ? '<p style="margin:0 0 12px;font-size:16px;line-height:27px;overflow-wrap:anywhere;word-break:break-all">' +
+            escape(domain) +
+            '</p>'
+          : '') +
+        '<p style="margin:0 0 22px;font-size:16px;line-height:27px">' +
+        escape(summary) +
+        '</p>',
       footer: {
         title: reason,
         description: advice,
