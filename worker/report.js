@@ -1,8 +1,6 @@
-import { escape, homepage, mailLayout, taipeiDate } from '../shared/mail-layout.js'
+import { escape, mailLayout, taipeiDate } from '../shared/mail-layout.js'
 
-const checkupUrl = homepage + 'tools/website-checkup#checkup'
-const contactUrl = homepage + '?from=checkup#contact'
-const followUp = '輸入同一個網址，對照兩次報告，看看哪些問題已經解決。'
+import { invitation } from './invitation.js'
 
 const needsLayoutReview = ([, , status]) => status === '待確認' || status === '超出螢幕'
 
@@ -418,7 +416,8 @@ export function report(result, date = taipeiDate()) {
     [failed, '項需修復', '#594637', 'muted'],
     [incomplete, '項未完成', '#645649', 'muted'],
   ]
-  const subject = '【i-design】' + hostname + ' 網站巡檢報告'
+  const { footer, text: invite } = invitation({ failed, review, incomplete })
+  const subject = '【i-design】' + hostname + ' 網站自動巡檢報告'
   const text = [
     subject,
     date,
@@ -434,14 +433,11 @@ export function report(result, date = taipeiDate()) {
         note,
       ].join('\n'),
     ),
-    followUp,
-    '再次免費巡檢　' + checkupUrl,
-    '不確定從哪裡開始？直接回覆這封信，或預約免費諮詢　' + contactUrl,
-    '這是你申請的單次巡檢報告，客服同步留存副本。',
+    invite,
   ].join('\n\n')
   const html = mailLayout({
     date,
-    label: '網站巡檢報告',
+    label: '網站自動巡檢報告　／　單頁六項抽查',
     headline,
     content: `<p style="margin:0 0 16px;font-size:15px;line-height:23px;word-break:break-all">受檢頁面　<a style="color:#933816;text-decoration:underline" href="${escape(result.url)}">${escape(hostname + pathname)}</a></p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;margin-bottom:18px"><tr>${scores.map(([n, label, color, tone]) => `<td class="tile ${tone}" align="center" style="padding:14px 0;background:#f6f2e9;color:${color};font-size:13px"><b style="font-size:28px;line-height:36px">${n}</b><br>${label}</td>`).join('')}</tr></table><p style="margin:0 0 20px;font-size:16px;line-height:26px">${summary}</p>
@@ -456,15 +452,7 @@ export function report(result, date = taipeiDate()) {
     <h2 style="font-size:22px;margin:32px 0 10px">逐項檢查紀錄</h2>
     <p style="margin:0 0 20px;line-height:24px;font-size:15px;word-break:break-all">除另列網址外，以下結果均為受檢頁面的檢查紀錄。</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed">${rows.map(section).join('')}</table>`,
-    footer: {
-      title: '改好了嗎？再檢查一次',
-      description: followUp,
-      href: checkupUrl,
-      imageHref: checkupUrl,
-      button: '再次免費巡檢',
-      helpHtml: `不確定從哪裡開始？直接回覆這封信，或<a href="${contactUrl}" style="color:#903615;font-weight:bold;text-decoration:underline">${passed === 6 ? '預約免費諮詢' : '請 i-design 協助查看'}</a>。`,
-      note: '這是你申請的單次巡檢報告，請保留此信以便回看。i-design 客服同步留存一份副本。',
-    },
+    footer,
   })
   return { subject, text, html }
 }

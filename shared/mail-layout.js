@@ -33,6 +33,7 @@ export function mailLayout({ label, headline, content, footer, date = taipeiDate
    .panel a:not(.brand):not(.action),.accent { color:#ffa57b!important }
    .tile { background:#342e29!important }
    .pass { color:#92dbb2!important }
+   .bean { background:#fff5e9!important; border-radius:50% }
    .button { background:#ffb184!important }
    .action { color:#301e14!important }
  }
@@ -47,6 +48,7 @@ export function mailLayout({ label, headline, content, footer, date = taipeiDate
  <tr><td style="padding:22px 6% 0">
  ${content}</td></tr>
  <tr><td style="padding:22px 6%;border-top:1px solid #e0d6c8">
+ ${footer.kicker ? `<p class="accent" style="margin:0 0 8px;font-size:14px;line-height:22px;font-weight:bold;color:#a63d13">${escape(footer.kicker)}</p>` : ''}
  <h2 style="font-size:20px;line-height:30px;margin:0 0 8px">${escape(footer.title)}</h2>
  <p style="font-size:16px;line-height:26px;margin:0 0 6px">${escape(footer.description)}</p>
  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
@@ -55,7 +57,7 @@ export function mailLayout({ label, headline, content, footer, date = taipeiDate
  <a class="action" href="${escape(footer.href)}" style="display:inline-block;padding:12px 20px;color:#fff8ee;font-size:16px;line-height:24px;font-weight:bold;text-decoration:none">${escape(footer.button)} →</a>
  </td></tr></table>
  </td><td width="28%" align="center" valign="middle">
- <a href="${escape(footer.imageHref || homepage)}" style="text-decoration:none;color:#302118"><img src="${homepage}lazy-bean/wave-mail.png" width="96" alt="懶豆揮手" style="display:block;border:0;width:100%;max-width:96px;height:auto"></a>
+ <a href="${escape(footer.imageHref || homepage)}" style="text-decoration:none;color:#302118"><img ${footer.kicker ? 'class="bean" ' : ''}src="${homepage}lazy-bean/wave-mail.png" width="96" alt="懶豆揮手" style="display:block;border:0;width:100%;max-width:96px;height:auto"></a>
  </td></tr></table>
  <p style="font-size:15px;line-height:26px;margin:8px 0 18px">${footer.helpHtml}</p>
  <p class="muted" style="border-top:1px solid #dfcdb3;padding-top:14px;margin:0;color:#685443;font-size:13px;line-height:22px">${escape(footer.note)}</p>

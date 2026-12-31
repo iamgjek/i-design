@@ -1,3 +1,4 @@
+import { invitation } from './invitation.js'
 import { escape, homepage, mailLayout } from '../shared/mail-layout.js'
 
 // Only these fixed codes reach D1, diagnostic logs and the mail renderer.
@@ -97,22 +98,20 @@ export function retryDelay(failure, retries) {
 
 export function unavailable(date, code, retries, hostname) {
   const [reason, advice] = Object.hasOwn(reasons, code) ? reasons[code] : reasons.service
-  const title = '這次無法完成網站巡檢'
+  const title = '這次無法完成網站自動巡檢'
   const domain = hostname ? '受檢網域　' + hostname : ''
   const summary =
     (retries ? '已自動重試 ' + retries + ' 次。' : '') + '本次沒有產生報告，無法判定網站是否正常。'
   const manual = ['access', 'size', 'parse'].includes(code)
   const button = manual ? '查看網站自查表' : '重新申請巡檢'
   const href = homepage + (manual ? 'tools/website-checklist' : 'tools/website-audit')
-  const help = '需要協助時，請直接回覆這封信。'
+  const { footer, text: invite } = invitation({ unavailable: true }, [button, href])
   return {
     subject: '【i-design】' + (hostname ? hostname + ' ' : '') + title + '｜' + reason,
-    text: [title, domain, reason, summary, advice, button + '　' + href, help]
-      .filter(Boolean)
-      .join('\n\n'),
+    text: [title, domain, reason, summary, advice, invite].filter(Boolean).join('\n\n'),
     html: mailLayout({
       date,
-      label: '網站巡檢',
+      label: '網站自動巡檢',
       headline: title,
       content:
         (domain
@@ -122,15 +121,9 @@ export function unavailable(date, code, retries, hostname) {
           : '') +
         '<p style="margin:0 0 22px;font-size:16px;line-height:27px">' +
         escape(summary) +
-        '</p>',
-      footer: {
-        title: reason,
-        description: advice,
-        button,
-        href,
-        helpHtml: help,
-        note: '這是單次巡檢通知，不會自動重新申請。',
-      },
+        '</p>' +
+        `<h2 style="font-size:19px;margin:0 0 8px">${escape(reason)}</h2><p style="margin:0 0 22px;line-height:26px">${escape(advice)}</p>`,
+      footer,
     }),
   }
 }

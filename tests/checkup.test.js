@@ -1335,3 +1335,61 @@ test('identify the checker on all static requests including redirects and retrie
     ),
   )
 })
+
+test('consultation invitation follows evidence and keeps the pilot out of completed reports', () => {
+  const url = 'https://example.org/'
+  const base = {
+    url,
+    flags: { email: true, title: true, description: true, h1: true },
+    meta: { title: '範例', description: '範例網站', canonical: url },
+    views: [375, 1440].map((width) => ({
+      width,
+      scroll: width,
+      h1: true,
+      placement: 'below',
+      anchors: [],
+    })),
+    links: [{ path: '/about', status: '正常' }],
+    missing: [],
+    elapsed: 400,
+    samples: [390, 400, 410],
+  }
+  for (const [change, title] of [
+    [{}, '六項都通過'],
+    [{ missing: ['Content-Security-Policy'] }, '這一項會影響訪客嗎'],
+    [
+      { missing: ['Content-Security-Policy'], elapsed: 1500, samples: [1400, 1500, 1600] },
+      '這 2 項',
+    ],
+    [{ views: [] }, '還沒測完'],
+    [
+      {
+        views: [],
+        missing: ['Content-Security-Policy'],
+        links: [{ path: '/404', status: '找不到頁面' }],
+      },
+      '哪些失效連結要先修',
+    ],
+  ]) {
+    const { html, text } = report({ ...base, ...change })
+    for (const body of [html, text]) {
+      assert.ok(body.includes(title), title)
+      assert.match(body, /免費聊 30 分鐘/)
+      assert.match(body, /直接回覆這封信/)
+      assert.match(body, /website-checkup#checkup/)
+      assert.match(body, /https:\/\/line.me\/R\/ti\/p\/@421apuag/)
+      assert.doesNotMatch(body, /website-audit|再次免費巡檢/)
+    }
+    assert.match(html, /class="action" href="https:\/\/line.me\/R\/ti\/p\/@421apuag"/)
+    assert.match(html, /lazy-bean\/wave-mail.png/)
+  }
+  for (const code of ['access', 'timeout', 'service']) {
+    const { html, text } = unavailable('2026-12-31', code, 1, 'example.org')
+    for (const body of [html, text]) {
+      assert.match(body, /巡檢沒完成/)
+      assert.match(body, /無法判定網站是否正常/)
+      assert.match(body, /免費聊 30 分鐘/)
+      assert.match(body, code === 'access' ? /website-checklist/ : /website-audit/)
+    }
+  }
+})

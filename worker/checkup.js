@@ -124,9 +124,9 @@ export async function checkup(env, data, ip, origin) {
   const applyUrl = origin + '/tools/website-audit'
   const link = applyUrl + '#confirm=' + token
   await deliver(env, address, 'verify-' + token, {
-    subject: '【i-design】確認你的網站巡檢申請',
+    subject: '【i-design】確認你的網站自動巡檢申請',
     html: mailLayout({
-      label: '網站巡檢　／　信箱驗證',
+      label: '網站自動巡檢　／　信箱驗證',
       headline: '請確認這是你的巡檢申請',
       content:
         '<p style="margin:0 0 22px;font-size:16px;line-height:27px">確認後，我們會檢查你填寫的公開網頁，將報告寄到這個信箱。i-design 客服會同步留存一份副本。</p>',

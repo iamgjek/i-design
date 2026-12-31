@@ -1,4 +1,5 @@
-export const lineUrl = 'https://line.me/R/ti/p/@421apuag'
+import { lineUrl } from '../../../shared/line.js'
+export { lineUrl }
 export function Line({
   children = '用 LINE 聊聊',
   onClick,
