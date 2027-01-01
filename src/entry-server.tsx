@@ -11,6 +11,12 @@ import { startGuide } from './content/start'
 import { articleDates } from './content/articleDates'
 
 export { articleDates }
+// llms.txt 症狀文章清單的資料來源（scripts/prerender.mjs 注入）
+export const llmsArticles = articles.map(({ path, title, description }) => ({
+  path,
+  title,
+  description,
+}))
 
 export const site = 'https://www.i-design.app/'
 export const paths = [

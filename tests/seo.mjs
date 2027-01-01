@@ -561,3 +561,14 @@ test('checkup preview and audit submission use separate routes', () => {
   assert.match(audit, /id="audit"/)
   assert.doesNotMatch(audit, /上線通知|上線通知我|模擬報告/)
 })
+
+test('llms.txt lists every insights article in the sitemap', () => {
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
+  const llms = readFileSync('dist/llms.txt', 'utf8')
+  const articleUrls = [...sitemap.matchAll(/<loc>(https:\/\/www\.i-design\.app\/insights\/[^<]+)<\/loc>/g)].map(
+    (m) => m[1],
+  )
+  assert.ok(articleUrls.length > 0)
+  for (const url of articleUrls) assert.ok(llms.includes('(' + url + ')'), url)
+  assert.ok(llms.includes('## 症狀文章'))
+})
