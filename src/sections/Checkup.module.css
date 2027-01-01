@@ -181,6 +181,10 @@
     color: #301e14 !important;
   }
 }
+.reportNote {
+  display: block;
+  margin-top: 12px;
+}
 .mail {
   margin-top: 12px;
   font:
@@ -218,7 +222,11 @@
   text-decoration: none !important;
 }
 @media (max-width: 480px) {
-  .mail {
+  .reportNote {
+  display: block;
+  margin-top: 12px;
+}
+.mail {
     margin-inline: -6vw;
   }
   .mail h2 {

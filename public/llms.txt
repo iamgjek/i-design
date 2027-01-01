@@ -12,6 +12,7 @@
 
 - [免費網站自查表](https://www.i-design.app/tools/website-checklist)：8 項三態自查，親自實測後產生檢查報告，紀錄只存在頁面、不會上傳。
 - [網站自查範例報告](https://www.i-design.app/tools/website-checklist/sample)：模擬範例，示範自查報告格式。
+- [網站自動巡檢（即將推出）](https://www.i-design.app/tools/website-checkup)：免費 6 項自動巡檢預熱頁，先看模擬報告並登記上線通知，尚未開放使用。
 
 ## 服務與公開起價
 

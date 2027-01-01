@@ -16,35 +16,35 @@
     "date": "2027-01-01"
   },
   "/website-services": {
-    "hash": "ffe034a67e02be481b68d9e532c57bafd683a109e6a049007544575f22871f0a",
+    "hash": "c654b9e87cb620763c3087f9ccc7168fcef03c96dd18ecc8ea2a57e7f50d95eb",
     "date": "2027-01-01"
   },
   "/workflow-assessment": {
-    "hash": "a126bfbfa55baf52ae05ac0aa2d43553a315069c4e8df0a150e8ebcd0b6fc9af",
+    "hash": "0f86d557366c536ce8dd13e9d170524863f16e62fb42c8b6342021439b5f575f",
     "date": "2027-01-01"
   },
   "/tools": {
-    "hash": "2d368749da7ed7c5b8d5caaf2e7746ad20011fa673fc927999283e6a46c4faa9",
+    "hash": "628581f7d5a96e70490714ce53eb5e7c67ea13a6ee7a853dcf81646332e0c259",
     "date": "2027-01-01"
   },
   "/tools/website-checkup": {
-    "hash": "141017ac9715af839b6fa75c3c47c5764545a929e2f3fc0bf79ed9befff7ed50",
+    "hash": "81ad0cbfa0c6950b0c11e7fc1dba11f91998769975387907dac2192c7d52f2c2",
     "date": "2027-01-01"
   },
   "/tools/website-audit": {
-    "hash": "3148600cba31382103c822657d961e13ed9ecbac7759591bec7fa598fb89d6ba",
+    "hash": "728725b26cd78d9baeec8a12a33e4fb62d6d1b9c79963f32969e1205b93df35e",
     "date": "2027-01-01"
   },
   "/tools/website-checklist": {
-    "hash": "ec275698439ae73644f03ec25d093fe58a2d1545d545fb0be9144eaf579ba488",
+    "hash": "5fbd71b59125c728336ba82351f9f3c7b14afefd4dfb318841d18f1ca5435f8b",
     "date": "2027-01-01"
   },
   "/tools/automation-time-calculator": {
-    "hash": "e4775fc88ea2e0836f1220d02a1aaf208fdd05808b7928154a8dfd332789249e",
+    "hash": "624106b168b27c7944c1d988348170844d5bd70527d74802cfe49f4a7ca38bb6",
     "date": "2027-01-01"
   },
   "/tools/website-cost-calculator": {
-    "hash": "114e607bd3b5f8dc37d7649b0439a66896ac7435d5cb957070d6b9318d6adce1",
+    "hash": "47c035039036bb7c20e9b8f7083c935863df17209aca0d966049f850fa3ceef9",
     "date": "2027-01-01"
   },
   "/tools/website-checklist/sample": {

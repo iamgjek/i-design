@@ -36,7 +36,7 @@ export function Preview({ position }: { position: 'tools' | 'checklist' | 'repor
         <>
           <small>Coming soon</small>
           <h3>網站自動巡檢 →</h3>
-          <span>先看六項巡檢規劃與模擬報告</span>
+          <span>先看 6 項巡檢規劃與模擬報告</span>
         </>
       ) : (
         <>
@@ -93,7 +93,7 @@ function ReportPreview() {
   return (
     <div className={css.report} role="article" aria-label="模擬報告">
       <div className={css.toolbar}>
-        <small>模擬報告　／　品牌官網首頁</small>
+        <small>模擬示意報告　／　品牌官網首頁</small>
         <div className={css.themes} role="group" aria-label="模擬報告配色">
           <button type="button" aria-pressed={!dark} onClick={() => setChoice(false)}>
             <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -115,6 +115,7 @@ function ReportPreview() {
         data-dark={dark}
         dangerouslySetInnerHTML={{ __html: checkupSample() }}
       />
+      <small className={css.reportNote}>以上為模擬示意，站名與結果皆為虛構範例</small>
     </div>
   )
 }
@@ -124,7 +125,7 @@ export function Checkup() {
   return (
     <div className={css.wrap}>
       <div>
-        <h2>一份報告，檢查六件事</h2>
+        <h2>一份報告，檢查 6 件事</h2>
         <ol className={css.checks}>
           {checks.map(([title, detail]) => (
             <li key={title}>

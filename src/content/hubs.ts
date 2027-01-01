@@ -8,7 +8,7 @@ export const timeCost = '/tools/automation-time-calculator'
 export const siteCost = '/tools/website-cost-calculator'
 const checkupScope = [
   '網站自動巡檢和人工網站健檢有什麼不同？',
-  '網站自動巡檢免費抽查一個公開網頁的六個項目，結果寄到你的信箱。人工網站健檢會依你的營運目標，從整站檢視訪客詢問、購買或訂閱的流程，提出改善順序與改版建議。免費 30 分鐘諮詢可以先討論巡檢結果，不包含完整的人工網站健檢。',
+  '網站自動巡檢免費抽查一個公開網頁的 6 個項目，結果寄到你的信箱。人工網站健檢會依你的營運目標，從整站檢視訪客詢問、購買或訂閱的流程，提出改善順序與改版建議。免費 30 分鐘諮詢可以先討論巡檢結果，不包含完整的人工網站健檢。',
 ]
 export const sampleReport = {
   path: checklist + '/sample',
@@ -64,7 +64,7 @@ export const hubs = [
     path: checkup,
     eyebrow: 'COMING SOON',
     name: '網站自動巡檢',
-    title: '網站自動巡檢即將推出｜免費檢查六項網站設定，預覽 Email 報告',
+    title: '網站自動巡檢即將推出｜免費檢查 6 項網站設定，預覽 Email 報告',
     description:
       '客人找得到聯絡方式嗎？用手機看，詢價按鈕有沒有被擋住？免費巡檢會檢查一個公開網頁，把檢查結果和優先修復建議寄到你的信箱。',
     questions: [

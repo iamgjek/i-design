@@ -156,6 +156,18 @@ export function render(path: string) {
         item: new URL(href, site).href,
       })),
     })
+    if (hub?.questions.length)
+      graph.push({
+        '@type': 'FAQPage',
+        '@id': url + '#faq',
+        url,
+        inLanguage: 'zh-TW',
+        mainEntity: hub.questions.map(([name, text]) => ({
+          '@type': 'Question',
+          name,
+          acceptedAnswer: { '@type': 'Answer', text },
+        })),
+      })
     if (guide && path !== '/pricing') {
       const amount = guide.price.match(/NT\$([\d,]+)/)?.[1].replaceAll(',', '')
       graph.push({
