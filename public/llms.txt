@@ -26,6 +26,10 @@
 - [企業形象網站](https://www.i-design.app/web-design)：NT$18,000 起。
 - [服務費用總覽](https://www.i-design.app/pricing)
 
+## 症狀文章
+
+<!-- 自動產生：全部 /insights/ 文章（scripts/prerender.mjs 依文章資料注入，勿手寫） -->
+
 ## 條款摘要
 
 - 免費諮詢 30 分鐘，初次回覆 1 個工作天內。

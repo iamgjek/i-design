@@ -1,6 +1,6 @@
 import { dirname } from 'node:path'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { render, paths, site, articleDates } from '../dist-ssr/entry-server.js'
+import { render, paths, site, articleDates, llmsArticles } from '../dist-ssr/entry-server.js'
 
 const template = await readFile('dist/index.html', 'utf8')
 // Discover the route chunk and its CSS before the client starts hydration.
@@ -77,3 +77,13 @@ await writeFile(
     '',
   ].join('\n'),
 )
+
+// llms.txt：手寫模板在 public/llms.txt，症狀文章清單依文章資料自動注入，避免漏列
+const llmsMarker = '<!-- 自動產生：全部 /insights/ 文章（scripts/prerender.mjs 依文章資料注入，勿手寫） -->'
+const llmsTemplate = await readFile('dist/llms.txt', 'utf8')
+if (!llmsTemplate.includes(llmsMarker)) throw new Error('Missing llms.txt articles marker')
+const articleLines = llmsArticles.map(({ path, title, description }) => {
+  const symptom = description.split('。')[0]
+  return '- [' + title + '](' + new URL(path, site).href + ')：' + symptom
+})
+await writeFile('dist/llms.txt', llmsTemplate.replace(llmsMarker, () => articleLines.join('\n')))
