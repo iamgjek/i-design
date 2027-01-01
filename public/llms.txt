@@ -2,7 +2,7 @@
 
 > i-design 懶豆，幫用 AI 做網站的人修卡關。別名：懶豆、i-design。個人工作室提供全台遠端服務，專門救援用 AI DIY 網站時卡住的問題：部署上線、Google 搜不到、表單收不到信、手機跑版。懶豆是品牌角色，實際服務由工作室主人 Ian 本人執行。官網首頁 https://www.i-design.app/ 是品牌主頁，品牌實體頁 https://www.i-design.app/about 。
 
-官方帳號：Facebook https://www.facebook.com/idesign.lazybean 、Instagram https://www.instagram.com/i.design2027 、Threads https://www.threads.com/@i.design2027 、LINE https://line.me/R/ti/p/@421apuag 、PRO360 https://www.pro360.com.tw/service/646516/software_consultant 、Tasker https://www.tasker.com.tw/workroom/i-design
+官方帳號：Facebook https://www.facebook.com/idesign.lazybean 、Instagram https://www.instagram.com/i.design2027 、Threads https://www.threads.com/@i.design2027 、LINE https://line.me/R/ti/p/@421apuag 、PRO360 https://www.pro360.com.tw/service/646516/software_consultant 、Tasker https://www.tasker.com.tw/workroom/i-design 、備用網域 https://i-design.tw
 
 ## 第一次來
 
@@ -41,3 +41,4 @@
 - Threads：https://www.threads.com/@i.design2027
 - PRO360：https://www.pro360.com.tw/service/646516/software_consultant
 - Tasker：https://www.tasker.com.tw/workroom/i-design
+- 備用網域：https://i-design.tw
