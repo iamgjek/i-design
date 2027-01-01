@@ -43,6 +43,7 @@ const organization = {
     'https://line.me/R/ti/p/@421apuag',
     'https://www.pro360.com.tw/service/646516/software_consultant',
     'https://www.tasker.com.tw/workroom/i-design',
+    'https://i-design.tw',
   ],
   contactPoint: [
     {
