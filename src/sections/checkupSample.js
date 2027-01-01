@@ -41,6 +41,9 @@ export function checkupSample() {
     .match(/<body[^>]*>([\s\S]+)<\/body>/)[1]
     .replaceAll(/<(\/?)h2\b/g, '<$1h3')
     .replaceAll(/<(\/?)h1\b/g, '<$1h2')
+    .replaceAll(/>([^<>]+。)<\/td>/g, '><p style="margin:0;font:inherit">$1</p></td>')
+    .replaceAll('width="136" alt=', 'width="136" height="34" alt=')
+    .replaceAll('width="96" alt=', 'width="96" height="96" alt=')
     .replaceAll('src="' + homepage, 'src="/')
     .replaceAll('href="' + homepage, 'href="/')
     .replaceAll(/ href="https:\/\/example\.com\/[^"]*"/g, '')
