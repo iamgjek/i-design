@@ -199,7 +199,7 @@
 .mail td {
   border: none;
 }
-.mail td[align='center'] {
+.mail td:global(.tile)[align='center'] {
   text-align: center;
   vertical-align: top;
 }
