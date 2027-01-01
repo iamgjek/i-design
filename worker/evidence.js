@@ -24,7 +24,7 @@ const clean = (value) =>
     .replace(/[^\s@]+@[^\s@]+/g, '[信箱已隱去]')
     .replace(/[\r\n\t]/g, ' ')
     .slice(0, 600)
-export function evidence(result, startedAt, environment) {
+export function evidence(result, startedAt, environment, rows) {
   const page = new URL(result.url)
   if (
     !['http:', 'https:'].includes(page.protocol) ||
@@ -35,7 +35,7 @@ export function evidence(result, startedAt, environment) {
     !environment
   )
     throw Error('Invalid evidence source')
-  const sections = findings(result).map(([title, status, items, note], i) => {
+  const sections = (rows ?? findings(result)).map(([title, status, items, note], i) => {
     const id = String(i + 1).padStart(2, '0')
     const checks = items.map(([label, detail, state, href], j) => {
       const target = i === 1 && href ? new URL(href) : page
@@ -65,12 +65,16 @@ export function evidence(result, startedAt, environment) {
   }
 }
 
-export function attachEvidence(env, address, mail, result, queued) {
+export function attachEvidence(env, address, mail, result, queued, rows) {
   if (env.CHECKUP_INTERNAL_JSON !== 'true' || address.toLowerCase() !== support) return
-  const data = evidence(result, queued * 1000, 'Cloudflare Worker / Browser Run')
+  const data = evidence(result, queued * 1000, 'Cloudflare Worker / Browser Run', rows)
   const bytes = new TextEncoder().encode(JSON.stringify(data))
+  mail.attachments = [{ filename: 'checkup.v1.json', content: bytes.toBase64?.() ?? encode(bytes) }]
+}
+
+function encode(bytes) {
   let binary = ''
   for (let i = 0; i < bytes.length; i += 4096)
     binary += String.fromCharCode(...bytes.subarray(i, i + 4096))
-  mail.attachments = [{ filename: 'checkup.v1.json', content: btoa(binary) }]
+  return btoa(binary)
 }

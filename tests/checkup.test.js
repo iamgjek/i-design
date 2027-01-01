@@ -453,10 +453,31 @@ test('daily queue runs 20 independent reports, splits links, and refuses applica
     RESEND_FROM_EMAIL: 'test@example.com',
     BROWSER: { script, closeSession: async () => {} },
   })
-  const head = t.mock.method(globalThis, 'fetch', async (url, options) => {
-    assert.equal(options.method, 'HEAD')
-    assert.equal(new URL(url).pathname, '/contact')
-    return new Response(null)
+  mockParser(t)
+  globalThis.HTMLRewriter.prototype.on = function (selector, handler) {
+    if (selector === 'a[href]') {
+      for (const href of [
+        '/contact',
+        '/products',
+        '/about',
+        '/blog',
+        '/pricing',
+        'https://wrong.example.com/',
+        'mailto:a@example.com',
+      ]) {
+        handler.element({
+          getAttribute: (key) => (key === 'href' ? href : null),
+          onEndTag: () => {},
+        })
+      }
+    }
+    return this
+  }
+  const requests = t.mock.method(globalThis, 'fetch', async (url, { method }) => {
+    assert.notEqual(new URL(url).hostname, 'wrong.example.com')
+    return method === 'HEAD'
+      ? new Response(null)
+      : new Response('<body>Hello</body>', { headers: { 'content-type': 'text/html' } })
   })
   const apply = (i) =>
     reserve(
@@ -473,32 +494,33 @@ test('daily queue runs 20 independent reports, splits links, and refuses applica
   assert.equal(await apply(20), null)
   assert.equal(await full(env.CHECKUP_DB), true)
   const tick = () =>
-    processNext(
-      env,
-      async (page) => ({
-        url: page.href,
-        targets: [page.href + 'contact', 'https://wrong.example.com/'],
-        flags: {},
-        links: [],
-        missing: [],
-        elapsed: 75,
-      }),
-      async (_, address, token, msg) => {
-        assert.match(msg.html, /\/contact/)
-        const num = address.match(/user(\d+)@/)[1]
-        assert.ok(msg.subject.includes('site' + num + '.example.com'))
-        assert.ok(!seen.has(token))
-        seen.add(token)
-      },
-    )
-  for (let i = 0; i < 80; i++) {
+    processNext(env, undefined, async (_, address, token, msg) => {
+      assert.match(msg.html, /\/contact/)
+      const num = address.match(/user(\d+)@/)[1]
+      assert.ok(msg.subject.includes('site' + num + '.example.com'))
+      assert.ok(!seen.has(token))
+      seen.add(token)
+    })
+  for (let i = 0; i < 140; i++) {
     // Advance each simulated cron minute, retaining all rolling reservations.
-    sql.exec('UPDATE checkup_jobs SET started=started-60,available=max(0,available-60)')
+    sql.exec(
+      'UPDATE checkup_jobs SET queued=queued-60,started=started-60,available=max(0,available-60);UPDATE checkup_requests SET created=created-60',
+    )
+    if (i % 15 === 0) await cleanup(env.CHECKUP_DB)
     await tick()
   }
   assert.equal(seen.size, 20)
   assert.equal(script.mock.callCount(), 20)
-  assert.equal(head.mock.callCount(), 20)
+  assert.equal(requests.mock.calls.filter((c) => c.arguments[1].method === 'HEAD').length, 100)
+  assert.equal(requests.mock.callCount(), 160)
+  assert.equal(
+    sql
+      .prepare(
+        'SELECT count(*) n FROM checkup_requests WHERE address IS NOT NULL OR page IS NOT NULL',
+      )
+      .get().n,
+    0,
+  )
   assert.equal(
     sql
       .prepare(
@@ -507,6 +529,7 @@ test('daily queue runs 20 independent reports, splits links, and refuses applica
       .get().n,
     20,
   )
+  sql.exec('UPDATE checkup_requests SET created=created+8400')
   assert.equal(await apply(21), null)
 })
 
@@ -835,6 +858,8 @@ test('V1.1.5 replays show coarse progress without creating another job', async (
   for (const [internal, expected] of Object.entries({
     queued: 'queued',
     reading: 'processing',
+    parse: 'processing',
+    sample: 'processing',
     checking: 'processing',
     running: 'processing',
     ready: 'processing',
@@ -1142,7 +1167,9 @@ test('terminal failures do not retry or blame an unreachable website for service
       return response()
     }
     await processNext(env)
-    assert.equal(calls, 1)
+    const needsBody = job().state === 'parse'
+    if (needsBody) await processNext(env)
+    assert.equal(calls, needsBody ? 2 : 1)
     assert.equal(job().state, 'ready', code)
     assert.deepEqual(JSON.parse(job().result), { readFailure: code, retries: 0 })
     const send = t.mock.fn()
@@ -1392,4 +1419,69 @@ test('consultation invitation follows evidence and keeps the pilot out of comple
       assert.match(body, code === 'access' ? /website-checklist/ : /website-audit/)
     }
   }
+})
+
+test('separate probe, parse and sample ticks never persist HTML or reset the GET budget', async (t) => {
+  const { env, job } = await queued(t)
+  mockParser(t)
+  const calls = t.mock.method(
+    globalThis,
+    'fetch',
+    async () =>
+      new Response('<body>raw-private-marker</body>', { headers: { 'content-type': 'text/html' } }),
+  )
+  for (const [i, state] of ['parse', 'sample', 'layout'].entries()) {
+    await Promise.all([processNext(env), processNext(env)])
+    assert.equal(job().state, state)
+    assert.equal(calls.mock.callCount(), i + 1)
+    assert.doesNotMatch(job().result, /raw-private-marker/)
+  }
+  assert.equal(JSON.parse(job().result).samples.length, 3)
+})
+
+test('failed parse request uses only the last remaining GET and retains the first timing', async (t) => {
+  const { env, job, sql } = await queued(t)
+  mockParser(t)
+  let n = 0
+  t.mock.method(globalThis, 'fetch', async () =>
+    ++n === 2
+      ? new Response(null, { status: 503 })
+      : new Response('ok', { headers: { 'content-type': 'text/html' } }),
+  )
+  await processNext(env)
+  await processNext(env)
+  assert.equal(job().state, 'queued')
+  sql.exec('UPDATE checkup_jobs SET available=0')
+  await processNext(env)
+  assert.equal(job().state, 'layout')
+  assert.equal(n, 3)
+  assert.equal(JSON.parse(job().result).samples.length, 2)
+})
+
+test('different destinations cannot mix observations and incomplete reads cannot send reports', async (t) => {
+  const { env, job } = await queued(t)
+  mockParser(t)
+  let n = 0
+  t.mock.method(globalThis, 'fetch', async () =>
+    ++n === 2
+      ? Response.redirect('https://example.com/new')
+      : new Response('ok', { headers: { 'content-type': 'text/html' } }),
+  )
+  await processNext(env)
+  await processNext(env)
+  assert.equal(job().state, 'ready')
+  assert.equal(JSON.parse(job().result).readFailure, 'redirect')
+  assert.equal(job().browser_ms, 0)
+})
+
+test('cleanup clears stalled verified jobs after three hours', async (t) => {
+  const { env, sql } = await queued(t)
+  sql.exec(
+    'UPDATE checkup_requests SET created=unixepoch()-11000;UPDATE checkup_jobs SET queued=unixepoch()-10801',
+  )
+  await cleanup(env.CHECKUP_DB)
+  assert.deepEqual(
+    [...Object.values(sql.prepare('SELECT page,address FROM checkup_requests').get())],
+    [null, null],
+  )
 })
