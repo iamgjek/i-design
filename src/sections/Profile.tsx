@@ -20,9 +20,9 @@ export default function Profile({ headline }: { headline: string }) {
           </>
         }
         lead={
-          <>
+          <span className={profile.intro}>
             <BrandWord /> 是我經營的個人工作室。懶豆是品牌角色，從諮詢到交付都由我本人執行。
-          </>
+          </span>
         }
         aside={
           <TicketCard
@@ -39,43 +39,59 @@ export default function Profile({ headline }: { headline: string }) {
         }
       >
         <CtaRow>
-          <CtaButton href="#contact">
-            聊聊你的網站 ↓
-          </CtaButton>
+          <CtaButton href="#contact">聊聊你的網站 ↓</CtaButton>
           <a href="/cases">看實作案例 →</a>
         </CtaRow>
-        <p>我從網路泡沫化之前就開始做網站了。Delta、矽品的第一代網站，都是我設計的。</p>
-        <p>
-          一路走過入口網站、Flash、手機版、響應式，到現在大家用 AI
-          做網站。從血氣方剛的少年郎，變成沈穩內斂的中年男子，網站的坑，我大概都踩過一輪了。
-        </p>
-        <p>現在想把這些年累積的經驗，分享給正在卡關的你。</p>
         <div className={profile.meta}>
           <span>全台遠端服務</span>
           <a href="/terms">服務條款</a>
           <a href="mailto:service@i-design.app">service@i-design.app</a>
         </div>
-        <p>
-          我討厭日復一日的重複工作，討厭繁瑣的流程，尤其討厭明明電腦就能做的事情，卻還要人來做。
-        </p>
-        <ul className={profile.list}>
-          <li>同一份資料，為什麼要填 3 次？</li>
-          <li>改一個價格，為什麼要更新 5 個地方？</li>
-          <li>每天花 2 個小時整理報表，就只為了讓主管看 5 分鐘？</li>
-        </ul>
-        <p>每當遇到這些事情，我總會忍不住想……</p>
-        <p>
-          <strong>「難道沒有更簡單的做法嗎？」</strong>
-        </p>
       </PageHead>
-      <div className={styles.example}>
-        <small>✳︎　從設計師、前端工程師，到產品經理</small>
-        <h2 className={styles.feature}>我一直在找更簡單的做法</h2>
-        <p>做設計時，我在想，怎麼讓人一看就懂。</p>
-        <p>寫程式時，我在想，怎麼讓電腦多做一點。</p>
-        <p>做產品時，我開始思考，這件事情真的有必要做嗎？</p>
-        <p>後來 AI 出現了，我又多了一個偷懶的好幫手。</p>
-      </div>
+      <section className={styles.split}>
+        <h2>做網站二十多年</h2>
+        <div>
+          <p>我從網路泡沫化之前就開始做網站了。Delta、矽品的第一代網站，都是我設計的。</p>
+          <p>
+            一路走過入口網站、Flash、手機版、響應式，到現在大家用 AI
+            做網站。從血氣方剛的少年郎，變成沈穩內斂的中年男子，網站的坑，我大概都踩過一輪了。
+          </p>
+          <p>現在想把這些年累積的經驗，分享給正在卡關的你。</p>
+        </div>
+      </section>
+      <section className={profile.approach}>
+        <div className={profile.questions}>
+          <div>
+            <h2>「難道沒有更簡單的做法嗎？」</h2>
+            <p>
+              我討厭日復一日的重複工作，討厭繁瑣的流程，尤其討厭明明電腦就能做的事情，卻還要人來做。
+            </p>
+          </div>
+          <ul className={profile.list}>
+            <li>
+              同一份資料，為什麼要填 <strong>3 次</strong>？
+            </li>
+            <li>
+              改一個價格，為什麼要更新 <strong>5 個地方</strong>？
+            </li>
+            <li>
+              每天花 <strong>2 個小時</strong>整理報表，就只為了讓主管看 <strong>5 分鐘</strong>？
+            </li>
+          </ul>
+        </div>
+        <div className={profile.roles}>
+          <div>
+            <small>✳︎　從設計師、前端工程師，到產品經理</small>
+            <h2>我一直在找更簡單的做法</h2>
+          </div>
+          <div>
+            <p>做設計時，我在想，怎麼讓人一看就懂。</p>
+            <p>寫程式時，我在想，怎麼讓電腦多做一點。</p>
+            <p>做產品時，我開始思考，這件事情真的有必要做嗎？</p>
+            <p>後來 AI 出現了，我又多了一個偷懶的好幫手。</p>
+          </div>
+        </div>
+      </section>
       <section className={styles.split} id="lazy-bean" aria-labelledby="bean-title">
         <div>
           <small>LAZY BEAN　／　首席偷懶官</small>
@@ -152,9 +168,7 @@ export default function Profile({ headline }: { headline: string }) {
             <strong>工作可以認真，但有些事情，真的不用這麼累</strong>
           </p>
           <CtaRow>
-            <CtaButton href="#contact">
-              跟 Ian 聊聊 ↓
-            </CtaButton>
+            <CtaButton href="#contact">跟 Ian 聊聊 ↓</CtaButton>
             <a href="/faq">合作前常見問題 →</a>
           </CtaRow>
         </div>
