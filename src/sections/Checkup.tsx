@@ -1,5 +1,5 @@
 import { checkupSample } from './checkupSample.js'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { emailField, preventImplicitSubmit } from '../components/Form'
 import { track } from '../app/analytics'
 import { checkup } from '../content/hubs'
@@ -78,6 +78,47 @@ const checks = [
   ],
 ] as const
 
+function ReportPreview() {
+  const [choice, setChoice] = useState<boolean>()
+  const [systemDark, setSystemDark] = useState(false)
+  useEffect(() => {
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)')
+    const update = () => setSystemDark(scheme.matches)
+    update()
+    scheme.addEventListener('change', update)
+    return () => scheme.removeEventListener('change', update)
+  }, [])
+  const dark = choice ?? systemDark
+
+  return (
+    <div className={css.report} role="article" aria-label="模擬報告">
+      <div className={css.toolbar}>
+        <small>模擬報告　／　品牌官網首頁</small>
+        <div className={css.themes} role="group" aria-label="模擬報告配色">
+          <button type="button" aria-pressed={!dark} onClick={() => setChoice(false)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+            </svg>
+            淺色
+          </button>
+          <button type="button" aria-pressed={dark} onClick={() => setChoice(true)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z" />
+            </svg>
+            深色
+          </button>
+        </div>
+      </div>
+      <div
+        className={css.mail}
+        data-dark={dark}
+        dangerouslySetInnerHTML={{ __html: checkupSample() }}
+      />
+    </div>
+  )
+}
+
 export function Checkup() {
   const { form, turnstile, submit, pending, status } = useContactForm(checkup, true)
   return (
@@ -93,10 +134,7 @@ export function Checkup() {
           ))}
         </ol>
       </div>
-      <div className={css.report} role="article" aria-label="模擬報告">
-        <small>模擬報告　／　品牌官網首頁</small>
-        <div className={css.mail} dangerouslySetInnerHTML={{ __html: checkupSample() }} />
-      </div>
+      <ReportPreview />
       <form
         id="checkup"
         ref={form}

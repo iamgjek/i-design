@@ -169,6 +169,14 @@ def inspect(page, path, widths):
         answers = page.locator('main details:has(> summary h3) p')
         assert answers.count() == 8
         assert all(t.endswith('。') for t in answers.all_text_contents())
+    if path == '/tools/website-checkup':
+        preview = page.get_by_role('article', name='模擬報告')
+        for label, color in [('深色', 'rgb(36, 33, 30)'), ('淺色', 'rgb(255, 253, 248)')]:
+            button = preview.get_by_role('button', name=label)
+            button.click()
+            assert button.get_attribute('aria-pressed') == 'true'
+            assert preview.locator('.panel').evaluate('el => getComputedStyle(el).backgroundColor') == color
+        page.evaluate('scrollTo(0,0)')
     if path == '/website-services':
         tips = page.locator('main a > h3 + p')
         assert tips.count() == 8
