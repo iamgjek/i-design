@@ -49,7 +49,14 @@ export async function cleanup(db) {
     db.prepare('DELETE FROM checkup_jobs WHERE coalesce(started,queued)<=unixepoch()-87400'),
     db.prepare('DELETE FROM checkup_requests WHERE created<=unixepoch()-87400'),
     db.prepare(
-      'UPDATE checkup_requests SET address=NULL,page=NULL WHERE address IS NOT NULL AND created<=unixepoch()-900 AND (used!=2 OR created<=unixepoch()-7200)',
+      // 20 full jobs at 7 ticks each can exceed two hours. Count from
+      // confirmation only for live jobs. finish() still clears immediately.
+      `UPDATE checkup_requests SET address=NULL,page=NULL
+       WHERE address IS NOT NULL AND created<=unixepoch()-900 AND
+       (used!=2 OR (created<=unixepoch()-7200 AND NOT EXISTS (
+         SELECT 1 FROM checkup_jobs j WHERE j.token=checkup_requests.token
+         AND j.queued>unixepoch()-10800 AND j.state NOT IN ('sent','failed','unavailable')
+       )))`,
     ),
   ])
 }
@@ -100,9 +107,17 @@ export async function checkup(env, data, ip, origin) {
       if (previous.state === 'sent') return 'sent'
       if (['failed', 'unavailable'].includes(previous.state)) return 'failed'
       if (
-        ['reading', 'links', 'checking', 'layout', 'running', 'ready', 'sending'].includes(
-          previous.state,
-        )
+        [
+          'reading',
+          'parse',
+          'sample',
+          'links',
+          'checking',
+          'layout',
+          'running',
+          'ready',
+          'sending',
+        ].includes(previous.state)
       )
         return 'processing'
       return 'used'

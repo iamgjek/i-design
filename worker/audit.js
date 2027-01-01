@@ -109,7 +109,7 @@ function isContactPage(url) {
   }
 }
 
-async function inspect(response, url, event) {
+async function inspect(response, url, event, probeResult) {
   event.stage = 'parse'
   const headers = response.headers
   const flags = {
@@ -118,26 +118,26 @@ async function inspect(response, url, event) {
       !headers.has('content-security-policy') && headers.has('content-security-policy-report-only'),
   }
   const meta = {}
-  const links = new Map()
+  const links = new Set()
   const seen = new Set()
-  let contact
+  let contact, current
   let anchorText = ''
+  const finishAnchor = () => {
+    if (
+      current &&
+      !contact &&
+      /^(?:contact(?: me| us)?|聯絡(?:我們|我)?|聯繫(?:我們|我)?|預約諮詢)$/i.test(
+        anchorText.trim(),
+      )
+    )
+      contact = current
+    current = undefined
+  }
   let title = ''
-  let skipText = 0
-  let tail = ''
   const parser = new HTMLRewriter()
-    .on('body', {
-      text(chunk) {
-        if (skipText || flags.emailText) return
-        const value = tail + chunk.text
-        if (
-          value.includes('@') &&
-          /[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,63}\b/i.test(value)
-        )
-          flags.emailText = true
-        tail = chunk.lastInTextNode ? '' : value.slice(-320)
-      },
-    })
+  if (!probeResult) watchEmail(parser, flags)
+  else if (probeResult.emailText) flags.emailText = true
+  parser
     .on('meta[name]', {
       element(el) {
         if (
@@ -154,50 +154,37 @@ async function inspect(response, url, event) {
     })
     .on('a[href]', {
       text(chunk) {
-        anchorText += chunk.text.slice(0, 80 - anchorText.length)
+        if (current) anchorText += chunk.text.slice(0, 80 - anchorText.length)
       },
       element(el) {
-        anchorText = el.getAttribute('aria-label')?.slice(0, 80) || ''
+        finishAnchor()
         const href = el.getAttribute('href')
-        const kind = contactKind(href)
+        const kind = href?.includes(':') && contactKind(href)
         if (kind) flags[kind] = true
         if (kind) return
         if (!href || href.length > 300 || /[?#@]/.test(href) || seen.has(href) || seen.size >= 64)
           return
         seen.add(href)
         try {
-          const next = publicPage(new URL(href, url).href)
+          const next = new URL(href, url)
           if (
-            next &&
+            !next.username &&
+            !next.password &&
+            next.href.length <= 300 &&
             next.origin === url.origin &&
             next.pathname !== url.pathname &&
             !/^\/(?:api|logout|signout|delete)(?:\/|$)/i.test(next.pathname)
           ) {
             if (!contact && isContactPage(next)) contact = next
-            if (!contact)
-              el.onEndTag(() => {
-                if (
-                  !contact &&
-                  /^(?:contact(?: me| us)?|聯絡(?:我們|我)?|聯繫(?:我們|我)?|預約諮詢)$/i.test(
-                    anchorText.trim(),
-                  )
-                )
-                  contact = next
-              })
-            if (links.size < 24) links.set(next.href, next)
+            if (!contact) {
+              current = next
+              anchorText = el.getAttribute('aria-label')?.slice(0, 80) || ''
+            }
+            if (links.size < 24) links.add(next.pathname)
           }
         } catch {
           /* Skip malformed links. */
         }
-      },
-    })
-  for (const tag of ['script', 'style', 'template', 'noscript'])
-    parser.on(tag, {
-      element(el) {
-        skipText++
-        el.onEndTag(() => {
-          skipText--
-        })
       },
     })
   for (const [selector, key, attr] of [
@@ -226,40 +213,30 @@ async function inspect(response, url, event) {
         }
       },
     })
-  event.stage = 'body'
-  const reader = response.body.getReader()
-  const chunks = []
-  let count = 0
-  for (;;) {
-    const { value, done } = await reader.read().catch(connectionFailure)
-    if (done) break
-    count += value.length
-    if (count > 524288) {
-      await reader.cancel().catch(() => {})
-      throw new ReadFailure('size')
-    }
-    chunks.push(value)
-  }
-  if (!count) throw new ReadFailure('format')
-  try {
-    event.stage = 'parse'
-    await parser.transform(new Response(new Blob(chunks))).arrayBuffer()
-  } catch {
-    throw new ReadFailure('parse')
-  }
+  await rewrite(response, parser, event)
+  finishAnchor()
   meta.title = title.trim()
   flags.title = !!meta.title
-  if (contact) links.set(contact.href, contact)
-  const rank = (u) =>
-    u === contact
-      ? -1
-      : /contact|booking|quote|inquiry/i.test(u.pathname)
-        ? 0
-        : /service|pricing|product/i.test(u.pathname)
-          ? 1
-          : 2
-  const targets = [...links.values()].sort((a, b) => rank(a) - rank(b)).slice(0, 5)
-  return { flags, targets, meta, contactTarget: contact?.href }
+  if (contact) links.add(contact.pathname)
+  return { flags, candidates: [...links], meta, contactTarget: contact?.href }
+}
+
+// Rank each path once in the sampling tick. Never retain query strings or anchor labels.
+function selectTargets(base) {
+  const origin = new URL(base.url).origin
+  const preferred = [],
+    services = [],
+    rest = []
+  for (const path of base.candidates) {
+    const href = origin + path
+    if (href === base.contactTarget) continue
+    if (/contact|booking|quote|inquiry/i.test(path)) preferred.push(href)
+    else if (/service|pricing|product/i.test(path)) services.push(href)
+    else rest.push(href)
+  }
+  if (base.contactTarget) preferred.unshift(base.contactTarget)
+  base.targets = preferred.concat(services, rest).slice(0, 5)
+  delete base.candidates
 }
 
 // Reuse the original GET and stop each extra request after its headers.
@@ -271,7 +248,7 @@ export async function responseTimes(
   retries = 0,
   events = [],
 ) {
-  const samples = [first]
+  const samples = Array.isArray(first) ? [...first] : [first]
   const signal = AbortSignal.timeout(6500)
   for (let i = 0; i < 2 - retries && !signal.aborted; i++) {
     const start = now()
@@ -307,9 +284,33 @@ export async function responseTimes(
   return { samples, elapsed }
 }
 
-export async function audit(page, retries = 0, events = []) {
+// The first GET validates the entry and measures TTFB. Parse the next GET
+// without parking HTML in D1. All redirects still start from the original URL.
+export async function probe(page, events) {
   const start = Date.now()
-  const { response, url, elapsed, flags, targets, meta, contactTarget } = await requestPage(
+  return requestPage(
+    page,
+    AbortSignal.timeout(6500),
+    'page',
+    1,
+    events,
+    async (response, url, event) => {
+      const first = Date.now() - start
+      const failure = responseFailure(response)
+      if (failure) {
+        await response.body?.cancel().catch(() => {})
+        throw failure
+      }
+      const flags = {}
+      await rewrite(response, new HTMLRewriter(), event, flags)
+      return { final: url.href, first, emailText: flags.emailText }
+    },
+  )
+}
+
+export async function parsePage(page, retries, events, probeResult) {
+  const start = Date.now()
+  const { response, url, elapsed, flags, candidates, meta, contactTarget } = await requestPage(
     page,
     AbortSignal.timeout(6500),
     'page',
@@ -322,7 +323,11 @@ export async function audit(page, retries = 0, events = []) {
         await response.body?.cancel().catch(() => {})
         throw failure
       }
-      return { response, url, elapsed, ...(await inspect(response, url, event)) }
+      if (probeResult && probeResult.final !== url.href) {
+        await response.body?.cancel().catch(() => {})
+        throw new ReadFailure('redirect')
+      }
+      return { response, url, elapsed, ...(await inspect(response, url, event, probeResult)) }
     },
   )
   const missing = [
@@ -340,16 +345,30 @@ export async function audit(page, retries = 0, events = []) {
     url: url.href,
     entry: page.href,
     meta,
-    ...(await responseTimes(page, url, elapsed, Date.now, retries, events)),
+    samples: probeResult ? [probeResult.first, elapsed] : [elapsed],
     flags,
     links: [],
     contactTarget,
-    targets: targets.map((t) => t.href),
+    candidates,
     missing,
   }
 }
 
-export async function checkLinks(base, events = []) {
+export async function samplePage(page, base, used, events) {
+  selectTargets(base)
+  Object.assign(
+    base,
+    await responseTimes(page, new URL(base.url), base.samples, Date.now, used - 1, events),
+  )
+  return base
+}
+
+// Single-call entry for local tools.
+export async function audit(page, retries = 0, events = []) {
+  return samplePage(page, await parsePage(page, retries, events), retries + 1, events)
+}
+
+export async function checkLinks(base, events = [], offset = 0) {
   const targets = base.targets
     .map(publicPage)
     .filter((t) => t && t.origin === new URL(base.url).origin)
@@ -366,7 +385,7 @@ export async function checkLinks(base, events = []) {
           target,
           AbortSignal.timeout(3500),
           read ? 'contact' : 'link',
-          index + 1,
+          offset + index + 1,
           events,
           async (response, url, event) => {
             if (response.ok) status = '正常'
@@ -392,4 +411,88 @@ export async function checkLinks(base, events = []) {
     }),
   )
   return links
+}
+
+function watchEmail(parser, flags, selector = 'body') {
+  let skipText = 0
+  let tail = ''
+  parser.on(selector, {
+    text(chunk) {
+      if (skipText || flags.emailText) return
+      const value = tail + chunk.text
+      if (
+        value.includes('@') &&
+        /[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,63}\b/i.test(value)
+      )
+        flags.emailText = true
+      tail = chunk.lastInTextNode ? '' : value.slice(-320)
+    },
+  })
+  // Only scripts and styles inside the selected text can contribute chunks.
+  // Template and noscript can also be ancestors of the selected text.
+  const ignored = ['template', 'noscript']
+  for (const scope of selector.split(',')) ignored.push(scope + ' script', scope + ' style')
+  parser.on(ignored.join(','), {
+    element(el) {
+      skipText++
+      el.onEndTag(() => {
+        skipText--
+      })
+    },
+  })
+}
+// Only narrow the text callbacks when every @ has an obvious enclosing tag.
+// The native parser still decides whether it is body text, never an attribute.
+function emailSelector(html) {
+  const tags = new Set()
+  let pos = -1,
+    count = 0
+  while ((pos = html.indexOf('@', pos + 1)) !== -1) {
+    if (++count > 32) return 'body'
+    const start = html.lastIndexOf('<', pos)
+    if (start < 0 || pos - start > 512) return 'body'
+    const fragment = html.slice(start, pos)
+    if (!fragment.includes('>')) continue
+    const tag = /^<([a-z][a-z0-9-]{0,30})(?=[\s>])/i.exec(fragment)?.[1]?.toLowerCase()
+    if (
+      !tag ||
+      tag === 'body' ||
+      /^(br|img|input|hr|link|source|meta|wbr|area|embed|track|param|base|col)$/.test(tag)
+    )
+      return 'body'
+    if (['script', 'style', 'template', 'noscript'].includes(tag)) continue
+    tags.add('body ' + tag)
+    if (tags.size > 4) return 'body'
+  }
+  return [...tags].join(',')
+}
+
+async function rewrite(response, parser, event, emailFlags) {
+  event.stage = 'body'
+  const reader = response.body.getReader()
+  const chunks = []
+  let count = 0
+  for (;;) {
+    const { value, done } = await reader.read().catch(connectionFailure)
+    if (done) break
+    count += value.length
+    if (count > 524288) {
+      await reader.cancel().catch(() => {})
+      throw new ReadFailure('size')
+    }
+    chunks.push(value)
+  }
+  if (!count) throw new ReadFailure('format')
+  try {
+    event.stage = 'parse'
+    const body = chunks.length === 1 ? chunks[0] : new Blob(chunks)
+    if (emailFlags) {
+      const selector = emailSelector(await new Response(body).text())
+      if (!selector) return
+      watchEmail(parser, emailFlags, selector)
+    }
+    await parser.transform(new Response(body)).arrayBuffer()
+  } catch {
+    throw new ReadFailure('parse')
+  }
 }

@@ -357,9 +357,8 @@ function section([title, state, items, note], index) {
   </table><p class="muted" style="margin:14px 0 0;font-size:14px;line-height:23px;color:#645649">${escape(note)}</p></td></tr>`
 }
 
-export function report(result, date = taipeiDate()) {
+export function report(result, date = taipeiDate(), rows = findings(result)) {
   const { hostname, pathname } = new URL(result.url)
-  const rows = findings(result)
   const broken = result.links.filter((link) => link.status === '找不到頁面')
   const passed = rows.filter(([, status]) => /正常|接近目標|通過|已找到/.test(status)).length
   const failed = Number(broken.length > 0)
