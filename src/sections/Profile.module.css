@@ -2,16 +2,69 @@ h1 .pun {
   background: linear-gradient(transparent 68%, var(--honey) 68% 92%, transparent 92%);
   font-size: var(--text-pun);
 }
+.intro,
+.roles p,
+.list li {
+  text-wrap: balance;
+}
+.intro {
+  display: block;
+}
+.approach {
+  border-bottom: none;
+  background: var(--navy);
+  color: var(--cream);
+  border-radius: var(--radius-lg);
+  padding: clamp(24px, 4vw, 56px);
+}
+.questions,
+.roles {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  align-items: center;
+  gap: var(--space-5) 7%;
+}
+.approach h2 {
+  font-size: var(--heading-editorial);
+}
+.questions h2 {
+  text-indent: -0.5em;
+}
+.roles {
+  margin-top: clamp(var(--space-6), 3vw, var(--space-8));
+  border-top: 2px dashed var(--white-33);
+  padding-top: clamp(var(--space-6), 3vw, var(--space-8));
+}
+.roles small {
+  display: block;
+  margin-bottom: var(--space-3);
+  color: var(--honey);
+  text-wrap: balance;
+}
+.roles p:first-child {
+  margin-top: 0;
+}
 .list {
   list-style: none;
   padding: 0;
-  margin: 24px 0;
-  border-left: 4px solid var(--orange);
+  margin: 0;
 }
 .list li {
-  font-size: var(--text-body);
-  line-height: 1.65;
-  padding: 4px 0 4px 18px;
+  padding: var(--space-3) 0;
+  line-height: var(--leading-body);
+}
+.list li + li {
+  border-top: 1px solid var(--white-25);
+}
+.list strong {
+  color: var(--honey);
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  .questions,
+  .roles {
+    grid-template-columns: 1fr;
+  }
 }
 .quote {
   border-top: 2px dashed;
@@ -51,7 +104,7 @@ h1 .pun {
   align-items: center;
   gap: 0 var(--space-4);
   font-size: var(--text-small);
-  margin-block: var(--space-5);
+  margin-top: var(--space-6);
   border-block: var(--divider);
   padding-block: var(--space-1);
 }
