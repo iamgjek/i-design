@@ -135,3 +135,16 @@
   padding-block: 12px;
   margin-block: -12px;
 }
+
+.scope h3 {
+  font-size: var(--text-subhead);
+  margin: var(--space-6) 0 var(--space-3);
+}
+.scope ul {
+  margin: 0;
+  padding-left: 1.2em;
+  line-height: var(--leading-body);
+}
+.scope li + li {
+  margin-top: var(--space-2);
+}

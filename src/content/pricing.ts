@@ -19,7 +19,7 @@ export const groups = [
     title: '網站上線與救援',
     rows: [
       ['免費網站自查', '8 項互動清單', '/tools/website-checklist'],
-      ['網站部署上線', '單一前端、網域與 HTTPS', '/website-deployment'],
+      ['網站部署上線', '部署上線，確認客人找得到、詢問收得到', '/website-deployment'],
       ['AI 網站卡關救援', '單項修復與實測紀錄', '/ai-website-rescue'],
       ['網站搬家與遷移', '備份、切換與轉址驗收', '/website-migration'],
       ['網站資安與防護', '單項防護設定與複測', '/website-security'],

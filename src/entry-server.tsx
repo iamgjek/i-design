@@ -156,13 +156,14 @@ export function render(path: string) {
         item: new URL(href, site).href,
       })),
     })
-    if (hub?.questions.length)
+    const faqQuestions = hub?.questions ?? guide?.questions
+    if (faqQuestions?.length)
       graph.push({
         '@type': 'FAQPage',
         '@id': url + '#faq',
         url,
         inLanguage: 'zh-TW',
-        mainEntity: hub.questions.map(([name, text]) => ({
+        mainEntity: faqQuestions.map(([name, text]) => ({
           '@type': 'Question',
           name,
           acceptedAnswer: { '@type': 'Answer', text },

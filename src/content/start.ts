@@ -16,7 +16,7 @@ export const startGuide = {
       firstStep: '免費 8 項自查，先確認卡在哪一關',
       firstStepHref: checklist,
       firstStepLabel: '先做免費 8 項自查 →',
-      fix: `部署上線 ${priceOf('網站部署上線')}，修完實測給你看`,
+      fix: `部署上線 ${priceOf('網站部署上線')}，不只放上去，還確認客人找得到、詢問收得到`,
       fixHref: '/website-deployment',
       fixLabel: '看網站部署上線 →',
     },
