@@ -545,9 +545,16 @@ test('checkup preview and audit submission use separate routes', () => {
     '上線與速度',
     '資安基本檢查',
   ]) {
-    assert.equal(preview.split('<h3>' + title + '</h3>').length - 1, 2, title)
+    assert.ok(preview.includes('<h3>' + title + '</h3>'))
+    assert.ok(preview.includes('</span>' + title + '</td>'))
   }
-  assert.match(preview, /3 項通過、2 項建議確認、1 項需修復/)
+  const sample = preview.split('aria-label="模擬報告"')[1].split('<form')[0]
+  assert.match(sample, /網站自動巡檢報告　／　單頁六項抽查/)
+  assert.match(
+    sample,
+    /3<\/b><br>項通過.*2<\/b><br>項建議確認.*1<\/b><br>項需修復.*0<\/b><br>項未完成/,
+  )
+  assert.match(sample, /逐項檢查紀錄.*手機「立即詢價」.*有效取樣 3\/3.*懶豆陪你看這份報告/s)
   assert.match(preview, /PageSpeed Insights/)
   assert.doesNotMatch(preview, /12 秒後收到通知|對照手機與電腦截圖|憑證還有 68 天/)
   for (const [, path] of readFileSync('dist/sitemap.xml', 'utf8').matchAll(

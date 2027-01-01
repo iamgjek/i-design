@@ -1,3 +1,4 @@
+import { checkupSample } from './checkupSample.js'
 import { useEffect, useRef } from 'react'
 import { emailField, preventImplicitSubmit } from '../components/Form'
 import { track } from '../app/analytics'
@@ -54,56 +55,26 @@ const checks = [
   [
     '訪客聯絡方式',
     '找出頁面上的詢問表單、Email、電話和 LINE 連結。巡檢不會送出表單，也不會寄信測試收件。',
-    {
-      status: '已找到',
-      result: '首頁有詢問表單和 Email 連結，訪客有兩種方式可以聯絡你。',
-      action: '自己送一筆測試詢問，確認通知信有進收件匣。',
-    },
   ],
   [
     '連結與導覽',
     '抽查最多 5 個站內網址，看有沒有失效連結。單頁網站也會檢查最多 10 個頁內連結有沒有對應區塊。',
-    {
-      status: '需修復',
-      result: '5 個站內網址中，/contact 找不到頁面。首頁的聯絡區塊 #contact 仍在。',
-      action: '把失效的連結改成 /#contact，再從原處點一次，確認能看到表單。',
-    },
   ],
   [
     '搜尋引擎看到的資料',
     '列出網頁標題和搜尋摘要，核對提供給搜尋引擎的標準網址是否與實際開啟的網址一致。',
-    {
-      status: '正常',
-      result: '首頁有標題和搜尋摘要，標準網址也指向首頁。',
-      action: '若想知道 Google 是否已收錄這一頁，可到 Search Console 查詢。',
-    },
   ],
   [
     '手機與電腦版面',
     '用瀏覽器模擬手機和電腦，檢查頁面是否超出螢幕，並抽查第一個畫面上的聯絡按鈕中心有沒有被遮住。',
-    {
-      status: '待確認',
-      result: '手機版（375 px）的「立即詢價」按鈕中心可能被遮住。電腦版（1440 px）未發現遮擋。',
-      action: '用手機點一次「立即詢價」，檢查浮動選單或客服圖示是否擋住按鈕。',
-    },
   ],
   [
     '上線與速度',
     '確認網頁能否開啟，量測網站多久開始回應。報告附 PageSpeed Insights 連結，可另測主要內容多久才顯示。',
-    {
-      status: '建議複測',
-      result: '首頁可以開啟，這次等了 1.22 秒才收到回應，建議在 0.8 秒內。',
-      action: '換個時段再測一次。若持續偏慢，請工程師檢查轉址和伺服器回應時間。',
-    },
   ],
   [
     '資安基本檢查',
     '檢查 HTTPS 連線、圖片與外部檔案，並核對強制加密、限制外部內容來源和檔案類型保護三項設定。',
-    {
-      status: '正常',
-      result: '首頁使用 HTTPS，抽查時沒有發現 HTTP 資源連結，三項瀏覽器防護設定均已找到。',
-      action: '加入外部工具後，再確認表單、圖片和第三方服務能正常運作。',
-    },
   ],
 ] as const
 
@@ -124,24 +95,7 @@ export function Checkup() {
       </div>
       <div className={css.report} role="article" aria-label="模擬報告">
         <small>模擬報告　／　品牌官網首頁</small>
-        <h2>先修好失效的「聯絡我們」連結</h2>
-        <p>3 項通過、2 項建議確認、1 項需修復。修好連結後，再用手機確認「立即詢價」能不能點。</p>
-        <ol className={css.checks}>
-          {checks.map(([title, , sample]) => (
-            <li key={title}>
-              <h3>{title}</h3>
-              <p>
-                <strong className={css.status} data-status={sample.status}>
-                  {sample.status}
-                </strong>
-                {sample.result}
-              </p>
-              <p>
-                <b>下一步</b>　{sample.action}
-              </p>
-            </li>
-          ))}
-        </ol>
+        <div className={css.mail} dangerouslySetInnerHTML={{ __html: checkupSample() }} />
       </div>
       <form
         id="checkup"
