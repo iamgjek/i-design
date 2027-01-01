@@ -92,9 +92,101 @@
   min-width: 0;
   margin-inline: auto;
 }
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.themes {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+}
+.themes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  cursor: pointer;
+}
+.themes button:hover {
+  background: var(--honey);
+}
+.themes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--cream);
+}
+.themes button[aria-pressed='true'] svg {
+  color: var(--honey);
+}
+.themes svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Match the dark-mode overrides in shared/mail-layout.js, scoped to the example. */
+.mail[data-dark='true'] {
+  & :global(.canvas) {
+    background: #181614;
+  }
+  & :global(.panel) {
+    background: #24211e;
+    color: #fff5e9 !important;
+  }
+  & :is(table, td, p) {
+    border-color: #53493f !important;
+  }
+  & :global(.brand) {
+    background: #fffdf8;
+    padding: 5px 8px !important;
+    border-radius: 8px;
+  }
+  & :global(.muted) {
+    color: #d4c5b7 !important;
+  }
+  & a:not(:global(.brand), :global(.action)),
+  & :global(.accent) {
+    color: #ffa57b !important;
+  }
+  & :global(.tile) {
+    background: #342e29 !important;
+  }
+  & :global(.pass) {
+    color: #92dbb2 !important;
+  }
+  & :global(.bean) {
+    background: #fff5e9;
+    border-radius: 50%;
+  }
+  & :global(.button) {
+    background: #ffb184;
+  }
+  & :global(.action) {
+    color: #301e14 !important;
+  }
+}
 .mail {
   margin-top: 12px;
-  font: 16px/normal Arial, 'PingFang TC', sans-serif;
+  font:
+    16px/normal Arial,
+    'PingFang TC',
+    sans-serif;
 }
 .mail table {
   width: auto;
@@ -107,7 +199,7 @@
 .mail td {
   border: none;
 }
-.mail td[align='center'] {
+.mail td:global(.tile)[align='center'] {
   text-align: center;
   vertical-align: top;
 }
