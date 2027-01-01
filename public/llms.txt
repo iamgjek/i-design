@@ -17,7 +17,7 @@
 ## 服務與公開起價
 
 - [AI 網站卡關救援](https://www.i-design.app/ai-website-rescue)：NT$8,000 起，單項修復與實測紀錄，同問題 14 天保固。
-- [網站部署上線](https://www.i-design.app/website-deployment)：NT$3,000 起。
+- [網站部署上線](https://www.i-design.app/website-deployment)：NT$3,000 起，不只把網站放上去，還確認客人找得到、詢問收得到。含正式網域與 HTTPS、DNS 設定保住公司信箱（MX 不誤刪）、www 與裸網域轉址、Google 收錄確認與 sitemap 提交、表單實測收信、LINE／FB 分享預覽、手機首屏檢查、帳號權限整理；內容與設計修改、SEO 內容與排名保證、金流與會員串接、長期維護與定期巡檢另外報價。上線後逐項實測，截圖或錄影交付，14 天同問題保固。
 - [網站搬家與遷移](https://www.i-design.app/website-migration)：NT$8,000 起。
 - [網站資安與防護](https://www.i-design.app/website-security)：NT$8,000 起。
 - [詢價不漏接](https://www.i-design.app/inquiry-follow-up)：NT$15,000 起。

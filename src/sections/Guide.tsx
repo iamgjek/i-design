@@ -122,6 +122,27 @@ export default function GuidePage({
             items={g.steps.map(([title, body]) => ({ title, body: brandify(body) }))}
           />
         </div>
+        {g.scope && (
+          <div className={styles.split}>
+            <h2>包含什麼</h2>
+            <div className={styles.scope}>
+              <ul>
+                {g.scope.included.map((item) => (
+                  <li key={item}>{brandify(item)}</li>
+                ))}
+              </ul>
+              <h3>不包含，需要另外報價</h3>
+              <ul>
+                {g.scope.excluded.map((item) => (
+                  <li key={item}>{brandify(item)}</li>
+                ))}
+              </ul>
+              <h3>驗收方式</h3>
+              <p>{brandify(g.scope.acceptance)}</p>
+              <p>{brandify(g.scope.difference)}</p>
+            </div>
+          </div>
+        )}
         <div className={styles.split}>
           <SectionHead title="常見問題" />
           <div>
