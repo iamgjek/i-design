@@ -88,26 +88,54 @@
   }
 }
 .report {
-  border: 2px solid var(--ink);
-  box-shadow: 5px 5px var(--ink);
-  padding: clamp(16px, 4vw, 36px);
-  background: var(--paper);
+  width: min(100%, 680px);
+  min-width: 0;
+  margin-inline: auto;
 }
-.status {
-  display: inline-block;
-  background: var(--honey);
-  padding: 0 8px;
-  margin-right: 10px;
-  border-radius: var(--radius-md);
-  font-size: var(--text-small);
+.mail {
+  margin-top: 12px;
+  font: 16px/normal Arial, 'PingFang TC', sans-serif;
 }
-.status[data-status='已找到'],
-.status[data-status='正常'] {
-  background: var(--success-soft);
+.mail table {
+  width: auto;
+  line-height: normal;
+  border-collapse: separate;
 }
-.status[data-status='需修復'] {
-  color: var(--cream);
-  background: var(--ink);
+.mail table[width='100%'] {
+  width: 100%;
+}
+.mail td {
+  border: none;
+}
+.mail td[align='center'] {
+  text-align: center;
+  vertical-align: top;
+}
+.mail td:not([align]) {
+  text-align: left;
+}
+.mail :is(h2, h3, p) {
+  letter-spacing: normal;
+  text-wrap: wrap;
+}
+.mail :is(h2, h3) {
+  font-weight: bold;
+}
+.mail a:not([href]) {
+  pointer-events: none;
+  text-decoration: none !important;
+}
+@media (max-width: 480px) {
+  .mail {
+    margin-inline: -6vw;
+  }
+  .mail h2 {
+    font-size: 23px !important;
+    line-height: 32px !important;
+  }
+  .mail :global(.action) {
+    padding: 12px 14px !important;
+  }
 }
 .row {
   margin: 18px 0 10px;

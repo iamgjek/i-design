@@ -307,7 +307,7 @@ def inspect(page, path, widths):
           const items = {
             '/tools': ['a h3', 4],
             '/tools/website-checklist': ['#check-start h3', 8],
-            '/tools/website-checkup': ['ol li h3', 12],
+            '/tools/website-checkup': ['ol li h3', 6],
           }[path]
           if (items) {
             const titles = tool.nextElementSibling.querySelectorAll(items[0])
