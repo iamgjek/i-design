@@ -17,9 +17,11 @@ import {
 import { FormField, ResultNumber, SegmentedControl } from '../components/Form'
 import ReportSheet from './CheckReport'
 import { Preview } from './Checkup'
+import { toolCrosslinks } from '../content/hubs'
 import css from './Checklist.module.css'
 
 const storageKey = 'i-design.checklist.v2'
+const goLiveTool = toolCrosslinks.find((tool) => tool.id === 'goLive')!
 const statuses: CheckStatus[] = ['ok', 'bad', 'unknown']
 
 export function Check({ onSelect }: { onSelect: (s: string) => void }) {
@@ -173,6 +175,11 @@ export function Check({ onSelect }: { onSelect: (s: string) => void }) {
               {touched.length
                 ? '答案保存在此瀏覽器，可隨時回來修改。'
                 : '填完一項就能預覽報告。答案只保存在此瀏覽器。'}
+            </p>
+            <p className={css.meta}>
+              網站剛上線？先做{' '}
+              <a href={goLiveTool.href}>{goLiveTool.label.replace('先做 ', '')}</a>
+              ，確認客人打得開、你收得到詢問，再回來做 8 項自查。
             </p>
             <details className={css.help}>
               <summary>第一次自查，從哪裡開始？</summary>

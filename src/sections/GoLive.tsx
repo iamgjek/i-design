@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { goLive, launchSteps } from '../content/rescue'
 import { CtaButton } from '../components/CtaButton'
 import styles from './GoLive.module.css'
+import ToolCrosslink from './ToolCrosslink'
 
 export default function GoLive() {
   const [done, setDone] = useState<string[]>([])
@@ -65,6 +66,7 @@ export default function GoLive() {
         ))}
         <CtaButton href="#contact">聊聊上線問題 ↓</CtaButton>
       </div>
+      <ToolCrosslink current="goLive" />
     </div>
   )
 }
