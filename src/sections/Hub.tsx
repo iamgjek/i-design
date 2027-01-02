@@ -237,7 +237,7 @@ export default function Hub({
             {rescueGuides.map((g) => (
               <a key={g.path} href={g.path}>
                 <h3>{g.name} →</h3>
-                <p>{g.tips[0]}</p>
+                <p>{g.checklist.steps[0].text}</p>
               </a>
             ))}
             <a href={checklist}>

@@ -154,10 +154,19 @@ def check_pages(browser):
                 demo.get_by_role('button',name='重新集章').click()
                 assert '已集 0 / 3' in demo.inner_text() and '小島全程紀念卡' not in demo.inner_text()
             assert page.evaluate('document.documentElement.scrollWidth') == width, (width, slug)
-            if slug.startswith('insights/') and slug!='insights/automation-checklist':
+            if slug.startswith('insights/'):
                 boxes=demo.get_by_role('checkbox')
                 total=boxes.count()
                 assert total>=3
+                steps = demo.locator('[id^="step-"]')
+                assert steps.count() == total
+                assert all(steps.nth(i).get_by_role('checkbox').count() == 1 and
+                           demo.locator(f'a[href="#step-{i+1}"]').count() >= 1 for i in range(total))
+                if demo.locator('details').count():
+                    tip = demo.locator('details').first
+                    tip.locator('summary').click()
+                    assert tip.locator('p').is_visible()
+                    tip.locator('summary').click()
                 for box in boxes.all():
                     box.check()
                 assert f'已完成 {total} / {total}' in demo.inner_text()
