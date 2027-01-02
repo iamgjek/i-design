@@ -22,7 +22,7 @@ export default function Home({ setSummary, estimate }: PageProps) {
       <section className={css.edit}>
         <small>06　 /　 FREE TOOLS</small>
         <h2>先自己試試看</h2>
-        <Tools />
+        <Tools home />
         <a href="/tools">所有免費工具 →</a>
       </section>
       <Game />
