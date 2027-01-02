@@ -16,7 +16,7 @@
     "date": "2027-01-01"
   },
   "/website-services": {
-    "hash": "e51bfb0e7eb8cfd804dbcadcf9a43a2cadb87c4cc20ee99f66e35afe24ed2d2d",
+    "hash": "07db25652fe49a660254e299b415cbf7458e4b90ac13ffd9d32a57302ca4e380",
     "date": "2027-01-02"
   },
   "/workflow-assessment": {
@@ -52,7 +52,7 @@
     "date": "2027-01-01"
   },
   "/ai-website-rescue": {
-    "hash": "f1f558f93c5895431aa508c51975401f0ac4b79aabf9bc29c5fd1227a81055e4",
+    "hash": "3f3632fb104c67c64dd7af7d70063b937a51312bb4dca0dccf1a9a402524e17f",
     "date": "2027-01-02"
   },
   "/website-deployment": {
@@ -160,7 +160,7 @@
     "date": "2027-01-01"
   },
   "/insights": {
-    "hash": "cce9c87cb20b5ef36e04fcdd4dc64db8c2e2eeff805aa15c7705cc7f5a0d8d97",
+    "hash": "fd71ae2b331de9dca247a12894ebc3c7a03e693796258d107eedf3d545c97c81",
     "date": "2027-01-02"
   },
   "/insights/ai-site-google": {
@@ -184,11 +184,11 @@
     "date": "2027-01-02"
   },
   "/insights/ai-search-visibility": {
-    "hash": "e4adfe4235831f9c646cd86e56f64ea58ea492aec3ff531df96b15bdf0ce1e42",
+    "hash": "30e5371f579206311828663cdad3549a0d51e62f2b78b5c9e5647c0d8077fbd2",
     "date": "2027-01-02"
   },
   "/insights/domain-connected-site-not-opening": {
-    "hash": "289671958499c26cddaf8b82bddb76b968ee7c306f4463171d0b356932b1fd25",
+    "hash": "e9b7ebfabc8d43b471e6fff491e2d54c668728dd88e0ab43d0774d51067324f2",
     "date": "2027-01-02"
   },
   "/insights/ai-website-go-live": {
