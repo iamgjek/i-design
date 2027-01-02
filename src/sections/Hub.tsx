@@ -127,22 +127,52 @@ function Budget() {
     </div>
   )
 }
-export function Tools({ showPreview = false } = {}) {
+const toolCards = [
+  {
+    path: checklist,
+    name: '網站自查表',
+    stage: '上線一陣子沒客人',
+    text: '8 個問題，找出優先確認的 3 件事',
+  },
+  {
+    path: timeCost,
+    name: '自動化工時試算',
+    stage: '重複工作很多',
+    text: '把每天重複的幾分鐘，換算成一年的工時',
+  },
+  {
+    path: siteCost,
+    name: '網站費用試算',
+    stage: '還在規劃預算',
+    text: '分開算建置費、第 1 年預算和每年續費',
+  },
+]
+const homeToolCards = [
+  {
+    path: '/insights/ai-website-go-live',
+    name: '5 關上線驗收清單',
+    stage: '剛上線',
+    text: '客人打得開、找得到，你也收得到詢問',
+  },
+  toolCards[0],
+  {
+    path: checkup,
+    name: '網站自動巡檢',
+    stage: '不想自己查 · 即將推出',
+    text: '檢查 6 項網站設定，報告寄到信箱',
+  },
+  toolCards[1],
+  toolCards[2],
+]
+export function Tools({ showPreview = false, home = false } = {}) {
+  const cards = home ? homeToolCards : toolCards
   return (
     <div className={css.cards}>
-      {toolPages.map((item, i) => (
+      {cards.map((item) => (
         <a key={item.path} href={item.path}>
-          <small>免費工具</small>
+          <small>{home ? item.stage : '免費工具'}</small>
           <h3>{item.name} →</h3>
-          <span>
-            {
-              [
-                '8 個問題，找出優先確認的 3 件事',
-                '把每天重複的幾分鐘，換算成一年的工時',
-                '分開算建置費、第 1 年預算和每年續費',
-              ][i]
-            }
-          </span>
+          <span>{item.text}</span>
         </a>
       ))}
       {showPreview && <Preview position="tools" />}
