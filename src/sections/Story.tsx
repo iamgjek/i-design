@@ -4,8 +4,9 @@ import FaqItem from './FaqItem'
 import { SectionHead } from '../components/Section'
 import TicketCard from '../components/Ticket'
 import RelatedLinks from './RelatedLinks'
-import GoLive from './GoLive'
-import launch from './GoLive.module.css'
+import ArticleChecklist from './ArticleChecklist'
+import ToolCrosslink from './ToolCrosslink'
+import checklistStyles from './ArticleChecklist.module.css'
 import { goLive, rescueGuides } from '../content/rescue'
 import { articleDates } from '../content/articleDates'
 import { siteGuides } from '../content/siteGuides'
@@ -73,8 +74,28 @@ const topics: { id: string; title: string; label: string; items: Story[] }[] = [
   },
 ]
 export function Insights() {
+  const [query, setQuery] = useState('')
+  const keyword = query.trim().toLowerCase()
+  const results = topics
+    .map((topic) => ({
+      ...topic,
+      items: topic.items.filter((item) =>
+        [
+          topic.label,
+          item.name,
+          item.headline,
+          item.description,
+          ...item.sections.map(([title]) => title),
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(keyword),
+      ),
+    }))
+    .filter((topic) => topic.items.length)
+  const count = results.reduce((total, topic) => total + topic.items.length, 0)
   return (
-    <div className={guide.guide}>
+    <div className={`${guide.guide} ${styles.insights}`}>
       <PageHead
         path={insights.path}
         title={insights.name}
@@ -93,19 +114,49 @@ export function Insights() {
           </TicketCard>
         }
       />
-      <div className={styles.topics} role="navigation" aria-label="文章主題">
-        {topics.map((t) => (
-          <a key={t.id} href={'#' + t.id}>
-            {t.label} · {t.items.length}
-          </a>
-        ))}
+      <div className={styles.finder} role="search" aria-label="專欄搜尋">
+        <div className={styles.search}>
+          <label htmlFor="article-search">找文章</label>
+          <input
+            type="search"
+            id="article-search"
+            placeholder="例如 DNS、表單、報價…"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <span role="status">{keyword ? `找到 ${count} 篇` : `共 ${count} 篇`}</span>
+        </div>
+        {results.length > 0 ? (
+          <div className={styles.topics} role="navigation" aria-label="文章主題">
+            {results.map((t) => (
+              <a key={t.id} href={'#' + t.id}>
+                {t.label} · {t.items.length} ↓
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p>
+            換個關鍵字試試，或
+            <button type="button" onClick={() => setQuery('')}>
+              顯示全部文章
+            </button>
+            。
+          </p>
+        )}
       </div>
-      {topics.map((t) => (
+      {results.map((t) => (
         <section key={t.id} className={styles.topic} aria-labelledby={t.id}>
           <h2 id={t.id} tabIndex={-1}>
             {t.title}
           </h2>
-          <ReadingList items={t.items} />
+          <div className={styles.directory}>
+            {t.items.map((item) => (
+              <a href={item.path} key={item.path}>
+                <h3>{item.headline}</h3>
+                <p>{brandify(item.description)}</p>
+              </a>
+            ))}
+          </div>
         </section>
       ))}
       <CtaRow>
@@ -253,6 +304,7 @@ function Example({ story }: { story: Story }) {
 }
 
 export default function StoryPage({ story }: { story: Story }) {
+  const checklist = rescueGuides.find((item) => item.path === story.path)?.checklist
   const column = articles.includes(story)
   const siteGuide = siteGuides.find((item) => item.path === story.path)
   const workGuide = workGuides.find((item) => item.path === story.path)
@@ -311,10 +363,10 @@ export default function StoryPage({ story }: { story: Story }) {
         title={brandify(story.headline)}
         lead={brandify(story.description)}
         actions={
-          story === goLive ? (
+          checklist ? (
             <>
-              <CtaButton href="#example">開始 5 關驗收 ↓</CtaButton>
-              <a href="#contact">詢問上線問題 ↓</a>
+              <CtaButton href="#example">{checklist.start} ↓</CtaButton>
+              <a href="#contact">{checklist.contact} ↓</a>
             </>
           ) : (
             <>
@@ -337,8 +389,8 @@ export default function StoryPage({ story }: { story: Story }) {
         }
       >
         {'intro' in story && typeof story.intro === 'string' && <p>{brandify(story.intro)}</p>}
-        {story === goLive ? (
-          <div className={launch.byline}>
+        {checklist ? (
+          <div className={checklistStyles.byline}>
             <span>
               懶豆筆記　／　
               <a href="/about">
@@ -366,8 +418,10 @@ export default function StoryPage({ story }: { story: Story }) {
         )}
       </PageHead>
       <div data-reading="" className={styles.reading}>
-        {story === goLive ? (
-          <GoLive />
+        {checklist ? (
+          <ArticleChecklist checklist={checklist}>
+            {story === goLive && <ToolCrosslink current="goLive" />}
+          </ArticleChecklist>
         ) : (
           <>
             {story.sections.map(([title, text]) => (

@@ -3,7 +3,7 @@ from pathlib import Path
 
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 ORIGIN = 'https://www.i-design.app/'
-ROUTES = ['start','website-services','workflow-assessment','tools','tools/website-checklist','tools/website-cost-calculator','tools/automation-time-calculator'] + ['website-deployment','website-migration','website-security', 'ai-website-rescue', 'inquiry-follow-up', 'website-care', 'cases/ai-website-inquiry', 'insights/ai-website-go-live','insights/ai-site-google', 'insights/vibe-coding-form', 'insights/traffic-no-inquiries', 'insights/form-spam', 'insights/domain-ownership'] + ['web-design', 'one-page-website', 'ai-automation',
+ROUTES = ['start','website-services','workflow-assessment','tools','tools/website-checklist','tools/website-cost-calculator','tools/automation-time-calculator'] + ['website-deployment','website-migration','website-security', 'ai-website-rescue', 'inquiry-follow-up', 'website-care', 'cases/ai-website-inquiry', 'insights/ai-website-go-live','insights/domain-connected-site-not-opening','insights/ai-search-visibility','insights/ai-site-google', 'insights/vibe-coding-form', 'insights/traffic-no-inquiries', 'insights/form-spam', 'insights/domain-ownership'] + ['web-design', 'one-page-website', 'ai-automation',
           'custom-development', 'technical-consulting', 'pricing', 'cases/insurance-automation','cases','about','faq','cases/website-from-zero','cases/shopee2multi','cases/ai-customer-service','cases/warehouse-automation','cases/ai-risk-screening','cases/ecommerce-checkout','cases/tourism-membership','cases/land-search','cases/membership-rebuild','cases/ai-site-assistant','insights','insights/automation-checklist','insights/excel-to-system','insights/ai-customer-service','insights/website-brief','insights/line-orders','insights/form-autofill','insights/daily-excel-report','insights/repeat-questions','insights/quote-template','insights/staff-handover','insights/order-inbox','insights/website-cost','insights/domain-name','insights/website-hosting','insights/google-indexing']
 
 
@@ -208,6 +208,12 @@ def check_pages(browser):
                 assert hero.get_attribute('href') == '#contact'
                 assert page.locator('main #contact > h2').inner_text() == '免費諮詢'
             if slug=='insights':
+                search = page.get_by_label('找文章', exact=True)
+                search.fill('dns')
+                assert page.locator('main a[href="/insights/domain-connected-site-not-opening"]').is_visible()
+                search.fill('no-such-article-test')
+                assert not page.locator('main a[href^="/insights/"]').count()
+                page.get_by_role('button', name='顯示全部文章').click()
                 page.locator('main a[href="#work-topics"]').click()
                 assert page.url.endswith('#work-topics')
                 assert page.locator('#work-topics').is_visible()

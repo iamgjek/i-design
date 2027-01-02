@@ -1,24 +1,30 @@
-import { useState } from 'react'
-import { goLive, launchSteps } from '../content/rescue'
+import { useState, type ReactNode } from 'react'
+import type { GuideChecklist } from '../content/rescue'
 import { CtaButton } from '../components/CtaButton'
-import styles from './GoLive.module.css'
-import ToolCrosslink from './ToolCrosslink'
+import styles from './ArticleChecklist.module.css'
 
-export default function GoLive() {
+export default function ArticleChecklist({
+  checklist,
+  children,
+}: {
+  checklist: GuideChecklist & { help: string }
+  children?: ReactNode
+}) {
+  const { steps, title, finish, help, contact } = checklist
+  const hrefFor = (name: string) => '#step-' + (steps.findIndex((step) => step.name === name) + 1)
   const [done, setDone] = useState<string[]>([])
-  const next = launchSteps.find((step) => !done.includes(step.name))
-  const [helpTitle, help] = goLive.sections[goLive.sections.length - 1]
+  const next = steps.find((step) => !done.includes(step.name))
   return (
     <div id="example" className={styles.sheet}>
       <div className={styles.index}>
         <div className={styles.row}>
-          <h2>上線驗收清單</h2>
+          <h2>{title}</h2>
           <strong role="status">
-            已完成 {done.length} / {launchSteps.length}
+            已完成 {done.length} / {steps.length}
           </strong>
         </div>
         <div className={styles.tabs}>
-          {launchSteps.map(({ name }, i) => (
+          {steps.map(({ name }, i) => (
             <a href={'#step-' + (i + 1)} key={name} data-done={done.includes(name)}>
               <span>{done.includes(name) ? '✓' : '0' + (i + 1)}</span>
               {name}
@@ -27,7 +33,7 @@ export default function GoLive() {
         </div>
         <p>點選關卡可跳轉。重新整理會清空進度。</p>
       </div>
-      {launchSteps.map(({ name, title, text, pass, link }, i) => (
+      {steps.map(({ name, title, text, pass, link, examples, jumps }, i) => (
         <div className={styles.step} id={'step-' + (i + 1)} key={name}>
           <h2>
             <span>0{i + 1}</span>
@@ -36,6 +42,25 @@ export default function GoLive() {
           {text.split('\n').map((line) => (
             <p key={line}>{line}</p>
           ))}
+          {examples && (
+            <ul className={styles.examples}>
+              {examples.map((example) => (
+                <li key={example}>
+                  <p>{example}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {jumps && (
+            <div className={styles.jumps}>
+              {jumps.map(({ label, target }) => (
+                <a key={target} href={hrefFor(target)}>
+                  {label}
+                  <strong>{target} ↓</strong>
+                </a>
+              ))}
+            </div>
+          )}
           {link && <a href={link.href}>{link.label} →</a>}
           <label>
             <input
@@ -51,22 +76,22 @@ export default function GoLive() {
       ))}
       <div className={styles.row}>
         {next ? (
-          <a href={'#step-' + (launchSteps.indexOf(next) + 1)}>繼續檢查「{next.name}」 ↑</a>
+          <a href={hrefFor(next.name)}>繼續檢查「{next.name}」 ↑</a>
         ) : (
-          <strong>五關都完成了！</strong>
+          <strong>{finish}</strong>
         )}
         <button type="button" onClick={() => setDone([])}>
           重新檢查
         </button>
       </div>
       <div className={styles.help}>
-        <h2>{helpTitle}</h2>
+        <h2>還卡著？讓我接手</h2>
         {help.split('\n').map((line) => (
           <p key={line}>{line}</p>
         ))}
-        <CtaButton href="#contact">聊聊上線問題 ↓</CtaButton>
+        <CtaButton href="#contact">{checklist.helpAction ?? contact} ↓</CtaButton>
       </div>
-      <ToolCrosslink current="goLive" />
+      {children}
     </div>
   )
 }

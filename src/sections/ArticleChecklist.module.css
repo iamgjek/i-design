@@ -38,7 +38,8 @@
 }
 .tabs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: clamp(4px, 1vw, 12px);
   margin-top: var(--space-5);
 }
@@ -127,4 +128,38 @@
 }
 .help a {
   margin-top: var(--space-5);
+}
+
+.examples {
+  padding: var(--space-4) var(--space-5) var(--space-4) 2.5em;
+  background: var(--ink-4);
+  border-left: 4px solid var(--honey);
+  line-height: var(--leading-body);
+}
+.examples li + li {
+  margin-top: 8px;
+}
+.jumps {
+  margin-top: var(--space-4);
+}
+.step .jumps a {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 10px;
+  gap: var(--space-3);
+  line-height: 1.6;
+  border-bottom: var(--divider);
+  margin: 0;
+  text-decoration: none;
+}
+.jumps strong {
+  white-space: nowrap;
+  color: var(--orange-text);
+}
+.sheet > .row strong {
+  line-height: var(--leading-body);
+}
+
+.examples li p {
+  margin: 0;
 }
