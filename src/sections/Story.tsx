@@ -4,7 +4,9 @@ import FaqItem from './FaqItem'
 import { SectionHead } from '../components/Section'
 import TicketCard from '../components/Ticket'
 import RelatedLinks from './RelatedLinks'
-import { rescueGuides } from '../content/rescue'
+import GoLive from './GoLive'
+import launch from './GoLive.module.css'
+import { goLive, rescueGuides } from '../content/rescue'
 import { articleDates } from '../content/articleDates'
 import { siteGuides } from '../content/siteGuides'
 import LaunchChecklist from './LaunchChecklist'
@@ -273,7 +275,7 @@ export default function StoryPage({ story }: { story: Story }) {
       { href: '/insights/domain-ownership', label: '網域不在自己帳號怎麼辦' },
       { href: '/insights/ai-site-google', label: '用 AI 做網站，為什麼 Google 搜尋不到' },
     )
-  if (story.path === '/insights/ai-website-go-live')
+  if (story === goLive)
     links.push(
       { href: '/insights/domain-connected-site-not-opening', label: '網域綁好了，網站還是打不開' },
       { href: '/insights/vibe-coding-form', label: '表單顯示成功卻收不到信' },
@@ -309,17 +311,24 @@ export default function StoryPage({ story }: { story: Story }) {
         title={brandify(story.headline)}
         lead={brandify(story.description)}
         actions={
-          <>
-            <CtaButton href="#contact">聊聊類似需求 ↓</CtaButton>
-            <a href="#example">
-              {story === website
-                ? '試算營運費 ↓'
-                : 'checks' in story
-                  ? '做個自我檢查 ↓'
-                  : '試試看 ↓'}
-            </a>
-            {story === website && <a href="#launch">上線檢查表 ↓</a>}
-          </>
+          story === goLive ? (
+            <>
+              <CtaButton href="#example">開始 5 關驗收 ↓</CtaButton>
+              <a href="#contact">詢問上線問題 ↓</a>
+            </>
+          ) : (
+            <>
+              <CtaButton href="#contact">聊聊類似需求 ↓</CtaButton>
+              <a href="#example">
+                {story === website
+                  ? '試算營運費 ↓'
+                  : 'checks' in story
+                    ? '做個自我檢查 ↓'
+                    : '試試看 ↓'}
+              </a>
+              {story === website && <a href="#launch">上線檢查表 ↓</a>}
+            </>
+          )
         }
         aside={
           <TicketCard eyebrow={story.label} src={'/lazy-bean/' + story.pose + '.svg'}>
@@ -328,38 +337,58 @@ export default function StoryPage({ story }: { story: Story }) {
         }
       >
         {'intro' in story && typeof story.intro === 'string' && <p>{brandify(story.intro)}</p>}
-        {articleDates[story.path] && (
-          <p>
-            發布 {articleDates[story.path].published}
-            {articleDates[story.path].modified !== articleDates[story.path].published &&
-              `　更新 ${articleDates[story.path].modified}`}
-          </p>
+        {story === goLive ? (
+          <div className={launch.byline}>
+            <span>
+              懶豆筆記　／　
+              <a href="/about">
+                <BrandWord />
+              </a>
+            </span>
+            <span>更新 {articleDates[story.path].modified}</span>
+          </div>
+        ) : (
+          <>
+            {articleDates[story.path] && (
+              <p>
+                發布 {articleDates[story.path].published}
+                {articleDates[story.path].modified !== articleDates[story.path].published &&
+                  `　更新 ${articleDates[story.path].modified}`}
+              </p>
+            )}
+            <p>
+              {column ? '懶豆筆記' : '我的專案手記'}　／　
+              <a className={guide.more} href="/about">
+                <BrandWord />
+              </a>
+            </p>
+          </>
         )}
-        <p>
-          {column ? '懶豆筆記' : '我的專案手記'}　／　
-          <a className={guide.more} href="/about">
-            <BrandWord />
-          </a>
-        </p>
       </PageHead>
       <div data-reading="" className={styles.reading}>
-        {story.sections.map(([title, text]) => (
-          <div key={title}>
-            <h2>{brandify(title)}</h2>
-            {text.split('\n').map((paragraph) => (
-              <p key={paragraph}>{brandify(paragraph)}</p>
+        {story === goLive ? (
+          <GoLive />
+        ) : (
+          <>
+            {story.sections.map(([title, text]) => (
+              <div key={title}>
+                <h2>{brandify(title)}</h2>
+                {text.split('\n').map((paragraph) => (
+                  <p key={paragraph}>{brandify(paragraph)}</p>
+                ))}
+              </div>
             ))}
-          </div>
-        ))}
-        <div id="example">
-          <Example story={story} />
-          {!column && (
-            <a className={guide.more} href="#contact">
-              {story === website ? '聊聊我想做的網站 ↓' : '我的流程也類似，免費諮詢 ↓'}
-            </a>
-          )}
-        </div>
-        {story === website && <LaunchChecklist />}
+            <div id="example">
+              <Example story={story} />
+              {!column && (
+                <a className={guide.more} href="#contact">
+                  {story === website ? '聊聊我想做的網站 ↓' : '我的流程也類似，免費諮詢 ↓'}
+                </a>
+              )}
+            </div>
+            {story === website && <LaunchChecklist />}
+          </>
+        )}
       </div>
       <div className={guide.split}>
         <SectionHead title="常見問題" />

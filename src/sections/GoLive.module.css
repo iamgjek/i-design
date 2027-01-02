@@ -1,0 +1,130 @@
+.byline,
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px var(--space-4);
+}
+.byline {
+  margin-top: var(--space-3);
+  font-size: var(--text-small);
+}
+.byline a,
+.step a,
+.row a,
+.row button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  font-weight: bold;
+}
+.row {
+  justify-content: space-between;
+}
+.index {
+  background: var(--navy);
+  color: var(--cream);
+  padding: clamp(16px, 4vw, 32px);
+  border-radius: var(--radius-lg);
+}
+.sheet .index h2,
+.sheet .help h2 {
+  margin: 0;
+}
+.index strong {
+  color: var(--honey);
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(4px, 1vw, 12px);
+  margin-top: var(--space-5);
+}
+.tabs a {
+  display: grid;
+  text-align: center;
+  align-content: start;
+  gap: 6px;
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  text-wrap: balance;
+  border-top: 4px solid var(--white-33);
+  padding-top: var(--space-3);
+}
+.tabs span,
+.step h2 span {
+  font:
+    700 var(--text-ticket)/1 'Space Grotesk',
+    sans-serif;
+}
+.tabs a:hover,
+.tabs a[data-done='true'] {
+  border-color: var(--honey);
+  color: var(--honey);
+}
+.sheet .index p,
+.step label {
+  text-wrap: balance;
+}
+.sheet .index p {
+  font-size: var(--text-caption);
+  color: var(--contact-text);
+}
+.sheet,
+.step {
+  scroll-margin-top: 24px;
+}
+.step {
+  padding: clamp(28px, 4vw, 44px) 0;
+  border-bottom: 1px dashed var(--ink-40);
+}
+.sheet .step h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+  text-wrap: pretty;
+}
+.step h2 span {
+  color: var(--orange-text);
+}
+.step a {
+  margin-top: var(--space-2);
+}
+.step label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  margin-top: var(--space-4);
+  cursor: pointer;
+  line-height: 1.6;
+  font-weight: bold;
+  background: var(--honey);
+}
+.step input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--forest);
+}
+.step label:has(:checked) {
+  background: var(--sage);
+}
+.sheet > .row {
+  margin-top: var(--space-4);
+}
+.help {
+  margin-top: var(--space-6);
+  padding: clamp(20px, 4vw, 36px);
+  background: var(--ink-4);
+  border-radius: var(--radius-lg);
+}
+.help a {
+  margin-top: var(--space-5);
+}
