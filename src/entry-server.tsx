@@ -156,7 +156,12 @@ export function render(path: string) {
         item: new URL(href, site).href,
       })),
     })
-    const faqQuestions = hub?.questions ?? guide?.questions
+    const faqQuestions =
+      hub?.questions ??
+      guide?.questions ??
+      (isArticle && story && 'faqs' in story
+        ? (story.faqs as [string, string][])
+        : undefined)
     if (faqQuestions?.length)
       graph.push({
         '@type': 'FAQPage',
