@@ -7,7 +7,7 @@ import RelatedLinks from './RelatedLinks'
 import ArticleChecklist from './ArticleChecklist'
 import ToolCrosslink from './ToolCrosslink'
 import checklistStyles from './ArticleChecklist.module.css'
-import { goLive, rescueGuides } from '../content/rescue'
+import { goLive, rescueCase, rescueGuides } from '../content/rescue'
 import { articleDates } from '../content/articleDates'
 import { siteGuides } from '../content/siteGuides'
 import LaunchChecklist from './LaunchChecklist'
@@ -20,6 +20,7 @@ import { WarehouseExample, RiskExample } from './CaseExamples'
 import { useState } from 'react'
 import {
   articles,
+  checklist as automationGuide,
   readingPairs,
   insights,
   shop,
@@ -57,7 +58,7 @@ export function ReadingList({ items }: { items: Story[] }) {
   )
 }
 const grouped = new Set([...rescueGuides, ...workGuides, ...siteGuides].map((item) => item.path))
-const topics: { id: string; title: string; label: string; items: Story[] }[] = [
+const topics: { id: string; title: string; label: string; items: typeof articles }[] = [
   {
     id: 'rescue-topics',
     title: '網站做好了，卡在哪一步？',
@@ -85,7 +86,7 @@ export function Insights() {
           item.name,
           item.headline,
           item.description,
-          ...item.sections.map(([title]) => title),
+          ...item.checklist.steps.map(({ title }) => title),
         ]
           .join(' ')
           .toLowerCase()
@@ -182,7 +183,8 @@ export function Insights() {
   )
 }
 
-function QuickCheck({ article }: { article: Extract<Story, { checks: string[] }> }) {
+function InquiryCheck() {
+  const article = rescueCase
   const [done, setDone] = useState<string[]>([])
   const next = article.checks.findIndex((c) => !done.includes(c))
   return (
@@ -222,11 +224,10 @@ function QuickCheck({ article }: { article: Extract<Story, { checks: string[] }>
 }
 function Example({ story }: { story: Story }) {
   const [changed, setChanged] = useState(false)
-  const [count, setCount] = useState(120)
   return (
     <div className={styles.demo}>
-      {'checks' in story ? (
-        <QuickCheck article={story} />
+      {story === rescueCase ? (
+        <InquiryCheck />
       ) : story === website ? (
         <SiteBudget />
       ) : story === land ? (
@@ -278,34 +279,13 @@ function Example({ story }: { story: Story }) {
               : ''}
           </p>
         </>
-      ) : (
-        <>
-          <small>每月工時試算　/　每件省 4 分鐘，每月維護 2 小時</small>
-          <h2>
-            <label htmlFor="volume">每月處理幾件？</label>
-          </h2>
-          <input
-            id="volume"
-            type="range"
-            min="0"
-            max="600"
-            step="10"
-            value={count}
-            onChange={(e) => setCount(Number(e.target.value))}
-          />
-          <p role="status">
-            {count} 件，{count === 30 ? '剛好抵銷維護時間' : count < 30 ? '每月多花' : '每月省下'}
-            {count !== 30 && ' ' + Number(Math.abs(count / 15 - 2).toFixed(1)) + ' 小時'}
-          </p>
-        </>
-      )}
+      ) : null}
     </div>
   )
 }
 
 export default function StoryPage({ story }: { story: Story }) {
-  const checklist = rescueGuides.find((item) => item.path === story.path)?.checklist
-  const column = articles.includes(story)
+  const column = 'checklist' in story
   const siteGuide = siteGuides.find((item) => item.path === story.path)
   const workGuide = workGuides.find((item) => item.path === story.path)
   const pairs = readingPairs.filter(
@@ -363,10 +343,12 @@ export default function StoryPage({ story }: { story: Story }) {
         title={brandify(story.headline)}
         lead={brandify(story.description)}
         actions={
-          checklist ? (
+          column ? (
             <>
-              <CtaButton href="#example">{checklist.start} ↓</CtaButton>
-              <a href="#contact">{checklist.contact} ↓</a>
+              <CtaButton href={story === automationGuide ? '#step-2' : '#example'}>
+                {story.checklist.start} ↓
+              </CtaButton>
+              <a href="#contact">{story.checklist.contact} ↓</a>
             </>
           ) : (
             <>
@@ -374,7 +356,7 @@ export default function StoryPage({ story }: { story: Story }) {
               <a href="#example">
                 {story === website
                   ? '試算營運費 ↓'
-                  : 'checks' in story
+                  : story === rescueCase
                     ? '做個自我檢查 ↓'
                     : '試試看 ↓'}
               </a>
@@ -388,8 +370,7 @@ export default function StoryPage({ story }: { story: Story }) {
           </TicketCard>
         }
       >
-        {'intro' in story && typeof story.intro === 'string' && <p>{brandify(story.intro)}</p>}
-        {checklist ? (
+        {column ? (
           <div className={checklistStyles.byline}>
             <span>
               懶豆筆記　／　
@@ -409,7 +390,7 @@ export default function StoryPage({ story }: { story: Story }) {
               </p>
             )}
             <p>
-              {column ? '懶豆筆記' : '我的專案手記'}　／　
+              我的專案手記　／　
               <a className={guide.more} href="/about">
                 <BrandWord />
               </a>
@@ -418,8 +399,8 @@ export default function StoryPage({ story }: { story: Story }) {
         )}
       </PageHead>
       <div data-reading="" className={styles.reading}>
-        {checklist ? (
-          <ArticleChecklist checklist={checklist}>
+        {column ? (
+          <ArticleChecklist checklist={story.checklist}>
             {story === goLive && <ToolCrosslink current="goLive" />}
           </ArticleChecklist>
         ) : (
@@ -434,11 +415,9 @@ export default function StoryPage({ story }: { story: Story }) {
             ))}
             <div id="example">
               <Example story={story} />
-              {!column && (
-                <a className={guide.more} href="#contact">
-                  {story === website ? '聊聊我想做的網站 ↓' : '我的流程也類似，免費諮詢 ↓'}
-                </a>
-              )}
+              <a className={guide.more} href="#contact">
+                {story === website ? '聊聊我想做的網站 ↓' : '我的流程也類似，免費諮詢 ↓'}
+              </a>
             </div>
             {story === website && <LaunchChecklist />}
           </>

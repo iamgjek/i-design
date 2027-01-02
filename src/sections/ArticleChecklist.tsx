@@ -1,13 +1,43 @@
 import { useState, type ReactNode } from 'react'
-import type { GuideChecklist } from '../content/rescue'
+import type { GuideChecklist } from '../content/guideChecklist'
 import { CtaButton } from '../components/CtaButton'
 import styles from './ArticleChecklist.module.css'
+
+function MonthlyHours() {
+  const [count, setCount] = useState(120)
+  const hours = (count * 4) / 60 - 2
+  return (
+    <div className={styles.hours}>
+      <label htmlFor="volume">每月件數</label>
+      <strong>{count} 件</strong>
+      <input
+        id="volume"
+        type="range"
+        min="0"
+        max="600"
+        step="10"
+        value={count}
+        onChange={(e) => setCount(Number(e.target.value))}
+        aria-valuetext={count + ' 件'}
+      />
+      <p>每件省 4 分鐘，扣掉每月維護 2 小時。</p>
+      <output htmlFor="volume">
+        {hours === 0
+          ? '剛好抵銷維護時間'
+          : (hours < 0 ? '每月多花' : '每月省下') +
+            ' ' +
+            Number(Math.abs(hours).toFixed(1)) +
+            ' 小時'}
+      </output>
+    </div>
+  )
+}
 
 export default function ArticleChecklist({
   checklist,
   children,
 }: {
-  checklist: GuideChecklist & { help: string }
+  checklist: GuideChecklist
   children?: ReactNode
 }) {
   const { steps, title, finish, help, contact } = checklist
@@ -33,7 +63,7 @@ export default function ArticleChecklist({
         </div>
         <p>點選關卡可跳轉。重新整理會清空進度。</p>
       </div>
-      {steps.map(({ name, title, text, pass, link, examples, jumps }, i) => (
+      {steps.map(({ name, title, text, pass, link, examples, jumps, tip, calculator }, i) => (
         <div className={styles.step} id={'step-' + (i + 1)} key={name}>
           <h2>
             <span>0{i + 1}</span>
@@ -61,8 +91,15 @@ export default function ArticleChecklist({
               ))}
             </div>
           )}
+          {calculator && <MonthlyHours />}
+          {tip && (
+            <details className={styles.tip}>
+              <summary>怎麼試？</summary>
+              <p>{tip}</p>
+            </details>
+          )}
           {link && <a href={link.href}>{link.label} →</a>}
-          <label>
+          <label className={styles.confirm}>
             <input
               type="checkbox"
               checked={done.includes(name)}

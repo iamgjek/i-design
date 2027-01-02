@@ -16,7 +16,7 @@
     "date": "2027-01-01"
   },
   "/website-services": {
-    "hash": "07db25652fe49a660254e299b415cbf7458e4b90ac13ffd9d32a57302ca4e380",
+    "hash": "11b51dc0d77ec97db9270f57b642818f9c7c42311fd3329604cb77503b60254b",
     "date": "2027-01-02"
   },
   "/workflow-assessment": {
@@ -52,7 +52,7 @@
     "date": "2027-01-01"
   },
   "/ai-website-rescue": {
-    "hash": "3f3632fb104c67c64dd7af7d70063b937a51312bb4dca0dccf1a9a402524e17f",
+    "hash": "83cde8e44fe880f9c9ed4d4bc5b156b095d7dd3c71621560e84eef9cc5a9e91e",
     "date": "2027-01-02"
   },
   "/website-deployment": {
@@ -76,19 +76,19 @@
     "date": "2027-01-02"
   },
   "/ai-automation": {
-    "hash": "d0d06cc135f0d7440435324787189f3baad76222b20ae7bf0441758931d4da9c",
+    "hash": "f636ce7fd8a0bbd9cad329c2bb73df3755b3530d2523d53921fdc233a7951721",
     "date": "2027-01-02"
   },
   "/custom-development": {
-    "hash": "1f73630e87984a3207213237fa4b721110b8b355b794e65e909a7c9e7a78c756",
+    "hash": "86b5571339628f6dec89818a655eed482a666ccffb9ad269f15c49318467ffff",
     "date": "2027-01-02"
   },
   "/technical-consulting": {
-    "hash": "ce9e685508f7d24154d930c85bf9f9fe55a0df114ceaa9b86cb8e5007046df96",
+    "hash": "dd333c612eb066feb5ead026d7f7dfa21326bdcf5b7bc14d11ba53c2cebfbf64",
     "date": "2027-01-02"
   },
   "/web-design": {
-    "hash": "e105bad248ef3bdd3d0c8c8dffc47581247527f90549bacd6e77d77c392c8558",
+    "hash": "de2f10c553f3febddfb5491eb21c5ee103a143881e016f1f2f48f28e201c94ea",
     "date": "2027-01-02"
   },
   "/one-page-website": {
@@ -160,27 +160,27 @@
     "date": "2027-01-01"
   },
   "/insights": {
-    "hash": "fd71ae2b331de9dca247a12894ebc3c7a03e693796258d107eedf3d545c97c81",
+    "hash": "a56d75f4566e1e0133df1d5224b56c8648f449c4dbd6275d1bb575de012caa24",
     "date": "2027-01-02"
   },
   "/insights/ai-site-google": {
-    "hash": "a82b758c32bb27765be49b3d7cb679923f61f8fda37324de0aaf9588efa292c6",
+    "hash": "7575f41d2ef53c26973c96ab4d5a10f6c26527bf9f3fac612c0e27cba0f2140f",
     "date": "2027-01-02"
   },
   "/insights/vibe-coding-form": {
-    "hash": "9bfe6db32908c9e22ea5373cb42f7ca1bbac3dc9f471b579f03f9ce651eaece8",
+    "hash": "96b8b8d401f770638a63eb6c47567337ec4a0a0fe4c3d039616901b04eeef173",
     "date": "2027-01-02"
   },
   "/insights/traffic-no-inquiries": {
-    "hash": "7f489bb5916aeb7e5b6a5fbc7e27c715b3668faea2b26482a8c7f7ddaf2e0be4",
+    "hash": "dec28253b22d7d156dc9975330fbd60719c8d19c328384786d3864268828eaae",
     "date": "2027-01-02"
   },
   "/insights/form-spam": {
-    "hash": "a4263c25c47aa135ffdf943a9e45657fbb9d3280b4a1583489d086de22d02c8c",
+    "hash": "30808395f15a4382adc5d7fd60cca33fcfd4f22089b87ddc1d4984e8098a7703",
     "date": "2027-01-02"
   },
   "/insights/domain-ownership": {
-    "hash": "e9a3707bdf5ed174a371a2e53e5708defe28ff6b970c4e6a43a605da9af23efc",
+    "hash": "11f289288075105018a90bf1740d3d7605e017b18391344a39f688f6dc856c8d",
     "date": "2027-01-02"
   },
   "/insights/ai-search-visibility": {
@@ -196,63 +196,63 @@
     "date": "2027-01-02"
   },
   "/insights/automation-checklist": {
-    "hash": "c89c1a4b4db289d2d21e50f53c453afb210139231c179807431bafceb24d535c",
+    "hash": "a0d99d52d80861b31f9d07c83b18178d42afe27c05b1545ee51bbf3960047813",
     "date": "2027-01-02"
   },
   "/insights/excel-to-system": {
-    "hash": "6ba03fb8e532b5d1d271ccb14426827566a82af98a85008a156c598f7229376a",
+    "hash": "16b9a4745a96ff6829e95a891bd8fbad5087f2a5452e0b453032b7a54a3f3973",
     "date": "2027-01-02"
   },
   "/insights/ai-customer-service": {
-    "hash": "fff4eedfea0ab247f2e5cb4a8da8643b002b4a2e0918991c5540b12084494bc9",
+    "hash": "e1386b11e7ac4acbc64d8ce7c550cfb18f011505202d9e93484468992bf2b504",
     "date": "2027-01-02"
   },
   "/insights/website-brief": {
-    "hash": "1b4fa50def6e71b6a3f0ceb729981c369a1d479d0a08bf55d64005e9732c264e",
+    "hash": "ca964c4a13c40b595d1821e7ff469a56948d3f09ed5d6d2ed94e84ea55cb91d0",
     "date": "2027-01-02"
   },
   "/insights/line-orders": {
-    "hash": "ebe8c7d7165628fb3fef96cb1da2b811d529362ea33595f8d806bc08c16bb8ba",
+    "hash": "70d78c56e9adf83807b71ae7316248a79368b0e20a2bf995a97adaf549694e2f",
     "date": "2027-01-02"
   },
   "/insights/form-autofill": {
-    "hash": "7a2f261023c673f36b1ad1729fe4a93cc90fc98ccde183289801fa5c14eadd65",
+    "hash": "8b984b5511c55efba640ec1976236962a0045db0e1520e13885817b2c9bc3986",
     "date": "2027-01-02"
   },
   "/insights/daily-excel-report": {
-    "hash": "4cf6428c00cbb3c8e151067baf7203536a3f4f728230a2a75b9e8c76604d42e5",
+    "hash": "9582b94774a8ec1c06eaee5e054f49f2bbbd4c5b58e668257c3a430b97fbb50b",
     "date": "2027-01-02"
   },
   "/insights/repeat-questions": {
-    "hash": "e57abc42f53c13a4d23035ced4c7fdd58cbf7e69179008a388d4146a30569c03",
+    "hash": "61bf3b90e2c46fbed09b6bb98059bb6d12e450b4362fc188366394d93a54d7f4",
     "date": "2027-01-02"
   },
   "/insights/quote-template": {
-    "hash": "94a965955255ca9ded1b46f3753c5d790e424c5afb38635f20bea247352b4a4a",
+    "hash": "eec89a2ee6ad44878c4524a7a7650797fcea9efed239cf504eaf190f57b9b8a3",
     "date": "2027-01-02"
   },
   "/insights/staff-handover": {
-    "hash": "2c76bb183078b06ae09ce1ae16b97e4c50913973baff33a9890b563f2bc6a13b",
+    "hash": "4f45a0998ac5865bc7c7bac14d44fb8c2e11da9ed65756192c5cab2a59d43e1c",
     "date": "2027-01-02"
   },
   "/insights/order-inbox": {
-    "hash": "ca7b6d60368e726b7f1f31882a31e9ccae06d5f69a9eed69d20156e6be0d1223",
+    "hash": "d31b39d9228195a95e3c8a29e46651f9ed358fabe0c553cec30d7a88ba899996",
     "date": "2027-01-02"
   },
   "/insights/website-cost": {
-    "hash": "2115914e2ad83fa239873f893e485f2363da301805eb024813634afa1af51a8d",
+    "hash": "806fb04c5e4b4246b7ac1553b56c5df52a62f85434ab6848ae49cbc3c86e7d39",
     "date": "2027-01-02"
   },
   "/insights/domain-name": {
-    "hash": "991ca232ef8067036e0571b4b172762b540154491e09738ec29cf5ef964d2713",
+    "hash": "be652c6a121ce8c54214107979c7c5994f2d5d9f58ac2a3fd63819fcfeae7bb3",
     "date": "2027-01-02"
   },
   "/insights/website-hosting": {
-    "hash": "b3726a2f6e44d8bd0dce601e5ad4fe4b3fa82e4c032d8c24fdfc1d01dcf2f3ea",
+    "hash": "ded585e1375c5a7ce9e9f0233604728d551fa9d668af5f0e94e9a4e05ae5d781",
     "date": "2027-01-02"
   },
   "/insights/google-indexing": {
-    "hash": "8656bbcd3f724d2c88e70e8b56810d6abd6eee9f4b3b4e4d7ace2cf6296ba4ad",
+    "hash": "52670e4ef1c1c7865935c08d28ad0789f8f25e0cab01e05cf8fe96d6642d4855",
     "date": "2027-01-02"
   }
 }

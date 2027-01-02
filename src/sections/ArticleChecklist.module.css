@@ -66,7 +66,7 @@
   color: var(--honey);
 }
 .sheet .index p,
-.step label {
+.confirm {
   text-wrap: balance;
 }
 .sheet .index p {
@@ -94,7 +94,7 @@
 .step a {
   margin-top: var(--space-2);
 }
-.step label {
+.confirm {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -107,14 +107,14 @@
   font-weight: bold;
   background: var(--honey);
 }
-.step input {
+.confirm input {
   flex: none;
   width: 22px;
   height: 22px;
   margin: 0;
   accent-color: var(--forest);
 }
-.step label:has(:checked) {
+.confirm:has(:checked) {
   background: var(--sage);
 }
 .sheet > .row {
@@ -162,4 +162,63 @@
 
 .examples li p {
   margin: 0;
+}
+
+.step .tip {
+  padding-block: 0;
+  border-top: 0;
+  margin-top: var(--space-3);
+  border-left: 3px solid var(--orange);
+  padding-inline: var(--space-4);
+}
+.tip summary::after {
+  content: ' ＋';
+}
+.tip[open] summary::after {
+  content: ' －';
+}
+.tip summary {
+  display: block;
+  width: fit-content;
+  min-height: var(--tap-size);
+  padding-block: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  line-height: 1.5;
+}
+.step .tip p {
+  margin-top: 0;
+}
+.hours {
+  margin-top: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background: var(--navy);
+  color: var(--cream);
+  font-weight: bold;
+}
+.hours input,
+.hours p,
+.hours output {
+  grid-column: 1 / -1;
+}
+.hours input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-size);
+  margin: 0;
+  accent-color: var(--honey);
+}
+.sheet .hours p {
+  font-size: var(--text-caption);
+  font-weight: 400;
+  margin: 0;
+}
+.hours output {
+  color: var(--honey);
+  font-size: var(--text-subhead);
+  margin-top: var(--space-2);
 }
