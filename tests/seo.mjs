@@ -587,3 +587,16 @@ test('llms.txt lists every insights article in the sitemap', () => {
   for (const url of articleUrls) assert.ok(llms.includes('(' + url + ')'), url)
   assert.ok(llms.includes('## 症狀文章'))
 })
+
+test('every insights article carries FAQPage structured data', () => {
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
+  const articlePaths = [...sitemap.matchAll(/<loc>https:\/\/www\.i-design\.app(\/insights\/[^<]+)<\/loc>/g)].map(
+    (m) => m[1],
+  )
+  assert.ok(articlePaths.length > 0)
+  for (const path of articlePaths) {
+    const page = readFileSync('dist' + path + '.html', 'utf8')
+    assert.ok(page.includes('"@type":"FAQPage"'), path)
+    assert.ok(page.includes('"@type":"Article"'), path)
+  }
+})
