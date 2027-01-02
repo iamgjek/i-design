@@ -1,3 +1,4 @@
+import { checkupLive } from '../../shared/checkup-phase.js'
 import { checkupSample } from './checkupSample.js'
 import { useEffect, useRef, useState } from 'react'
 import { emailField, preventImplicitSubmit } from '../components/Form'
@@ -12,9 +13,16 @@ export function Preview({ position }: { position: 'tools' | 'checklist' | 'repor
     if (!link.current || !('IntersectionObserver' in window)) return
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
-        track('checkup_visible', undefined, undefined, undefined, undefined, {
-          preview_position: position,
-        })
+        track(
+          checkupLive ? 'checkup_live_visible' : 'checkup_visible',
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          {
+            preview_position: position,
+          },
+        )
         observer.disconnect()
       }
     })
@@ -27,24 +35,31 @@ export function Preview({ position }: { position: 'tools' | 'checklist' | 'repor
       className={position === 'tools' ? undefined : css.preview}
       href={checkup}
       onClick={() =>
-        track('checkup_click', undefined, undefined, undefined, undefined, {
-          preview_position: position,
-        })
+        track(
+          checkupLive ? 'checkup_live_click' : 'checkup_click',
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          {
+            preview_position: position,
+          },
+        )
       }
     >
       {position === 'tools' ? (
         <>
-          <small>Coming soon</small>
+          {!checkupLive && <small>Coming soon</small>}
           <h3>網站自動巡檢 →</h3>
-          <span>先看 6 項巡檢規劃與模擬報告</span>
+          <span>{checkupLive ? '免費檢查 6 項網站設定' : '先看 6 項巡檢規劃與模擬報告'}</span>
         </>
       ) : (
         <>
           <div>
-            <strong>網站自動巡檢</strong> <small>Coming soon</small>
+            <strong>網站自動巡檢</strong> {!checkupLive && <small>Coming soon</small>}
             <p>貼上網址，找出失效的聯絡連結。</p>
           </div>
-          <b>看報告範例 →</b>
+          <b>{checkupLive ? '開始免費巡檢 →' : '看報告範例 →'}</b>
         </>
       )}
     </a>
@@ -121,6 +136,8 @@ function ReportPreview() {
 }
 
 export function Checkup() {
+  const started = useRef(false)
+  useEffect(() => track('checkup_prelaunch_view'), [])
   const { form, turnstile, submit, pending, status } = useContactForm(checkup, true)
   return (
     <div className={css.wrap}>
@@ -138,6 +155,14 @@ export function Checkup() {
       <ReportPreview />
       <form
         id="checkup"
+        onInput={() => {
+          if (!started.current) track('checkup_signup_start')
+          started.current = true
+        }}
+        onReset={() => {
+          started.current = false
+        }}
+        onInvalid={() => track('checkup_error', 'invalid')}
         ref={form}
         onSubmit={submit}
         onKeyDown={preventImplicitSubmit}

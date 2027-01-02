@@ -6,26 +6,35 @@
     <script id="ga4">
       // Keep Preview and local visits out of production reports.
       ;(() => {
-        if (location.hash?.startsWith('#confirm=')) return
         if (!['www.i-design.app', 'i-design.app'].includes(location.hostname)) return
-        const id = 'G-NP5C3BRW97'
-        window.dataLayer = window.dataLayer || []
-        window.gtag = function () {
-          window.dataLayer.push(arguments)
-        }
-        window.gtag('js', new Date())
-        window.gtag('config', id)
-        // Queue immediately. Start external scripts after the page and its CSS are ready.
-        window.addEventListener(
-          'DOMContentLoaded',
-          () => {
+        const confirmation = location.hash?.startsWith('#confirm=')
+        if (confirmation) window.startCleanConfirmationAnalytics = start
+        else start()
+
+        function start() {
+          if (window.gtag || (confirmation && (location.hash || location.search))) return
+          const id = 'G-NP5C3BRW97'
+          window.dataLayer = window.dataLayer || []
+          window.gtag = function () {
+            window.dataLayer.push(arguments)
+          }
+          window.gtag('js', new Date())
+          if (confirmation) {
+            window.gtag('config', id, {
+              send_page_view: false,
+              page_location: location.origin + location.pathname,
+              page_referrer: '',
+            })
+          } else window.gtag('config', id)
+          function load() {
             const tag = document.createElement('script')
             tag.async = true
             tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id
             document.head.appendChild(tag)
-          },
-          { once: true },
-        )
+          }
+          if (confirmation) load()
+          else window.addEventListener('DOMContentLoaded', load, { once: true })
+        }
       })()
     </script>
     <script id="clarity-tag">

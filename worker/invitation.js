@@ -1,3 +1,4 @@
+import { checkupLive } from '../shared/checkup-phase.js'
 import { lineUrl } from '../shared/line.js'
 import { escape, homepage } from '../shared/mail-layout.js'
 
@@ -34,7 +35,10 @@ function message({ failed, review, incomplete, unavailable }) {
 
 export function invitation(result, retry) {
   const [title, description] = message(result)
-  const [label, url] = retry || ['查看巡檢說明', homepage + 'tools/website-checkup#checkup']
+  const [label, url] = retry || [
+    '查看巡檢說明',
+    homepage + 'tools/website-checkup' + (checkupLive ? '#audit' : '#checkup'),
+  ]
   const button = '用 LINE 預約'
   const reply = '可直接回覆這封信，或'
   const note = retry

@@ -35,6 +35,7 @@ export function useContactForm(path: string, signup = false) {
     if (!data) return track(errorEvent, 'invalid')
     if (turnstile.enabled && !turnstile.token.current) {
       setFailed(true)
+      track(errorEvent, 'verification')
       setStatus('安全驗證尚未完成，請稍候再試')
       return
     }
