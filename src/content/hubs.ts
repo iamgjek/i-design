@@ -4,6 +4,18 @@ export const website = '/website-services'
 export const workflow = '/workflow-assessment'
 export const toolsHome = '/tools'
 export const checklist = '/tools/website-checklist'
+export const goLiveCheck = '/insights/ai-website-go-live'
+/** 三工具分工單一來源：還沒上線或剛上線→5 關；上線一陣子沒客人→8 項自查；不想自己查要報告→巡檢 */
+export const toolCrosslinks = [
+  { id: 'goLive', href: goLiveCheck, situation: '還沒上線，或剛上線', label: '先做 5 關上線驗收' },
+  { id: 'checklist', href: checklist, situation: '上線一陣子，卻沒什麼客人', label: '做免費 8 項自查' },
+  { id: 'checkup', href: checkup, situation: '不想自己查，想要一份報告', label: '看網站自動巡檢' },
+] as const
+export type ToolCrosslinkId = (typeof toolCrosslinks)[number]['id']
+const toolChoiceQuestion = [
+  '巡檢、8 項自查和 5 關上線驗收差在哪？',
+  '還沒上線或剛上線，先做 5 關上線驗收，確認客人打得開、你收得到詢問。上線一陣子卻沒客人，做免費 8 項自查，找出優先處理的問題。不想自己查、想要一份報告，就用巡檢填網址收報告，開放前可先在巡檢頁登記。',
+]
 export const timeCost = '/tools/automation-time-calculator'
 export const siteCost = '/tools/website-cost-calculator'
 const checkupScope = [
@@ -69,6 +81,7 @@ const pages = [
       '客人找得到聯絡方式嗎？用手機看，詢價按鈕有沒有被擋住？免費巡檢會檢查一個公開網頁，把檢查結果和優先修復建議寄到你的信箱。',
     questions: [
       checkupScope,
+      toolChoiceQuestion,
       [
         '上線後，怎麼收到免費巡檢報告？',
         '填入一個公開網址和 Email，在 15 分鐘內開啟驗證信，按下「確認並開始巡檢」。看到排隊成功的訊息後就能關閉頁面，檢查完成會寄來完整報告。請保留郵件，方便日後回看。',
@@ -96,6 +109,7 @@ const pages = [
       '輸入公開網址，驗證信箱後就能收到一份檢查清單，看看網頁能否開啟、連結是否失效，以及下一步該怎麼做。',
     questions: [
       checkupScope,
+      toolChoiceQuestion,
       [
         '免費報告會檢查哪些項目？',
         '免費版檢查一個公開頁面的聯絡方式、最多 5 個站內網址、頁內導覽、搜尋設定、回應速度與基本防護，並以瀏覽器模擬手機和電腦版面。',

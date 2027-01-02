@@ -1,4 +1,4 @@
-import { checklist } from './hubs'
+import { checklist, goLiveCheck } from './hubs'
 import { priceOf, timing } from './pricing'
 
 /** 「第一次來」品牌探索指南：從「我會什麼」改成「你卡在哪」，客人只需認出症狀 */
@@ -13,9 +13,9 @@ export const startGuide = {
     {
       title: '網站還沒正式上線',
       symptom: '網域綁好了打不開、只有自己看得到、連結傳出去像詐騙',
-      firstStep: '免費 8 項自查，先確認卡在哪一關',
-      firstStepHref: checklist,
-      firstStepLabel: '先做免費 8 項自查 →',
+      firstStep: '先做 5 關上線驗收，確認客人打得開、你收得到詢問',
+      firstStepHref: goLiveCheck,
+      firstStepLabel: '先做 5 關上線驗收 →',
       fix: `部署上線 ${priceOf('網站部署上線')}，不只放上去，還確認客人找得到、詢問收得到`,
       fixHref: '/website-deployment',
       fixLabel: '看網站部署上線 →',

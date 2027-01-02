@@ -4,7 +4,7 @@
     "date": "2027-01-02"
   },
   "/start": {
-    "hash": "c7e6102c0fc9adde9942fb0e8fe5d5f3825f37215e1685503e5ed9ce0b0b42ce",
+    "hash": "e000ce045b7a4d68e41692cbf834067cc371cf1aa6ebb2dc0ef79b2232dc7270",
     "date": "2027-01-02"
   },
   "/privacy": {
@@ -28,16 +28,16 @@
     "date": "2027-01-01"
   },
   "/tools/website-checkup": {
-    "hash": "81ad0cbfa0c6950b0c11e7fc1dba11f91998769975387907dac2192c7d52f2c2",
-    "date": "2027-01-01"
+    "hash": "ea19d2b810fde51fa7d8f917fef5d62c4def1085f166ee5d2f3efad925d01825",
+    "date": "2027-01-02"
   },
   "/tools/website-audit": {
-    "hash": "728725b26cd78d9baeec8a12a33e4fb62d6d1b9c79963f32969e1205b93df35e",
-    "date": "2027-01-01"
+    "hash": "d56ceb782275a0eeee89be26638987d9c51fe5e2791ccafb8dc9e9edc6f9dca8",
+    "date": "2027-01-02"
   },
   "/tools/website-checklist": {
-    "hash": "5fbd71b59125c728336ba82351f9f3c7b14afefd4dfb318841d18f1ca5435f8b",
-    "date": "2027-01-01"
+    "hash": "a9ea4fe3d6d4bd77f0e8e8aca6ae4761482fae1af93b7b50fef3a721650192c5",
+    "date": "2027-01-02"
   },
   "/tools/automation-time-calculator": {
     "hash": "624106b168b27c7944c1d988348170844d5bd70527d74802cfe49f4a7ca38bb6",
@@ -192,7 +192,7 @@
     "date": "2027-01-02"
   },
   "/insights/ai-website-go-live": {
-    "hash": "1bf0e9eee1e25c2932312e8a001241fab0a5afaeae46f20b539838be7915e219",
+    "hash": "0e3a3daad3d659db5005a96994acac4ea176b5ff8d58005e3320769ea6e40ae0",
     "date": "2027-01-02"
   },
   "/insights/automation-checklist": {
