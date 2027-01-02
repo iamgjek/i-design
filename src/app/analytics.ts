@@ -1,7 +1,7 @@
 import { companyPages } from '../content/company'
 import { caseStudies, insights, articles } from '../content/stories'
 import { sourceName } from '../../shared/sources.js'
-import { hubs } from '../content/hubs'
+import { hubs, checklist } from '../content/hubs'
 import { guides } from '../content/pages'
 import { startGuide } from '../content/start'
 
@@ -9,6 +9,13 @@ type EventName =
   | (typeof companyPages)[number]['event']
   | 'checkup_consult_click'
   | 'checkup_consult_submit'
+  | 'website_check_view'
+  | 'checkup_prelaunch_view'
+  | 'checkup_live_view'
+  | 'checkup_live_visible'
+  | 'checkup_live_click'
+  | 'checkup_signup_start'
+  | 'checkup_apply_start'
   | 'checkup_visible'
   | 'checkup_click'
   | 'checkup_signup'
@@ -51,9 +58,18 @@ type EventName =
   | 'website_check_download'
   | 'game_start'
   | 'game_complete'
-type Reason = 'invalid' | 'rate_limited' | 'delivery'
+type Reason =
+  | 'full'
+  | 'expired'
+  | 'unreachable'
+  | 'verification'
+  | 'network'
+  | 'invalid'
+  | 'rate_limited'
+  | 'delivery'
 declare global {
   interface Window {
+    startCleanConfirmationAnalytics?: () => void
     clarity?: (command: 'event' | 'set', name: string, value?: string) => void
     gtag?: (command: 'event', name: EventName, fields: Record<string, string | number>) => void
   }
@@ -101,6 +117,21 @@ function clarity(command: 'set' | 'event', name: string, value?: string) {
   }
 }
 
+// The same URL can host either form. The shared error event is overridden
+// by auditError for the live form, including confirmation and retry visits.
+const prelaunchEvents = new Set<EventName>([
+  'checkup_visible',
+  'checkup_click',
+  'checkup_prelaunch_view',
+  'checkup_signup_start',
+  'checkup_signup',
+  'checkup_error',
+])
+
+export function auditError(reason: Reason) {
+  track('checkup_error', reason, undefined, undefined, undefined, { checkup_phase: 'live' })
+}
+
 // Only allow known page slugs and error categories, never form data or raw URLs.
 export function track(
   name: EventName,
@@ -120,6 +151,9 @@ export function track(
   try {
     window.gtag?.('event', name, {
       service_path: page,
+      ...(name.startsWith('checkup_') && {
+        checkup_phase: prelaunchEvents.has(name) ? 'prelaunch' : 'live',
+      }),
       ...(unchecked !== undefined ? { unchecked_count: unchecked } : {}),
       ...(category ? { service_category: category } : {}),
       ...(aiSource ? { ai_source: aiSource } : {}),
@@ -147,6 +181,7 @@ export function startAnalytics(path: string) {
   )
     track('checkup_consult_click')
   aiSource = referral()
+  if (path === checklist) track('website_check_view')
   if (aiSource) {
     clarity('set', 'ai_source', aiSource)
     if (

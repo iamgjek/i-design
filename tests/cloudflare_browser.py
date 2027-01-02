@@ -6,6 +6,8 @@ from playwright.sync_api import sync_playwright, expect
 
 dist = Path(__file__).resolve().parents[1] / 'dist-cloudflare'
 origin = 'https://standby.example.com'
+apply_path = ('/tools/website-checkup' if 'id="audit"' in
+              (dist / 'tools/website-checkup.html').read_text() else '/tools/website-audit')
 with sync_playwright() as p:
     browser = p.chromium.launch()
     # Run the exact DOM probe used by the remote browser, without external traffic.
@@ -138,11 +140,11 @@ with sync_playwright() as p:
         retry = page.get_by_role('link', name='重新申請免費巡檢')
         expect(retry).to_be_visible()
         assert retry.bounding_box()['height'] >= 44
-        assert retry.get_attribute('href') == '/tools/website-audit'
+        assert retry.get_attribute('href') == apply_path
         allow_exempt = True
         retry.click()
         expect(email).to_be_visible()
-        assert page.url == origin + '/tools/website-audit'
+        assert page.url == origin + apply_path
     assert len(sent) == 3
     for outcome, title in [('queued','巡檢正在排隊'), ('processing','巡檢處理中'),
                            ('sent','巡檢報告已寄出'), ('used','驗證連結已使用'), ('failed','巡檢未能完成')]:

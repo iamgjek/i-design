@@ -1,3 +1,4 @@
+import { applyPath } from '../shared/checkup-phase.js'
 import { invitation } from './invitation.js'
 import { escape, homepage, mailLayout } from '../shared/mail-layout.js'
 
@@ -104,7 +105,7 @@ export function unavailable(date, code, retries, hostname) {
     (retries ? '已自動重試 ' + retries + ' 次。' : '') + '本次沒有產生報告，無法判定網站是否正常。'
   const manual = ['access', 'size', 'parse'].includes(code)
   const button = manual ? '查看網站自查表' : '重新申請巡檢'
-  const href = homepage + (manual ? 'tools/website-checklist' : 'tools/website-audit')
+  const href = homepage + (manual ? 'tools/website-checklist' : applyPath.slice(1))
   const { footer, text: invite } = invitation({ unavailable: true }, [button, href])
   return {
     subject: '【i-design】' + (hostname ? hostname + ' ' : '') + title + '｜' + reason,

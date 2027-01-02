@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { support } from '../../shared/mail-layout.js'
 import { emailField, preventImplicitSubmit, websiteField } from '../components/Form'
-import { track } from '../app/analytics'
-import { websiteAudit } from '../content/hubs'
+import { track, auditError } from '../app/analytics'
+import { applyPath } from '../../shared/checkup-phase.js'
 import { useTurnstile } from '../features/contact/useTurnstile'
 import css from './Checkup.module.css'
 
@@ -27,6 +27,8 @@ export function WebsiteAudit() {
   const [limit, setLimit] = useState<'open' | 'daily' | 'closed'>('open')
   const [isSupport, setIsSupport] = useState(false)
   const full = limit === 'closed' || (limit === 'daily' && !isSupport)
+  const started = useRef(false)
+  const invalid = useRef(false)
   const form = useRef<HTMLFormElement>(null)
   const limitMessage = '今天的免費巡檢名額已滿，請明天再來。'
   useEffect(() => {
@@ -34,13 +36,21 @@ export function WebsiteAudit() {
     if (token) {
       history.replaceState(null, '', location.pathname)
       setConfirm(token)
+      // Only the cleaned URL may start GA. Keep Clarity off for this visit.
+      try {
+        window.startCleanConfirmationAnalytics?.()
+      } catch {
+        // A blocked tag must never prevent confirmation.
+      }
       form.current?.scrollIntoView({ block: 'center' })
     } else {
+      track('checkup_live_view')
       const controller = new AbortController()
       fetch('/api/checkup/status', { signal: controller.signal })
         .then((r) => r.json())
         .then((data) => {
           if (data.full === true && !controller.signal.aborted) {
+            auditError('full')
             setLimit(data.allowExempt === true ? 'daily' : 'closed')
           }
         })
@@ -52,6 +62,7 @@ export function WebsiteAudit() {
     event.preventDefault()
     if (pending || sent || full || outcome) return
     if (!turnstile.token.current) {
+      auditError('verification')
       setStatus('安全驗證尚未完成，請稍候再試。')
       return
     }
@@ -76,6 +87,7 @@ export function WebsiteAudit() {
         return
       }
       if (response.status === 429 && response.headers.get('X-Checkup-Limit') === 'daily') {
+        auditError('full')
         setLimit('closed')
         setStatus('')
         return
@@ -93,10 +105,20 @@ export function WebsiteAudit() {
         429: '申請次數過多，請先查看信箱或稍後再試。',
       }
       setStatus(messages[response.status] || '目前無法完成，請檢查信箱或稍後重新申請。')
-      track('checkup_error')
+      auditError(
+        response.status === 410
+          ? 'expired'
+          : response.status === 429
+            ? 'rate_limited'
+            : response.status === 422
+              ? 'unreachable'
+              : response.status === 400
+                ? 'invalid'
+                : 'delivery',
+      )
     } catch {
       setStatus('連線逾時，請先檢查信箱再重試。')
-      track('checkup_error')
+      auditError('network')
     } finally {
       setPending(false)
       turnstile.reset()
@@ -111,7 +133,7 @@ export function WebsiteAudit() {
           <h2>{title}</h2>
           <p>{message}</p>
           {retry && (
-            <a className={css.reapply} href={websiteAudit}>
+            <a className={css.reapply} href={applyPath}>
               重新申請免費巡檢 →
             </a>
           )}
@@ -125,6 +147,25 @@ export function WebsiteAudit() {
         className={css.audit}
         id="audit"
         ref={form}
+        onInput={(e) => {
+          if (
+            !confirm &&
+            !started.current &&
+            e.target instanceof HTMLInputElement &&
+            ['url', 'email'].includes(e.target.name)
+          ) {
+            started.current = true
+            track('checkup_apply_start')
+          }
+        }}
+        onInvalid={() => {
+          if (invalid.current) return
+          invalid.current = true
+          auditError('invalid')
+          queueMicrotask(() => {
+            invalid.current = false
+          })
+        }}
         onSubmit={submit}
         onKeyDown={preventImplicitSubmit}
         data-clarity-mask="true"
@@ -174,7 +215,7 @@ export function WebsiteAudit() {
           <p>請保留報告以便回看，i-design 客服同步留存副本。本次不會送出詢問表單。</p>
         </div>
         {full && <a href="/tools/website-checklist">先做免費網站自查 →</a>}
-        {confirm && !sent && !full && <a href={websiteAudit}>重新申請</a>}
+        {confirm && !sent && !full && <a href={applyPath}>重新申請</a>}
       </form>
     </div>
   )

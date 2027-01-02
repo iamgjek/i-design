@@ -22,6 +22,9 @@ def events(page):
 
 
 def check_pages(browser):
+    live = 'id="audit"' in (DIST / 'tools/website-checkup.html').read_text()
+    impression = 'checkup_live_visible' if live else 'checkup_visible'
+    phase = 'live' if live else 'prelaunch'
     for width in [320, 768, 1440]:
         page = browser.new_page(viewport={'width': width, 'height': 900}, reduced_motion='reduce')
         page.set_default_timeout(5000)
@@ -174,13 +177,16 @@ def check_pages(browser):
             expected_position = {'tools': 'tools', 'tools/website-checklist': 'checklist'}.get(slug)
             if expected_position:
                 page.locator('main a[href="/tools/website-checkup"]').scroll_into_view_if_needed()
-                page.wait_for_function("dataLayer.some(e=>e[1]==='checkup_visible')")
+                page.wait_for_function("name => dataLayer.some(e => e[1] === name)", arg=impression)
             recorded = events(page)
-            previews = [e[2] for e in recorded if e[1] == 'checkup_visible']
-            assert previews == ([{'service_path': '/' + slug, 'preview_position': expected_position}]
+            previews = [e[2] for e in recorded if e[1] == impression]
+            fields = {'service_path': '/' + slug}
+            assert previews == ([{**fields, 'preview_position': expected_position, 'checkup_phase': phase}]
                                 if expected_position else [])
-            assert [e for e in recorded if e[1] not in ('estimate_view', 'checkup_visible')] == [['event', event,
-                                     {'service_path': '/' + slug}]]
+            expected = [['event', event, fields]]
+            if slug == 'tools/website-checklist':
+                expected.insert(0, ['event', 'website_check_view', fields])
+            assert [e for e in recorded if e[1] not in ('estimate_view', impression)] == expected
             if slug=='cases':
                 listing = page.locator('#case-list')
                 for name, count in [('AI 應用',3),('網站與電商',5),('企業系統',2),('流程自動化',2),('全部',12)]:

@@ -1,3 +1,4 @@
+import { checkupLive } from '../shared/checkup-phase.js'
 import { runInNewContext } from 'node:vm'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -532,9 +533,16 @@ test('home sections are sequential and the checklist starts at its first task', 
   assert.match(readFileSync('dist/tools/website-checklist.html', 'utf8'), /id="check-start"/)
 })
 
-test('checkup preview and audit submission use separate routes', () => {
+test('checkup matches the release phase and existing verification links remain usable', () => {
   const preview = readFileSync('dist/tools/website-checkup.html', 'utf8')
   const audit = readFileSync('dist/tools/website-audit.html', 'utf8')
+  if (checkupLive) {
+    for (const page of [preview, audit]) {
+      assert.match(page, /id="audit"/)
+      assert.doesNotMatch(page, /上線通知我|id="checkup"/)
+    }
+    return
+  }
   assert.match(preview, /id="checkup"/)
   assert.match(preview, /上線通知我/)
   for (const title of [
