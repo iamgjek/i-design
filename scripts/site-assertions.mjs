@@ -1,3 +1,4 @@
+import { checkupLive } from '../shared/checkup-phase.js'
 import assert from 'node:assert/strict'
 export function siteChecks({ base, request, production, reportOnly = false }) {
   const seenNonces = new Set()
@@ -45,7 +46,8 @@ export function siteChecks({ base, request, production, reportOnly = false }) {
       checkSecurity(response, html, path)
       if (path === '/tools/website-audit') assert.match(html, /id="audit"/)
       else assert.doesNotMatch(html, /<a [^>]*href="[^"]*\/tools\/website-audit/, path)
-      if (path === '/tools/website-checkup') assert.match(html, /上線通知我/)
+      if (path === '/tools/website-checkup')
+        assert.match(html, checkupLive ? /id="audit"/ : /上線通知我/)
     }
     if (production)
       assert.doesNotMatch(

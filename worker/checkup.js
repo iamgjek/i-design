@@ -1,3 +1,4 @@
+import { applyPath } from '../shared/checkup-phase.js'
 import { publicPage, site } from './audit.js'
 import { mailLayout, support } from '../shared/mail-layout.js'
 
@@ -136,7 +137,7 @@ export async function checkup(env, data, ip, origin) {
     return 400
   const token = await reserve(env, ip, address, page)
   if (!token) return (await full(env.CHECKUP_DB)) ? 'daily_limit' : 429
-  const applyUrl = origin + '/tools/website-audit'
+  const applyUrl = origin + applyPath
   const link = applyUrl + '#confirm=' + token
   await deliver(env, address, 'verify-' + token, {
     subject: '【i-design】確認你的網站自動巡檢申請',

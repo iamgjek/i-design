@@ -20,6 +20,7 @@ import { rescueGuides } from '../content/rescue'
 import { money, rates } from '../content/pricing'
 import { track } from '../app/analytics'
 import Discovery, { Savings } from './Discovery'
+import { checkupLive } from '../../shared/checkup-phase.js'
 import { WebsiteAudit } from './WebsiteAudit'
 import { Checkup, Preview } from './Checkup'
 import { Check, SampleReport } from './Checklist'
@@ -226,7 +227,7 @@ export default function Hub({
         </>
       )}
       {path === workflow && <Discovery standalone onSelect={onSelect} />}
-      {path === checkup && <Checkup />}
+      {path === checkup && (checkupLive ? <WebsiteAudit /> : <Checkup />)}
       {path === websiteAudit && <WebsiteAudit />}
       {path === checklist && <Check onSelect={onSelect} />}
       {path === timeCost && (
@@ -260,7 +261,7 @@ export default function Hub({
           path === checklist ? '逐項檢查網站，隨時切換到報告，看看哪些問題該先處理。' : description
         }
       />
-      {isTool ? <Section narrow={path !== checkup}>{content}</Section> : content}
+      {isTool ? <Section narrow={path !== checkup || checkupLive}>{content}</Section> : content}
       {questions.length > 0 && (
         <div className={guide.split}>
           <SectionHead title="常見問題" />

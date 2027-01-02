@@ -1,9 +1,14 @@
+import { checkupLive } from '../shared/checkup-phase.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { publicPage, contactKind, responseTimes, audit, checkLinks } from '../worker/audit.js'
 import { reserve, consume, checkup, capacity } from '../worker/checkup.js'
+
+const applicationUrl =
+  'https://www.i-design.app/tools/' + (checkupLive ? 'website-checkup' : 'website-audit')
+const helpLink = checkupLive ? 'website-checkup#audit' : 'website-checkup#checkup'
 
 function fixture() {
   const sql = new DatabaseSync(':memory:')
@@ -160,13 +165,12 @@ test('verification email only goes to the requested address before any website a
   assert.ok(
     html.includes('href="' + text.split('\n').find((line) => line.includes('#confirm=')) + '"'),
   )
-  assert.match(
-    html,
-    /href="https:\/\/www\.i-design\.app\/tools\/website-audit"[^>]*>重新申請免費巡檢/,
-  )
-  assert.ok(text.endsWith('重新申請免費巡檢　https://www.i-design.app/tools/website-audit'))
+  assert.ok(html.includes('href="' + applicationUrl + '"'))
+  assert.match(html, />重新申請免費巡檢/)
+  assert.ok(text.endsWith('重新申請免費巡檢　' + applicationUrl))
   assert.ok(!html.includes('再次免費巡檢'))
-  assert.match(calls[0].body.text, /website-audit#confirm=[a-f0-9-]{36}/)
+  assert.ok(calls[0].body.text.includes(applicationUrl + '#confirm='))
+  assert.match(calls[0].body.text, /#confirm=[a-f0-9-]{36}/)
   sql.close()
 })
 
@@ -277,7 +281,7 @@ test('report lists real checks and distinguishes unmeasured data', () => {
     'href="https://example.com/faq"',
     '發現 1 個連結找不到頁面',
     '&lt;img',
-    'website-checkup#checkup',
+    helpLink,
   ])
     assert.ok(html.includes(value), value)
   assert.match(html, /href="https:\/\/example\.com\/">example\.com\/<\/a>/)
@@ -1097,7 +1101,7 @@ test('timeouts stop after three reads, release the hold and send one private, id
     assert.match(format, /已自動重試 2 次/)
     assert.match(format, /讀取網頁逾時/)
     assert.match(format, /無痕視窗/)
-    assert.match(format, /https:\/\/www.i-design.app\/tools\/website-audit/)
+    assert.ok(format.includes(applicationUrl))
     assert.match(format, /受檢網域　example\.com/)
     assert.doesNotMatch(format, /@example|private\.|https:\/\/example|#confirm|明天再來/)
   }
@@ -1403,7 +1407,7 @@ test('consultation invitation follows evidence and keeps the pilot out of comple
       assert.ok(body.includes(title), title)
       assert.match(body, /免費聊 30 分鐘/)
       assert.match(body, /直接回覆這封信/)
-      assert.match(body, /website-checkup#checkup/)
+      assert.ok(body.includes(helpLink))
       assert.match(body, /https:\/\/line.me\/R\/ti\/p\/@421apuag/)
       assert.doesNotMatch(body, /website-audit|再次免費巡檢/)
     }
@@ -1416,7 +1420,7 @@ test('consultation invitation follows evidence and keeps the pilot out of comple
       assert.match(body, /巡檢沒完成/)
       assert.match(body, /無法判定網站是否正常/)
       assert.match(body, /免費聊 30 分鐘/)
-      assert.match(body, code === 'access' ? /website-checklist/ : /website-audit/)
+      assert.ok(body.includes(code === 'access' ? 'website-checklist' : applicationUrl))
     }
   }
 })

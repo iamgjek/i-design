@@ -1,8 +1,8 @@
+import { checkup, websiteAudit, checkupLive } from '../../shared/checkup-phase.js'
+export { checkup, websiteAudit }
 export const website = '/website-services'
 export const workflow = '/workflow-assessment'
 export const toolsHome = '/tools'
-export const websiteAudit = '/tools/website-audit'
-export const checkup = '/tools/website-checkup'
 export const checklist = '/tools/website-checklist'
 export const timeCost = '/tools/automation-time-calculator'
 export const siteCost = '/tools/website-cost-calculator'
@@ -17,7 +17,7 @@ export const sampleReport = {
   description: '8 項檢查做完會拿到什麼？先看一份模擬報告，再決定要不要開始。',
   questions: [],
 }
-export const hubs = [
+const pages = [
   {
     path: website,
     name: '網站問題與救援',
@@ -153,6 +153,19 @@ export const hubs = [
     ],
   },
 ]
+export const hubs = checkupLive
+  ? pages.map((page) =>
+      page.path === checkup
+        ? {
+            ...pages.find((p) => p.path === websiteAudit)!,
+            path: checkup,
+            title: '免費網站自動巡檢｜檢查 6 項網站設定，Email 收報告',
+            description:
+              '輸入公開網址和收件信箱，確認申請後，自動檢查聯絡連結、手機版面、搜尋設定與回應速度，透過 Email 取得改善建議。',
+          }
+        : page,
+    )
+  : pages
 export const toolPages = hubs.filter(
   (h) => h.path !== websiteAudit && h.path !== checkup && h.path.startsWith('/tools/'),
 )
