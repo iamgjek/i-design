@@ -16,8 +16,8 @@
     "date": "2027-01-01"
   },
   "/website-services": {
-    "hash": "c654b9e87cb620763c3087f9ccc7168fcef03c96dd18ecc8ea2a57e7f50d95eb",
-    "date": "2027-01-01"
+    "hash": "e51bfb0e7eb8cfd804dbcadcf9a43a2cadb87c4cc20ee99f66e35afe24ed2d2d",
+    "date": "2027-01-02"
   },
   "/workflow-assessment": {
     "hash": "0f86d557366c536ce8dd13e9d170524863f16e62fb42c8b6342021439b5f575f",
@@ -56,7 +56,7 @@
     "date": "2027-01-02"
   },
   "/website-deployment": {
-    "hash": "d59fd13393a6d546976e174e3f83e56cf45b64cdece58143867468aad03fef41",
+    "hash": "2a0945444eda052b3251629bd7b5489ae23c2749c9cb79bc077847b66eb1fdb9",
     "date": "2027-01-02"
   },
   "/website-migration": {
@@ -160,8 +160,8 @@
     "date": "2027-01-01"
   },
   "/insights": {
-    "hash": "a199086007083afd8066120478a1dff2442d30feb42cc747117ca13d8531af56",
-    "date": "2027-01-01"
+    "hash": "cce9c87cb20b5ef36e04fcdd4dc64db8c2e2eeff805aa15c7705cc7f5a0d8d97",
+    "date": "2027-01-02"
   },
   "/insights/ai-site-google": {
     "hash": "be6776fc34e0731c976e6b62b5a2f230e396fac05f27932ca7e8b69a07d90fcf",
@@ -192,7 +192,7 @@
     "date": "2027-01-01"
   },
   "/insights/ai-website-go-live": {
-    "hash": "b5c5eda66bd596df01723a0013b3c7f6071ab181c95f3b60f9bb49c92aac23cc",
+    "hash": "8e87f5e1bead37576a96b95b41a822b3ea81852ea1b746e64a73749b7a8089ec",
     "date": "2027-01-02"
   },
   "/insights/automation-checklist": {
