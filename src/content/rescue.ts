@@ -81,13 +81,13 @@ export const launchSteps = [
     name: '手機',
     title: '請朋友用手機打開正式網址',
     text: '把正式網址傳給朋友，請他關掉 Wi-Fi，用行動網路開啟。測試時不用登入建站平台，也別傳 localhost 開頭的網址。\n再請他從首頁點進兩個內頁，例如服務介紹和聯絡頁，分別重新整理。如果只有重整時出現 404，先檢查部署平台的路由設定。',
-    pass: '手機能直接開首頁，兩個內頁重整後也正常。',
+    pass: '手機能直接開首頁，兩個內頁重整後也正常',
   },
   {
     name: '網域',
     title: '確認不同網址都能到同一站',
     text: '假設你的網域是 example.com，分別用 http 和 https 開啟 example.com 與 www.example.com。\n看瀏覽器最後停在哪裡。四種寫法都應該到同一個 HTTPS 網址，過程中也沒有憑證警告。',
-    pass: '四種網址都能到同一個安全的主網址。',
+    pass: '四種網址都能到同一個安全的主網址',
     link: {
       href: '/insights/domain-connected-site-not-opening',
       label: '網域綁好了卻打不開，怎麼查？',
@@ -97,21 +97,21 @@ export const launchSteps = [
     name: '詢問',
     title: '從客人的手機送一筆詢問',
     text: '用另一個信箱填表，留言寫上好辨認的代號，例如「上線測試 01」。到收件匣找這個代號，按回覆，確認測試信箱也收得到。\n如果網站有後台，核對是否留下同一筆紀錄。若有 LINE 或電話按鈕，也在手機點一次，核對開啟的對話或電話號碼。',
-    pass: '客人能用網站提供的管道聯絡我，我也能回覆。',
+    pass: '客人能用網站提供的管道聯絡我，我也能回覆',
     link: { href: '/insights/vibe-coding-form', label: '畫面顯示成功，信卻沒收到？' },
   },
   {
     name: '搜尋',
     title: '確認 Google 能讀到重要頁面',
     text: '在 Google Search Console 驗證網站擁有權，提交 sitemap。用「網址審查」輸入服務頁的完整網址，選擇「測試實際網址」。\n如果測試成功但還沒收錄，可以要求建立索引。先記下測試日期，之後再回來看索引狀態。',
-    pass: '已提交 sitemap，重要頁面的實際網址測試通過。',
+    pass: '已提交 sitemap，重要頁面的實際網址測試通過',
     link: { href: '/insights/ai-site-google', label: 'Google 搜不到網站，下一步查什麼？' },
   },
   {
     name: '交接',
     title: '換一台電腦，還能管理網站嗎？',
     text: '用自己的帳號登入網域、部署平台和收件信箱，確認能管理網域續約和網站發布。若有使用 Google Analytics 和 Search Console，也要核對管理權限。\n把程式碼、圖片和需要保留的資料備份到自己能存取的位置。試著取回一份檔案，確認離開原本的建站工具後仍然拿得到。',
-    pass: '我能管理帳號、續約網域，也能取回網站備份。',
+    pass: '我能管理帳號、續約網域，也能取回網站備份',
   },
 ]
 
